@@ -1,0 +1,11 @@
+# Notes internes de la série : hors dépôt public (VISION.md, § 0)
+interne/
+VISION.md
+# Python, Jupyter, macOS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+# Journaux de calcul
+**/results/log_*.txt
+.claude/

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fos : hydrogène et stockage</title>
+<meta name="description" content="Cas d'étude POMMES : ce que vaut un stockage d'hydrogène à Fos-sur-Mer, et ce que coûte de se passer du reformeur au gaz.">
+<style>
+:root{
+  --bg:#fcfcfb; --surface:#ffffff; --ink:#0e3658; --ink2:#3d4f63; --muted:#6b7785; --line:#e3e6ea; --grid:#eef0f2;
+  --accent:#005e9e; --accent-weak:rgba(0,94,158,.12); --warm:#c77f00; --warm-weak:rgba(199,127,0,.12);
+  --g15:#5da9de; --g30:#005e9e; --g65:#0b2e4f; --chip:#f1f4f7; --chip-on:#0e3658; --chip-on-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d; --surface:#161e27; --ink:#e7edf3; --ink2:#b8c4d0; --muted:#8c9aa8; --line:#2a3542; --grid:#202a35;
+    --accent:#4ea8e6; --accent-weak:rgba(78,168,230,.16); --warm:#e3a23a; --warm-weak:rgba(227,162,58,.16);
+    --g15:#9fd0f5; --g30:#4ea8e6; --g65:#2a6fae; --chip:#202a35; --chip-on:#e7edf3; --chip-on-ink:#10161d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d; --surface:#161e27; --ink:#e7edf3; --ink2:#b8c4d0; --muted:#8c9aa8; --line:#2a3542; --grid:#202a35;
+  --accent:#4ea8e6; --accent-weak:rgba(78,168,230,.16); --warm:#e3a23a; --warm-weak:rgba(227,162,58,.16);
+  --g15:#9fd0f5; --g30:#4ea8e6; --g65:#2a6fae; --chip:#202a35; --chip-on:#e7edf3; --chip-on-ink:#10161d;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+header .kicker{font-size:13px;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:28px;line-height:1.2;margin:6px 0 10px}
+h2{font-size:20px;margin:0 0 4px}
+.lede{color:var(--ink2);max-width:760px;margin:0}
+.badge{display:inline-block;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink2);margin-top:12px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.lang a{color:var(--accent);text-decoration:none;font-size:14px;margin-left:10px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px;min-width:0}
+@media (max-width:520px){section.card{padding:14px} .tile .v{font-size:22px}}
+.q{color:var(--ink2);margin:0 0 14px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px 22px;margin:8px 0 16px}
+.ctl label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.ctl output{color:var(--ink);font-weight:600;margin-left:4px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13.5px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;margin-bottom:12px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .v{font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .l{font-size:12.5px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media (max-width:760px){.charts{grid-template-columns:1fr} h1{font-size:23px}}
+.chart{position:relative}
+.chart h3{font-size:14px;margin:0 0 4px;color:var(--ink2);font-weight:600}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--muted);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap;color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+ul{padding-left:20px} li{margin:4px 0}
+footer{font-size:12.5px;color:var(--muted);margin-top:26px}
+code{font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="lang"><a href="?lang=fr">FR</a><a href="?lang=en">EN</a></div>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lede" data-t="lede"></p>
+  <span class="badge" data-t="ecole"></span>
+</header>
+
+<section class="card" id="s1">
+  <h2 data-t="s1_titre"></h2>
+  <p class="q" data-t="s1_q"></p>
+  <div class="controls">
+    <div class="ctl"><label for="capex"><span data-t="capex"></span><output id="capex_o"></output></label>
+      <input id="capex" type="range" min="200" max="2000" step="10" value="1350"></div>
+    <div class="ctl"><label data-t="gaz"></label><div class="chips" id="gaz1"></div></div>
+    <div class="ctl"><label data-t="volume_h2"></label><div class="chips" id="dem"></div></div>
+    <div class="ctl"><label data-t="plafond"></label><div class="chips" id="vol"></div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="v" id="t_kg"></div><div class="l" data-t="t_kg"></div></div>
+    <div class="tile"><div class="v" id="t_part"></div><div class="l" data-t="t_part"></div></div>
+    <div class="tile"><div class="v" id="t_meur"></div><div class="l" data-t="t_meur"></div></div>
+    <div class="tile"><div class="v" id="t_range"></div><div class="l" data-t="t_range"></div></div>
+  </div>
+  <div class="charts">
+    <div class="chart" id="c1"><h3 data-t="c1"></h3></div>
+    <div class="chart" id="c2"><h3 data-t="c2"></h3></div>
+  </div>
+  <p class="note" data-t="s1_note"></p>
+</section>
+
+<section class="card" id="s2">
+  <h2 data-t="s2_titre"></h2>
+  <p class="q" data-t="s2_q"></p>
+  <div class="controls">
+    <div class="ctl"><label data-t="niveau"></label><div class="chips" id="niv"></div></div>
+    <div class="ctl"><label data-t="gaz"></label><div class="chips" id="gaz2"></div></div>
+    <div class="ctl"><label for="phi"><span data-t="phi"></span><output id="phi_o"></output></label>
+      <input id="phi" type="range" min="0" max="11" step="1" value="8"></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="v" id="u_sans"></div><div class="l" data-t="u_sans"></div></div>
+    <div class="tile"><div class="v" id="u_avec"></div><div class="l" data-t="u_avec"></div></div>
+    <div class="tile"><div class="v" id="u_t"></div><div class="l" data-t="u_t"></div></div>
+    <div class="tile"><div class="v" id="u_marg"></div><div class="l" data-t="u_marg"></div></div>
+  </div>
+  <div class="chart" id="c3"><h3 data-t="c3"></h3></div>
+  <p class="note" data-t="s2_note"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="hyp_titre"></h2>
+  <div class="tablewrap"><table id="hyp"><thead><tr><th data-t="h_nom"></th><th data-t="h_val"></th><th data-t="h_unite"></th><th data-t="h_src"></th><th data-t="h_statut"></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="cx_titre"></h2>
+  <ul id="cx"></ul>
+</section>
+
+<footer id="pied"></footer>
+</main>
+
+<script>
+const D = /*__DONNEES__*/null;
+const LANG = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
+document.documentElement.lang = LANG;
+const TX = {
+ fr:{kicker:"Cas d'étude POMMES · Fos-sur-Mer",
+  titre:"L'hydrogène de Fos : ce que vaut un stockage, ce que coûte de se passer du gaz",
+  lede:"Un hub qui consomme 83,5 kt d'hydrogène par an (raffinage, méthanol) peut le produire par électrolyse, au fil des prix horaires de l'électricité, avec un reformeur au gaz en secours et, en option, la cavité saline de Manosque. Bougez les curseurs : chaque valeur est la moyenne de 11 années climatiques.",
+  ecole:"Cas d'école, pas une prévision",
+  s1_titre:"1. Que vaut un stockage d'hydrogène ?", s1_q:"Hydrogène 100 % électrolytique imposé. Avec la cavité, l'électrolyseur se surdimensionne et n'achète l'électricité qu'aux heures creuses : ce qu'il économise, cavité payée, est la valeur du stockage.",
+  capex:"CAPEX de l'électrolyseur :", gaz:"Prix du gaz (fixe l'écart des prix de l'électricité)", volume_h2:"Volume d'hydrogène demandé", plafond:"Plafond de la cavité",
+  t_kg:"valeur de la cavité, € par kg d'H2", t_part:"du coût de l'H2 électrolytique sans cavité", t_meur:"M€ par an", t_range:"€/kg, de la pire à la meilleure année",
+  c1:"Valeur de la cavité selon le CAPEX (€/kg) — moyenne et étendue des 11 années", c2:"Selon l'année climatique (€/kg)",
+  s1_note:"Modèle réduit : LP horaire sur l'année (électrolyseur, cavité, demande plate), qui redonne la modélisation POMMES aux points qu'elle a résolus. Entre deux CAPEX de la grille, interpolation linéaire. Le plafond de 200 GWh est déclaré, pas géologique : la valeur est une borne basse.",
+  s2_titre:"2. Que coûte de se passer du reformeur au gaz ?", s2_q:"On impose une part minimale d'hydrogène électrolytique. Tant que le reformeur existant reste en secours, il couvre les heures chères ; s'en passer coûte de plus en plus cher par tonne de CO₂ évitée.",
+  niveau:"CAPEX de l'électrolyseur", phi:"Part électrolytique imposée :",
+  u_sans:"surcoût hors taxe, sans cavité (M€/an)", u_avec:"surcoût hors taxe, avec cavité (M€/an)", u_t:"€ par tonne de CO₂ évitée en moyenne (avec cavité)", u_marg:"€/t de la dernière marche (avec cavité)",
+  c3:"Surcoût par rapport au hub libre, hors taxe carbone (M€/an)",
+  s2_note:"Hub libre : l'optimum sans obligation, taxe carbone de 100 €/t comprise. Le chlore coproduit par KEM ONE (43 MW, 13,5 % de l'hydrogène) n'émet rien mais compte comme non électrolytique : à 86,5 %, le reformeur ne tourne (presque) plus ; au-delà, on remplace le chlore sans éviter de CO₂.",
+  sans:"sans cavité", avec:"avec cavité", annee:"année", moyenne:"moyenne", etendue:"étendue des années", reformeur:"plus de reformeur",
+  hyp_titre:"Les hypothèses", h_nom:"grandeur", h_val:"valeur", h_unite:"unité", h_src:"source", h_statut:"statut",
+  cx_titre:"Complexifier (mini-projets de la formation)",
+  cx:["Lever le plafond de 200 GWh : jusqu'où la cavité grandit-elle, et que vaut-elle alors ?","Ajouter l'aciérie DRI (2,55 Mt/an) : l'hydrogène servi passe à 287,5 kt/an, et la question change de nature.","Mettre Fos en réseau (Lyon, Espagne) : un tuyau remplace-t-il une cavité ?","Rejouer le cas avec les prix TYNDP 2026 : le verdict tient-il ?","Écrire la règle européenne de corrélation horaire (RFNBO) et mesurer ce qu'elle coûte avec et sans stockage."],
+  pied:(m)=>`Prix de l'électricité : modèle POMMES Europe, parc 2030, 16 zones (T. Knibiehly, thèse, PERSEE), extrait FR sha256 ${m.sha_prix}… Artefacts du jeu de prix : heures de délestage (≥ 1 000 €/MWh) ramenées au plus haut prix observé en dessous, plancher à 0. Formes et coûts : regles_parametriques ${m.regles}. Page construite le ${m.date} (cas ${m.commit}). PERSEE, MINES Paris – PSL.`,
+  fmtkg:(v)=>v.toFixed(2).replace(".",",")+" €", kt:"kt/an", fos:" (Fos)", acier:" (+ aciérie)"},
+ en:{kicker:"POMMES case study · Fos-sur-Mer",
+  titre:"Hydrogen at Fos: what storage is worth, and what doing without gas costs",
+  lede:"A hub using 83.5 kt of hydrogen a year (refining, methanol) can make it by electrolysis, following hourly electricity prices, with a gas reformer as back-up and, optionally, the Manosque salt cavern. Move the sliders: every value is the average of 11 weather years.",
+  ecole:"A textbook case, not a forecast",
+  s1_titre:"1. What is hydrogen storage worth?", s1_q:"100% electrolytic hydrogen is mandated. With the cavern, the electrolyser is oversized and buys power only in cheap hours: what it saves, cavern paid for, is the value of storage.",
+  capex:"Electrolyser CAPEX:", gaz:"Gas price (sets the spread of power prices)", volume_h2:"Hydrogen demand", plafond:"Cavern cap",
+  t_kg:"value of the cavern, € per kg of H2", t_part:"of the cost of electrolytic H2 without cavern", t_meur:"€m per year", t_range:"€/kg, worst to best year",
+  c1:"Value of the cavern vs CAPEX (€/kg) — mean and range over 11 years", c2:"By weather year (€/kg)",
+  s1_note:"Reduced model: hourly LP over the year (electrolyser, cavern, flat demand), which reproduces the POMMES modelling at the points it solved. Between two grid CAPEX values, linear interpolation. The 200 GWh cap is declared, not geological: the value is a lower bound.",
+  s2_titre:"2. What does doing without the gas reformer cost?", s2_q:"A minimum share of electrolytic hydrogen is mandated. While the existing reformer stays as back-up, it covers the expensive hours; doing without it costs more and more per tonne of CO₂ avoided.",
+  niveau:"Electrolyser CAPEX", phi:"Mandated electrolytic share:",
+  u_sans:"extra cost excl. tax, no cavern (€m/yr)", u_avec:"extra cost excl. tax, with cavern (€m/yr)", u_t:"€ per tonne of CO₂ avoided on average (with cavern)", u_marg:"€/t of the last step (with cavern)",
+  c3:"Extra cost vs the unconstrained hub, excluding carbon tax (€m/yr)",
+  s2_note:"Unconstrained hub: the optimum with no mandate, €100/t carbon tax included. Chlorine co-produced by KEM ONE (43 MW, 13.5% of the hydrogen) emits nothing but counts as non-electrolytic: at 86.5% the reformer (almost) no longer runs; beyond, chlorine is replaced and no CO₂ is avoided.",
+  sans:"no cavern", avec:"with cavern", annee:"year", moyenne:"mean", etendue:"range across years", reformeur:"no more reformer",
+  hyp_titre:"Assumptions", h_nom:"quantity", h_val:"value", h_unite:"unit", h_src:"source", h_statut:"status",
+  cx_titre:"Going further (course mini-projects)",
+  cx:["Lift the 200 GWh cap: how big does the cavern get, and what is it worth then?","Add the DRI steel plant (2.55 Mt/yr): hydrogen served rises to 287.5 kt/yr, and the question changes.","Connect Fos to a network (Lyon, Spain): can a pipe replace a cavern?","Replay the case with TYNDP 2026 prices: does the verdict hold?","Write the EU hourly-correlation rule (RFNBO) and measure its cost with and without storage."],
+  pied:(m)=>`Electricity prices: POMMES Europe model, 2030 fleet, 16 zones (T. Knibiehly, PhD, PERSEE), FR extract sha256 ${m.sha_prix}… Price-set artefacts: load-shedding hours (≥ €1,000/MWh) set to the highest price observed below, floor at 0. Rules and costs: regles_parametriques ${m.regles}. Page built on ${m.date} (case ${m.commit}). PERSEE, MINES Paris – PSL.`,
+  fmtkg:(v)=>"€"+v.toFixed(2), kt:"kt/yr", fos:" (Fos)", acier:" (+ steel)"}
+}[LANG];
+document.querySelectorAll("[data-t]").forEach(e=>{const v=TX[e.dataset.t]; if(typeof v==="string") e.textContent=v;});
+document.title = LANG==="fr" ? "Fos : hydrogène et stockage" : "Fos: hydrogen and storage";
+const nf = (v,d=0)=> v.toLocaleString(LANG==="fr"?"fr-FR":"en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css = (n)=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mean = a=>a.reduce((s,x)=>s+x,0)/a.length;
+
+// ---------------------------------------------------------------- petits composants
+function chips(id, options, val, onChange){
+  const el=document.getElementById(id); el.innerHTML="";
+  options.forEach(([v,lab])=>{const b=document.createElement("button"); b.textContent=lab; b.setAttribute("aria-pressed", v===val);
+    b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onChange(v);}; el.appendChild(b);});
+}
+// Graphique en lignes : séries [{x:[],y:[],lo?:[],hi?:[],color,label}], marqueur vertical, info-bulle au survol.
+function lineChart(id, series, o){
+  const box=document.getElementById(id); box.querySelectorAll("svg,.tip,.legend").forEach(e=>e.remove());
+  const W=o.w||640,H=o.h||300,m={l:46,r:16,t:12,b:38};
+  const xs=series.flatMap(s=>s.x), ys=series.flatMap(s=>[...s.y,...(s.hi||[])]).filter(Number.isFinite);
+  const x0=o.xmin??Math.min(...xs), x1=o.xmax??Math.max(...xs), y0=0, y1=Math.max(o.ymin1||0.1,...ys)*1.08;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+  const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const add=(t,a,txt)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e;};
+  const ticks=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n))); const s=[1,2,2.5,5,10].map(k=>k*st).find(k=>(b-a)/k<=n); const r=[]; for(let v=Math.ceil(a/s)*s; v<=b+1e-9; v+=s) r.push(+v.toFixed(6)); return r;};
+  ticks(y0,y1,5).forEach(v=>{add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css("--grid")}); add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},nf(v,o.yd??1));});
+  (o.xticks||ticks(x0,x1,6)).forEach(v=>add("text",{x:X(v),y:H-m.b+16,"text-anchor":"middle"},(o.xfmt||(v=>nf(v)))(v)));
+  add("line",{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:css("--muted")});
+  if(o.xlabel) add("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle"},o.xlabel);
+  (o.vlines||[]).forEach(([v,lab])=>{add("line",{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:css("--muted"),"stroke-dasharray":"4 4"}); add("text",{x:X(v)-4,y:m.t+10,"text-anchor":"end"},lab);});
+  series.forEach(s=>{ if(s.lo){ let d=s.x.map((x,i)=>`${i?"L":"M"}${X(x)},${Y(s.hi[i])}`).join("")+s.x.slice().reverse().map((x,i)=>`L${X(x)},${Y(s.lo[s.x.length-1-i])}`).join("")+"Z"; add("path",{d,fill:s.color,opacity:.13}); }
+    add("path",{d:s.x.map((x,i)=>`${i?"L":"M"}${X(x)},${Y(s.y[i])}`).join(""),fill:"none",stroke:s.color,"stroke-width":2.2,"stroke-linejoin":"round"}); });
+  if(o.marker!=null){ add("line",{x1:X(o.marker),x2:X(o.marker),y1:m.t,y2:H-m.b,stroke:css("--ink"),"stroke-width":1});
+    series.forEach(s=>{const y=interp(s.x,s.y,o.marker); add("circle",{cx:X(o.marker),cy:Y(y),r:5,fill:css("--surface"),stroke:s.color,"stroke-width":2.2});}); }
+  box.appendChild(svg);
+  if(series.length>1){const lg=document.createElement("div"); lg.className="legend"; lg.innerHTML=series.map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join(""); box.appendChild(lg);}
+  const tip=document.createElement("div"); tip.className="tip"; box.appendChild(tip);
+  const cross=add("line",{y1:m.t,y2:H-m.b,stroke:css("--muted"),opacity:0});
+  svg.addEventListener("mousemove",ev=>{const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)/r.width*W; const xv=Math.min(x1,Math.max(x0,x0+(px-m.l)/(W-m.l-m.r)*(x1-x0)));
+    cross.setAttribute("x1",X(xv)); cross.setAttribute("x2",X(xv)); cross.setAttribute("opacity",1);
+    tip.innerHTML=`<b>${(o.xfmt||(v=>nf(v)))(xv)}</b><br>`+series.map(s=>`${s.label}: ${nf(interp(s.x,s.y,xv),o.yd??2)}`).join("<br>");
+    tip.style.display="block"; tip.style.left=Math.min(r.width-150,(ev.clientX-r.left)+12)+"px"; tip.style.top=((ev.clientY-r.top)-10)+"px";});
+  svg.addEventListener("mouseleave",()=>{tip.style.display="none"; cross.setAttribute("opacity",0);});
+}
+function barChart(id, labels, vals, o){
+  const box=document.getElementById(id); box.querySelectorAll("svg,.tip").forEach(e=>e.remove());
+  const W=320,H=o.h||300,m={l:40,r:8,t:12,b:38}, n=vals.length, y1=Math.max(0.1,...vals)*1.12;
+  const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const add=(t,a,txt)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e;};
+  const Y=v=>H-m.b-v/y1*(H-m.t-m.b), bw=(W-m.l-m.r)/n;
+  add("line",{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:css("--muted")});
+  const mv=mean(vals); add("line",{x1:m.l,x2:W-m.r,y1:Y(mv),y2:Y(mv),stroke:css("--ink"),"stroke-dasharray":"3 3"}); add("text",{x:W-m.r,y:Y(mv)-4,"text-anchor":"end"},TX.moyenne);
+  const tip=document.createElement("div"); tip.className="tip"; box.appendChild(tip);
+  vals.forEach((v,i)=>{const x=m.l+i*bw+2, h=Math.max(0,Y(0)-Y(Math.max(v,0)));
+    const r=add("rect",{x,y:Y(Math.max(v,0)),width:bw-4,height:h,rx:3,fill:o.color});
+    add("text",{x:x+(bw-4)/2,y:H-m.b+14,"text-anchor":"middle","font-size":10},labels[i]);
+    const hit=add("rect",{x:m.l+i*bw,y:m.t,width:bw,height:H-m.t-m.b,fill:"transparent"});
+    hit.addEventListener("mousemove",ev=>{const b=svg.getBoundingClientRect(); tip.innerHTML=`<b>${TX.annee} ${o.full[i]}</b><br>${nf(v,2)}`; tip.style.display="block"; tip.style.left=Math.min(b.width-110,(ev.clientX-b.left)+10)+"px"; tip.style.top=((ev.clientY-b.top)-10)+"px";});
+    hit.addEventListener("mouseleave",()=>tip.style.display="none");});
+  add("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle"},TX.annee);
+  box.appendChild(svg);
+}
+function interp(xs,ys,x){ if(x<=xs[0]) return ys[0]; for(let i=1;i<xs.length;i++){ if(x<=xs[i]){const t=(x-xs[i-1])/(xs[i]-xs[i-1]); return ys[i-1]+t*(ys[i]-ys[i-1]);} } return ys[ys.length-1]; }
+
+// ---------------------------------------------------------------- section 1
+const S=D.S, st1={capex:1350,gaz:30,dem:S.demandes[2],vol:200};
+chips("gaz1", S.gaz.map(g=>[g, LANG==="fr"?`${g} €/MWh`:`€${g}/MWh`]), st1.gaz, v=>{st1.gaz=v; draw1();});
+chips("dem", S.demandes.map((d,i)=>[d, nf(d,d%1?1:0)+" "+TX.kt+(i===2?TX.fos:i===4?TX.acier:"")]), st1.dem, v=>{st1.dem=v; draw1();});
+chips("vol", S.volumes.map(v=>[v, nf(v)+" GWh"]), st1.vol, v=>{st1.vol=v; draw1();});
+document.getElementById("capex").addEventListener("input",e=>{st1.capex=+e.target.value; draw1();});
+function draw1(){
+  document.getElementById("capex_o").textContent = (LANG==="fr"? nf(st1.capex)+" €/kW" : "€"+nf(st1.capex)+"/kW");
+  const L=S.v[`${st1.gaz}|${+st1.dem}|${st1.vol}`];
+  const ny=L[0].kg.length, at=k=>Array.from({length:ny},(_,a)=>interp(S.capex,L.map(r=>r[k][a]),st1.capex));
+  const kg=at("kg"), part=at("part");
+  const mk=mean(kg), mw=+st1.dem*1e6*mk/1e6;
+  document.getElementById("t_kg").textContent=TX.fmtkg(mk);
+  document.getElementById("t_part").textContent=nf(100*mean(part))+" %";
+  document.getElementById("t_meur").textContent=nf(mw);
+  document.getElementById("t_range").textContent=nf(Math.min(...kg),2)+" – "+nf(Math.max(...kg),2);
+  const col={15:css("--g15"),30:css("--g30"),65:css("--g65")};
+  const series=S.gaz.map(g=>{const R=S.v[`${g}|${+st1.dem}|${st1.vol}`]; return {x:S.capex,y:R.map(r=>mean(r.kg)),
+    lo:g===st1.gaz?R.map(r=>Math.min(...r.kg)):null, hi:g===st1.gaz?R.map(r=>Math.max(...r.kg)):null, color:col[g], label:(LANG==="fr"?`gaz ${g} €/MWh`:`gas €${g}/MWh`)};});
+  lineChart("c1",series,{marker:st1.capex,xmin:200,xmax:2000,xticks:[200,600,1000,1400,1800],xlabel:LANG==="fr"?"€/kW électrique":"€/kW electric",yd:2});
+  barChart("c2",D.annees.map(a=>a.slice(2)),kg,{color:col[st1.gaz],full:D.annees});
+}
+draw1();
+
+// ---------------------------------------------------------------- section 2
+const Hh=D.H, st2={niv:"rte_ref",gaz:30,i:Hh.parts.indexOf(Hh.sans_reformeur)};
+document.getElementById("phi").max=Hh.parts.length-1; document.getElementById("phi").value=st2.i;
+chips("niv", Hh.niveaux.map(([n,c])=>[n, LANG==="fr"?nf(c)+" €/kW":"€"+nf(c)+"/kW"]), st2.niv, v=>{st2.niv=v; draw2();});
+chips("gaz2", Hh.gaz.map(g=>[g, LANG==="fr"?`${g} €/MWh`:`€${g}/MWh`]), st2.gaz, v=>{st2.gaz=v; draw2();});
+document.getElementById("phi").addEventListener("input",e=>{st2.i=+e.target.value; draw2();});
+function draw2(){
+  const p=Hh.parts, f=p[st2.i];
+  document.getElementById("phi_o").textContent=nf(100*f,f*100%1?1:0)+" %";
+  const S0=Hh.h[`${st2.niv}|${st2.gaz}|0`], S1=Hh.h[`${st2.niv}|${st2.gaz}|1`];
+  const m0=S0.map(r=>mean(r.ht)), m1=S1.map(r=>mean(r.ht)), e1=S1.map(r=>mean(r.ev));
+  document.getElementById("u_sans").textContent=nf(m0[st2.i]);
+  document.getElementById("u_avec").textContent=nf(m1[st2.i]);
+  document.getElementById("u_t").textContent= e1[st2.i]>1 ? nf(m1[st2.i]*1e3/e1[st2.i]) : "—";
+  const de = st2.i>0 ? e1[st2.i]-e1[st2.i-1] : 0;
+  document.getElementById("u_marg").textContent= de>1 ? nf((m1[st2.i]-m1[st2.i-1])*1e3/de) : "—";
+  const x=p.map(v=>100*v);
+  lineChart("c3",[
+    {x,y:m0,color:css("--warm"),label:TX.sans},
+    {x,y:m1,color:css("--accent"),label:TX.avec}],
+    {marker:100*f,xmin:0,xmax:100,xticks:[0,20,40,60,80,100],xfmt:v=>nf(v)+" %",vlines:[[100*Hh.sans_reformeur,TX.reformeur]],yd:0,w:document.getElementById("c3").clientWidth>700?960:640,h:340});
+}
+draw2();
+
+// ---------------------------------------------------------------- hypothèses, pistes, pied
+document.querySelector("#hyp tbody").innerHTML=D.hyp.map(h=>`<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("");
+document.getElementById("cx").innerHTML=TX.cx.map(c=>`<li>${c}</li>`).join("");
+document.getElementById("pied").textContent=TX.pied(D.meta);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{draw1();draw2();});
+</script>
+</body>
+</html>
