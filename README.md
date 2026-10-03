@@ -14,3 +14,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
+
+## Licence
+
+MIT (voir `LICENSE`), code et données. Prix de l'électricité : T. Knibiehly (thèse, PERSEE), à créditer.
