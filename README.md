@@ -15,6 +15,49 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
 
+## Installer
+
+Python 3.11 à 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
+`highspy`).
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`requirements.txt` épingle pommes 0.9.0, pommes_craft 0.5.1, linopy 0.9.1, highspy 1.15.1, supplyforge 0.1.5,
+demandforge 0.2.3 et les briques dont l'API bouge (pandas 3, polars 2) ; `requirements-lock.txt` est le relevé
+complet du venv de test (macOS arm64, Python 3.12). Sous macOS avec le Python de python.org, lancer une fois
+`Install Certificates.command`, sinon les téléchargements de données échouent (`CERTIFICATE_VERIFY_FAILED`).
+
+## Temps de calcul mesurés
+
+Sur un MacBook Pro M3 Max (14 cœurs), HiGHS 1.15.1 par défaut, 8 760 h ; un portable plus modeste ira 2 à 3 fois
+moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
+
+| modèle | taille du LP | résolution HiGHS |
+|---|---|---|
+| un pays (France), dispatch d'une année | 2,6 à 2,9 M lignes | 7 à 15 s (+ 20 à 30 s de construction) |
+| idem, avec un stockage à dimensionner | 2,9 M lignes | 40 à 63 s |
+| quatre pays interconnectés, parc actuel | 2,2 M lignes | 10 à 12 s |
+| quatre pays, 2050 renouvelable, stockage | 1,9 M lignes | 271 s |
+| un site (électrolyseur, chaleur), 2030-2050 | 0,4 à 0,8 M lignes | 0,5 à 165 s (lent dès qu'il y a un stockage d'hydrogène) |
+
+## Archive 2025
+
+[`legacy_tp2025/`](legacy_tp2025/) reprend les neuf notebooks de
+[tp-pommes](https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/tp-pommes) (édition 2025 du
+cours), remis en marche avec l'environnement ci-dessus : huit tournent, le neuvième demande un jeton
+renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs connues sont listées dans
+`docs/S1_rapport.md` et corrigées dans les cas.
+
+## Journal
+
+- 05/11/2026 — Socle de l'environnement : `requirements.txt` épinglé (pommes 0.9.0) et testé dans un venv neuf ;
+  les notebooks de tp-pommes copiés dans `legacy_tp2025/`, exécutés sous HiGHS (3 correctifs pour polars 2 et
+  les données de supplyforge) ; temps et tailles mesurés ; un notebook exécuté hors réseau. Rapport :
+  `docs/S1_rapport.md`.
+
 ## Licence
 
 MIT (voir `LICENSE`), code et données. Prix de l'électricité : T. Knibiehly (thèse, PERSEE), à créditer.

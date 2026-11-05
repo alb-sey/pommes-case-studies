@@ -9,3 +9,10 @@ __pycache__/
 # Journaux de calcul
 **/results/log_*.txt
 .claude/
+
+# Archive tp-pommes : données téléchargées et notebooks exécutés
+legacy_tp2025/data/
+legacy_tp2025/executed/
+# Environnements locaux
+.venv/
+venv*/
