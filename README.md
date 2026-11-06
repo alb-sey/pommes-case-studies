@@ -10,10 +10,26 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 
 | cas | question |
 |---|---|
+| [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
 | [`cas_fos_h2_stockage/`](cas_fos_h2_stockage/) | Fos-sur-Mer : que vaut un stockage d'hydrogène, et que coûte de se passer du reformeur au gaz ? |
 
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
+
+## Les prix horaires
+
+Les cas lisent leurs prix dans [`data/prix/`](data/prix/) : sorties officielles du TYNDP 2024 et du TYNDP 2026
+NT+ (ENTSO-E, CC BY 4.0), prix POMMES sur le TYNDP 2026 (17 contextes gaz × demande, 3 météos, CC BY 4.0), prix
+de l'étude fos-sur-mer (MIT), statistiques des prix observés 2019-2025. FR et voisins (DE, BE, ES, IT, CH, GB).
+
+```python
+from pommes_cases.prices import load_prices, net_import_prices
+p = load_prices("tyndp2026", "NT+", "FR", 2030)        # polars : hour, year_op, import_price, export_price
+NetImport(name="reseau", resource="electricity", **net_import_prices(p))
+```
+
+Le lecteur vérifie l'empreinte SHA-256 de chaque fichier (`data/prix/datapackage.json`) et refuse un fichier
+modifié. Sources, licences, artefacts et reconstruction : [`data/prix/README.md`](data/prix/README.md).
 
 ## Installer
 
@@ -57,7 +73,18 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
   les notebooks de tp-pommes copiés dans `legacy_tp2025/`, exécutés sous HiGHS (3 correctifs pour polars 2 et
   les données de supplyforge) ; temps et tailles mesurés ; un notebook exécuté hors réseau. Rapport :
   `docs/S1_rapport.md`.
+- 06/11/2026 — Brique « prix » et cas 0. `pommes_cases/prices.py` : `load_prices(jeu, scenario, zone, annee,
+  meteo)` renvoie le prix horaire au format de `NetImport` et refuse un fichier dont la SHA-256 diffère du
+  datapackage. `data/prix/` : quatre jeux en Parquet long (TYNDP 2024 officiel, TYNDP 2026 NT+ officiel, POMMES
+  sur le TYNDP 2026 version 2026.10.1-draft, fos-sur-mer), FR + DE, BE, ES, IT, CH, GB, 13 Mo en tout, avec
+  `scenarios.csv`, `datapackage.json` (source, licence, attribution, empreinte) et le script qui les refait
+  (`data/construire_prix.py`) ; les prix observés 2019-2025 ne sont publiés qu'en statistiques annuelles.
+  Extrait TYNDP 2024 contrôlé contre une lecture indépendante des mêmes classeurs (écart ≤ 0,005 €/MWh). Cas
+  [`00_prix/`](00_prix/) : notebook exécuté hors ligne, figure « les jeux de prix divergent » (FR/EN), artefacts
+  de chaque jeu. Tests : `python tests/test_prices.py`.
 
 ## Licence
 
-MIT (voir `LICENSE`), code et données. Prix de l'électricité : T. Knibiehly (thèse, PERSEE), à créditer.
+Code : MIT (voir `LICENSE`). Données : la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
+(CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer). Prix du cas
+`cas_fos_h2_stockage` : T. Knibiehly (thèse, PERSEE), à créditer.

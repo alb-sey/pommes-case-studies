@@ -16,3 +16,7 @@ legacy_tp2025/executed/
 # Environnements locaux
 .venv/
 venv*/
+
+# Jeux de prix non publiés ou non redistribuables (historique ENTSO-E…) et téléchargements bruts
+data/prix_locaux/
+data/brut/

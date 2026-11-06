@@ -1,0 +1,194 @@
+{
+  "name": "pommes-case-studies-prix",
+  "description": "Prix horaires de l'électricité (€/MWh) pour les cas d'étude POMMES, format long jeu, scenario, zone, annee, meteo, hour (0..8759), price. Lecteur : pommes_cases/prices.py.",
+  "resources": [
+    {
+      "name": "etage1_tyndp2026",
+      "type": "prix",
+      "path": "etage1_tyndp2026.parquet",
+      "sha256": "405a8ea2a46a6ebd12cb39086e3ff4865d767e1b47075fee53cc46f0dcdc3a2f",
+      "rows": 6675120,
+      "construit": "2026-11-06",
+      "script": "data/construire_prix.py",
+      "titre": "Prix POMMES sur les scénarios TYNDP 2026 NT+ (version 2026.10.1-draft)",
+      "source": "Jeu energycommons « etage1-tyndp2026 », version 2026.10.1-draft (13/10/2026) : prix duaux d'adéquation du modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ ; présentation : https://www.energy-alternatives.eu/cas/etage1-tyndp2026.html",
+      "url": "https://cloud.minesparis.psl.eu/index.php/s/v6JCrh65WTTDHBW?path=%2Fetage1-tyndp2026%2F2026.10.1-draft",
+      "licence": "CC-BY-4.0",
+      "attribution": "Robin Girard, Prix de l'électricité et de l'hydrogène, modèle POMMES sur les scénarios TYNDP 2026 NT+, version 2026.10.1-draft, MINES Paris – PSL",
+      "version": "2026.10.1-draft",
+      "commit": "commits par scénario dans le scenarios.csv du jeu source (pommes 0.6.0)",
+      "sha256_sources": {
+        "prix/parquet/campagnes/t26d_valid_2030.parquet": "319182c27c4b8c4c369a257ae81ff2f2cbdab0ebe58e001d6b33a7b587b924a5",
+        "prix/parquet/campagnes/t26d_ref_2030.parquet": "42aaac59bbe0419e8023530817cfc01be996458f6a76048e47def167e86ab0c7",
+        "prix/parquet/campagnes/t26d_valid_2035.parquet": "79652beeae101612a1b0e9dcac632f13d198f99f5c93c59c63bedfc87ed07419",
+        "prix/parquet/campagnes/t26d_ref_2035.parquet": "4cd63db6ada64add19b814f6be192199ca258bc10271ef813793756a8a1d8e95",
+        "prix/parquet/campagnes/t26d_valid_2040.parquet": "e15ae449c92da4f14ddf8955c09b32e529d2a4e99cb76cd3197cbf87260ccf12",
+        "prix/parquet/campagnes/t26d_ref_2040.parquet": "63bc409bf3af9479ab1f8962a31414c741ef595bdd548f3a5ff57c32e9e2a5c0",
+        "prix/parquet/point_tyndp/porteD_2035.parquet": "5e95557b764f1e1000015438181a90f793bc75901991d0dea67031a77e360d6d",
+        "prix/parquet/point_tyndp/porteD_2040.parquet": "26f10931fdfec6239d7a8923105d05cf838830bf5903b8f15c8918d92f9622cc",
+        "prix/parquet/nuage/ws30_2030.parquet": "036ef0f31b2f31b81aeec1c5085e58260f6f1523862f2fbcab8dcbe41f94dbec",
+        "prix/parquet/nuage/pecd30_2035.parquet": "7ee24843d089c11aa386f68960d186b8c5d36265937884f08361c3a8acfd74e5",
+        "prix/parquet/nuage/ws30_2040.parquet": "ddbf0f966fd381bc094684cf4331f43527d12c863768f579c32e76989bc4ce9f",
+        "prix/parquet/diagnostics/diag_A_2035_cy37.parquet": "9a390ec7fdbfad9a16108f1084798c572ccebceae523c52363021db7ece5add4",
+        "prix/parquet/diagnostics/diag_C_2035_cy37.parquet": "30168af9140bf2345f355c3e877ff2b62682bbc0b29c508388534998420f05a2",
+        "prix/parquet/diagnostics/diag_AC_2035_cy37.parquet": "7970c1df2ab9beabfd70d63bc79ce40d31121fcd1f05dea96ea2b00729f6db1e",
+        "prix/parquet/diagnostics/diag_AC_2035_cy32.parquet": "1122b6bba168fcefda7730fc72fbd97fe29605fd768f8b0137f43118f67b0e27",
+        "prix/parquet/diagnostics/diag_AC_2035_cy59.parquet": "9c17d893d8f3f6a3fb9f6c68b265ea593d7a37e28ce894b39b5608adfae891db",
+        "prix/parquet/diagnostics/diag_B_2035_cy37.parquet": "fb4a234b32bf1b7e31f6804432a8f8ba3f89f26350d2c8ca781e9efb5cc6b0f7",
+        "prix/parquet/diagnostics/diag_ACB_2035_cy37.parquet": "4368eeaa941b99562610e0ca1156aaa0fadae06aed4adb2493bbaeee664515f2",
+        "prix/parquet/diagnostics/diag_lacsNO50_2035_cy59.parquet": "88b796c0464a0f4f59cf9788df62eaad0e90f975e1ecd81759f5b77a0c42c5ed",
+        "prix/parquet/diagnostics/diag_A_2040_cy71.parquet": "4298b2f39d6441b30c6f0bb8e7f34809ab5f7a80b892400e22fa665c59c83bb3",
+        "prix/parquet/diagnostics/diag_C_2040_cy71.parquet": "88150844d4639d7f0f4e311113e558b7fe4361108cc029bb648aa4ddfddacf25",
+        "prix/parquet/diagnostics/diag_AC_2040_cy71.parquet": "6569e09a97bc81c2cd79e606eb7d81bef6f4ec071ba1ea763a0a7e5d7fc85b28",
+        "prix/parquet/diagnostics/diag_AC_2040_cy65.parquet": "e9857af4877667c9a274d600262efb899acca0d912c44faa184b4e63bea30a5c",
+        "prix/parquet/diagnostics/diag_AC_2040_cy77.parquet": "6654f8cd618d2c6724dfef38463ccfa706812d90d01456f337618dc2d0b5375e",
+        "prix/parquet/diagnostics/diag_B_2040_cy71.parquet": "8cca383b7da85387fefc6e9002a998a2ad62a86920fe59edc2250286058bbcf5",
+        "prix/parquet/diagnostics/diag_ACB_2040_cy71.parquet": "02e4d2630bc21f649b38d8d55c07293b8c8cd076833c1357c58ea5a7631efff0",
+        "prix/parquet/diagnostics/diag_S_2040_cy71.parquet": "7a031c8df3631e099d7e07f07053e8262f10f911948d247befbff29554788a27",
+        "prix/parquet/diagnostics/diag_TDE_2040_cy71.parquet": "b47914088ed94b8be59af1faa93c3b05eff7efec94827cc124828cf9349dc924",
+        "prix/parquet/diagnostics/diag_T_2040_cy71.parquet": "7fcee32ca88635b367da2e74fce1303c00d4bfc5c604380cc19e78a55be5d89c",
+        "prix/parquet/diagnostics/diag_ST_2040_cy71.parquet": "bb094d73af5f569f4d41fecdc98fd0a40f7d8a7c59275d2e3209f4966cca15c3",
+        "prix/parquet/diagnostics/diag_T_2040_cy77.parquet": "f634a50d204a0969b89152d50a042cad353de06162634c37c75c8c640345586d"
+      },
+      "meteo_defaut": {
+        "2030": "WS003",
+        "2035": "WS037",
+        "2040": "WS071"
+      },
+      "poids_meteo": {
+        "2030": {
+          "WS003": 0.63,
+          "WS021": 0.07,
+          "WS029": 0.3
+        },
+        "2035": {
+          "WS032": 0.24,
+          "WS037": 0.43,
+          "WS059": 0.33
+        },
+        "2040": {
+          "WS065": 0.2,
+          "WS071": 0.4,
+          "WS077": 0.4
+        }
+      },
+      "heure_0": "1er janvier 00:00, CET fixe",
+      "traitements": "électricité seule ; FR : tous les contextes ; voisins : contextes g15-d1000, g30-d1000, g65-d1000 et point TYNDP ; nuage des 30 années météo : FR seule. Italie et GB : une zone agrégée chacune.",
+      "artefacts": "prix duaux : paliers des coûts marginaux, plancher à 0 €/MWh, heures de défaillance au coût de l'énergie non servie (3 000 €/MWh)."
+    },
+    {
+      "name": "fos_sur_mer",
+      "type": "prix",
+      "path": "fos_sur_mer.parquet",
+      "sha256": "76a9759ad20869429ed28808a4d1800370014a90492993823b635f30b66b6590",
+      "rows": 210240,
+      "construit": "2026-11-06",
+      "script": "data/construire_prix.py",
+      "titre": "Prix FR de l'étude fos-sur-mer (2020-2050, 6 variantes)",
+      "source": "Étude POMMES fos-sur-mer, fichiers data/import_hourly*.csv (colonne import_price, électricité) ; Jodry et al., Energy Policy (2026)",
+      "url": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/fos-sur-mer",
+      "licence": "MIT",
+      "attribution": "© 2025 PERSEE – MINES Paris – PSL (MIT) ; Jodry et al., Energy Policy 2026",
+      "commit": "8ce2846",
+      "meteo_defaut": "inconnue",
+      "heure_0": "heure 1 du fichier source",
+      "traitements": "électricité seule ; l'étude source fixe le prix d'export à 0, ici export = import (le lecteur renvoie le même prix aux deux).",
+      "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (15 à 24 h par an) ; année météo et modèle d'origine des prix non documentés dans l'étude source ; la série 2020 est identique dans les 6 variantes."
+    },
+    {
+      "name": "historique_stats",
+      "type": "statistiques",
+      "path": "historique_stats.csv",
+      "sha256": "8eb405e5a98292ce818a609c2ee534294b3e55523cd41781654eb26e579b8d95",
+      "rows": 42,
+      "construit": "2026-11-06",
+      "script": "data/construire_prix.py",
+      "titre": "Statistiques annuelles des prix day-ahead observés 2019-2025 et monotone en 101 points (m000 = maximum, m100 = minimum)",
+      "source": "ENTSO-E Transparency Platform (prix day-ahead, A44), dédoublonné ; heures manquantes complétées par Energy-Charts (Fraunhofer ISE, CC BY 4.0)",
+      "licence": "statistiques dérivées, publiées sans les séries horaires",
+      "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)"
+    },
+    {
+      "name": "tyndp2024",
+      "type": "prix",
+      "path": "tyndp2024.parquet",
+      "sha256": "adbd591df9e44c41df5e1dfea9dee088e481a7d5a9476e2fb9ed6011a4caa8e6",
+      "rows": 1226400,
+      "construit": "2026-11-06",
+      "script": "data/construire_prix.py",
+      "titre": "TYNDP 2024 — coûts marginaux horaires des sorties officielles (PLEXOS)",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2024 Scenarios, fichiers MMStandardOutputFile (feuille Hourly Market Data, catégorie Marginal Cost)",
+      "url": "https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-outputs/",
+      "licence": "CC-BY-4.0",
+      "attribution": "TYNDP 2024 Scenarios, ENTSO-E & ENTSOG, CC BY 4.0",
+      "meteo_defaut": "CY2009",
+      "zones_source": {
+        "FR": "FR00",
+        "DE": "DE00",
+        "BE": "BE00",
+        "ES": "ES00",
+        "IT": "ITN1",
+        "CH": "CH00",
+        "GB": "UK00"
+      },
+      "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées)",
+      "traitements": "364 jours publiés : le 31 décembre recopie le 30. Italie = zone Nord (ITN1) ; GB = UK00.",
+      "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030, 42 h en NT 2040, aucune en DE et GA)."
+    },
+    {
+      "name": "tyndp2026",
+      "type": "prix",
+      "path": "tyndp2026.parquet",
+      "sha256": "dc77ad844cd044cdca83b37dc4e4f24302a551eb360506fa63b4066c0a8a4bab",
+      "rows": 735840,
+      "construit": "2026-11-06",
+      "script": "data/construire_prix.py",
+      "titre": "TYNDP 2026 NT+ (version provisoire de juin 2026) — coûts marginaux horaires officiels",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios (draft), NT+ Time Series Dashboard, séries <nœud>_Mgl_Cost",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0",
+      "version": "draft du 10/06/2026, téléchargé le 30/09/2026 ; la version finale peut changer",
+      "meteo_defaut": {
+        "2030": "WS003",
+        "2035": "WS037",
+        "2040": "WS071",
+        "2050": "WS092"
+      },
+      "poids_meteo": {
+        "2030": {
+          "WS003": 0.63,
+          "WS021": 0.07,
+          "WS029": 0.3
+        },
+        "2035": {
+          "WS032": 0.24,
+          "WS037": 0.43,
+          "WS059": 0.33
+        },
+        "2040": {
+          "WS065": 0.2,
+          "WS071": 0.4,
+          "WS077": 0.4
+        },
+        "2050": {
+          "WS091": 0.23,
+          "WS092": 0.57,
+          "WS106": 0.2
+        }
+      },
+      "zones_source": {
+        "FR": "FR00",
+        "DE": "DE00",
+        "BE": "BE00",
+        "ES": "ES00",
+        "IT": "ITN1/IT",
+        "CH": "CH00",
+        "GB": "UK00"
+      },
+      "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00)",
+      "traitements": "Italie = zone Nord (ITN1) en 2030-2040, nœud unique IT en 2050 ; GB = UK00. Poids des années météo : tableau 36 du rapport de méthodologie.",
+      "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR)."
+    }
+  ]
+}

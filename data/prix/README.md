@@ -1,0 +1,74 @@
+# Jeux de prix horaires de l'électricité
+
+Prix horaires (€/MWh, 8 760 heures) pour la France et ses voisins utiles aux cas (DE, BE, ES, IT, CH, GB),
+gelés pour que chaque cas tourne hors ligne. Un fichier Parquet par jeu, au format long :
+
+| colonne | contenu |
+|---|---|
+| `jeu` | nom du jeu (ci-dessous) |
+| `scenario` | scénario du jeu (`scenarios.csv` les décrit) |
+| `zone` | FR, DE, BE, ES, IT, CH, GB |
+| `annee` | année cible (2030…), ou année observée |
+| `meteo` | année climatique ou scénario météo (`CY2009`, `WS003`…) |
+| `hour` | 0 à 8 759 ; l'heure 0 est la première de l'année (fuseau : champ `heure_0` du datapackage) |
+| `price` | €/MWh, arrondi au centime |
+
+`datapackage.json` donne pour chaque jeu sa source, sa licence, l'attribution à reproduire, son empreinte
+SHA-256, l'année météo par défaut, les poids des années météo quand ils existent, les traitements et les
+artefacts connus. Le lecteur `pommes_cases/prices.py` refuse un fichier dont l'empreinte diffère.
+
+```python
+from pommes_cases.prices import load_prices, net_import_prices
+p = load_prices("tyndp2026", "NT+", "FR", 2030)            # année météo de plus grand poids
+NetImport(name="reseau", resource="electricity", **net_import_prices(p))
+```
+
+## Les jeux
+
+| jeu | source | contenu | licence |
+|---|---|---|---|
+| `tyndp2024` | ENTSO-E & ENTSOG, TYNDP 2024, sorties du modèle de marché (PLEXOS), feuille *Hourly Market Data*, *Marginal Cost* | NT 2030 et 2040 (CY 2009) ; DE et GA 2035, 2040, 2050 (CY 1995, 2008, 2009) ; 7 zones | CC BY 4.0 — « TYNDP 2024 Scenarios » |
+| `tyndp2026` | ENTSO-E & ENTSOG, TYNDP 2026, version provisoire du 10/06/2026, *NT+ Time Series Dashboard*, séries `<nœud>_Mgl_Cost` | NT+ 2030, 2035, 2040, 2050, 3 scénarios météo pondérés chacun ; 7 zones | CC BY 4.0 — « TYNDP 2026 Scenarios » |
+| `etage1_tyndp2026` | jeu energycommons `etage1-tyndp2026`, version 2026.10.1-draft : modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ | 2030, 2035, 2040 ; FR : 2 jeux d'hypothèses × 17 contextes gaz × demande × 3 météos, et 30 années météo au gaz du TYNDP ; voisins : gaz 15, 30, 65 €/MWh et gaz du TYNDP | CC BY 4.0 — R. Girard, MINES Paris – PSL |
+| `fos_sur_mer` | étude POMMES fos-sur-mer (Jodry et al., Energy Policy 2026), `data/import_hourly*.csv` | FR, 2020, 2030, 2040, 2050, 6 variantes | MIT |
+| `historique_stats.csv` | prix day-ahead observés (ENTSO-E Transparency Platform, trous comblés par Energy-Charts) | statistiques annuelles 2019-2025 et monotone en 101 points, FR, DE-LU, BE, ES, IT Nord, CH ; **sans les séries horaires** | statistiques dérivées |
+
+Correspondance des zones : Italie = zone Nord (`ITN1`) dans les jeux TYNDP 2024 et 2026 (nœud unique `IT` en
+2050), zone agrégée dans POMMES ; GB = `UK00` (Grande-Bretagne, sans l'Irlande du Nord).
+
+## Artefacts à connaître
+
+Un prix de modèle n'est pas un prix de marché. Ces jeux sont des coûts marginaux (PLEXOS) ou des prix duaux
+d'équilibre offre-demande (POMMES) :
+
+- **paliers** : le prix prend peu de valeurs, les coûts variables des filières marginales ;
+- **plancher à 0 €/MWh** : quand une énergie fatale est écrêtée, le prix tombe à 0 ; jamais de prix négatif ;
+- **plafond** : une heure où la demande n'est pas servie prend le coût de l'énergie non servie (3 000 €/MWh dans le
+  TYNDP 2024) ;
+- **TYNDP 2024** : 364 jours publiés (8 736 h) ; le 31 décembre recopie le 30 ;
+- **fos-sur-mer** : l'année météo et le modèle d'origine ne sont pas documentés par l'étude source.
+
+Le cas [`00_prix`](../../00_prix/) les compte et les imprime pour chaque jeu.
+
+## Refaire les jeux
+
+`data/construire_prix.py` refait chaque jeu depuis sa source et met à jour `datapackage.json` et
+`scenarios.csv` (dépendances en plus : `pyxlsb`, `openpyxl` ; le paquet
+[`tyndp2026`](https://git.persee.minesparis.psl.eu/energy-alternatives/tyndp2026) pour convertir les tableaux
+horaires du TYNDP 2026) :
+
+```bash
+python data/construire_prix.py tyndp2024 --telecharger      # ≈ 1,2 Go depuis ENTSO-E, ≈ 15 min de lecture
+python data/construire_prix.py tyndp2026 --source <sortie de `tyndp2026 hourly`>
+python data/construire_prix.py etage1 --source <etage1-tyndp2026/2026.10.1-draft>
+python data/construire_prix.py fos --source <clone de fos-sur-mer>
+python data/construire_prix.py historique --source <historique horaire nettoyé>
+```
+
+Sources : TYNDP 2024 https://2024.entsos-tyndp-scenarios.eu/download/ ; TYNDP 2026
+https://2026.entsos-tyndp-scenarios.eu/download/ ; jeu POMMES
+https://www.energy-alternatives.eu/cas/etage1-tyndp2026.html.
+
+`data/prix_locaux/` (ignoré par git) reçoit les jeux qu'on ne publie pas : les séries horaires observées
+(conditions de réutilisation d'ENTSO-E et des bourses non vérifiées) et des jeux de travail non encore publiés.
+Le lecteur les lit s'ils sont présents ; le cas 0 publié ne les montre pas.
