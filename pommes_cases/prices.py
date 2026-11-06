@@ -31,6 +31,15 @@ PRICE_DIRS = (REPO / "data" / "prix", REPO / "data" / "prix_locaux")
 COLUMNS = ["jeu", "scenario", "zone", "annee", "meteo", "hour", "price"]
 N_HOURS = 8760
 
+# Série « centrale » française de chaque jeu publié, par année : (scénario, année météo ; None = celle par défaut
+# du jeu). Elle sert de point de référence aux cas ; un jeu local donne la sienne dans son datapackage (« central »).
+CENTRAL = {
+    "tyndp2024": {2030: ("NT", "CY2009"), 2035: ("DE", "CY2009"), 2040: ("NT", "CY2009"), 2050: ("DE", "CY2009")},
+    "tyndp2026": ("NT+", None),
+    "etage1_tyndp2026": ("nuage_gtyndp-d1000", None),
+    "fos_sur_mer": ("reference", None),
+}
+
 
 class PriceIntegrityError(RuntimeError):
     """Le fichier de prix ne correspond pas à l'empreinte SHA-256 de son datapackage."""

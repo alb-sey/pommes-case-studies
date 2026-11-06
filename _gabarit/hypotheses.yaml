@@ -1,0 +1,16 @@
+# Hypothèses du cas — valeur, unité, source, statut (pommes_cases.hypotheses les contrôle).
+# Statuts : vérifié · calculé (formule donnée) · lu sur figure · repris (source secondaire, primaire non relue)
+#           · choix du cas (paramètre, pas un fait) · mémoire.
+# Le modèle lit ses valeurs ici (H.value("<id>")) : ne pas les recopier en dur dans model.py.
+
+perimetre:
+  fr: "Ce que le cas compte et ce qu'il laisse de côté. Un cas d'école, pas une prévision."
+  en: "What the case counts and what it leaves out. A textbook case, not a forecast."
+
+installation:
+  - {id: puissance, nom: puissance de l'installation, valeur: 1, unite: MW, source: "choix du cas", statut: choix du cas}
+  - {id: rendement, nom: rendement aller-retour, valeur: 0.9, unite: "-", source: "à sourcer", statut: mémoire}
+
+prix:
+  - {id: jeu, nom: jeu de prix, valeur: "tyndp2026 NT+ 2030", unite: €/MWh (8 760 h),
+     source: "data/prix/datapackage.json", statut: vérifié}

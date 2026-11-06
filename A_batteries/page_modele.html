@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batteries au n-ième GW</title>
+<meta name="description" content="Cas d'étude POMMES : revenu d'arbitrage d'une batterie en France sous plusieurs jeux de prix, et ce qu'il reste au n-ième GW.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --cost: #c2410c; --ok: #15803d; --no: #b91c1c;
+  --c-tyndp2024: #2a78d6; --c-tyndp2026: #eb6834; --c-etage1_tyndp2026: #1baf7a; --c-fos_sur_mer: #b88400;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+    --cost: #fb923c; --ok: #4ade80; --no: #f87171;
+    --c-tyndp2024: #6aa8f0; --c-tyndp2026: #f59160; --c-etage1_tyndp2026: #3fd39b; --c-fos_sur_mer: #e8b730;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+  --cost: #fb923c; --ok: #4ade80; --no: #f87171;
+  --c-tyndp2024: #6aa8f0; --c-tyndp2026: #f59160; --c-etage1_tyndp2026: #3fd39b; --c-fos_sur_mer: #e8b730;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+input[type=range] { width: min(320px, 100%); accent-color: var(--accent); }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+html, body { overflow-x: hidden; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .axis line, svg .axis path { stroke: var(--line); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+.ok { color: var(--ok); font-weight: 600; } .no { color: var(--no); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span></p>
+  <p class="note" data-t="perimetre"></p>
+</header>
+
+<section class="card" id="verdict">
+  <h2 data-t="v_titre"></h2>
+  <p class="note" data-t="v_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="duree"></span><span class="seg" data-ctl="duree"></span></label>
+    <label><span data-t="cout"></span><span class="seg" data-ctl="cout"></span></label>
+    <label><span data-t="plafond"></span><span class="seg" data-ctl="plafond"></span></label>
+  </div>
+  <svg id="strip" viewBox="0 0 640 260" role="img"></svg>
+  <div class="legend" id="legend_v"></div>
+  <div class="readout" id="read_v"></div>
+</section>
+
+<section class="card" id="nieme">
+  <h2 data-t="n_titre"></h2>
+  <p class="note" data-t="n_aide"></p>
+  <div class="controls">
+    <label><span id="lab_s"></span><input type="range" id="pente" min="0" max="4" step="0.1" value="1"></label>
+    <label><span data-t="cout"></span><span class="seg" data-ctl="cout2"></span></label>
+  </div>
+  <svg id="curve" viewBox="0 0 640 300" role="img"></svg>
+  <div class="legend" id="legend_n"></div>
+  <div class="readout" id="read_n"></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="h_titre"></summary>
+    <p class="note" data-t="h_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas A", lang: "English",
+    titre: "Batteries : que rapporte l'arbitrage au n-ième GW ?",
+    chapo: "Une batterie achète l'électricité quand elle est bon marché et la revend quand elle est chère. Ce qu'elle gagne dépend du futur des prix qu'on retient, et du nombre de batteries qui font la même chose.",
+    ecole: "Cas d'école, pas une prévision",
+    perimetre: "",
+    v_titre: "1. Le verdict selon le jeu de prix",
+    v_aide: "Chaque point est une série de prix horaires française (scénario × année météo) ; le losange, la série centrale du jeu. Batterie preneuse de prix : le revenu par kW est le même au premier et au dixième GW. Le trait vertical est le coût annuel de la batterie.",
+    annee: "Année", duree: "Durée de la batterie", cout: "Coût de la batterie", plafond: "Heures au plafond",
+    avec: "avec", sans: "sans",
+    c_tyndp2024: "TYNDP 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "Chine 2025",
+    axe_rev: "revenu d'arbitrage (€/kW/an)", cout_l: "coût",
+    n_titre: "2. Le n-ième GW",
+    n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. Batterie de 2 h, séries centrales 2030. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté.",
+    lab_s: "Profondeur du marché : s = {s} €/MWh par GW déchargé",
+    axe_n: "taille de la flotte (GW)", axe_r2: "revenu par kW (€/kW/an)",
+    hors: "au-delà de la grille calculée",
+    h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Prix : {jeux}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case A", lang: "Français",
+    titre: "Batteries: what does arbitrage earn for the n-th GW?",
+    chapo: "A battery buys electricity when it is cheap and sells it back when it is expensive. What it earns depends on which price future one picks, and on how many batteries do the same thing.",
+    ecole: "A textbook case, not a forecast",
+    perimetre: "",
+    v_titre: "1. The verdict depends on the price set",
+    v_aide: "Each dot is a French hourly price series (scenario × weather year); the diamond is the central series of the set. The battery is a price taker: revenue per kW is the same for the first and the tenth GW. The vertical line is the annual cost of the battery.",
+    annee: "Year", duree: "Battery duration", cout: "Battery cost", plafond: "Scarcity hours",
+    avec: "with", sans: "without",
+    c_tyndp2024: "TYNDP 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "China 2025",
+    axe_rev: "arbitrage revenue (€/kW/yr)", cout_l: "cost",
+    n_titre: "2. The n-th GW",
+    n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. 2-hour battery, central 2030 series. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings.",
+    lab_s: "Market depth: s = {s} €/MWh per GW discharged",
+    axe_n: "fleet size (GW)", axe_r2: "revenue per kW (€/kW/yr)",
+    hors: "beyond the computed grid",
+    h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Prices: {jeux}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {
+  fr: {tyndp2024: "TYNDP 2024 (ENTSO-E)", tyndp2026: "TYNDP 2026 NT+ (ENTSO-E, provisoire)", etage1_tyndp2026: "POMMES sur le TYNDP 2026", fos_sur_mer: "fos-sur-mer (Jodry et al. 2026)"},
+  en: {tyndp2024: "TYNDP 2024 (ENTSO-E)", tyndp2026: "TYNDP 2026 NT+ (ENTSO-E, draft)", etage1_tyndp2026: "POMMES on TYNDP 2026", fos_sur_mer: "fos-sur-mer (Jodry et al. 2026)"},
+};
+const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
+           annee: 2030, duree: 2, cout: "tyndp2024", plafond: "avec", pente: 1};
+const V = D.tables.verdict, N = D.tables.nieme, C = D.tables.couts, SIGMAX = Math.max(...N.map(r => r.sigma));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = j => css("--c-" + j);
+const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const cout = (d, v) => C.find(c => c.duree_h === d && c.variante === v).cout;
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+
+// Une valeur par série : la version « sans plafond » si on la demande et qu'elle existe.
+function series(annee, duree, plafond) {
+  const raw = V.filter(r => r.annee === annee && r.duree_h === duree && !r.sans_plafond);
+  if (plafond === "avec") return raw;
+  const sans = new Map(V.filter(r => r.annee === annee && r.duree_h === duree && r.sans_plafond)
+    .map(r => [r.jeu + r.scenario + r.meteo, r]));
+  return raw.map(r => sans.get(r.jeu + r.scenario + r.meteo) || r);
+}
+
+function strip() {
+  const t = T[S.lang], svg = document.getElementById("strip"); svg.innerHTML = "";
+  const rows = series(S.annee, S.duree, S.plafond), c = cout(S.duree, S.cout);
+  const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640), L = 4, R = 10, top = 14, rowH = 50, H = top + rowH * JEUX.length + 36;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const xmax = Math.max(c * 1.15, ...rows.map(r => r.revenu)) * 1.05;
+  const x = v => L + (W - L - R) * v / xmax;
+  let step = xmax > 150 ? 50 : xmax > 60 ? 20 : 10; if (W < 480 && xmax / step > 5) step *= 2;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - R, y: H - 2, "text-anchor": "end", class: "lbl"}, t.axe_rev));
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  JEUX.forEach((j, i) => {
+    const y0 = top + i * rowH, yc = y0 + 30;
+    svg.appendChild(el("text", {x: L, y: y0 + 11, class: "lbl"}, NOMS[S.lang][j]));
+    const rs = rows.filter(r => r.jeu === j);
+    rs.forEach((r, k) => {
+      if (r.central) return;
+      const jitter = ((k * 7919) % 13 - 6) * 1.2;
+      svg.appendChild(el("circle", {cx: x(r.revenu), cy: yc + jitter, r: 3.2, fill: col(j), "fill-opacity": 0.45}));
+    });
+    rs.filter(r => r.central).forEach(r => {
+      const cx = x(r.revenu), s = 7;
+      svg.appendChild(el("path", {d: `M${cx},${yc - s} L${cx + s},${yc} L${cx},${yc + s} L${cx - s},${yc} Z`, fill: col(j), stroke: css("--surface"), "stroke-width": 1.5}));
+    });
+  });
+  svg.appendChild(el("line", {x1: x(c), x2: x(c), y1: top - 4, y2: H - 30, stroke: css("--cost"), "stroke-width": 2, "stroke-dasharray": "5 3"}));
+  svg.appendChild(el("text", {x: x(c) + 4, y: top + 4, fill: css("--cost"), style: `fill:${css("--cost")}`}, `${t.cout_l} ${fmt(c)}`));
+  // Lecture
+  const ok = rows.filter(r => r.revenu >= c).length;
+  const cent = JEUX.map(j => rows.find(r => r.jeu === j && r.central)).filter(Boolean);
+  const lo = Math.min(...rows.map(r => r.revenu)), hi = Math.max(...rows.map(r => r.revenu));
+  const parts = cent.map(r => `${NOMS[S.lang][r.jeu].split(" (")[0]} ${fmt(r.revenu)}`).join(" · ");
+  document.getElementById("read_v").innerHTML = S.lang === "fr"
+    ? `En ${S.annee}, une batterie de ${S.duree} h gagne de <b>${fmt(lo)} à ${fmt(hi)} €/kW/an</b> selon la série (séries centrales : ${parts}). Son coût annuel est de <b>${fmt(c)} €/kW/an</b> : <span class="${ok ? "ok" : "no"}">${ok} série${ok > 1 ? "s" : ""} sur ${rows.length}</span> le couvre${ok > 1 ? "nt" : ""}.`
+    : `In ${S.annee}, a ${S.duree}-hour battery earns <b>${fmt(lo)} to ${fmt(hi)} €/kW/yr</b> depending on the series (central series: ${parts}). Its annual cost is <b>${fmt(c)} €/kW/yr</b>: <span class="${ok ? "ok" : "no"}">${ok} series out of ${rows.length}</span> cover it.`;
+  document.getElementById("legend_v").innerHTML = JEUX.map(j => {
+    const n = rows.filter(r => r.jeu === j).length;
+    return `<span><i style="background:${col(j)}"></i>${NOMS[S.lang][j]} · ${n}</span>`; }).join("");
+}
+
+// Revenu par kW en fonction de σ = s × N (interpolation linéaire entre les points calculés).
+function courbe(j) {
+  const r0 = V.find(r => r.jeu === j && r.central && r.annee === 2030 && r.duree_h === 2 && !r.sans_plafond);
+  const pts = [[0, r0.revenu], ...N.filter(r => r.jeu === j).map(r => [r.sigma, r.revenu])].sort((a, b) => a[0] - b[0]);
+  return sig => { if (sig > pts[pts.length - 1][0]) return null;
+    for (let k = 1; k < pts.length; k++) if (sig <= pts[k][0]) {
+      const [a, ra] = pts[k - 1], [b, rb] = pts[k]; return ra + (rb - ra) * (sig - a) / (b - a); }
+    return pts[0][1]; };
+}
+
+function curve() {
+  const t = T[S.lang], svg = document.getElementById("curve"); svg.innerHTML = "";
+  const s = S.pente, c = cout(2, S.cout), W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640), H = W < 480 ? 260 : 300, L = 44, R = 10, top = 12, B = 40, NMAX = 30;
+  document.getElementById("lab_s").textContent = t.lab_s.replace("{s}", fmt(s, 1));
+  const fs = Object.fromEntries(JEUX.map(j => [j, courbe(j)]));
+  const ymax = Math.max(c, ...JEUX.map(j => fs[j](0))) * 1.12;
+  const x = n => L + (W - L - R) * n / NMAX, y = v => top + (H - top - B) * (1 - v / ymax);
+  for (let n = 0; n <= NMAX; n += W < 480 ? 10 : 5) {
+    svg.appendChild(el("line", {x1: x(n), x2: x(n), y1: top, y2: H - B, class: "grid"}));
+    svg.appendChild(el("text", {x: x(n), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, n));
+  }
+  const ystep = ymax > 60 ? 20 : 10;
+  for (let v = 0; v <= ymax; v += ystep) {
+    svg.appendChild(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, v));
+  }
+  svg.appendChild(el("text", {x: W - R, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_n));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.appendChild(el("line", {x1: L, x2: W - R, y1: y(c), y2: y(c), stroke: css("--cost"), "stroke-width": 2, "stroke-dasharray": "5 3"}));
+  svg.appendChild(el("text", {x: W - R - 2, y: y(c) - 5, "text-anchor": "end", style: `fill:${css("--cost")}`}, `${t.cout_l} ${fmt(c)} €/kW/an`.replace("/an", S.lang === "fr" ? "/an" : "/yr")));
+  const lignes = [];
+  for (const j of JEUX) {
+    let d = "", last = null;
+    for (let n = 0; n <= NMAX + 1e-9; n += 0.25) {
+      const v = fs[j](s * n); if (v === null) break;
+      d += (d ? " L" : "M") + x(n).toFixed(1) + "," + y(Math.max(v, 0)).toFixed(1); last = n;
+    }
+    svg.appendChild(el("path", {d, fill: "none", stroke: col(j), "stroke-width": 2.5}));
+    // N* : revenu = coût
+    const r0 = fs[j](0); let nstar;
+    if (r0 < c) nstar = 0;
+    else if (s === 0) nstar = Infinity;
+    else { nstar = null; for (let n = 0; n <= 400; n += 0.05) { const v = fs[j](s * n); if (v === null) break; if (v < c) { nstar = n; break; } } }
+    lignes.push([j, r0, nstar]);
+    if (nstar > 0 && nstar <= NMAX) svg.appendChild(el("circle", {cx: x(nstar), cy: y(c), r: 5, fill: col(j), stroke: css("--surface"), "stroke-width": 1.5}));
+  }
+  svg.appendChild(el("text", {x: 12, y: top + (H - top - B) / 2, class: "lbl", transform: `rotate(-90 12 ${top + (H - top - B) / 2})`, "text-anchor": "middle"}, t.axe_r2));
+  document.getElementById("legend_n").innerHTML = JEUX.map(j => `<span><i style="background:${col(j)}"></i>${NOMS[S.lang][j]}</span>`).join("");
+  const fr = S.lang === "fr";
+  const txt = lignes.map(([j, r0, n]) => {
+    const nom = NOMS[S.lang][j].split(" (")[0];
+    if (n === 0) return fr ? `${nom} : pas rentable dès le premier GW (${fmt(r0)} €/kW/an)` : `${nom}: not profitable from the first GW (${fmt(r0)} €/kW/yr)`;
+    if (n === Infinity) return fr ? `${nom} : rentable sans limite (preneur de prix)` : `${nom}: profitable without limit (price taker)`;
+    if (n === null) return fr ? `${nom} : rentable au-delà de ${fmt(SIGMAX / s)} GW (${t.hors})` : `${nom}: profitable beyond ${fmt(SIGMAX / s)} GW (${t.hors})`;
+    return fr ? `${nom} : rentable jusqu'à <b>${fmt(n, 1)} GW</b>` : `${nom}: profitable up to <b>${fmt(n, 1)} GW</b>`;
+  });
+  document.getElementById("read_n").innerHTML = (fr ? `Avec s = ${fmt(s, 1)} €/MWh par GW et le coût « ${t["c_" + S.cout]} » (${fmt(c)} €/kW/an) : ` : `With s = ${fmt(s, 1)} €/MWh per GW and the “${t["c_" + S.cout]}” cost (${fmt(c)} €/kW/yr): `) + txt.join(" ; ") + ".";
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.querySelector('[data-t="perimetre"]').textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
+  seg("duree", "duree", [[1, "1 h"], [2, "2 h"], [4, "4 h"]]);
+  seg("cout", "cout", [["tyndp2024", t.c_tyndp2024], ["bnef_europe", t.c_bnef_europe], ["bnef_chine", t.c_bnef_chine]]);
+  seg("cout2", "cout", [["tyndp2024", t.c_tyndp2024], ["bnef_europe", t.c_bnef_europe], ["bnef_chine", t.c_bnef_chine]]);
+  seg("plafond", "plafond", [["avec", t.avec], ["sans", t.sans]]);
+  strip(); curve(); hyp();
+  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
+    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+document.getElementById("pente").oninput = e => { S.pente = +e.target.value; curve(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { strip(); curve(); }, 150); });
+render();
+</script>
+</body>
+</html>

@@ -20,18 +20,12 @@ ICI = Path(__file__).resolve().parent
 REPO = ICI.parent
 sys.path.insert(0, str(REPO))
 from pommes_cases import prices  # noqa: E402
+from pommes_cases.prices import CENTRAL  # noqa: E402  (un jeu local donne sa série centrale dans son datapackage)
 from pommes_cases.price_stats import LOW, SCARCITY, artefacts, describe_artefacts, indicators  # noqa: E402
 
 PUBLICS = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"]
 ZONE = "FR"
 
-# Série « centrale » de chaque jeu, par année : (scénario, année météo ; None = celle par défaut du jeu)
-CENTRAL = {
-    "tyndp2024": {2030: ("NT", "CY2009"), 2035: ("DE", "CY2009"), 2040: ("NT", "CY2009"), 2050: ("DE", "CY2009")},
-    "tyndp2026": ("NT+", None),
-    "etage1_tyndp2026": ("nuage_gtyndp-d1000", None),
-    "fos_sur_mer": ("reference", None),
-}  # un jeu local donne la sienne dans son datapackage (champ « central »)
 LABELS = {
     "en": {"tyndp2024": "TYNDP 2024 (ENTSO-E, PLEXOS)", "tyndp2026": "TYNDP 2026 NT+ (ENTSO-E, draft)",
            "etage1_tyndp2026": "POMMES on TYNDP 2026 (gas × demand, weather)",

@@ -1,0 +1,27 @@
+# Carte d'un cas : ce que le site des cas montre avant le cours (pommes_cases.card la contrôle).
+# Champs bilingues : une clé fr et une clé en, avec le même nombre d'éléments pour les listes.
+id: X                       # lettre du cas (A, B…) ou 0
+etat: prévu                 # prêt | en cours | prévu
+niveau: découverte          # découverte | intermédiaire | avancé
+duree_tp_h: 3               # heures de TP pour refaire le notebook et jouer avec la page
+titre:
+  fr: "Question courte, posée comme le ferait celui qui branche l'installation"
+  en: "Short question, as asked by whoever plugs the asset in"
+question:
+  fr: "La question en deux ou trois phrases, sans jargon."
+  en: "The question in two or three sentences, no jargon."
+resume:
+  fr: "Le modèle en une phrase (nœuds, prix, années) et ce que montre la page."
+  en: "The model in one sentence (nodes, prices, years) and what the page shows."
+on_apprend:
+  fr: ["une compétence de modélisation", "un résultat ou un mécanisme du système électrique"]
+  en: ["a modelling skill", "a result or a mechanism of the power system"]
+prerequis:
+  fr: "Python et pandas de base."
+  en: "Basic Python and pandas."
+perimetre:
+  fr: "Ce que le cas compte et ce qu'il laisse de côté, en une phrase."
+  en: "What the case counts and what it leaves out, in one sentence."
+pistes_mini_projet:
+  fr: ["une piste qu'un groupe mène en une semaine"]
+  en: ["a lead a group can follow in one week"]

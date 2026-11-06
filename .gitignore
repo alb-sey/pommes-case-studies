@@ -20,3 +20,9 @@ venv*/
 # Jeux de prix non publiés ou non redistribuables (historique ENTSO-E…) et téléchargements bruts
 data/prix_locaux/
 data/brut/
+
+# Sorties de contrôle (grille rapide, gabarit exécuté)
+*/results_rapide.json
+*/page_rapide.html
+_gabarit/results.json
+_gabarit/page.html

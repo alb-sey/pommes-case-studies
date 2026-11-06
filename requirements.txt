@@ -26,6 +26,9 @@ polars==2.1.0
 pyarrow==26.0.1
 xarray==2026.9.0
 
+# Fichiers des cas (hypotheses.yaml, card.yaml)
+pyyaml==6.0.3
+
 # Figures et notebooks
 matplotlib==3.11.2
 seaborn==0.13.2

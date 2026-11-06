@@ -1,0 +1,57 @@
+# Carte du cas A — lue par le site des cas (pommes_cases.card). Format : _gabarit/card.yaml.
+id: A
+etat: prêt
+niveau: découverte
+duree_tp_h: 3
+titre:
+  fr: "Batteries : que rapporte l'arbitrage au n-ième GW ?"
+  en: "Batteries: what does arbitrage earn for the n-th GW?"
+question:
+  fr: >-
+    Une batterie achète l'électricité quand elle est bon marché et la revend quand elle est chère. Combien gagne-t-elle
+    par kW et par an en France, selon le futur des prix qu'on retient, et que reste-t-il au 10ᵉ ou au 20ᵉ GW, quand
+    toutes les batteries font la même chose ?
+  en: >-
+    A battery buys electricity when it is cheap and sells it back when it is expensive. How much does it earn per kW and
+    per year in France, depending on which price future one picks, and what is left for the 10th or 20th GW, once all
+    batteries do the same thing?
+resume:
+  fr: >-
+    Un modèle pommes à un nœud : une flotte de batteries face au prix horaire français de quatre jeux de prix (TYNDP 2024,
+    TYNDP 2026, POMMES sur le TYNDP 2026, fos-sur-mer), en 2030 et 2040. Le revenu d'arbitrage est comparé au coût annuel
+    d'une batterie ; un marché de profondeur finie montre comment le n-ième GW écrase les écarts de prix qui le
+    rémunèrent.
+  en: >-
+    A one-node pommes model: a battery fleet facing the French hourly price of four price sets (TYNDP 2024, TYNDP 2026,
+    POMMES on TYNDP 2026, fos-sur-mer), in 2030 and 2040. The arbitrage revenue is compared with the annual cost of a
+    battery; a market of finite depth shows how the n-th GW flattens the price spreads that pay for it.
+on_apprend:
+  fr:
+    - "écrire un stockage et un prix exogène dans pommes_craft, et lire un revenu dans la solution"
+    - "pourquoi le même actif est rentable sous un jeu de prix et pas sous un autre : forme horaire, heures au plafond"
+    - "ce que « preneur de prix » cache : la cannibalisation du n-ième GW"
+    - "annualiser un coût d'investissement et le comparer à un revenu"
+  en:
+    - "write a storage unit and an exogenous price in pommes_craft, and read a revenue from the solution"
+    - "why the same asset pays off under one price set and not another: hourly shape, scarcity hours"
+    - "what “price taker” hides: the cannibalisation of the n-th GW"
+    - "annualise an investment cost and compare it with a revenue"
+prerequis:
+  fr: "Python et pandas de base ; aucune connaissance de pommes n'est supposée."
+  en: "Basic Python and pandas; no prior knowledge of pommes is assumed."
+perimetre:
+  fr: "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure. France, prix exogènes."
+  en: "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation. France, exogenous prices."
+pistes_mini_projet:
+  fr:
+    - "Calibrer la profondeur du marché français : de combien le prix baisse-t-il par GW déchargé ? (prix observés, ou un modèle multi-nœuds)"
+    - "Ajouter les services système (FCR, aFRR) et le mécanisme de capacité : le revenu change-t-il d'ordre de grandeur ?"
+    - "Coût de l'usure : un coût par cycle, ou un nombre de cycles plafonné, et la durée de vie qui en découle"
+    - "Prévision imparfaite : piloter la batterie avec la prévision de la veille plutôt qu'avec les prix réels"
+    - "Batterie couplée à une centrale solaire derrière un même raccordement"
+  en:
+    - "Calibrate the depth of the French market: how much does the price fall per GW discharged? (observed prices, or a multi-node model)"
+    - "Add ancillary services (FCR, aFRR) and the capacity mechanism: does the revenue change by an order of magnitude?"
+    - "Degradation cost: a cost per cycle, or a capped number of cycles, and the resulting lifetime"
+    - "Imperfect foresight: dispatch the battery on the day-ahead forecast rather than on actual prices"
+    - "A battery co-located with a solar farm behind a shared grid connection"

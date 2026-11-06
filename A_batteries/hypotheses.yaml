@@ -1,0 +1,63 @@
+# Hypothèses du cas A « Batteries : que rapporte l'arbitrage au n-ième GW ? » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire ou d'un autre modèle, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    Une flotte de batteries en France, face au prix horaire d'un jeu de prix. Énergie seule : arbitrage sur le prix
+    horaire, sans services système (FCR, aFRR), sans mécanisme de capacité, sans tarif de réseau (TURPE) ni usure des
+    cellules. Prévision parfaite de l'année. Un cas d'école, pas une prévision.
+  en: >-
+    A fleet of batteries in France, facing the hourly price of a price set. Energy only: arbitrage on the hourly price,
+    no ancillary services (FCR, aFRR), no capacity mechanism, no grid tariff and no cell degradation. Perfect foresight
+    over the year. A textbook case, not a forecast.
+
+batterie:
+  - {id: rendement, nom: rendement aller-retour, valeur: 0.91, unite: "MWh rendu / MWh soutiré",
+     source: "TYNDP 2024 (ENTSO-E), données de scénario, extraites par pommes-tyndp (PERSEE) : storage_factor.csv, battery",
+     statut: repris}
+  - {id: cout_puissance, nom: investissement — puissance, valeur: 192, unite: €/kW,
+     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_inv1.csv, battery, year_inv 2030", statut: repris}
+  - {id: cout_energie, nom: investissement — énergie, valeur: 171, unite: €/kWh,
+     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_inv1.csv", statut: repris}
+  - {id: duree_vie, nom: durée de vie, valeur: 25, unite: ans, source: "TYNDP 2024, millésime 2030, via pommes-tyndp",
+     statut: repris}
+  - {id: taux, nom: taux d'actualisation, valeur: 0.04, unite: "-", source: "TYNDP 2024, via pommes-tyndp (finance_rate)",
+     statut: repris}
+  - {id: cout_fixe, nom: coût fixe d'exploitation, valeur: 650, unite: €/MW/an,
+     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_op.csv", statut: repris}
+  - {id: cout_annuel_2h, nom: coût annuel d'une batterie de 2 h, valeur: 34.8, unite: €/kW/an,
+     formule: "annuité(4 %, 25 ans) × (192 + 2 × 171) + 0,65 = 0,0640 × 534 + 0,65", source: model.cout_annuel,
+     statut: calculé}
+
+couts_variantes:
+  - {id: bnef_europe_usd, nom: système 4 h clés en main, Europe, 2025, valeur: 177, unite: $/kWh,
+     source: "BloombergNEF, Energy Storage System Cost Survey 2025 (déc. 2025), cité par Energy-Storage.News",
+     statut: repris, remarque: "moyenne mondiale 110 $/kWh, États-Unis 219 $/kWh"}
+  - {id: bnef_chine_usd, nom: système 4 h clés en main, Chine, 2025, valeur: 73, unite: $/kWh,
+     source: "BloombergNEF, Energy Storage System Cost Survey 2025, cité par Energy-Storage.News", statut: repris}
+  - {id: change, nom: taux de change, valeur: 1.13, unite: $/€, source: "ordre de grandeur de la moyenne 2025",
+     statut: choix du cas}
+  - {id: facteur_bnef_europe, nom: facteur d'échelle Europe 2025 / TYNDP 2030, valeur: 0.715, unite: "-",
+     formule: "177 × 4 / 1,13 = 627 €/kW, rapporté aux 192 + 4 × 171 = 876 €/kW du TYNDP pour 4 h",
+     source: "appliqué aux deux composantes (puissance, énergie) du TYNDP", statut: calculé}
+  - {id: facteur_bnef_chine, nom: facteur d'échelle Chine 2025 / TYNDP 2030, valeur: 0.295, unite: "-",
+     formule: "73 × 4 / 1,13 = 258 €/kW, rapporté à 876 €/kW", source: "comme ci-dessus", statut: calculé}
+
+prix:
+  - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer",
+     unite: €/MWh (8 760 h), source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu)",
+     statut: vérifié}
+  - {id: annees, nom: années cibles, valeur: "2030 et 2040", unite: "-", source: "toutes les séries françaises de ces années",
+     statut: choix du cas}
+  - {id: plafond, nom: heures au plafond, valeur: 1000, unite: €/MWh,
+     source: "pommes_cases.price_stats.SCARCITY ; « sans les heures au plafond » : ces heures prennent le plus haut prix hors plafond de l'année",
+     statut: choix du cas}
+
+marche:
+  - {id: profondeur, nom: pente de l'offre résiduelle (s), valeur: "0 (preneur de prix) à 10", unite: €/MWh par GW,
+     source: "balayée : la baisse du prix quand la flotte décharge, σ = s × taille, de 0 à 40 €/MWh",
+     statut: choix du cas, remarque: "non calibrée sur le système français : c'est la première piste de mini-projet"}
+  - {id: paliers, nom: paliers de l'offre résiduelle, valeur: 10, unite: "-",
+     source: "pommes_cases.blocks.price_depth_hook ; prix du palier j : p ∓ σ (j + ½) / 10", statut: choix du cas}

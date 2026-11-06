@@ -11,10 +11,22 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | cas | question |
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
+| [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
 | [`cas_fos_h2_stockage/`](cas_fos_h2_stockage/) | Fos-sur-Mer : que vaut un stockage d'hydrogène, et que coûte de se passer du reformeur au gaz ? |
 
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
+
+## Faire un cas : le gabarit
+
+[`_gabarit/`](_gabarit/) est le squelette d'un cas, qui tourne tel quel (`cp -r _gabarit X_nom`) : `card.yaml` (la
+carte que lit le site des cas : question, ce qu'on apprend, niveau, durée, pistes de mini-projet, FR/EN),
+`hypotheses.yaml` (lu par le modèle), `model.py` (pommes_craft + HiGHS, crochet de contraintes avant le solve),
+`grid.py` → `results.json` (30 résolutions au plus), `build_page.py` → `page.html` (autonome, FR/EN), `notebook.ipynb`
+(récit en anglais, exécuté). Le contrat de chaque fichier : [`_gabarit/README.md`](_gabarit/README.md). Briques
+communes dans `pommes_cases/` : `blocks.py` (une zone au prix exogène ; marché de profondeur finie), `solve.py`
+(`solve_with_extra_constraints`), `hypotheses.py`, `card.py` (`python -m pommes_cases.card` → `docs/cartes.json`),
+`results.py`, `page.py`. Tests : `python tests/test_cases.py`.
 
 ## Les prix horaires
 
@@ -58,6 +70,8 @@ moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
 | quatre pays interconnectés, parc actuel | 2,2 M lignes | 10 à 12 s |
 | quatre pays, 2050 renouvelable, stockage | 1,9 M lignes | 271 s |
 | un site (électrolyseur, chaleur), 2030-2050 | 0,4 à 0,8 M lignes | 0,5 à 165 s (lent dès qu'il y a un stockage d'hydrogène) |
+| une zone au prix exogène, batteries (cas A), une série | 0,07 à 0,14 M lignes | 0,6 à 1,5 s (+ 1 s de construction) |
+| idem, 25 séries empilées dans une résolution | 3,5 M colonnes | 70 à 90 s |
 
 ## Archive 2025
 
@@ -82,6 +96,18 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
   Extrait TYNDP 2024 contrôlé contre une lecture indépendante des mêmes classeurs (écart ≤ 0,005 €/MWh). Cas
   [`00_prix/`](00_prix/) : notebook exécuté hors ligne, figure « les jeux de prix divergent » (FR/EN), artefacts
   de chaque jeu. Tests : `python tests/test_prices.py`.
+- 06/11/2026 — Gabarit de cas et cas A. [`_gabarit/`](_gabarit/) : squelette d'un cas qui tourne tel quel (carte,
+  hypothèses lues par le modèle, modèle pommes_craft + HiGHS, grille de 30 résolutions au plus, page autonome FR/EN,
+  notebook) et son contrat (`_gabarit/README.md`). `pommes_cases/` gagne `blocks.py` (une zone au prix exogène,
+  plusieurs séries par résolution ; marché de profondeur finie en paliers), `solve.py`
+  (`solve_with_extra_constraints` : crochet avant le solve), `hypotheses.py`, `card.py` (`docs/cartes.json`, pour le
+  site des cas), `results.py`, `page.py` ; `prices.CENTRAL` (série de référence de chaque jeu, reprise de
+  `00_prix`). Cas [`A_batteries/`](A_batteries/) : revenu d'arbitrage d'une batterie de 1, 2 ou 4 h en France sous
+  les 293 séries françaises 2030 et 2040 des quatre jeux, avec et sans les heures au plafond, face au coût annuel
+  (TYNDP 2024 millésime 2030, ou prix BNEF 2025) ; le n-ième GW par un marché de profondeur finie (pente non
+  calibrée, laissée au lecteur). Notebook exécuté, figures FR/EN, page. Tests : `python tests/test_cases.py`
+  (dont une valeur analytique). Piège de pommes 0.9.0 relevé : sans composant `LoadShedding`, le délestage est
+  gratuit et illimité.
 
 ## Licence
 
