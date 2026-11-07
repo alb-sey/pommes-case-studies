@@ -1,0 +1,57 @@
+# Carte du cas G (vague 2) — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+id: G
+etat: prévu
+vague: 2
+niveau: avancé
+duree_tp_h: 12
+titre:
+  fr: "Un mix presque 100 % renouvelable passe-t-il une semaine sans vent ?"
+  en: "Does a near-100 % renewable mix get through a windless week?"
+question:
+  fr: >-
+    En hiver, une semaine froide, sombre et sans vent peut tomber sur toute l'Europe à la fois. Un système électrique
+    presque entièrement renouvelable la passe-t-il, avec quels stockages, quelles interconnexions et combien de
+    combustible pilotable (hydrogène, biométhane) ?
+  en: >-
+    In winter, a cold, dark, windless week can hit the whole of Europe at once. Does an almost entirely renewable
+    power system get through it, with which storage, which interconnections and how much dispatchable fuel
+    (hydrogen, biomethane)?
+resume:
+  fr: >-
+    À construire pendant la semaine : un modèle pommes de quatre pays (Espagne, France, Italie, Allemagne) qui
+    dimensionne renouvelables, batteries, stockage de long terme et interconnexions, rejoué sur plusieurs années
+    météo pour trouver la plus mauvaise semaine et ce qu'elle coûte.
+  en: >-
+    To build during the week: a four-country pommes model (Spain, France, Italy, Germany) that sizes renewables,
+    batteries, long-duration storage and interconnections, replayed over several weather years to find the worst
+    week and what it costs.
+on_apprend:
+  fr:
+    - "dimensionner un système par optimisation sur plusieurs années météo"
+    - "repérer une période de « Dunkelflaute » et lire ce qui la couvre"
+    - "arbitrer entre stockage court, stockage long, interconnexion et combustible de secours"
+  en:
+    - "size a system by optimisation over several weather years"
+    - "spot a “Dunkelflaute” period and read what covers it"
+    - "trade off short storage, long storage, interconnection and backup fuel"
+prerequis:
+  fr: "Python et pandas ; à l'aise avec les modèles pommes (cas A ou F déjà faits)."
+  en: "Python and pandas; comfortable with pommes models (case A or F already done)."
+perimetre:
+  fr: "Quatre pays, système électrique seul, modèle de transport entre pays ; temps de calcul de plusieurs minutes par année météo."
+  en: "Four countries, power system only, transport model between countries; computing time of several minutes per weather year."
+prix:
+  fr: "Pas de prix exogène : le modèle dimensionne et calcule ses propres prix."
+  en: "No exogenous price: the model sizes the system and computes its own prices."
+point_de_depart:
+  fr: "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche)."
+  en: "The 2025 “100 % renewable” notebook (four countries, back in working order)."
+pistes_mini_projet:
+  fr:
+    - "Combien d'années météo faut-il pour que le dimensionnement ne bouge plus ?"
+    - "Garder du nucléaire ou des turbines à gaz décarboné : que vaut un gigawatt pilotable pendant la pire semaine ?"
+    - "Pilotage de la demande (VE, chauffage) pendant la semaine sans vent"
+  en:
+    - "How many weather years are needed before the sizing stops moving?"
+    - "Keeping nuclear or decarbonised gas turbines: what is a dispatchable gigawatt worth during the worst week?"
+    - "Demand response (EVs, heating) during the windless week"

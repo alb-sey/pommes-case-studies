@@ -11,7 +11,7 @@ puis remplacer, dans chaque fichier, ce qui est propre au cas. Le cas A (`A_batt
 
 | fichier | rôle | contrat |
 |---|---|---|
-| `card.yaml` | la carte du cas, lue par le site où les étudiants choisissent leurs cas | question, résumé, ce qu'on apprend, niveau, durée, prérequis, périmètre, pistes de mini-projet ; FR et EN ; contrôlée par `python -m pommes_cases.card` |
+| `card.yaml` | la carte du cas, lue par le site où les étudiants choisissent leurs cas et par les supports du cours | question, résumé, ce qu'on apprend, niveau, durée, prérequis, périmètre, pistes de mini-projet ; facultatifs : vague, jeux de prix, point de départ ; FR et EN ; contrôlée par `python -m pommes_cases.card`. Si `docs/cartes/<id>.yaml` existe déjà (carte écrite avant le cas), la déplacer ici et la mettre à jour |
 | `hypotheses.yaml` | chaque hypothèse : `id`, nom, valeur, unité, source, statut | statut parmi vérifié, calculé, lu sur figure, repris, choix du cas, mémoire ; le modèle **lit** ses valeurs ici (`H.value("id")`) |
 | `model.py` | construit et résout le modèle : pommes_craft + HiGHS | prix lus par `pommes_cases.prices.load_prices` (empreinte contrôlée) ; contraintes en plus par le crochet de `pommes_cases.solve.solve_with_extra_constraints` |
 | `grid.py` → `results.json` | toutes les résolutions dont la page a besoin | **30 au plus** (`pommes_cases.results.write_results` refuse au-delà) ; temps et taille de chaque résolution, commit, empreintes |

@@ -1,0 +1,56 @@
+# Carte du cas J (vague 2) — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+id: J
+etat: prévu
+vague: 2
+niveau: intermédiaire
+duree_tp_h: 12
+titre:
+  fr: "Produire l'hydrogène ou le fer réduit ailleurs dans le monde ?"
+  en: "Produce hydrogen or reduced iron elsewhere in the world?"
+question:
+  fr: >-
+    Une usine isolée, alimentée par ses propres éoliennes et panneaux solaires, doit livrer de l'hydrogène — ou du
+    fer réduit — en continu. Où dans le monde est-ce le moins cher, et que pèsent le soleil, le vent, le stockage et
+    le transport jusqu'en Europe ?
+  en: >-
+    An off-grid plant, powered by its own wind turbines and solar panels, must deliver hydrogen — or reduced iron —
+    continuously. Where in the world is it cheapest, and what do sun, wind, storage and transport to Europe weigh?
+resume:
+  fr: >-
+    À construire pendant la semaine : un modèle pommes de site autonome (PV, éolien, batteries, électrolyseur,
+    stockage d'hydrogène) dimensionné pour plusieurs sites du monde à partir de leurs facteurs de charge horaires ;
+    on compare le coût de l'hydrogène livré en ruban, puis du fer réduit.
+  en: >-
+    To build during the week: an off-grid pommes site model (PV, wind, batteries, electrolyser, hydrogen storage)
+    sized for several sites worldwide from their hourly capacity factors; one compares the cost of flat-delivered
+    hydrogen, then of reduced iron.
+on_apprend:
+  fr:
+    - "dimensionner un système autonome sur des facteurs de charge horaires"
+    - "la complémentarité du solaire et de l'éolien, et ce qu'elle fait gagner en stockage"
+    - "ce qu'un coût de production ne dit pas : transport, coût du capital local, risque"
+  en:
+    - "size an off-grid system on hourly capacity factors"
+    - "the complementarity of solar and wind, and what it saves in storage"
+    - "what a production cost does not say: transport, local cost of capital, risk"
+prerequis:
+  fr: "Python et pandas de base."
+  en: "Basic Python and pandas."
+perimetre:
+  fr: "Sites autonomes, sans réseau ; facteurs de charge à figer une fois dans le dépôt (aucun téléchargement à l'exécution)."
+  en: "Off-grid sites, no grid; capacity factors to be frozen once in the repository (no download at run time)."
+prix:
+  fr: "Pas de prix de l'électricité : le site produit la sienne. Coûts d'investissement et coût du capital par pays en hypothèses."
+  en: "No electricity price: the site produces its own. Investment costs and cost of capital by country as assumptions."
+point_de_depart:
+  fr: "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 (ses données de vent et de soleil sont à figer)."
+  en: "The 2025 “hydrogen production location” notebook (its wind and solar data have to be frozen)."
+pistes_mini_projet:
+  fr:
+    - "Raccorder le site à un réseau local pour compléter : à quel prix cela vaut-il le coup ?"
+    - "Coût du capital : la même usine au Chili, au Maroc et en France avec un WACC de 4 % à 12 %"
+    - "Exporter de l'hydrogène, de l'ammoniac ou du fer réduit : lequel voyage le mieux ?"
+  en:
+    - "Connect the site to a local grid to top up: at what price is it worth it?"
+    - "Cost of capital: the same plant in Chile, Morocco and France with a WACC from 4 % to 12 %"
+    - "Export hydrogen, ammonia or reduced iron: which travels best?"

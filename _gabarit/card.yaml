@@ -2,6 +2,7 @@
 # Champs bilingues : une clé fr et une clé en, avec le même nombre d'éléments pour les listes.
 id: X                       # lettre du cas (A, B…) ou 0
 etat: prévu                 # prêt | en cours | prévu
+vague: 1                    # 1 : construit avant le cours ; 2 : annoncé, à construire en mini-projet (facultatif, 1 par défaut)
 niveau: découverte          # découverte | intermédiaire | avancé
 duree_tp_h: 3               # heures de TP pour refaire le notebook et jouer avec la page
 titre:
@@ -25,3 +26,10 @@ perimetre:
 pistes_mini_projet:
   fr: ["une piste qu'un groupe mène en une semaine"]
   en: ["a lead a group can follow in one week"]
+# Facultatifs (le site et les supports du cours les montrent s'ils sont là) :
+prix:
+  fr: "Les jeux de prix et les séries que le cas utilise (zones, années, météos)."
+  en: "The price sets and series the case uses (zones, years, weather years)."
+point_de_depart:
+  fr: "Ce dont on repart (notebook 2025, modèle publié…)."
+  en: "What the case starts from (2025 notebook, published model…)."

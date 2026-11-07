@@ -1,0 +1,57 @@
+# Carte du cas I (vague 2) — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+id: I
+etat: prévu
+vague: 2
+niveau: avancé
+duree_tp_h: 12
+titre:
+  fr: "e-kérosène en France : l'électricité, les heures ou la règle ?"
+  en: "e-kerosene in France: the electricity, the hours or the rule?"
+question:
+  fr: >-
+    Les compagnies aériennes devront incorporer du carburant de synthèse, fait d'hydrogène et de CO₂. Produit en
+    France, combien coûte un litre d'e-kérosène, et qu'est-ce qui pèse le plus : le prix de l'électricité, le nombre
+    d'heures où l'usine tourne, ou les règles européennes sur l'origine de l'électricité ?
+  en: >-
+    Airlines will have to blend synthetic fuel, made from hydrogen and CO₂. Produced in France, what does a litre of
+    e-kerosene cost, and what weighs most: the electricity price, the number of hours the plant runs, or the EU rules
+    on where the electricity comes from?
+resume:
+  fr: >-
+    À construire pendant la semaine : une chaîne pommes électricité → électrolyse → synthèse (Fischer-Tropsch ou
+    méthanol), avec stockages intermédiaires et source de CO₂, électricité au prix horaire des jeux publiés ; on lit
+    le coût du carburant et sa décomposition.
+  en: >-
+    To build during the week: a pommes chain electricity → electrolysis → synthesis (Fischer-Tropsch or methanol),
+    with intermediate storage and a CO₂ source, electricity at the hourly price of the published sets; one reads the
+    fuel cost and its breakdown.
+on_apprend:
+  fr:
+    - "modéliser une chaîne Power-to-X et ses stockages tampons"
+    - "décomposer un coût de carburant : électricité, investissement, facteur de charge"
+    - "traduire une règle (additionnalité, corrélation temporelle) en contrainte, et en lire le prix"
+  en:
+    - "model a Power-to-X chain and its buffer storage"
+    - "break down a fuel cost: electricity, investment, load factor"
+    - "translate a rule (additionality, temporal matching) into a constraint, and read its price"
+prerequis:
+  fr: "Python et pandas ; avoir fait le cas D aide beaucoup."
+  en: "Python and pandas; having done case D helps a lot."
+perimetre:
+  fr: "Une usine en France, procédés décrits par rendements et coûts publics ; l'électricité au prix de marché ou en contrat."
+  en: "One plant in France, processes described by public efficiencies and costs; electricity at market price or under contract."
+prix:
+  fr: "Prix français des jeux publiés ; prix du CO₂ biogénique ou capté en hypothèse."
+  en: "French prices from the published sets; price of biogenic or captured CO₂ as an assumption."
+point_de_depart:
+  fr: "Le notebook « filières e-fuels » de l'édition 2025."
+  en: "The 2025 “e-fuels pathways” notebook."
+pistes_mini_projet:
+  fr:
+    - "Corrélation mensuelle contre horaire : ce que coûte le passage de 2030"
+    - "Produire en France ou importer d'un pays au soleil abondant (voir le cas J)"
+    - "D'où vient le CO₂ : biogénique, cimenterie, captage dans l'air — et à quel prix ?"
+  en:
+    - "Monthly versus hourly matching: what the 2030 switch costs"
+    - "Produce in France or import from a sunny country (see case J)"
+    - "Where the CO₂ comes from: biogenic, cement plant, direct air capture — and at what price?"

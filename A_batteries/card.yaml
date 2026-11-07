@@ -1,6 +1,7 @@
 # Carte du cas A — lue par le site des cas (pommes_cases.card). Format : _gabarit/card.yaml.
 id: A
 etat: prêt
+vague: 1
 niveau: découverte
 duree_tp_h: 3
 titre:
@@ -42,6 +43,9 @@ prerequis:
 perimetre:
   fr: "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure. France, prix exogènes."
   en: "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation. France, exogenous prices."
+prix:
+  fr: "Les quatre jeux publiés du dépôt, prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond."
+  en: "The four published price sets of the repository, French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
 pistes_mini_projet:
   fr:
     - "Calibrer la profondeur du marché français : de combien le prix baisse-t-il par GW déchargé ? (prix observés, ou un modèle multi-nœuds)"

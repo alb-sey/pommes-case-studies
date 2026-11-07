@@ -1,0 +1,61 @@
+# Carte du cas 0 — son dossier (00_prix) ne suit pas le gabarit : la carte vit ici. Format : _gabarit/card.yaml.
+id: "0"
+dossier: 00_prix
+etat: prêt
+vague: 1
+niveau: découverte
+duree_tp_h: 2
+titre:
+  fr: "Les scénarios de prix : pourquoi divergent-ils ?"
+  en: "Price scenarios: why do they diverge?"
+question:
+  fr: >-
+    Tous les autres cas placent une installation face à un prix horaire de l'électricité qui sort d'un autre modèle.
+    Les grands jeux de prix publiés pour la France en 2030 et 2040 racontent-ils le même futur ? Où se ressemblent-ils,
+    où divergent-ils, et qu'est-ce qui, dans leurs hypothèses, fait la différence ?
+  en: >-
+    Every other case puts an asset in front of an hourly electricity price that comes out of another model. Do the
+    main published price sets for France in 2030 and 2040 tell the same future? Where do they agree, where do they
+    diverge, and which of their assumptions makes the difference?
+resume:
+  fr: >-
+    Pas d'optimisation : une lecture comparée des jeux de prix du dépôt pour la France — moyenne, écart-type, heures
+    à prix nul et au plafond, monotones 2030 et 2040 — et des artefacts propres à chaque modèle (prix en paliers,
+    plancher à 0, plafond de défaillance). Le cas qui ouvre la semaine : on y apprend à lire ce que les autres cas
+    utilisent.
+  en: >-
+    No optimisation: a side-by-side reading of the repository's price sets for France — mean, standard deviation,
+    zero-price and scarcity hours, 2030 and 2040 duration curves — and of each model's own artefacts (stepped
+    prices, floor at 0, scarcity cap). The case that opens the week: it teaches how to read what the other cases use.
+on_apprend:
+  fr:
+    - "lire un jeu de prix horaires : monotone, dispersion, heures à prix nul, heures au plafond"
+    - "pourquoi un prix de modèle n'est pas un prix observé : paliers, plancher, plafond, météo d'une seule année"
+    - "ce qui fait diverger deux scénarios : prix du gaz et du CO₂, parc, demande, année météo"
+  en:
+    - "read an hourly price set: duration curve, spread, zero-price hours, scarcity hours"
+    - "why a model price is not an observed price: steps, floor, cap, a single weather year"
+    - "what makes two scenarios diverge: gas and CO₂ prices, fleet, demand, weather year"
+prerequis:
+  fr: "Python et pandas (ou polars) de base."
+  en: "Basic Python and pandas (or polars)."
+perimetre:
+  fr: "France, prix day-ahead modélisés 2030 et 2040, comparés aux statistiques des prix observés 2019-2025 ; aucune prévision."
+  en: "France, modelled day-ahead prices for 2030 and 2040, compared with statistics of observed 2019-2025 prices; no forecast."
+prix:
+  fr: "Tous les jeux du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025."
+  en: "Every set in the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
+point_de_depart:
+  fr: "Les extraits Parquet de data/prix/ et le lecteur load_prices du dépôt."
+  en: "The Parquet extracts in data/prix/ and the repository's load_prices reader."
+pistes_mini_projet:
+  fr:
+    - "Décomposer la divergence : quelle part vient du gaz et du CO₂, quelle part du parc, quelle part de la météo ?"
+    - "Mettre en regard les prix observés 2019-2025 : quelle année ressemble à quel scénario ?"
+    - "Produire son propre jeu de prix avec un modèle pommes multi-nœuds (voir le cas F) et le comparer aux autres"
+    - "Les voisins : les écarts de prix entre la France et l'Allemagne, l'Espagne ou l'Italie changent-ils de signe d'un jeu à l'autre ?"
+  en:
+    - "Decompose the divergence: how much comes from gas and CO₂, how much from the fleet, how much from weather?"
+    - "Set observed 2019-2025 prices alongside: which year looks like which scenario?"
+    - "Produce one's own price set with a multi-node pommes model (see case F) and compare it with the others"
+    - "Neighbours: do the price spreads between France and Germany, Spain or Italy change sign from one set to the next?"

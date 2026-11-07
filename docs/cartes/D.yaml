@@ -1,0 +1,60 @@
+# Carte du cas D — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+id: D
+etat: en cours
+vague: 1
+niveau: intermédiaire
+duree_tp_h: 3
+titre:
+  fr: "Électrolyseur : hybridation, stockage et corrélation horaire de 2030"
+  en: "Electrolyser: hybridisation, storage and the 2030 hourly matching rule"
+question:
+  fr: >-
+    Un site industriel consomme de l'hydrogène en continu, produit aujourd'hui par un reformeur au gaz. Faut-il un
+    électrolyseur seul, un électrolyseur et un stockage, ou garder le reformeur en appoint ? Et que coûte la règle
+    européenne qui, à partir de 2030, impose que l'hydrogène renouvelable soit produit heure par heure avec de
+    l'électricité renouvelable ?
+  en: >-
+    An industrial site consumes hydrogen continuously, today produced by a gas reformer. Should it build an
+    electrolyser alone, an electrolyser with storage, or keep the reformer as backup? And what does the EU rule cost
+    that, from 2030, requires renewable hydrogen to be produced hour by hour with renewable electricity?
+resume:
+  fr: >-
+    Un modèle pommes de site : demande d'hydrogène en ruban, électrolyseur, stockage d'hydrogène, reformeur au gaz
+    existant, électricité achetée au prix horaire des jeux publiés. Les options (tout électrique, avec stockage,
+    hybride) sont comparées en coût de l'hydrogène, avec et sans la contrainte de corrélation horaire.
+  en: >-
+    A pommes site model: flat hydrogen demand, electrolyser, hydrogen storage, existing gas reformer, electricity
+    bought at the hourly price of the published sets. The options (all-electric, with storage, hybrid) are compared
+    by hydrogen cost, with and without the hourly matching constraint.
+on_apprend:
+  fr:
+    - "dimensionner un électrolyseur et un stockage par optimisation, et lire un coût de l'hydrogène (€/kg)"
+    - "ce que vaut l'hybridation : garder un moyen fossile pour les heures chères"
+    - "traduire une règle (corrélation temporelle) en contrainte de modèle, et en lire le coût"
+  en:
+    - "size an electrolyser and a storage by optimisation, and read a hydrogen cost (€/kg)"
+    - "what hybridisation is worth: keeping a fossil asset for the expensive hours"
+    - "translate a rule (temporal matching) into a model constraint, and read its cost"
+prerequis:
+  fr: "Python et pandas ; notions de coût annualisé (vues le premier jour)."
+  en: "Python and pandas; notions of annualised cost (seen on day one)."
+perimetre:
+  fr: "Un site, demande d'hydrogène fixée, électricité au prix de marché ; sans tarif d'acheminement ni subvention dans la version de base."
+  en: "One site, fixed hydrogen demand, electricity at market price; no network tariff or subsidy in the base version."
+prix:
+  fr: "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; gaz et CO₂ en hypothèses."
+  en: "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ as assumptions."
+point_de_depart:
+  fr: "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés."
+  en: "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets."
+pistes_mini_projet:
+  fr:
+    - "Un contrat d'achat d'électricité renouvelable (PPA) éolien ou solaire, au lieu du marché"
+    - "Le tarif d'acheminement (TURPE) et la subvention à l'hydrogène bas carbone : le verdict change-t-il ?"
+    - "Stockage en cavité saline contre stockage en surface : à partir de quelle taille ?"
+    - "Le prix du CO₂ et le captage sur le reformeur : quand le reformeur décarboné bat-il l'électrolyse ?"
+  en:
+    - "A renewable power purchase agreement (PPA), wind or solar, instead of the market"
+    - "The network tariff and the low-carbon hydrogen subsidy: does the verdict change?"
+    - "Salt-cavern versus above-ground storage: from what size?"
+    - "The CO₂ price and capture on the reformer: when does the decarbonised reformer beat electrolysis?"

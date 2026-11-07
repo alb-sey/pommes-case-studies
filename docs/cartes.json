@@ -1,7 +1,74 @@
 [
  {
+  "id": "0",
+  "dossier": "00_prix",
+  "etat": "prêt",
+  "vague": 1,
+  "niveau": "découverte",
+  "duree_tp_h": 2,
+  "titre": {
+   "fr": "Les scénarios de prix : pourquoi divergent-ils ?",
+   "en": "Price scenarios: why do they diverge?"
+  },
+  "question": {
+   "fr": "Tous les autres cas placent une installation face à un prix horaire de l'électricité qui sort d'un autre modèle. Les grands jeux de prix publiés pour la France en 2030 et 2040 racontent-ils le même futur ? Où se ressemblent-ils, où divergent-ils, et qu'est-ce qui, dans leurs hypothèses, fait la différence ?",
+   "en": "Every other case puts an asset in front of an hourly electricity price that comes out of another model. Do the main published price sets for France in 2030 and 2040 tell the same future? Where do they agree, where do they diverge, and which of their assumptions makes the difference?"
+  },
+  "resume": {
+   "fr": "Pas d'optimisation : une lecture comparée des jeux de prix du dépôt pour la France — moyenne, écart-type, heures à prix nul et au plafond, monotones 2030 et 2040 — et des artefacts propres à chaque modèle (prix en paliers, plancher à 0, plafond de défaillance). Le cas qui ouvre la semaine : on y apprend à lire ce que les autres cas utilisent.",
+   "en": "No optimisation: a side-by-side reading of the repository's price sets for France — mean, standard deviation, zero-price and scarcity hours, 2030 and 2040 duration curves — and of each model's own artefacts (stepped prices, floor at 0, scarcity cap). The case that opens the week: it teaches how to read what the other cases use."
+  },
+  "on_apprend": {
+   "fr": [
+    "lire un jeu de prix horaires : monotone, dispersion, heures à prix nul, heures au plafond",
+    "pourquoi un prix de modèle n'est pas un prix observé : paliers, plancher, plafond, météo d'une seule année",
+    "ce qui fait diverger deux scénarios : prix du gaz et du CO₂, parc, demande, année météo"
+   ],
+   "en": [
+    "read an hourly price set: duration curve, spread, zero-price hours, scarcity hours",
+    "why a model price is not an observed price: steps, floor, cap, a single weather year",
+    "what makes two scenarios diverge: gas and CO₂ prices, fleet, demand, weather year"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas (ou polars) de base.",
+   "en": "Basic Python and pandas (or polars)."
+  },
+  "perimetre": {
+   "fr": "France, prix day-ahead modélisés 2030 et 2040, comparés aux statistiques des prix observés 2019-2025 ; aucune prévision.",
+   "en": "France, modelled day-ahead prices for 2030 and 2040, compared with statistics of observed 2019-2025 prices; no forecast."
+  },
+  "prix": {
+   "fr": "Tous les jeux du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025.",
+   "en": "Every set in the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
+  },
+  "point_de_depart": {
+   "fr": "Les extraits Parquet de data/prix/ et le lecteur load_prices du dépôt.",
+   "en": "The Parquet extracts in data/prix/ and the repository's load_prices reader."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Décomposer la divergence : quelle part vient du gaz et du CO₂, quelle part du parc, quelle part de la météo ?",
+    "Mettre en regard les prix observés 2019-2025 : quelle année ressemble à quel scénario ?",
+    "Produire son propre jeu de prix avec un modèle pommes multi-nœuds (voir le cas F) et le comparer aux autres",
+    "Les voisins : les écarts de prix entre la France et l'Allemagne, l'Espagne ou l'Italie changent-ils de signe d'un jeu à l'autre ?"
+   ],
+   "en": [
+    "Decompose the divergence: how much comes from gas and CO₂, how much from the fleet, how much from weather?",
+    "Set observed 2019-2025 prices alongside: which year looks like which scenario?",
+    "Produce one's own price set with a multi-node pommes model (see case F) and compare it with the others",
+    "Neighbours: do the price spreads between France and Germany, Spain or Italy change sign from one set to the next?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": "00_prix/notebook.ipynb"
+  }
+ },
+ {
   "id": "A",
   "etat": "prêt",
+  "vague": 1,
   "niveau": "découverte",
   "duree_tp_h": 3,
   "titre": {
@@ -38,6 +105,10 @@
    "fr": "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure. France, prix exogènes.",
    "en": "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation. France, exogenous prices."
   },
+  "prix": {
+   "fr": "Les quatre jeux publiés du dépôt, prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond.",
+   "en": "The four published price sets of the repository, French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
+  },
   "pistes_mini_projet": {
    "fr": [
     "Calibrer la profondeur du marché français : de combien le prix baisse-t-il par GW déchargé ? (prix observés, ou un modèle multi-nœuds)",
@@ -58,6 +129,585 @@
   "fichiers": {
    "page": "A_batteries/page.html",
    "notebook": "A_batteries/notebook.ipynb"
+  }
+ },
+ {
+  "id": "B",
+  "etat": "en cours",
+  "vague": 1,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 3,
+  "titre": {
+   "fr": "VE pilotés : que deviennent les heures à prix bas ?",
+   "en": "Smart-charged EVs: what becomes of the low-price hours?"
+  },
+  "question": {
+   "fr": "Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par véhicule et par an, et que devient-il quand des millions de voitures visent les mêmes heures : restent-elles bon marché, ou la flotte crée-t-elle sa propre pointe ?",
+   "en": "An electric car can charge when electricity is cheap. What does smart charging earn, per vehicle and per year, and what becomes of it when millions of cars aim at the same hours: do they stay cheap, or does the fleet create its own peak?"
+  },
+  "resume": {
+   "fr": "Un modèle pommes de la France : une flotte de VE dont la recharge est une demande flexible (énergie à fournir sur la journée, puissance de charge bornée), face aux prix horaires des jeux publiés, puis dans un dispatch du système français où la flotte fait bouger le prix. Recharge naturelle contre recharge pilotée, de 1 à plusieurs millions de véhicules.",
+   "en": "A pommes model of France: an EV fleet whose charging is a flexible demand (energy to deliver over the day, bounded charging power), facing the hourly prices of the published sets, then inside a dispatch of the French system where the fleet moves the price. Uncontrolled versus smart charging, from one to several million vehicles."
+  },
+  "on_apprend": {
+   "fr": [
+    "écrire une demande flexible dans pommes_craft et lire ce qu'elle déplace, heure par heure",
+    "la différence entre un acteur preneur de prix et une flotte qui fait le prix",
+    "pourquoi la valeur du pilotage dépend de la forme des prix plus que de leur niveau"
+   ],
+   "en": [
+    "write a flexible demand in pommes_craft and read what it shifts, hour by hour",
+    "the difference between a price taker and a fleet that sets the price",
+    "why the value of smart charging depends on the shape of prices more than on their level"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; avoir fait le cas A aide.",
+   "en": "Python and pandas; having done case A helps."
+  },
+  "perimetre": {
+   "fr": "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans contrainte du réseau de distribution ni tarif d'acheminement dans la version de base.",
+   "en": "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no distribution-grid constraint or network tariff in the base version."
+  },
+  "prix": {
+   "fr": "Prix français 2030 et 2040 des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), puis prix calculé par le modèle du système français.",
+   "en": "French 2030 and 2040 prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer), then the price computed by the French system model."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook VE de l'édition 2025, corrigé (son « N03 » n'avait pas les capacités du scénario de RTE).",
+   "en": "The 2025 EV notebook, corrected (its “N03” did not have the capacities of RTE's scenario)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Vehicle-to-grid : que change une flotte qui réinjecte, et combien de cycles la batterie y laisse-t-elle ?",
+    "Heures creuses tarifaires contre prix dynamique : quel signal faut-il envoyer aux conducteurs ?",
+    "Les scénarios 2050 de RTE (Futurs énergétiques 2050) : que vaut le pilotage dans un mix N03 ou M23 ?",
+    "Profils de mobilité : recharge au travail, recharge rapide sur autoroute, poids lourds électriques"
+   ],
+   "en": [
+    "Vehicle-to-grid: what does a fleet that feeds back change, and how many cycles does the battery give up?",
+    "Off-peak tariff versus dynamic price: which signal should drivers receive?",
+    "RTE's 2050 scenarios (Futurs énergétiques 2050): what is smart charging worth in an N03 or M23 mix?",
+    "Mobility profiles: workplace charging, fast charging on motorways, electric trucks"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "C",
+  "etat": "en cours",
+  "vague": 1,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 3,
+  "titre": {
+   "fr": "Thermosensibilité : que coûte la pointe d'hiver, selon la météo ?",
+   "en": "Temperature sensitivity: what does the winter peak cost, depending on the weather?"
+  },
+  "question": {
+   "fr": "En France, chaque degré de moins en hiver ajoute plusieurs gigawatts de demande, surtout à cause du chauffage électrique. Si l'on remplace les chaudières au gaz et au fioul par des pompes à chaleur, que deviennent la pointe, le coût de fonctionnement du système et ses émissions — et de combien cela change-t-il d'un hiver doux à un hiver froid ?",
+   "en": "In France, every degree less in winter adds several gigawatts of demand, mostly because of electric heating. If gas and oil boilers are replaced by heat pumps, what happens to the peak, to the system's operating cost and to its emissions — and how much does it change from a mild winter to a cold one?"
+  },
+  "resume": {
+   "fr": "Un dispatch horaire de la France sur une année : demande séparée en part thermosensible et part fixe, parc de production fixé, et la même électrification du chauffage rejouée sur plusieurs années météo. La page montre la pointe, les heures de défaillance ou d'import et le coût, année météo par année météo.",
+   "en": "An hourly dispatch of France over a year: demand split into a temperature-sensitive part and a fixed part, a fixed generation fleet, and the same electrification of heating replayed over several weather years. The page shows the peak, the shortage or import hours and the cost, weather year by weather year."
+  },
+  "on_apprend": {
+   "fr": [
+    "séparer une courbe de charge en part thermosensible et part fixe, et la transformer (rénovation, PAC, climatisation)",
+    "pourquoi une seule année météo ne suffit pas à dimensionner un système",
+    "lire un coût marginal horaire sortant du modèle et le comparer aux jeux de prix publiés"
+   ],
+   "en": [
+    "split a load curve into temperature-sensitive and fixed parts, and transform it (retrofit, heat pumps, cooling)",
+    "why a single weather year is not enough to size a system",
+    "read an hourly marginal cost out of the model and compare it with the published price sets"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas de base.",
+   "en": "Basic Python and pandas."
+  },
+  "perimetre": {
+   "fr": "France seule, parc fixé (pas d'investissement), échanges simplifiés ; le chauffage est décrit par sa thermosensibilité, pas bâtiment par bâtiment.",
+   "en": "France alone, fixed fleet (no investment), simplified exchanges; heating is described by its temperature sensitivity, not building by building."
+  },
+  "prix": {
+   "fr": "Pas de prix exogène pour la France : le prix sort du modèle, sur plusieurs années météo ; les jeux publiés servent de point de comparaison.",
+   "en": "No exogenous price for France: the price comes out of the model, over several weather years; the published sets serve as a benchmark."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent).",
+   "en": "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?",
+    "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?",
+    "La climatisation d'été : quand la pointe change-t-elle de saison ?",
+    "Pilotage de la demande et réseaux de chaleur : décaler le chauffage de quelques heures",
+    "Les voisins : une vague de froid touche aussi l'Allemagne et la Belgique — que reste-t-il à importer ?"
+   ],
+   "en": [
+    "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?",
+    "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?",
+    "Summer cooling: when does the peak change season?",
+    "Demand response and district heating: shifting heating by a few hours",
+    "Neighbours: a cold spell also hits Germany and Belgium — what is left to import?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "D",
+  "etat": "en cours",
+  "vague": 1,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 3,
+  "titre": {
+   "fr": "Électrolyseur : hybridation, stockage et corrélation horaire de 2030",
+   "en": "Electrolyser: hybridisation, storage and the 2030 hourly matching rule"
+  },
+  "question": {
+   "fr": "Un site industriel consomme de l'hydrogène en continu, produit aujourd'hui par un reformeur au gaz. Faut-il un électrolyseur seul, un électrolyseur et un stockage, ou garder le reformeur en appoint ? Et que coûte la règle européenne qui, à partir de 2030, impose que l'hydrogène renouvelable soit produit heure par heure avec de l'électricité renouvelable ?",
+   "en": "An industrial site consumes hydrogen continuously, today produced by a gas reformer. Should it build an electrolyser alone, an electrolyser with storage, or keep the reformer as backup? And what does the EU rule cost that, from 2030, requires renewable hydrogen to be produced hour by hour with renewable electricity?"
+  },
+  "resume": {
+   "fr": "Un modèle pommes de site : demande d'hydrogène en ruban, électrolyseur, stockage d'hydrogène, reformeur au gaz existant, électricité achetée au prix horaire des jeux publiés. Les options (tout électrique, avec stockage, hybride) sont comparées en coût de l'hydrogène, avec et sans la contrainte de corrélation horaire.",
+   "en": "A pommes site model: flat hydrogen demand, electrolyser, hydrogen storage, existing gas reformer, electricity bought at the hourly price of the published sets. The options (all-electric, with storage, hybrid) are compared by hydrogen cost, with and without the hourly matching constraint."
+  },
+  "on_apprend": {
+   "fr": [
+    "dimensionner un électrolyseur et un stockage par optimisation, et lire un coût de l'hydrogène (€/kg)",
+    "ce que vaut l'hybridation : garder un moyen fossile pour les heures chères",
+    "traduire une règle (corrélation temporelle) en contrainte de modèle, et en lire le coût"
+   ],
+   "en": [
+    "size an electrolyser and a storage by optimisation, and read a hydrogen cost (€/kg)",
+    "what hybridisation is worth: keeping a fossil asset for the expensive hours",
+    "translate a rule (temporal matching) into a model constraint, and read its cost"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; notions de coût annualisé (vues le premier jour).",
+   "en": "Python and pandas; notions of annualised cost (seen on day one)."
+  },
+  "perimetre": {
+   "fr": "Un site, demande d'hydrogène fixée, électricité au prix de marché ; sans tarif d'acheminement ni subvention dans la version de base.",
+   "en": "One site, fixed hydrogen demand, electricity at market price; no network tariff or subsidy in the base version."
+  },
+  "prix": {
+   "fr": "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; gaz et CO₂ en hypothèses.",
+   "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ as assumptions."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés.",
+   "en": "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Un contrat d'achat d'électricité renouvelable (PPA) éolien ou solaire, au lieu du marché",
+    "Le tarif d'acheminement (TURPE) et la subvention à l'hydrogène bas carbone : le verdict change-t-il ?",
+    "Stockage en cavité saline contre stockage en surface : à partir de quelle taille ?",
+    "Le prix du CO₂ et le captage sur le reformeur : quand le reformeur décarboné bat-il l'électrolyse ?"
+   ],
+   "en": [
+    "A renewable power purchase agreement (PPA), wind or solar, instead of the market",
+    "The network tariff and the low-carbon hydrogen subsidy: does the verdict change?",
+    "Salt-cavern versus above-ground storage: from what size?",
+    "The CO₂ price and capture on the reformer: when does the decarbonised reformer beat electrolysis?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "E",
+  "etat": "en cours",
+  "vague": 1,
+  "niveau": "découverte",
+  "duree_tp_h": 3,
+  "titre": {
+   "fr": "Vapeur à 180 °C : électrifier, garder le gaz, ou les deux ?",
+   "en": "Steam at 180 °C: electrify, keep gas, or both?"
+  },
+  "question": {
+   "fr": "Une usine produit sa vapeur de procédé avec une chaudière au gaz. Faut-il la remplacer par une chaudière électrique, ajouter un stockage de chaleur pour acheter l'électricité aux heures creuses, ou garder les deux chaudières et choisir heure par heure ? Et le verdict tient-il d'un futur des prix à l'autre ?",
+   "en": "A plant produces its process steam with a gas boiler. Should it switch to an electric boiler, add heat storage to buy electricity in off-peak hours, or keep both boilers and choose hour by hour? And does the verdict hold from one price future to another?"
+  },
+  "resume": {
+   "fr": "Un modèle pommes de site : une demande de vapeur (environ 1 MW en deux postes), chaudière gaz, chaudière électrique, stockage de chaleur haute température ; électricité au prix horaire des jeux publiés, gaz et CO₂ en hypothèses. Cinq configurations (gaz seul, électrique, électrique + stockage, hybride, hybride + stockage) comparées en coût de la vapeur.",
+   "en": "A pommes site model: a steam demand (about 1 MW over two shifts), gas boiler, electric boiler, high-temperature heat storage; electricity at the hourly price of the published sets, gas and CO₂ as assumptions. Five configurations (gas only, electric, electric + storage, hybrid, hybrid + storage) compared by steam cost."
+  },
+  "on_apprend": {
+   "fr": [
+    "décrire un petit système de site dans pommes_craft : conversion, stockage, demande",
+    "pourquoi l'hybride gaz-électricité est souvent le moins cher, et ce qui le fait basculer",
+    "lire l'effet d'un prix du CO₂ et d'un jeu de prix sur un choix d'investissement"
+   ],
+   "en": [
+    "describe a small site system in pommes_craft: conversion, storage, demand",
+    "why the gas-electric hybrid is often the cheapest, and what tips it over",
+    "read the effect of a CO₂ price and of a price set on an investment choice"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas de base.",
+   "en": "Basic Python and pandas."
+  },
+  "perimetre": {
+   "fr": "Un site, vapeur à 180 °C, électricité au prix de marché ; sans tarif d'acheminement, sans pompe à chaleur ni récupération de chaleur dans la version de base.",
+   "en": "One site, steam at 180 °C, electricity at market price; no network tariff, no heat pump or heat recovery in the base version."
+  },
+  "prix": {
+   "fr": "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; prix du gaz et du CO₂ en hypothèses.",
+   "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ prices as assumptions."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec une année solaire type figée dans le dépôt.",
+   "en": "The 2025 “industrial heat electrification” notebook, with a typical solar year frozen in the repository."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Une pompe à chaleur haute température sur une chaleur fatale : à partir de quel COP gagne-t-elle ?",
+    "Une alimentation solaire (PV ou solaire thermique) derrière le compteur",
+    "Le tarif d'acheminement et la puissance souscrite : ce qu'ils coûtent à la chaudière électrique",
+    "Robustesse : choisir la configuration qui regrette le moins sur tous les jeux de prix"
+   ],
+   "en": [
+    "A high-temperature heat pump on waste heat: from what COP does it win?",
+    "A solar supply (PV or solar thermal) behind the meter",
+    "The network tariff and subscribed capacity: what they cost the electric boiler",
+    "Robustness: pick the configuration with the least regret across all price sets"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "F",
+  "etat": "en cours",
+  "vague": 1,
+  "niveau": "avancé",
+  "duree_tp_h": 4,
+  "titre": {
+   "fr": "Que vaut une interconnexion France-Espagne ou France-Allemagne ?",
+   "en": "What is a France-Spain or France-Germany interconnector worth?"
+  },
+  "question": {
+   "fr": "Ajouter un gigawatt d'interconnexion entre la France et un voisin : combien cela fait-il gagner au système européen, qui empoche la rente de congestion, et la réponse change-t-elle selon qu'on modélise les voisins en détail ou qu'on les résume par leur prix ?",
+   "en": "Adding one gigawatt of interconnection between France and a neighbour: how much does the European system gain, who pockets the congestion rent, and does the answer change depending on whether neighbours are modelled in detail or summarised by their price?"
+  },
+  "resume": {
+   "fr": "Deux façons de faire le même calcul : un modèle pommes multi-nœuds (France et voisins, parc et demande de chaque pays) où l'on augmente la capacité d'échange, et un modèle de la France seule face aux prix exogènes des voisins. On compare le gain de coût, la rente de congestion et l'effet sur les prix, ligne par ligne.",
+   "en": "Two ways to do the same calculation: a multi-node pommes model (France and neighbours, each country's fleet and demand) where the exchange capacity is raised, and a model of France alone facing the neighbours' exogenous prices. The cost gain, the congestion rent and the effect on prices are compared, line by line."
+  },
+  "on_apprend": {
+   "fr": [
+    "construire un modèle multi-nœuds dans pommes_craft et lire les flux et les prix nodaux",
+    "ce que mesure la valeur duale d'une capacité d'échange, et ce qu'est une rente de congestion",
+    "les limites d'un prix exogène : ce que le modèle « France seule » ne voit pas"
+   ],
+   "en": [
+    "build a multi-node model in pommes_craft and read flows and nodal prices",
+    "what the dual value of an exchange capacity measures, and what a congestion rent is",
+    "the limits of an exogenous price: what the “France alone” model cannot see"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; avoir fait le cas 0 ou le cas A aide. Notion de dualité (vue le premier jour).",
+   "en": "Python and pandas; having done case 0 or case A helps. Notion of duality (seen on day one)."
+  },
+  "perimetre": {
+   "fr": "Modèle de transport entre pays (capacités d'échange, sans lois de Kirchhoff), dispatch d'une année, parc fixé ; le coût de construction de la ligne est une hypothèse.",
+   "en": "Transport model between countries (exchange capacities, no Kirchhoff laws), one-year dispatch, fixed fleet; the line's construction cost is an assumption."
+  },
+  "prix": {
+   "fr": "Multi-nœuds : prix calculés par le modèle. France seule : prix des voisins dans les jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026).",
+   "en": "Multi-node: prices computed by the model. France alone: neighbours' prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026)."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « interconnexions » de l'édition 2025 (Espagne, France, Italie, Allemagne), avec une erreur d'unité corrigée.",
+   "en": "The 2025 “interconnections” notebook (Spain, France, Italy, Germany), with a unit error corrected."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Le projet du golfe de Gascogne : la nouvelle ligne France-Espagne se rembourse-t-elle, selon le jeu de prix ?",
+    "Partage de la rente : qui gagne, qui perd, entre consommateurs et producteurs de chaque côté ?",
+    "Plusieurs années météo : la valeur d'une interconnexion est-elle surtout faite de quelques semaines ?",
+    "Ajouter le Royaume-Uni, la Suisse et la Belgique : la valeur de FR-ES change-t-elle ?"
+   ],
+   "en": [
+    "The Bay of Biscay project: does the new France-Spain line pay back, depending on the price set?",
+    "Sharing the rent: who wins, who loses, between consumers and producers on each side?",
+    "Several weather years: is an interconnector's value mostly made of a few weeks?",
+    "Add the United Kingdom, Switzerland and Belgium: does the value of FR-ES change?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "G",
+  "etat": "prévu",
+  "vague": 2,
+  "niveau": "avancé",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Un mix presque 100 % renouvelable passe-t-il une semaine sans vent ?",
+   "en": "Does a near-100 % renewable mix get through a windless week?"
+  },
+  "question": {
+   "fr": "En hiver, une semaine froide, sombre et sans vent peut tomber sur toute l'Europe à la fois. Un système électrique presque entièrement renouvelable la passe-t-il, avec quels stockages, quelles interconnexions et combien de combustible pilotable (hydrogène, biométhane) ?",
+   "en": "In winter, a cold, dark, windless week can hit the whole of Europe at once. Does an almost entirely renewable power system get through it, with which storage, which interconnections and how much dispatchable fuel (hydrogen, biomethane)?"
+  },
+  "resume": {
+   "fr": "À construire pendant la semaine : un modèle pommes de quatre pays (Espagne, France, Italie, Allemagne) qui dimensionne renouvelables, batteries, stockage de long terme et interconnexions, rejoué sur plusieurs années météo pour trouver la plus mauvaise semaine et ce qu'elle coûte.",
+   "en": "To build during the week: a four-country pommes model (Spain, France, Italy, Germany) that sizes renewables, batteries, long-duration storage and interconnections, replayed over several weather years to find the worst week and what it costs."
+  },
+  "on_apprend": {
+   "fr": [
+    "dimensionner un système par optimisation sur plusieurs années météo",
+    "repérer une période de « Dunkelflaute » et lire ce qui la couvre",
+    "arbitrer entre stockage court, stockage long, interconnexion et combustible de secours"
+   ],
+   "en": [
+    "size a system by optimisation over several weather years",
+    "spot a “Dunkelflaute” period and read what covers it",
+    "trade off short storage, long storage, interconnection and backup fuel"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; à l'aise avec les modèles pommes (cas A ou F déjà faits).",
+   "en": "Python and pandas; comfortable with pommes models (case A or F already done)."
+  },
+  "perimetre": {
+   "fr": "Quatre pays, système électrique seul, modèle de transport entre pays ; temps de calcul de plusieurs minutes par année météo.",
+   "en": "Four countries, power system only, transport model between countries; computing time of several minutes per weather year."
+  },
+  "prix": {
+   "fr": "Pas de prix exogène : le modèle dimensionne et calcule ses propres prix.",
+   "en": "No exogenous price: the model sizes the system and computes its own prices."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche).",
+   "en": "The 2025 “100 % renewable” notebook (four countries, back in working order)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Combien d'années météo faut-il pour que le dimensionnement ne bouge plus ?",
+    "Garder du nucléaire ou des turbines à gaz décarboné : que vaut un gigawatt pilotable pendant la pire semaine ?",
+    "Pilotage de la demande (VE, chauffage) pendant la semaine sans vent"
+   ],
+   "en": [
+    "How many weather years are needed before the sizing stops moving?",
+    "Keeping nuclear or decarbonised gas turbines: what is a dispatchable gigawatt worth during the worst week?",
+    "Demand response (EVs, heating) during the windless week"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "H",
+  "etat": "prévu",
+  "vague": 2,
+  "niveau": "avancé",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "À quel prix du CO₂ l'industrie change-t-elle de procédé ?",
+   "en": "At what CO₂ price does industry switch processes?"
+  },
+  "question": {
+   "fr": "Acier, ciment, ammoniac, chimie : chaque industrie a plusieurs façons de produire, plus ou moins émettrices. À partir de quel prix du CO₂ l'industrie française bascule-t-elle vers l'hydrogène, l'électricité ou le captage, procédé par procédé, et que demande-t-elle alors au système électrique ?",
+   "en": "Steel, cement, ammonia, chemicals: each industry has several ways to produce, emitting more or less. From what CO₂ price does French industry switch to hydrogen, electricity or capture, process by process, and what does it then ask of the power system?"
+  },
+  "resume": {
+   "fr": "À construire pendant la semaine : le modèle pommes-industry (public) réduit à la France, au pas annuel de 2025 à 2050, rejoué pour une gamme de prix du CO₂ ; on lit les procédés retenus, les émissions et la demande d'électricité et d'hydrogène qui en découle.",
+   "en": "To build during the week: the (public) pommes-industry model reduced to France, at an annual step from 2025 to 2050, replayed over a range of CO₂ prices; one reads the processes chosen, the emissions and the resulting electricity and hydrogen demand."
+  },
+  "on_apprend": {
+   "fr": [
+    "lire une courbe de coût d'abattement et la confronter à un prix de bascule",
+    "ce qu'un modèle à pas annuel peut dire (et ne peut pas dire) sur le système électrique horaire",
+    "chaîner deux modèles : la demande industrielle comme entrée d'un modèle électrique"
+   ],
+   "en": [
+    "read an abatement cost curve and compare it with a switching price",
+    "what an annual-step model can (and cannot) say about the hourly power system",
+    "chain two models: industrial demand as an input to a power model"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; intérêt pour l'industrie lourde.",
+   "en": "Python and pandas; interest in heavy industry."
+  },
+  "perimetre": {
+   "fr": "France, pas annuel, procédés industriels décrits par leurs bilans matière et énergie ; pas de système électrique horaire dans le modèle de départ.",
+   "en": "France, annual step, industrial processes described by their mass and energy balances; no hourly power system in the starting model."
+  },
+  "prix": {
+   "fr": "Prix du CO₂ en paramètre ; prix de l'électricité annuels tirés des jeux publiés.",
+   "en": "CO₂ price as a parameter; annual electricity prices taken from the published sets."
+  },
+  "point_de_depart": {
+   "fr": "Le modèle pommes-industry (public), réduit à la France.",
+   "en": "The (public) pommes-industry model, reduced to France."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Le fer réduit à l'hydrogène contre le haut fourneau avec captage : où est le prix de bascule ?",
+    "Ajouter le profil horaire : que coûte l'électricité de l'industrie électrifiée si on la paie au prix horaire ?",
+    "Le mécanisme d'ajustement carbone aux frontières : produire en France ou importer ?"
+   ],
+   "en": [
+    "Hydrogen direct reduction versus blast furnace with capture: where is the switching price?",
+    "Add the hourly profile: what does electrified industry's electricity cost if paid at the hourly price?",
+    "The carbon border adjustment mechanism: produce in France or import?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "I",
+  "etat": "prévu",
+  "vague": 2,
+  "niveau": "avancé",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "e-kérosène en France : l'électricité, les heures ou la règle ?",
+   "en": "e-kerosene in France: the electricity, the hours or the rule?"
+  },
+  "question": {
+   "fr": "Les compagnies aériennes devront incorporer du carburant de synthèse, fait d'hydrogène et de CO₂. Produit en France, combien coûte un litre d'e-kérosène, et qu'est-ce qui pèse le plus : le prix de l'électricité, le nombre d'heures où l'usine tourne, ou les règles européennes sur l'origine de l'électricité ?",
+   "en": "Airlines will have to blend synthetic fuel, made from hydrogen and CO₂. Produced in France, what does a litre of e-kerosene cost, and what weighs most: the electricity price, the number of hours the plant runs, or the EU rules on where the electricity comes from?"
+  },
+  "resume": {
+   "fr": "À construire pendant la semaine : une chaîne pommes électricité → électrolyse → synthèse (Fischer-Tropsch ou méthanol), avec stockages intermédiaires et source de CO₂, électricité au prix horaire des jeux publiés ; on lit le coût du carburant et sa décomposition.",
+   "en": "To build during the week: a pommes chain electricity → electrolysis → synthesis (Fischer-Tropsch or methanol), with intermediate storage and a CO₂ source, electricity at the hourly price of the published sets; one reads the fuel cost and its breakdown."
+  },
+  "on_apprend": {
+   "fr": [
+    "modéliser une chaîne Power-to-X et ses stockages tampons",
+    "décomposer un coût de carburant : électricité, investissement, facteur de charge",
+    "traduire une règle (additionnalité, corrélation temporelle) en contrainte, et en lire le prix"
+   ],
+   "en": [
+    "model a Power-to-X chain and its buffer storage",
+    "break down a fuel cost: electricity, investment, load factor",
+    "translate a rule (additionality, temporal matching) into a constraint, and read its price"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; avoir fait le cas D aide beaucoup.",
+   "en": "Python and pandas; having done case D helps a lot."
+  },
+  "perimetre": {
+   "fr": "Une usine en France, procédés décrits par rendements et coûts publics ; l'électricité au prix de marché ou en contrat.",
+   "en": "One plant in France, processes described by public efficiencies and costs; electricity at market price or under contract."
+  },
+  "prix": {
+   "fr": "Prix français des jeux publiés ; prix du CO₂ biogénique ou capté en hypothèse.",
+   "en": "French prices from the published sets; price of biogenic or captured CO₂ as an assumption."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « filières e-fuels » de l'édition 2025.",
+   "en": "The 2025 “e-fuels pathways” notebook."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Corrélation mensuelle contre horaire : ce que coûte le passage de 2030",
+    "Produire en France ou importer d'un pays au soleil abondant (voir le cas J)",
+    "D'où vient le CO₂ : biogénique, cimenterie, captage dans l'air — et à quel prix ?"
+   ],
+   "en": [
+    "Monthly versus hourly matching: what the 2030 switch costs",
+    "Produce in France or import from a sunny country (see case J)",
+    "Where the CO₂ comes from: biogenic, cement plant, direct air capture — and at what price?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "J",
+  "etat": "prévu",
+  "vague": 2,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Produire l'hydrogène ou le fer réduit ailleurs dans le monde ?",
+   "en": "Produce hydrogen or reduced iron elsewhere in the world?"
+  },
+  "question": {
+   "fr": "Une usine isolée, alimentée par ses propres éoliennes et panneaux solaires, doit livrer de l'hydrogène — ou du fer réduit — en continu. Où dans le monde est-ce le moins cher, et que pèsent le soleil, le vent, le stockage et le transport jusqu'en Europe ?",
+   "en": "An off-grid plant, powered by its own wind turbines and solar panels, must deliver hydrogen — or reduced iron — continuously. Where in the world is it cheapest, and what do sun, wind, storage and transport to Europe weigh?"
+  },
+  "resume": {
+   "fr": "À construire pendant la semaine : un modèle pommes de site autonome (PV, éolien, batteries, électrolyseur, stockage d'hydrogène) dimensionné pour plusieurs sites du monde à partir de leurs facteurs de charge horaires ; on compare le coût de l'hydrogène livré en ruban, puis du fer réduit.",
+   "en": "To build during the week: an off-grid pommes site model (PV, wind, batteries, electrolyser, hydrogen storage) sized for several sites worldwide from their hourly capacity factors; one compares the cost of flat-delivered hydrogen, then of reduced iron."
+  },
+  "on_apprend": {
+   "fr": [
+    "dimensionner un système autonome sur des facteurs de charge horaires",
+    "la complémentarité du solaire et de l'éolien, et ce qu'elle fait gagner en stockage",
+    "ce qu'un coût de production ne dit pas : transport, coût du capital local, risque"
+   ],
+   "en": [
+    "size an off-grid system on hourly capacity factors",
+    "the complementarity of solar and wind, and what it saves in storage",
+    "what a production cost does not say: transport, local cost of capital, risk"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas de base.",
+   "en": "Basic Python and pandas."
+  },
+  "perimetre": {
+   "fr": "Sites autonomes, sans réseau ; facteurs de charge à figer une fois dans le dépôt (aucun téléchargement à l'exécution).",
+   "en": "Off-grid sites, no grid; capacity factors to be frozen once in the repository (no download at run time)."
+  },
+  "prix": {
+   "fr": "Pas de prix de l'électricité : le site produit la sienne. Coûts d'investissement et coût du capital par pays en hypothèses.",
+   "en": "No electricity price: the site produces its own. Investment costs and cost of capital by country as assumptions."
+  },
+  "point_de_depart": {
+   "fr": "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 (ses données de vent et de soleil sont à figer).",
+   "en": "The 2025 “hydrogen production location” notebook (its wind and solar data have to be frozen)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Raccorder le site à un réseau local pour compléter : à quel prix cela vaut-il le coup ?",
+    "Coût du capital : la même usine au Chili, au Maroc et en France avec un WACC de 4 % à 12 %",
+    "Exporter de l'hydrogène, de l'ammoniac ou du fer réduit : lequel voyage le mieux ?"
+   ],
+   "en": [
+    "Connect the site to a local grid to top up: at what price is it worth it?",
+    "Cost of capital: the same plant in Chile, Morocco and France with a WACC from 4 % to 12 %",
+    "Export hydrogen, ammonia or reduced iron: which travels best?"
+   ]
+  },
+  "fichiers": {
+   "page": null,
+   "notebook": null
   }
  }
 ]

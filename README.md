@@ -28,6 +28,14 @@ communes dans `pommes_cases/` : `blocks.py` (une zone au prix exogène ; marché
 (`solve_with_extra_constraints`), `hypotheses.py`, `card.py` (`python -m pommes_cases.card` → `docs/cartes.json`),
 `results.py`, `page.py`. Tests : `python tests/test_cases.py`.
 
+## Les cartes des cas
+
+Chaque cas a une carte (question, modèle, jeux de prix, ce qu'on apprend, niveau, durée, pistes de mini-projet,
+FR/EN) : `card.yaml` dans son dossier, ou `docs/cartes/<id>.yaml` tant que le cas n'a pas de dossier au gabarit
+(cas 0, et B à J). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
+site où les participants choisissent leurs cas et les supports du cours. Vague 1 (0, A à F) : construits avant le
+cours ; vague 2 (G à J) : annoncés, à construire en mini-projet.
+
 ## Les prix horaires
 
 Les cas lisent leurs prix dans [`data/prix/`](data/prix/) : sorties officielles du TYNDP 2024 et du TYNDP 2026
@@ -108,6 +116,13 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
   calibrée, laissée au lecteur). Notebook exécuté, figures FR/EN, page. Tests : `python tests/test_cases.py`
   (dont une valeur analytique). Piège de pommes 0.9.0 relevé : sans composant `LoadShedding`, le délestage est
   gratuit et illimité.
+
+- 07/11/2026 — Cartes de tous les cas. `docs/cartes/` : cartes du cas 0 et des cas B à J (B à F en construction,
+  G à J en vague 2, « à construire en mini-projet »), écrites avant les cas eux-mêmes : la session qui construit un
+  cas déplace sa carte dans son dossier (`card.yaml`) et la met à jour. `pommes_cases/card.py` lit les deux
+  emplacements (la carte du dossier l'emporte) et accepte trois champs facultatifs : `vague` (1 ou 2), `prix` (les
+  jeux de prix du cas) et `point_de_depart` ; `_gabarit/card.yaml` les documente ; la carte A gagne `vague` et
+  `prix`. `docs/cartes.json` régénéré (11 cartes).
 
 ## Licence
 

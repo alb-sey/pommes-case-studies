@@ -1,0 +1,59 @@
+# Carte du cas F — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+id: F
+etat: en cours
+vague: 1
+niveau: avancé
+duree_tp_h: 4
+titre:
+  fr: "Que vaut une interconnexion France-Espagne ou France-Allemagne ?"
+  en: "What is a France-Spain or France-Germany interconnector worth?"
+question:
+  fr: >-
+    Ajouter un gigawatt d'interconnexion entre la France et un voisin : combien cela fait-il gagner au système
+    européen, qui empoche la rente de congestion, et la réponse change-t-elle selon qu'on modélise les voisins en
+    détail ou qu'on les résume par leur prix ?
+  en: >-
+    Adding one gigawatt of interconnection between France and a neighbour: how much does the European system gain,
+    who pockets the congestion rent, and does the answer change depending on whether neighbours are modelled in
+    detail or summarised by their price?
+resume:
+  fr: >-
+    Deux façons de faire le même calcul : un modèle pommes multi-nœuds (France et voisins, parc et demande de chaque
+    pays) où l'on augmente la capacité d'échange, et un modèle de la France seule face aux prix exogènes des voisins.
+    On compare le gain de coût, la rente de congestion et l'effet sur les prix, ligne par ligne.
+  en: >-
+    Two ways to do the same calculation: a multi-node pommes model (France and neighbours, each country's fleet and
+    demand) where the exchange capacity is raised, and a model of France alone facing the neighbours' exogenous
+    prices. The cost gain, the congestion rent and the effect on prices are compared, line by line.
+on_apprend:
+  fr:
+    - "construire un modèle multi-nœuds dans pommes_craft et lire les flux et les prix nodaux"
+    - "ce que mesure la valeur duale d'une capacité d'échange, et ce qu'est une rente de congestion"
+    - "les limites d'un prix exogène : ce que le modèle « France seule » ne voit pas"
+  en:
+    - "build a multi-node model in pommes_craft and read flows and nodal prices"
+    - "what the dual value of an exchange capacity measures, and what a congestion rent is"
+    - "the limits of an exogenous price: what the “France alone” model cannot see"
+prerequis:
+  fr: "Python et pandas ; avoir fait le cas 0 ou le cas A aide. Notion de dualité (vue le premier jour)."
+  en: "Python and pandas; having done case 0 or case A helps. Notion of duality (seen on day one)."
+perimetre:
+  fr: "Modèle de transport entre pays (capacités d'échange, sans lois de Kirchhoff), dispatch d'une année, parc fixé ; le coût de construction de la ligne est une hypothèse."
+  en: "Transport model between countries (exchange capacities, no Kirchhoff laws), one-year dispatch, fixed fleet; the line's construction cost is an assumption."
+prix:
+  fr: "Multi-nœuds : prix calculés par le modèle. France seule : prix des voisins dans les jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026)."
+  en: "Multi-node: prices computed by the model. France alone: neighbours' prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026)."
+point_de_depart:
+  fr: "Le notebook « interconnexions » de l'édition 2025 (Espagne, France, Italie, Allemagne), avec une erreur d'unité corrigée."
+  en: "The 2025 “interconnections” notebook (Spain, France, Italy, Germany), with a unit error corrected."
+pistes_mini_projet:
+  fr:
+    - "Le projet du golfe de Gascogne : la nouvelle ligne France-Espagne se rembourse-t-elle, selon le jeu de prix ?"
+    - "Partage de la rente : qui gagne, qui perd, entre consommateurs et producteurs de chaque côté ?"
+    - "Plusieurs années météo : la valeur d'une interconnexion est-elle surtout faite de quelques semaines ?"
+    - "Ajouter le Royaume-Uni, la Suisse et la Belgique : la valeur de FR-ES change-t-elle ?"
+  en:
+    - "The Bay of Biscay project: does the new France-Spain line pay back, depending on the price set?"
+    - "Sharing the rent: who wins, who loses, between consumers and producers on each side?"
+    - "Several weather years: is an interconnector's value mostly made of a few weeks?"
+    - "Add the United Kingdom, Switzerland and Belgium: does the value of FR-ES change?"
