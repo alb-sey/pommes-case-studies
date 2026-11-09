@@ -89,6 +89,12 @@ cours), remis en marche avec l'environnement ci-dessus : huit tournent, le neuvi
 renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs connues sont listées dans
 `docs/S1_rapport.md` et corrigées dans les cas.
 
+## Tranché
+
+- 09/11/2026 — Pas de CI pour ce dépôt : module CI/CD désactivé dans les réglages du projet GitLab. Les tests
+  se lancent en local ; le site se publie par la CI Pages du dépôt pommes (VISION.md, § 2). `.gitlab-ci.yml`
+  reste en garde-fou, au cas où le module serait rallumé (l'Auto DevOps du groupe reviendrait sans lui).
+
 ## Journal
 
 - 05/11/2026 — Socle de l'environnement : `requirements.txt` épinglé (pommes 0.9.0) et testé dans un venv neuf ;
