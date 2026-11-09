@@ -123,6 +123,10 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
   emplacements (la carte du dossier l'emporte) et accepte trois champs facultatifs : `vague` (1 ou 2), `prix` (les
   jeux de prix du cas) et `point_de_depart` ; `_gabarit/card.yaml` les documente ; la carte A gagne `vague` et
   `prix`. `docs/cartes.json` régénéré (11 cartes).
+- 09/11/2026 — Pipeline GitLab coupé. Faute de `.gitlab-ci.yml`, l'Auto DevOps du groupe lançait build, test et
+  code_quality, qu'aucun runner ne prenait (pipeline #2287 en échec, `stuck_pending_no_matching_runners`).
+  `.gitlab-ci.yml` n'en crée plus aucun et garde un job `test` prêt, éteint : le seul runner du groupe est sur
+  calcul-planeterr, exclue pour ces cas. Les tests passent en local (8, venv neuf sur `requirements.txt`).
 
 ## Licence
 

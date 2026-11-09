@@ -1,0 +1,22 @@
+# Pas de pipeline pour ce dépôt, pour l'instant.
+#
+# Sans ce fichier, le groupe energy-alternatives (Auto DevOps activé) impose ses jobs build, test et
+# code_quality. Aucun runner ne les prend : le seul runner de groupe en ligne (calcul-planeterr) n'accepte
+# que les jobs étiquetés shared/docker, et cette machine est exclue pour les cas POMMES (05/11/2026). Les
+# jobs restaient en attente une heure puis échouaient (pipeline #2287, stuck_pending_no_matching_runners).
+#
+# Les tests se lancent en local : pytest tests/  (README, « Installer »).
+# Pour rallumer la CI quand un runner convient : retirer « workflow », puis remplacer « when: never » du
+# job test par les étiquettes du runner (job jamais exécuté sur un runner à ce jour).
+
+workflow:
+  rules:
+    - when: never
+
+test:
+  image: python:3.12
+  rules:
+    - when: never
+  script:
+    - pip install -q -r requirements.txt pytest
+    - python -m pytest tests/ -q
