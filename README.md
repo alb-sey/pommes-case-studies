@@ -94,6 +94,17 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
 - 09/11/2026 — Pas de CI pour ce dépôt : module CI/CD désactivé dans les réglages du projet GitLab. Les tests
   se lancent en local ; le site se publie par la CI Pages du dépôt pommes (VISION.md, § 2). `.gitlab-ci.yml`
   reste en garde-fou, au cas où le module serait rallumé (l'Auto DevOps du groupe reviendrait sans lui).
+- 11/11/2026 — Socle météo : facteurs de charge PV, éolien terrestre et en mer par zone tirés du PECD 2026
+  (paquet TYNDP 2026, CC BY 4.0), aux mêmes années climatiques (WS) que les prix tyndp2026 et etage1 ; température
+  par WS tirée du PECD v4.2 (C3S) ; le WS par défaut d'un cas est celui de son prix.
+- 11/11/2026 — Extrait météo versionné : France aux 30 WS (2030, 2035, 2040) et aux 3 WS pondérés en 2050 ; DE, BE,
+  ES, IT, CH, GB aux 3 WS pondérés ; facteurs de charge arrondis à 1e-3, budget ≤ 15 Mo.
+- 11/11/2026 — Prix tyndp2024 et fos_sur_mer : prix seuls ; un cas qui les croise avec des facteurs de charge
+  imprime « météo des prix ≠ météo des facteurs de charge ». Pas de PECD du TYNDP 2024.
+- 11/11/2026 — Cas J : renewables.ninja abandonné ; ERA5 point horaire téléchargé une fois par le script de
+  préparation (CDS), 2015-2024 pour les 4 sites, 2015 par défaut ; PV par pvlib, éolien par une courbe de puissance
+  publique.
+- 11/11/2026 — S4, S5 et S6 attendent le socle météo (tâche 8f962190).
 
 ## Journal
 
