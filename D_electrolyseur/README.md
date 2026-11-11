@@ -9,8 +9,8 @@ même heure que l'électricité renouvelable achetée, au lieu du même mois ?
 horaire de gros d'un jeu de prix, sans tarif d'acheminement (TURPE), taxes ni subvention ; gaz et CO₂ du scénario qui
 a produit ces prix. Coûts du TYNDP 2024 (ENTSO-E). Règle de l'hydrogène renouvelable (RFNBO) du règlement délégué
 (UE) 2023/1184, simplifiée. Prévision parfaite de l'année. Un cas d'école, pas une prévision. Repart du notebook
-`value_of_hybridation_and_storage_for_hydrogen_production` de tp-pommes (2025) et du cas Fos-sur-Mer du dépôt
-(`cas_fos_h2_stockage/`, octobre 2026), repassés sur les jeux de prix publiés.
+`value_of_hybridation_and_storage_for_hydrogen_production` de tp-pommes (2025) et du premier cas Fos-sur-Mer du dépôt
+(octobre 2026, retiré depuis, dans l'historique git), repassés sur les jeux de prix publiés.
 
 ## Ce qu'on y trouve
 

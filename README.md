@@ -15,8 +15,9 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 
-Le premier cas du dépôt, [`cas_fos_h2_stockage/`](cas_fos_h2_stockage/) (Fos-sur-Mer : stockage d'hydrogène et
-hybridation), est refait dans le cas D sur les jeux de prix publiés ; son dossier ne garde qu'un renvoi.
+Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
+sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
+l'historique git).
 
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
@@ -205,7 +206,7 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
     CO₂ du TYNDP 2026, l'électrolyseur avec cavité devient le moins cher.
   - **`cas_fos_h2_stockage/`** : code, prix et résultats retirés (prix exclus du cours, résultats d'une modélisation
     hors dépôt, dépendance à un module extérieur au dépôt) ; ses deux questions sont refaites dans le cas D ; le dossier
-    garde un renvoi.
+    est supprimé (décision du 11/11/2026).
   - **Cartes** D et E déplacées dans leur dossier et mises à jour ; `docs/cartes.json` régénéré.
   - **Tests** : valeurs analytiques des cas E (chaudières seules à prix constant) et D (reformeur ; la règle horaire
     ne coûte jamais moins que la mensuelle), ≈ 4 min en tout.
