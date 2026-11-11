@@ -106,8 +106,8 @@ moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
 
 [`legacy_tp2025/`](legacy_tp2025/) reprend les neuf notebooks de
 [tp-pommes](https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/tp-pommes) (édition 2025 du
-cours), remis en marche avec l'environnement ci-dessus : huit tournent, le neuvième demande un jeton
-renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs connues sont listées dans
+cours), remis en marche avec l'environnement ci-dessus : les neuf tournent (le neuvième, cas J, sans jeton depuis le
+socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs erreurs connues sont listées dans
 `docs/S1_rapport.md` et corrigées dans les cas.
 
 ## Tranché

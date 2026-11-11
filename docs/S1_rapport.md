@@ -76,7 +76,7 @@ des modèles et figures compris. *Σ HiGHS* : le temps de résolution seul.
 | `industry_heat_electrification` | E | **1 correctif** | 182 | 7 | 123 | 39 | 0,63 M × 0,74 M |
 | `e_fuels_pathways` | I | tourne tel quel | 384 | 3 | 316 | 216 | 2,89 M × 3,24 M |
 | `100_renewable_energy` | G | **2 correctifs** | 439 | 2 | 396 | 271 | 1,87 M × 1,80 M |
-| `H2_production_location` | J | **ne tourne pas** | — | — | — | — | — |
+| `H2_production_location` | J | **tourne depuis le 11/11** (socle météo, 3 correctifs) | 194 | 1 | 184 | 184 | 0,53 M × 0,42 M |
 
 Toutes les résolutions finissent `Optimal`. Les huit notebooks exécutables prennent ≈ 35 min de bout en bout.
 
@@ -99,10 +99,16 @@ polars 2 et à un changement des données de supplyforge.
 
 ### Ce qui reste (non mécanique)
 
-- **`H2_production_location` (cas J)** : il interroge l'API renewables.ninja, qui exige un jeton (`NINJA_TOKEN`).
-  Sans jeton, la réponse n'est pas du JSON (`JSONDecodeError`). Deux voies pour la vague 2 : figer une fois les
-  facteurs de charge des quatre sites dans `data/` avec un jeton, ou passer le PV sur PVGIS (sans jeton, couverture
-  mondiale) et l'éolien sur une autre source. À décider avec le cas J.
+- **`H2_production_location` (cas J)** : il interrogeait l'API renewables.ninja, qui exige un jeton (`NINJA_TOKEN`).
+  Sans jeton, la réponse n'est pas du JSON (`JSONDecodeError`). *Réglé le 11/11/2026 par le socle météo*
+  ([`socle_meteo.md`](socle_meteo.md)) :
+  - les facteurs de charge viennent d'ERA5 (2015-2024, `data/meteo/sites_era5.parquet`), lus par `load_site` ;
+  - trois correctifs mécaniques, marqués `# socle météo (2026)`, étaient aussi nécessaires :
+    - seaborn 0.13 et polars 2 : `.to_pandas()` ;
+    - une figure neuve avant le premier `barplot` ;
+    - la colonne `component_class` de pommes_craft 0.5, retirée du tableau des coûts.
+
+  Le notebook tourne hors réseau dans un bac à sable : 1 résolution `Optimal`, 184 s de HiGHS, 194 s en tout.
 - **Dépendances réseau à chaque exécution**, contraires à la règle « aucun téléchargement à l'exécution » des
   futurs cas :
   - supplyforge et demandforge (seaux GCS publics) : mis en cache au premier passage, puis plus de réseau ;
