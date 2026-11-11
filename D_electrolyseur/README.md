@@ -60,7 +60,7 @@ coût, et le coût de l'hydrogène inclurait le bénéfice d'un producteur d'él
 Depuis la racine du dépôt, venv activé (`requirements.txt`), sans réseau :
 
 ```bash
-python D_electrolyseur/grid.py --rapide     # contrôle d'installation : TYNDP 2026 2030, six configurations, ≈ 5 min
+python D_electrolyseur/grid.py --rapide     # contrôle d'installation : TYNDP 2026 2030, six configurations, ≈ 3 min
 python D_electrolyseur/grid.py --workers 6  # la grille : 22 résolutions, ≈ 40 min avec 6 cœurs (MacBook Pro M3 Max)
 python D_electrolyseur/figures.py
 python D_electrolyseur/build_page.py        # → page.html, à ouvrir dans un navigateur
