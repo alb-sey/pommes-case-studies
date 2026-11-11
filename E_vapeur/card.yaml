@@ -19,26 +19,27 @@ question:
 resume:
   fr: >-
     Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz,
-    chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz et CO₂ du
-    scénario qui a produit ces prix. Cinq configurations dimensionnées par pommes et comparées en coût de la vapeur,
-    en 2030 et 2040, avec et sans prix du CO₂. L'hybride gagne partout ; « tout électrique » contre « gaz » s'inverse
-    d'un jeu de prix à l'autre.
+    chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz du
+    scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien). Cinq
+    configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride gagne
+    partout ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.
   en: >-
     A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric
-    boiler, heat storage; electricity at the hourly price of the four published sets, gas and CO₂ from the scenario
-    behind those prices. Five configurations sized by pommes and compared by steam cost, in 2030 and 2040, with and
-    without a CO₂ price. The hybrid wins everywhere; "all-electric" versus "gas" flips from one price set to another.
+    boiler, heat storage; electricity at the hourly price of the four published sets, gas from the scenario
+    behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none). Five configurations sized by
+    pommes and compared by steam cost, in 2030 and 2040. The hybrid wins everywhere; "all-electric" versus "gas"
+    depends on the price set, the series and the CO₂ price paid.
 on_apprend:
   fr:
     - "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution"
     - "pourquoi l'hybride gaz-électricité est le moins cher, et le prix d'électricité qui fait basculer d'une chaudière à l'autre"
-    - "prendre le gaz et le CO₂ du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi"
-    - "lire l'effet du prix du CO₂ payé par le site sur un choix d'investissement"
+    - "prendre le gaz du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi"
+    - "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE) sur un choix d'investissement"
   en:
     - "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve"
     - "why the gas-electric hybrid is the cheapest, and the electricity price that switches from one boiler to the other"
-    - "take gas and CO₂ from the same scenario as the electricity prices: when gas goes up, electricity goes up too"
-    - "read the effect of the CO₂ price paid by the site on an investment choice"
+    - "take gas from the same scenario as the electricity prices: when gas goes up, electricity goes up too"
+    - "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS) on an investment choice"
 prerequis:
   fr: "Python et pandas de base ; aucune connaissance de pommes n'est supposée."
   en: "Basic Python and pandas; no prior knowledge of pommes is assumed."
@@ -46,8 +47,8 @@ perimetre:
   fr: "Un site archétype, vapeur à 180 °C, électricité au prix de gros ; sans tarif d'acheminement ni puissance souscrite, sans pompe à chaleur, récupération de chaleur ni panneaux solaires."
   en: "One archetype site, steam at 180 °C, electricity at wholesale price; no network tariff or subscribed capacity, no heat pump, heat recovery or solar panels."
 prix:
-  fr: "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 et ses contextes de prix du gaz, fos-sur-mer), 2030 et 2040 ; gaz et CO₂ de chaque scénario."
-  en: "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 and its gas-price contexts, fos-sur-mer), 2030 and 2040; gas and CO₂ from each scenario."
+  fr: "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 et ses contextes de prix du gaz, fos-sur-mer), 2030 et 2040 ; gaz de chaque scénario, CO₂ de l'ETS2."
+  en: "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 and its gas-price contexts, fos-sur-mer), 2030 and 2040; gas from each scenario, ETS2 CO₂."
 point_de_depart:
   fr: "Le notebook « électrification de la chaleur industrielle » de l'édition 2025 (prix historiques de 2020 et 2023), repassé sur les jeux de prix publiés, avec des coûts sourcés (catalogue de l'agence danoise de l'énergie, ADEME)."
   en: "The 2025 “industrial heat electrification” notebook (historical 2020 and 2023 prices), moved onto the published price sets, with sourced costs (Danish Energy Agency catalogue, ADEME)."

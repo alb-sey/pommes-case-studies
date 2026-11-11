@@ -34,19 +34,19 @@ NOMS = {
 TXT = {
     "fr": {"titre_v": "Vapeur à 180 °C : quelle chaudière, selon le futur des prix ?",
            "x_v": "coût de la vapeur (€/MWh)",
-           "note_v": "Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Usine archétype, 1,25 MW, "
+           "note_v": "Série centrale de chaque jeu ; gaz du même scénario ; CO₂ de l'ETS2 (45 €/t). Usine archétype, 1,25 MW, "
                      "deux postes. Sans tarif de réseau. Cas d'école, pas une prévision.",
            "titre_g": "Quand le gaz monte, l'électricité monte aussi",
            "x_g": "prix du gaz du scénario (€/MWh)", "y_g": "coût de la vapeur (€/MWh)",
-           "note_g": "Prix POMMES sur le TYNDP 2026, un contexte par prix du gaz (demande 100 %, météo par défaut). "
+           "note_g": "Prix POMMES sur le TYNDP 2026, un contexte par prix du gaz (demande 100 %, météo par défaut) ; CO₂ ETS2. "
                      "Les configurations avec stockage se confondent ici avec leur version sans stockage."},
     "en": {"titre_v": "Steam at 180 °C: which boiler, depending on the price future?",
            "x_v": "steam cost (€/MWh)",
-           "note_v": "Central series of each set; gas and CO₂ from the same scenario. Archetype plant, 1.25 MW, "
+           "note_v": "Central series of each set; gas from the same scenario; ETS2 CO₂ (45 €/t). Archetype plant, 1.25 MW, "
                      "two shifts. No grid tariff. A textbook case, not a forecast.",
            "titre_g": "When gas goes up, electricity goes up too",
            "x_g": "scenario gas price (€/MWh)", "y_g": "steam cost (€/MWh)",
-           "note_g": "POMMES prices on TYNDP 2026, one context per gas price (100 % demand, default weather). "
+           "note_g": "POMMES prices on TYNDP 2026, one context per gas price (100 % demand, default weather); ETS2 CO₂. "
                      "The configurations with storage coincide here with their storage-free versions."},
 }
 

@@ -126,6 +126,11 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
 - 09/11/2026 — Pas de CI pour ce dépôt : module CI/CD désactivé dans les réglages du projet GitLab. Les tests
   se lancent en local ; le site se publie par la CI Pages du dépôt pommes (VISION.md, § 2). `.gitlab-ci.yml`
   reste en garde-fou, au cas où le module serait rallumé (l'Auto DevOps du groupe reviendrait sans lui).
+- 11/11/2026 — Cas E : le site paie le CO₂ au prix de l'ETS2 (45 €/t) ; celui du SEQE et un CO₂ nul restent des
+  variantes.
+- 11/11/2026 — Cas D : convention du PPA retenue (prix au plus haut du coût complet et de la valeur de marché, surplus
+  revendu au prix horaire, volume plafonné à deux fois la consommation de l'électrolyseur).
+- 11/11/2026 — `cas_fos_h2_stockage/` supprimé : refait dans le cas D.
 - 11/11/2026 — Socle météo : facteurs de charge PV, éolien terrestre et en mer par zone tirés du PECD 2026
   (paquet TYNDP 2026, CC BY 4.0), aux mêmes années climatiques (WS) que les prix tyndp2026 et etage1 ; température
   par WS tirée du PECD v4.2 (C3S) ; le WS par défaut d'un cas est celui de son prix.
@@ -195,18 +200,18 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
     TYNDP 2024 et fos-sur-mer, TYNDP 2026 NT+ pour TYNDP 2026 et POMMES, gaz du contexte « gXX »).
   - **Cas [`E_vapeur/`](E_vapeur/)** : remplacer une chaudière à gaz en fin de vie (vapeur à 180 °C, usine archétype)
     par une chaudière électrique, avec ou sans stockage de chaleur, ou un hybride ; coûts DEA 2026 et ADEME (PEPS5).
-    17 résolutions, 306 sites, 9 min. L'hybride gagne partout ; « tout électrique » contre « gaz » s'inverse d'un jeu à
-    l'autre en 2030 ; quand le gaz monte, l'électricité monte aussi (0,8 € par € de gaz) ; hors marché du carbone, le
-    gaz bat l'électrique sous tous les jeux.
+    CO₂ au prix de l'ETS2 (45 €/t, décision du 11/11/2026 ; en variante, celui du SEQE ou rien). 19 résolutions,
+    346 sites, 9 min. L'hybride gagne partout ; au CO₂ de l'ETS2, le gaz bat le tout électrique en 2030 sous les
+    quatre jeux, et l'électrique gagne dans 13 séries sur 28 en 2040 ; au CO₂ du SEQE, l'électrique fait jeu égal en
+    2030 sous le TYNDP 2026 ; quand le gaz monte, l'électricité monte aussi (0,8 € par € de gaz en 2030).
   - **Cas [`D_electrolyseur/`](D_electrolyseur/)** : électrolyseur, réservoirs ou cavité saline, reformeur en appoint,
     PPA PV et éolien, et la règle RFNBO du règlement délégué (UE) 2023/1184 (relu dans le texte officiel) écrite comme
     contrainte avant le solve : corrélation mensuelle ou horaire, clause de prix bas, 100 % ou 42 % renouvelable. Coûts
     du TYNDP 2024. 22 résolutions, 96 sites, 23 min sur 6 cœurs (`--workers`). En 2030 le reformeur gagne partout ;
     l'horaire coûte 0,16 à 0,30 €/kg de plus que le mensuel (et 0,51 €/kg dans une autre année météo) ; en 2040, au
     CO₂ du TYNDP 2026, l'électrolyseur avec cavité devient le moins cher.
-  - **`cas_fos_h2_stockage/`** : code, prix et résultats retirés (prix exclus du cours, résultats d'une modélisation
-    hors dépôt, dépendance à un module extérieur au dépôt) ; ses deux questions sont refaites dans le cas D ; le dossier
-    est supprimé (décision du 11/11/2026).
+  - **`cas_fos_h2_stockage/`** : supprimé (décision du 11/11/2026 ; prix exclus du cours, résultats d'une modélisation
+    hors dépôt, dépendance à un module extérieur) ; ses deux questions sont refaites dans le cas D.
   - **Cartes** D et E déplacées dans leur dossier et mises à jour ; `docs/cartes.json` régénéré.
   - **Tests** : valeurs analytiques des cas E (chaudières seules à prix constant) et D (reformeur ; la règle horaire
     ne coûte jamais moins que la mensuelle), ≈ 4 min en tout.

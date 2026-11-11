@@ -128,16 +128,16 @@ const T = {
     chapo: "La chaudière à gaz d'une usine arrive en fin de vie. Par quoi la remplacer : une chaudière électrique, une chaudière électrique et un stockage de chaleur, ou les deux chaudières côte à côte, chacune aux heures où elle est la moins chère ? pommes dimensionne chaque solution au moindre coût, sous plusieurs futurs des prix.",
     ecole: "Cas d'école, pas une prévision",
     v_titre: "1. Le coût de la vapeur, solution par solution",
-    v_aide: "Série centrale de chaque jeu de prix. Le gaz et le CO₂ viennent du scénario qui a produit ces prix. Coût complet : annuités, exploitation, énergie.",
+    v_aide: "Série centrale de chaque jeu de prix. Le gaz vient du scénario qui a produit ces prix. Une chaudière de 1,3 MW relève de l'ETS2, le marché du carbone du bâtiment, du transport et des petits sites industriels : son CO₂ vaut 45 €/t par défaut. Coût complet : annuités, exploitation, énergie.",
     annee: "Année", co2: "Prix du CO₂ payé par le site", sto: "Coût du stockage de chaleur",
-    co2_jeu: "celui du scénario", co2_0: "hors marché du carbone (0)", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
+    co2_ets2: "ETS2 (45 €/t)", co2_jeu: "SEQE : celui du scénario", co2_0: "aucun", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
     axe: "coût de la vapeur (€/MWh)", tableau: "Le tableau",
     th_v: ["jeu de prix", "configuration", "€/MWh", "gaz (MW)", "électrique (MW)", "stockage (MWh)", "part électrique", "tCO₂/an"],
     s_titre: "2. Électrifier ou garder le gaz : le verdict d'une série à l'autre",
-    s_aide: "Chaque point est une série de prix (année météo, variante, contexte de prix du gaz). À gauche du trait, la meilleure solution tout électrique (avec ou sans stockage) bat la chaudière à gaz ; à droite, le gaz gagne. CO₂ du scénario.",
+    s_aide: "Chaque point est une série de prix (année météo, variante, contexte de prix du gaz). À gauche du trait, la meilleure solution tout électrique (avec ou sans stockage) bat la chaudière à gaz ; à droite, le gaz gagne. CO₂ de l'ETS2 (45 €/t).",
     axe_s: "électrique − gaz (€/MWh de vapeur)", gauche: "← l'électrique gagne", droite: "le gaz gagne →",
     g_titre: "3. Quand le gaz monte, l'électricité monte aussi",
-    g_aide: "Jeu POMMES sur le TYNDP 2026 : un contexte par prix du gaz (de 15 à 65 €/MWh). La chaudière à gaz paie ce gaz ; l'électricité est celle que ce même gaz a produite.",
+    g_aide: "Jeu POMMES sur le TYNDP 2026 : un contexte par prix du gaz (de 15 à 65 €/MWh). La chaudière à gaz paie ce gaz (et 45 €/t de CO₂, ETS2) ; l'électricité est celle que ce même gaz a produite.",
     axe_g: "prix du gaz du scénario (€/MWh)", axe_g2: "€/MWh de vapeur",
     h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
@@ -149,16 +149,16 @@ const T = {
     chapo: "A plant's gas boiler reaches the end of its life. What should replace it: an electric boiler, an electric boiler with heat storage, or both boilers side by side, each running in the hours when it is cheaper? pommes sizes each option at least cost, under several price futures.",
     ecole: "A textbook case, not a forecast",
     v_titre: "1. The steam cost, option by option",
-    v_aide: "Central series of each price set. Gas and CO₂ come from the scenario that produced these prices. Full cost: annuities, O&M, energy.",
+    v_aide: "Central series of each price set. Gas comes from the scenario that produced these prices. A 1.3 MW boiler falls under ETS2, the carbon market for buildings, transport and small industrial sites: its CO₂ costs 45 €/t by default. Full cost: annuities, O&M, energy.",
     annee: "Year", co2: "CO₂ price paid by the site", sto: "Heat storage cost",
-    co2_jeu: "the scenario's", co2_0: "outside the carbon market (0)", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
+    co2_ets2: "ETS2 (45 €/t)", co2_jeu: "EU ETS: the scenario's", co2_0: "none", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
     axe: "steam cost (€/MWh)", tableau: "The table",
     th_v: ["price set", "configuration", "€/MWh", "gas (MW)", "electric (MW)", "storage (MWh)", "electric share", "tCO₂/yr"],
     s_titre: "2. Electrify or keep gas: the verdict from one series to the next",
-    s_aide: "Each dot is a price series (weather year, variant, gas-price context). Left of the line, the best all-electric option (with or without storage) beats the gas boiler; right of it, gas wins. Scenario CO₂.",
+    s_aide: "Each dot is a price series (weather year, variant, gas-price context). Left of the line, the best all-electric option (with or without storage) beats the gas boiler; right of it, gas wins. ETS2 CO₂ (45 €/t).",
     axe_s: "electric − gas (€/MWh of steam)", gauche: "← electric wins", droite: "gas wins →",
     g_titre: "3. When gas goes up, electricity goes up too",
-    g_aide: "POMMES set on TYNDP 2026: one context per gas price (15 to 65 €/MWh). The gas boiler pays that gas; the electricity is the one this same gas produced.",
+    g_aide: "POMMES set on TYNDP 2026: one context per gas price (15 to 65 €/MWh). The gas boiler pays that gas (and 45 €/t of CO₂, ETS2); the electricity is the one this same gas produced.",
     axe_g: "scenario gas price (€/MWh)", axe_g2: "€/MWh of steam",
     h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
@@ -173,7 +173,7 @@ const NOMS = {
 };
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
 const CONFIGS = ["gaz", "electrique", "electrique_stockage", "hybride", "hybride_stockage"];
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, co2: "jeu", sto: "central"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, co2: "ets2", sto: "central"};
 const R = D.tables.sites;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
@@ -197,9 +197,9 @@ function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect(
 
 // Les lignes du verdict pour l'année, le CO₂ et le coût du stockage choisis.
 function verdict() {
-  const grp = S.co2 === "jeu" ? "central" : "central_co2_0";
+  const grp = {ets2: "central", jeu: "central_co2_scenario", zero: "central_co2_0"}[S.co2];
   const rows = R.filter(r => r.annee === S.annee && r.groupe === grp);
-  if (S.co2 === "jeu" && S.sto === "bas") {
+  if (S.co2 === "ets2" && S.sto === "bas") {
     const bas = R.filter(r => r.annee === S.annee && r.groupe === "central_stockage_bas");
     return rows.map(r => bas.find(b => b.jeu === r.jeu && b.config === r.config) || r);
   }
@@ -314,7 +314,7 @@ function gas() {
     for (let k = 0; k < g.length; k++) if (e[k].cout_vapeur < g[k].cout_vapeur) return g[k].gaz; return null; })();
   const fr = S.lang === "fr";
   document.getElementById("read_g").innerHTML = cross === null ? (fr ? "Le gaz reste moins cher que l'électrique sur toute la plage." : "Gas stays cheaper than electric over the whole range.")
-    : cross <= 15 ? (fr ? `En ${S.annee}, l'électrique bat le gaz dès 15 €/MWh de gaz : le CO₂ du scénario fait la différence.` : `In ${S.annee}, electric beats gas from 15 €/MWh of gas: the scenario's CO₂ makes the difference.`)
+    : cross <= 15 ? (fr ? `En ${S.annee}, l'électrique bat le gaz dès 15 €/MWh de gaz.` : `In ${S.annee}, electric beats gas from 15 €/MWh of gas.`)
     : (fr ? `En ${S.annee}, l'électrique ne bat le gaz qu'à partir de ${fmt(cross)} €/MWh de gaz : la pente des deux droites diffère peu, parce que le gaz fait aussi le prix de l'électricité.` : `In ${S.annee}, electric only beats gas from ${fmt(cross)} €/MWh of gas: the two slopes differ little, because gas also sets the electricity price.`);
 }
 
@@ -332,9 +332,9 @@ function render() {
   document.getElementById("lang").textContent = t.lang;
   const ans = [[2030, "2030"], [2040, "2040"]];
   seg("annee", "annee", ans); seg("annee2", "annee", ans); seg("annee3", "annee", ans);
-  seg("co2", "co2", [["jeu", t.co2_jeu], ["zero", t.co2_0]]);
+  seg("co2", "co2", [["ets2", t.co2_ets2], ["jeu", t.co2_jeu], ["zero", t.co2_0]]);
   seg("sto", "sto", [["central", t.sto_c], ["bas", t.sto_b]]);
-  document.querySelector('[data-ctl="sto"]').closest("label").style.display = S.co2 === "jeu" ? "" : "none";
+  document.querySelector('[data-ctl="sto"]').closest("label").style.display = S.co2 === "ets2" ? "" : "none";
   bars(); strip(); gas(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
   document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)

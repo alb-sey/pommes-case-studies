@@ -3,14 +3,14 @@
 Deux familles, 30 résolutions au plus (25 sites au plus par résolution) :
 
 1. **Le verdict sous chaque jeu de prix**, 2030 et 2040. Série centrale de chaque jeu : les cinq configurations au
-   CO₂ du scénario, les cinq hors marché du carbone (CO₂ à 0), et les deux configurations à stockage au coût bas du
-   stockage. Autres séries françaises du jeu (années météo, variantes ; pas les 132 du jeu POMMES) : les cinq
-   configurations au CO₂ du scénario.
+   CO₂ de l'ETS2 (le défaut du cas), au CO₂ du scénario (site au SEQE) et sans CO₂, et les deux configurations à
+   stockage au coût bas du stockage. Autres séries françaises du jeu (années météo, variantes ; pas les 132 du jeu
+   POMMES) : les cinq configurations au CO₂ de l'ETS2.
 2. **Le prix du gaz** : jeu POMMES sur le TYNDP 2026, contextes « hypothèses du TYNDP, gaz XX €/MWh, demande 100 % »
-   (XX de 15 à 65), année météo par défaut, 2030 et 2040. Le gaz de la chaudière est celui du contexte : celui qui a
-   produit les prix de l'électricité.
+   (XX de 15 à 65), année météo par défaut, 2030 et 2040, CO₂ de l'ETS2. Le gaz de la chaudière est celui du contexte :
+   celui qui a produit les prix de l'électricité.
 
-    python E_vapeur/grid.py            # ≈ 10 à 15 min sur un portable récent (HiGHS)
+    python E_vapeur/grid.py            # ≈ 10 min sur un portable récent (HiGHS)
     python E_vapeur/grid.py --rapide   # séries centrales 2030, une résolution, ≈ 30 s : contrôle d'installation
 """
 
@@ -45,20 +45,22 @@ def autres_series(jeu: str, annee: int) -> list[M.Serie]:
 
 
 def sites_verdict(jeu: str, annee: int) -> list[M.Site]:
-    c = M.central(jeu, annee)
-    sites = M.sites_configs(c, "central|", famille="verdict")
+    c, ets2 = M.central(jeu, annee), M.V("co2_ets2")
+    sites = M.sites_configs(c, "central|", co2=ets2, famille="verdict")
+    sites += M.sites_configs(c, "central_co2_scenario|", famille="verdict")
     sites += M.sites_configs(c, "central_co2_0|", co2=0.0, famille="verdict")
-    sites += M.sites_configs(c, "central_stockage_bas|", ("electrique_stockage", "hybride_stockage"), stockage="bas",
-                             famille="verdict")
+    sites += M.sites_configs(c, "central_stockage_bas|", ("electrique_stockage", "hybride_stockage"), co2=ets2,
+                             stockage="bas", famille="verdict")
     for i, s in enumerate(autres_series(jeu, annee)):
-        sites += M.sites_configs(s, f"autre{i}|", famille="verdict")
+        sites += M.sites_configs(s, f"autre{i}|", co2=ets2, famille="verdict")
     return sites
 
 
 def sites_gaz(annee: int) -> list[M.Site]:
     meteo = prices.price_sets()["etage1_tyndp2026"].default_meteo(annee)
     return [site for g in GAZ for site in M.sites_configs(
-        M.Serie("etage1_tyndp2026", f"tyndp_g{g}-d1000", annee, meteo), f"g{g}|", famille="gaz")]
+        M.Serie("etage1_tyndp2026", f"tyndp_g{g}-d1000", annee, meteo), f"g{g}|", co2=M.V("co2_ets2"),
+        famille="gaz")]
 
 
 def par_paquets(sites: list[M.Site]) -> list[list[M.Site]]:
@@ -72,8 +74,8 @@ def main(rapide: bool = False) -> None:
     t0 = time.perf_counter()
     lots = []  # (identifiant, sites)
     if rapide:
-        lots.append(("rapide_2030", [s for j in JEUX for s in M.sites_configs(M.central(j, 2030), f"{j}|",
-                                                                               famille="verdict")]))
+        lots.append(("rapide_2030", [s for j in JEUX for s in M.sites_configs(
+            M.central(j, 2030), f"{j}|", co2=M.V("co2_ets2"), famille="verdict")]))
     else:
         for jeu in JEUX:
             for annee in ANNEES:

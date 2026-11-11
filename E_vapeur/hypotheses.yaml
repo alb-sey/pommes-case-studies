@@ -8,13 +8,14 @@ perimetre:
     Une usine archétype (aucun site réel) dont la chaudière à gaz arrive en fin de vie : par quoi la remplacer ? Vapeur
     saturée à 180 °C (10 bar), deux postes de 8 h tous les jours. Électricité au prix horaire d'un jeu de prix, sans
     tarif d'acheminement (TURPE), sans taxes ni puissance souscrite ; gaz au prix de gros du scénario qui a produit ces
-    prix, plus le CO₂. Prévision parfaite de l'année. Ni pompe à chaleur, ni récupération de chaleur, ni panneaux
+    prix, plus le CO₂ au prix de l'ETS2, le marché du carbone des petits sites (en variante : celui du scénario, ou
+    rien). Prévision parfaite de l'année. Ni pompe à chaleur, ni récupération de chaleur, ni panneaux
     solaires. Un cas d'école, pas une prévision.
   en: >-
     An archetype plant (no real site) whose gas boiler reaches the end of its life: what should replace it? Saturated
     steam at 180 °C (10 bar), two 8-hour shifts every day. Electricity at the hourly price of a price set, without grid
-    tariff, taxes or subscribed capacity; gas at the wholesale price of the scenario behind those prices, plus CO₂.
-    Perfect foresight over the year. No heat pump, no heat recovery, no solar panels. A textbook case, not a forecast.
+    tariff, taxes or subscribed capacity; gas at the wholesale price of the scenario behind those prices, plus CO₂ at
+    the ETS2 price, the carbon market of small sites (as variants: the scenario's, or none). Perfect foresight over the year. No heat pump, no heat recovery, no solar panels. A textbook case, not a forecast.
 
 site:
   - {id: demande_annuelle, nom: demande de vapeur, valeur: 7300, unite: MWh_th/an,
@@ -93,9 +94,13 @@ gaz_et_co2:
   - {id: gaz_pommes_contexte, nom: "gaz, POMMES sur le TYNDP 2026, contextes « gXX »", valeur: "XX (15 à 65)", unite: €/MWh,
      source: "nom du contexte du jeu (scenarios.csv) : le prix du gaz qui a produit ces prix de l'électricité", statut: choix du cas,
      remarque: "lu comme un prix au PCI, comme les autres jeux"}
-  - {id: co2_hors_seqe, nom: "CO₂, variante « site hors du marché du carbone »", valeur: 0, unite: €/t,
-     source: "le SEQE-UE ne couvre que les installations de combustion de plus de 20 MW thermiques (directive 2003/87/CE, annexe I) : un site de 1,3 MW n'y est que s'il fait partie d'une installation plus grande",
-     statut: mémoire}
+  - {id: co2_ets2, nom: "CO₂ payé par le site : prix de l'ETS2 (défaut du cas)", valeur: 45, unite: "€/t (€ de 2020)",
+     source: "directive (UE) 2023/959, art. 30 nonies, § 2 : au-delà de 45 € (indexés sur 2020) deux mois de suite, 20 millions de quotas sont prélevés dans la réserve de stabilité ; l'annexe III couvre la combustion dans l'industrie manufacturière (1A2) hors annexe I",
+     statut: choix du cas,
+     remarque: "le niveau visé par le mécanisme de stabilité des premières années, pris pour 2030 et 2040 ; ce n'est pas une prévision du prix"}
+  - {id: co2_hors_seqe, nom: "CO₂ : variantes", valeur: "celui du scénario (site au SEQE) ; 0", unite: €/t,
+     source: "le SEQE (annexe I de la directive 2003/87/CE) ne couvre que les installations de combustion de plus de 20 MW thermiques : un site de 1,3 MW relève de l'ETS2 (annexe III), sauf s'il fait partie d'une installation plus grande",
+     statut: choix du cas}
 
 prix:
   - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer", unite: €/MWh (8 760 h),
