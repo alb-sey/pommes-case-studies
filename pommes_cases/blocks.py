@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 import numpy as np
+import pandas as pd
 import polars as pl
 import xarray as xr
 from pommes_craft import Area, Demand, EconomicHypothesis, LoadShedding, NetImport, Spillage, TimeStepManager
@@ -110,3 +111,92 @@ def price_depth_hook(depth: float, block_mw: float, n_blocks: int) -> Callable:
         lp.objective = lp.objective + (premium * (sell + buy)).sum()
 
     return hook
+
+
+# --------------------------------------------------------------------------- sites
+
+
+def hourly_frame(values, year_op: int, column: str) -> pl.DataFrame:
+    """8 760 valeurs horaires → DataFrame ``hour, year_op, <column>`` au format de pommes_craft."""
+    v = np.asarray(values, dtype=float)
+    if v.shape != (N_HOURS,) or not np.isfinite(v).all():
+        raise ValueError(f"{column} : {v.shape} valeurs (ou des valeurs non finies) au lieu de {N_HOURS}")
+    return pl.DataFrame({"hour": np.arange(N_HOURS), "year_op": np.full(N_HOURS, year_op), column: v}).with_columns(
+        pl.col("hour", "year_op").cast(pl.Int64))
+
+
+def site_model(
+    name: str,
+    sites: dict[str, dict],
+    *,
+    resources: list[str],
+    year: int,
+    life_spans: tuple[int, ...],
+    folder: Path | None = None,
+) -> tuple[EnergyModel, dict[str, Area]]:
+    """Plusieurs sites **indépendants** dans une même résolution : une ``Area`` pommes par site, sans transport.
+
+    Chaque site achète l'électricité au prix horaire de sa propre série et ses combustibles à prix fixe ; les
+    capacités sont choisies par pommes, site par site. Empiler les sites dans une résolution (une configuration ou
+    une série de prix par site) épargne la construction et le lancement du solveur à chaque fois.
+
+    ``sites`` : ``{nom: {"electricite": 8 760 prix (€/MWh), "achats": {ressource: prix fixe en €/MWh},
+    "demande": (ressource, 8 760 valeurs en MW)}}``. Pour chaque ressource et chaque site, délestage et écrêtement
+    sont posés à zéro (sans ``LoadShedding``, pommes 0.9.0 délesterait gratuitement) ; aucune ressource ne se revend,
+    sauf l'électricité si le site donne ``"revente": True`` (au prix d'achat). Les investissements se font en
+    ``year`` ; ``life_spans`` : les durées de vie des composants qu'on ajoutera (pommes n'ouvre une capacité que si
+    ``year_dec − year_inv`` égale sa durée de vie). Taux d'actualisation nul : l'objectif est le coût d'une année,
+    annuités comprises.
+    """
+    folder = Path(tempfile.mkdtemp(prefix=f"pommes_{name}_")) if folder is None else folder
+    model = EnergyModel(name=name, folder=folder, hours=list(range(N_HOURS)), year_ops=[year], year_invs=[year],
+                        year_decs=sorted({year + int(n) for n in life_spans}), modes=[], resources=list(resources))
+    areas = {}
+    with model.context():
+        EconomicHypothesis("eco", discount_rate=0.0, year_ref=year, planning_step=1)
+        TimeStepManager("pas", time_step_duration=1.0, operation_year_duration=float(N_HOURS))
+        for nom, s in sites.items():
+            a = Area(nom)
+            ressource, demande = s["demande"]
+            a.add_component(Demand(name="demande", resource=ressource, demand=hourly_frame(demande, year, "demand")))
+            for r in resources:
+                a.add_component(LoadShedding(name=f"delestage_{r}", resource=r, max_capacity=0.0))
+                a.add_component(Spillage(name=f"ecretement_{r}", resource=r, max_capacity=0.0))
+            p = hourly_frame(s["electricite"], year, "import_price")
+            revente = {"export_price": p.rename({"import_price": "export_price"})} if s.get("revente") else {
+                "max_yearly_energy_export": 0.0}
+            a.add_component(NetImport(name="achat_electricity", resource=RESOURCE, import_price=p, **revente))
+            for r in resources:
+                if r == RESOURCE:
+                    continue
+                if r in s.get("achats", {}):
+                    a.add_component(NetImport(name=f"achat_{r}", resource=r, import_price=float(s["achats"][r]),
+                                              max_yearly_energy_export=0.0))
+                else:
+                    a.add_component(NetImport(name=f"achat_{r}", resource=r, max_yearly_energy_import=0.0,
+                                              max_yearly_energy_export=0.0))
+            areas[nom] = a
+    return model, areas
+
+
+def site_costs(lp) -> pd.DataFrame:
+    """Coût annuel de chaque site d'une résolution :func:`site_model`, ventilé, en € : une ligne par site.
+
+    Colonnes : ``invest_<composant>`` (annuités), ``fixe_<composant>`` (coût fixe et variable d'exploitation),
+    ``achat_<ressource>`` (achats nets de reventes), ``total``.
+    """
+    sol, out = lp.solution, {}
+    for var, prefixe, dim in (("planning_conversion_costs", "invest", "conversion_tech"),
+                              ("operation_conversion_costs", "exploit", "conversion_tech"),
+                              ("planning_storage_costs", "invest", "storage_tech"),
+                              ("operation_storage_costs", "exploit", "storage_tech"),
+                              ("operation_net_import_costs", "achat", "resource")):
+        if var not in sol:
+            continue
+        s = sol[var].sum([d for d in sol[var].dims if d not in ("area", dim)]).to_pandas()
+        for col in s.columns:
+            out[f"{prefixe}_{col}"] = out.get(f"{prefixe}_{col}", 0) + s[col]
+    df = pd.DataFrame(out).fillna(0.0)
+    df = df.loc[:, (df.abs() > 1e-9).any()]
+    df["total"] = df.sum(axis=1)
+    return df

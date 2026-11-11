@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Électrolyseur et corrélation horaire</title>
+<meta name="description" content="Cas d'étude POMMES : électrolyseur, stockage d'hydrogène, reformeur en appoint, et coût de la corrélation horaire des règles européennes de l'hydrogène renouvelable.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --zero: #1f1e1b;
+  --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4; --s5: #008300; --s6: #4a3aa7; --s7: #e34948;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+    --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181; --s5: #008300; --s6: #9085e9; --s7: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+  --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181; --s5: #008300; --s6: #9085e9; --s7: #e66767;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 280px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="h_titre1"></h2>
+  <p class="note" data-t="h_aide1"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label id="lab_capex"><span data-t="capex"></span><span class="seg" data-ctl="capex"></span></label>
+  </div>
+  <svg id="bars1" role="img"></svg>
+  <div class="legend" id="legend1"></div>
+  <div class="readout" id="read1"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab1"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="r_titre"></h2>
+  <p class="note" data-t="r_aide"></p>
+  <div class="controls">
+    <label><span data-t="part"></span><span class="seg" data-ctl="part"></span></label>
+  </div>
+  <svg id="bars2" role="img"></svg>
+  <div class="legend" id="legend2"></div>
+  <div class="readout" id="read2"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab2"></table></div></details>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hyp_titre"></summary>
+    <p class="note" data-t="hyp_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas D", lang: "English",
+    titre: "Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ?",
+    chapo: "Un site industriel consomme 100 MW d'hydrogène jour et nuit, produit aujourd'hui par un reformeur au gaz. Électrolyseur seul, avec des réservoirs ou une cavité saline, reformeur gardé en appoint : pommes dimensionne chaque solution au moindre coût. Puis la règle européenne de l'hydrogène renouvelable : produire dans le même mois que l'électricité renouvelable achetée, ou, dès 2030, dans la même heure.",
+    ecole: "Cas d'école, pas une prévision",
+    h_titre1: "1. Électrolyseur, stockage ou reformeur ?",
+    h_aide1: "Sans règle : l'électrolyseur achète l'électricité du réseau au prix horaire. Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Coût complet : annuités (8 %), exploitation, énergie.",
+    annee: "Année", capex: "Coût de l'électrolyseur", capex_a: "TYNDP de l'année", capex_b: "bas (TYNDP 2050)",
+    part: "Hydrogène renouvelable exigé",
+    axe: "coût de l'hydrogène (€/kg)", tableau: "Le tableau",
+    th: ["jeu de prix", "configuration", "€/kg", "électrolyseur (MWe)", "stockage (GWh)", "PV (MW)", "éolien (MW)", "part électrolytique", "facteur de charge", "ktCO₂/an"],
+    r_titre: "2. 2030 : ce que coûte la règle de l'hydrogène renouvelable",
+    r_aide: "L'électricité de l'électrolyseur ne compte comme renouvelable que si un contrat d'achat (PV et éolien en France) en a produit autant dans le même mois, ou dans la même heure, sauf aux heures où le prix est sous le seuil de la clause de prix bas (20 €/MWh, ou 0,36 × prix du quota de CO₂). Règlement délégué (UE) 2023/1184, art. 6.",
+    hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
+    thh: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Prix : {jeux}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Coûts : TYNDP 2024 (ENTSO-E), via pommes-tyndp. Profils PV et éolien : PECD du TYNDP 2026 ; prix TYNDP 2024 et fos-sur-mer : météo des prix ≠ météo des facteurs de charge. Code (MIT) et notebook : dossier D_electrolyseur du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case D", lang: "Français",
+    titre: "Electrolyser: hybridisation, storage, and what does the 2030 hourly matching rule cost?",
+    chapo: "An industrial site consumes 100 MW of hydrogen day and night, today produced by a gas reformer. Electrolyser alone, with tanks or a salt cavern, reformer kept as backup: pommes sizes each option at least cost. Then the EU renewable hydrogen rule: produce in the same month as the renewable electricity bought, or, from 2030, in the same hour.",
+    ecole: "A textbook case, not a forecast",
+    h_titre1: "1. Electrolyser, storage or reformer?",
+    h_aide1: "No rule: the electrolyser buys grid electricity at the hourly price. Central series of each set; gas and CO₂ from the same scenario. Full cost: annuities (8 %), O&M, energy.",
+    annee: "Year", capex: "Electrolyser cost", capex_a: "TYNDP of the year", capex_b: "low (TYNDP 2050)",
+    part: "Renewable hydrogen required",
+    axe: "hydrogen cost (€/kg)", tableau: "The table",
+    th: ["price set", "configuration", "€/kg", "electrolyser (MWe)", "storage (GWh)", "PV (MW)", "wind (MW)", "electrolytic share", "load factor", "ktCO₂/yr"],
+    r_titre: "2. 2030: what the renewable hydrogen rule costs",
+    r_aide: "The electrolyser's electricity only counts as renewable if a purchase agreement (PV and wind in France) produced as much in the same month, or in the same hour, except in hours when the price is below the low-price clause threshold (20 €/MWh, or 0.36 × the CO₂ allowance price). Delegated Regulation (EU) 2023/1184, art. 6.",
+    hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
+    thh: ["assumption", "value", "unit", "source", "status"],
+    pied: "Prices: {jeux}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Costs: TYNDP 2024 (ENTSO-E), via pommes-tyndp. PV and wind profiles: TYNDP 2026 PECD; TYNDP 2024 and fos-sur-mer prices: price weather ≠ load-factor weather. Code (MIT) and notebook: folder D_electrolyseur of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {
+  fr: {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES sur le TYNDP 2026", fos_sur_mer: "fos-sur-mer",
+       reformeur: "reformeur seul", electrolyseur: "électrolyseur seul (réseau)", electrolyseur_reservoir: "électrolyseur + réservoirs",
+       electrolyseur_cavite: "électrolyseur + cavité saline", hybride: "hybride électrolyseur-reformeur", hybride_reservoir: "hybride + réservoirs",
+       rfnbo_mensuelle: "corrélation mensuelle", rfnbo_horaire: "corrélation horaire", rfnbo_horaire_cavite: "horaire, avec cavité",
+       rfnbo_horaire_sans_clause: "horaire, sans clause de prix bas", rfnbo42_mensuelle: "42 %, mensuelle", rfnbo42_horaire: "42 %, horaire"},
+  en: {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES on TYNDP 2026", fos_sur_mer: "fos-sur-mer",
+       reformeur: "reformer only", electrolyseur: "electrolyser only (grid)", electrolyseur_reservoir: "electrolyser + tanks",
+       electrolyseur_cavite: "electrolyser + salt cavern", hybride: "electrolyser-reformer hybrid", hybride_reservoir: "hybrid + tanks",
+       rfnbo_mensuelle: "monthly matching", rfnbo_horaire: "hourly matching", rfnbo_horaire_cavite: "hourly, with cavern",
+       rfnbo_horaire_sans_clause: "hourly, no low-price clause", rfnbo42_mensuelle: "42 %, monthly", rfnbo42_horaire: "42 %, hourly"},
+};
+const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
+const SANS = ["reformeur", "electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite", "hybride", "hybride_reservoir"];
+const COUL1 = {electrolyseur: 0, reformeur: 1, electrolyseur_reservoir: 3, electrolyseur_cavite: 2, hybride: 5, hybride_reservoir: 4};
+const R100 = ["electrolyseur", "rfnbo_mensuelle", "rfnbo_horaire", "rfnbo_horaire_cavite", "rfnbo_horaire_sans_clause"];
+const R42 = ["hybride", "rfnbo42_mensuelle", "rfnbo42_horaire"];
+const COUL2 = Object.fromEntries([...R100, ...R42].map((c, k) => [c, k]));
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, capex: "annee", part: "100"};
+const R = D.tables.sites;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+const fr = () => S.lang === "fr";
+const sto = r => (r.reservoir_mwh + r.cavite_mwh) / 1000;
+function info(r) {
+  const N = NOMS[S.lang];
+  return `<b>${N[r.jeu]} · ${N[r.config]}</b><br>${fmt(r.cout_kg, 2)} €/kg · ${fmt(r.cout_meur, 1)} M€/${fr() ? "an" : "yr"}<br>` +
+    `${fr() ? "électrolyseur" : "electrolyser"} ${fmt(r.electrolyseur_mw_e)} MWe (${fr() ? "facteur de charge" : "load factor"} ${fmt(100 * r.facteur_charge)} %)` +
+    (r.reformeur_mw > 0.5 ? `<br>${fr() ? "reformeur gardé" : "reformer kept"} ${fmt(r.reformeur_mw)} MW` : "") +
+    (sto(r) > 0.001 ? `<br>${fr() ? "stockage" : "storage"} ${fmt(sto(r), 2)} GWh` : "") +
+    (r.pv_mw + r.eolien_mw > 0.5 ? `<br>PPA : PV ${fmt(r.pv_mw)} MW, ${fr() ? "éolien" : "wind"} ${fmt(r.eolien_mw)} MW` : "") +
+    `<br>${fr() ? "part électrolytique" : "electrolytic share"} ${fmt(100 * r.part_electrolytique)} %` +
+    (r.regle !== "aucune" ? ` · RFNBO ${fmt(100 * r.part_rfnbo)} %` : "") + ` · ${fmt(r.emissions_kt)} ktCO₂`;
+}
+
+function barres(svgId, rows, configs, coul, legendId) {
+  const N = NOMS[S.lang], t = T[S.lang], svg = document.getElementById(svgId); svg.innerHTML = "";
+  const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640), L = 6, R2 = 40, top = 6, h = 12, gap = 3;
+  const block = configs.length * (h + gap) + 26, H = top + block * JEUX.length + 30;
+  const xmax = Math.max(...rows.map(r => r.cout_kg)) * 1.05, x = v => L + (W - L - R2) * v / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  for (let v = 0; v <= xmax; v += 1) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H, "text-anchor": "end", class: "lbl"}, t.axe));
+  JEUX.forEach((j, i) => {
+    const y0 = top + i * block, rs = rows.filter(r => r.jeu === j && configs.includes(r.config));
+    if (!rs.length) return;
+    const best = rs.reduce((a, b) => (b.cout_kg < a.cout_kg ? b : a));
+    svg.appendChild(el("text", {x: L, y: y0 + 13, style: "font-weight:600"}, N[j]));
+    configs.forEach((c, k) => {
+      const r = rs.find(q => q.config === c); if (!r) return;
+      const y = y0 + 20 + k * (h + gap);
+      svg.appendChild(el("rect", {x: x(0), y, width: Math.max(1, x(r.cout_kg) - x(0)), height: h, rx: 3, fill: css("--s" + coul[c])}));
+      svg.appendChild(el("text", {x: x(r.cout_kg) + 4, y: y + h - 2, style: r === best ? "font-weight:700" : ""}, fmt(r.cout_kg, 2)));
+      const hit = el("rect", {x: 0, y: y - 1, width: W, height: h + 2, fill: "transparent"}); svg.appendChild(hit); hover(hit, info(r));
+    });
+  });
+  document.getElementById(legendId).innerHTML = configs.map(c => `<span><i style="background:${css("--s" + coul[c])}"></i>${N[c]}</span>`).join("");
+}
+function tableau(id, rows) {
+  const t = T[S.lang], N = NOMS[S.lang];
+  document.getElementById(id).innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${N[r.jeu]}</td><td>${N[r.config]}</td><td class="num">${fmt(r.cout_kg, 2)}</td><td class="num">${fmt(r.electrolyseur_mw_e)}</td><td class="num">${fmt(sto(r), 2)}</td><td class="num">${fmt(r.pv_mw)}</td><td class="num">${fmt(r.eolien_mw)}</td><td class="num">${fmt(100 * r.part_electrolytique)} %</td><td class="num">${fmt(100 * r.facteur_charge)} %</td><td class="num">${fmt(r.emissions_kt)}</td></tr>`).join("") + "</tbody>";
+}
+
+function section1() {
+  const N = NOMS[S.lang];
+  let rows = R.filter(r => r.groupe === "central" && r.annee === S.annee && SANS.includes(r.config));
+  if (S.annee === 2030 && S.capex === "bas") {
+    const bas = R.filter(r => r.groupe === "capex_bas");
+    rows = rows.map(r => bas.find(b => b.jeu === r.jeu && b.config === r.config) || r);
+  }
+  barres("bars1", rows, SANS, COUL1, "legend1"); tableau("tab1", rows);
+  const lignes = JEUX.map(j => {
+    const get = c => rows.find(r => r.jeu === j && r.config === c); if (!get("electrolyseur")) return "";
+    const best = SANS.map(get).reduce((a, b) => (b.cout_kg < a.cout_kg ? b : a));
+    const cav = get("electrolyseur").cout_kg - get("electrolyseur_cavite").cout_kg;
+    const elmin = Math.min(...["electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite"].map(c => get(c).cout_kg));
+    const hyb = elmin - get("hybride").cout_kg;
+    return fr() ? `<b>${N[j]}</b> : le moins cher, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg) ; la cavité fait gagner ${fmt(cav, 2)} €/kg à l'électrolyseur ; se passer du reformeur coûte ${fmt(hyb, 2)} €/kg.`
+      : `<b>${N[j]}</b>: cheapest, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg); the cavern saves the electrolyser ${fmt(cav, 2)} €/kg; doing without the reformer costs ${fmt(hyb, 2)} €/kg.`;
+  }).filter(Boolean);
+  document.getElementById("read1").innerHTML = lignes.join("<br>");
+}
+
+function section2() {
+  const N = NOMS[S.lang], configs = S.part === "100" ? R100 : R42;
+  const rows = R.filter(r => r.groupe === "central" && r.annee === 2030 && configs.includes(r.config));
+  barres("bars2", rows, configs, COUL2, "legend2"); tableau("tab2", rows);
+  const [base, mois, heure] = S.part === "100" ? ["electrolyseur", "rfnbo_mensuelle", "rfnbo_horaire"] : ["hybride", "rfnbo42_mensuelle", "rfnbo42_horaire"];
+  const lignes = JEUX.map(j => {
+    const get = c => rows.find(r => r.jeu === j && r.config === c); if (!get(heure)) return "";
+    const m = get(mois), h = get(heure), d = h.cout_kg - m.cout_kg;
+    let s = fr() ? `<b>${N[j]}</b> : passer du mensuel à l'horaire coûte <b>${fmt(d, 2)} €/kg</b> (${fmt(100 * d / m.cout_kg)} %) ; ${h.heures_prix_bas} h sous le seuil de ${fmt(h.seuil_prix_bas)} €/MWh`
+      : `<b>${N[j]}</b>: moving from monthly to hourly costs <b>${fmt(d, 2)} €/kg</b> (${fmt(100 * d / m.cout_kg)} %); ${h.heures_prix_bas} h below the ${fmt(h.seuil_prix_bas)} €/MWh threshold`;
+    const sc = get("rfnbo_horaire_sans_clause");
+    if (S.part === "100" && sc) s += fr() ? ` ; sans la clause, ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg de plus` : `; without the clause, ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg more`;
+    return s + ".";
+  }).filter(Boolean);
+  document.getElementById("read2").innerHTML = lignes.join("<br>");
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.thh.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
+  seg("capex", "capex", [["annee", t.capex_a], ["bas", t.capex_b]]);
+  document.getElementById("lab_capex").style.display = S.annee === 2030 ? "" : "none";
+  seg("part", "part", [["100", "100 %"], ["42", "42 %"]]);
+  section1(); section2(); hyp();
+  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
+    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

@@ -12,7 +12,11 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
 | [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
-| [`cas_fos_h2_stockage/`](cas_fos_h2_stockage/) | Fos-sur-Mer : que vaut un stockage d'hydrogène, et que coûte de se passer du reformeur au gaz ? |
+| [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
+| [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
+
+Le premier cas du dépôt, [`cas_fos_h2_stockage/`](cas_fos_h2_stockage/) (Fos-sur-Mer : stockage d'hydrogène et
+hybridation), est refait dans le cas D sur les jeux de prix publiés ; son dossier ne garde qu'un renvoi.
 
 Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
@@ -26,7 +30,10 @@ carte que lit le site des cas : question, ce qu'on apprend, niveau, durée, pist
 (récit en anglais, exécuté). Le contrat de chaque fichier : [`_gabarit/README.md`](_gabarit/README.md). Briques
 communes dans `pommes_cases/` : `blocks.py` (une zone au prix exogène ; marché de profondeur finie), `solve.py`
 (`solve_with_extra_constraints`), `hypotheses.py`, `card.py` (`python -m pommes_cases.card` → `docs/cartes.json`),
-`results.py`, `page.py`. Tests : `python tests/test_cases.py`.
+`results.py`, `page.py`. Pour un site (cas D et E) : `blocks.site_model` (plusieurs sites indépendants dans une
+résolution, sans délestage gratuit), `blocks.site_costs` (coût annuel de chaque site, ventilé) et
+`combustibles.gaz_et_co2` (le gaz et le CO₂ du scénario qui a produit une série de prix). Tests :
+`python tests/test_cases.py`.
 
 ## Les cartes des cas
 
@@ -101,6 +108,9 @@ moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
 | un site (électrolyseur, chaleur), 2030-2050 | 0,4 à 0,8 M lignes | 0,5 à 165 s (lent dès qu'il y a un stockage d'hydrogène) |
 | une zone au prix exogène, batteries (cas A), une série | 0,07 à 0,14 M lignes | 0,6 à 1,5 s (+ 1 s de construction) |
 | idem, 25 séries empilées dans une résolution | 3,5 M colonnes | 70 à 90 s |
+| un site de vapeur (cas E), cinq configurations | 0,9 M colonnes | 5 s |
+| un site d'hydrogène sans règle (cas D), six configurations | 1 M colonnes | 90 à 170 s |
+| un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,22 / 0,66 M colonnes | 30 à 90 s / 6 à 13 min |
 
 ## Archive 2025
 
@@ -177,10 +187,32 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
   - **Cas J** : le notebook de 2025 tourne sans jeton (renewables.ninja abandonné).
   - **Cartes** C, D, E, G et J mises à jour.
 
+- 11/11/2026 — Cas E et D, et le cas Fos-sur-Mer repassé sur les jeux publiés.
+  - **Briques de site** : `pommes_cases.blocks.site_model` (plusieurs sites indépendants dans une résolution, chaque
+    ressource sans délestage ni écrêtement gratuits), `blocks.site_costs` (coût annuel ventilé de chaque site),
+    `pommes_cases.combustibles.gaz_et_co2` (gaz et CO₂ du scénario qui a produit une série de prix : TYNDP 2024 pour
+    TYNDP 2024 et fos-sur-mer, TYNDP 2026 NT+ pour TYNDP 2026 et POMMES, gaz du contexte « gXX »).
+  - **Cas [`E_vapeur/`](E_vapeur/)** : remplacer une chaudière à gaz en fin de vie (vapeur à 180 °C, usine archétype)
+    par une chaudière électrique, avec ou sans stockage de chaleur, ou un hybride ; coûts DEA 2026 et ADEME (PEPS5).
+    17 résolutions, 306 sites, 9 min. L'hybride gagne partout ; « tout électrique » contre « gaz » s'inverse d'un jeu à
+    l'autre en 2030 ; quand le gaz monte, l'électricité monte aussi (0,8 € par € de gaz) ; hors marché du carbone, le
+    gaz bat l'électrique sous tous les jeux.
+  - **Cas [`D_electrolyseur/`](D_electrolyseur/)** : électrolyseur, réservoirs ou cavité saline, reformeur en appoint,
+    PPA PV et éolien, et la règle RFNBO du règlement délégué (UE) 2023/1184 (relu dans le texte officiel) écrite comme
+    contrainte avant le solve : corrélation mensuelle ou horaire, clause de prix bas, 100 % ou 42 % renouvelable. Coûts
+    du TYNDP 2024. 22 résolutions, 96 sites, 23 min sur 6 cœurs (`--workers`). En 2030 le reformeur gagne partout ;
+    l'horaire coûte 0,16 à 0,30 €/kg de plus que le mensuel (et 0,51 €/kg dans une autre année météo) ; en 2040, au
+    CO₂ du TYNDP 2026, l'électrolyseur avec cavité devient le moins cher.
+  - **`cas_fos_h2_stockage/`** : code, prix et résultats retirés (prix exclus du cours, résultats d'une modélisation
+    hors dépôt, dépendance à un module extérieur au dépôt) ; ses deux questions sont refaites dans le cas D ; le dossier
+    garde un renvoi.
+  - **Cartes** D et E déplacées dans leur dossier et mises à jour ; `docs/cartes.json` régénéré.
+  - **Tests** : valeurs analytiques des cas E (chaudières seules à prix constant) et D (reformeur ; la règle horaire
+    ne coûte jamais moins que la mensuelle), ≈ 4 min en tout.
+
 ## Licence
 
 Code : MIT (voir `LICENSE`). Données : la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
 (CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer) ; celle de chaque
 profil météo dans `data/meteo/datapackage.json` (CC BY 4.0 : TYNDP 2026, Copernicus ; courbe de puissance IEA
-sous Apache-2.0). Prix du cas
-`cas_fos_h2_stockage` : T. Knibiehly (thèse, PERSEE), à créditer.
+sous Apache-2.0).

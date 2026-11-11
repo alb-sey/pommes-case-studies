@@ -265,32 +265,34 @@
  },
  {
   "id": "D",
-  "etat": "en cours",
+  "etat": "prêt",
   "vague": 1,
   "niveau": "intermédiaire",
   "duree_tp_h": 3,
   "titre": {
-   "fr": "Électrolyseur : hybridation, stockage et corrélation horaire de 2030",
-   "en": "Electrolyser: hybridisation, storage and the 2030 hourly matching rule"
+   "fr": "Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ?",
+   "en": "Electrolyser: hybridisation, storage, and what does the 2030 hourly matching rule cost?"
   },
   "question": {
-   "fr": "Un site industriel consomme de l'hydrogène en continu, produit aujourd'hui par un reformeur au gaz. Faut-il un électrolyseur seul, un électrolyseur et un stockage, ou garder le reformeur en appoint ? Et que coûte la règle européenne qui, à partir de 2030, impose que l'hydrogène renouvelable soit produit heure par heure avec de l'électricité renouvelable ?",
-   "en": "An industrial site consumes hydrogen continuously, today produced by a gas reformer. Should it build an electrolyser alone, an electrolyser with storage, or keep the reformer as backup? And what does the EU rule cost that, from 2030, requires renewable hydrogen to be produced hour by hour with renewable electricity?"
+   "fr": "Un site industriel consomme de l'hydrogène en continu, produit aujourd'hui par un reformeur au gaz. Faut-il un électrolyseur seul, un électrolyseur et un stockage (réservoirs ou cavité saline), ou garder le reformeur en appoint ? Et que coûte la règle européenne qui, à partir de 2030, impose que l'hydrogène renouvelable soit produit dans la même heure que l'électricité renouvelable achetée, au lieu du même mois ?",
+   "en": "An industrial site consumes hydrogen continuously, today produced by a gas reformer. Should it build an electrolyser alone, an electrolyser with storage (tanks or a salt cavern), or keep the reformer as backup? And what does the EU rule cost that, from 2030, requires renewable hydrogen to be produced in the same hour as the renewable electricity bought, instead of the same month?"
   },
   "resume": {
-   "fr": "Un modèle pommes de site : demande d'hydrogène en ruban, électrolyseur, stockage d'hydrogène, reformeur au gaz existant, électricité achetée au prix horaire des jeux publiés. Les options (tout électrique, avec stockage, hybride) sont comparées en coût de l'hydrogène, avec et sans la contrainte de corrélation horaire.",
-   "en": "A pommes site model: flat hydrogen demand, electrolyser, hydrogen storage, existing gas reformer, electricity bought at the hourly price of the published sets. The options (all-electric, with storage, hybrid) are compared by hydrogen cost, with and without the hourly matching constraint."
+   "fr": "Un modèle pommes de site : 100 MW d'hydrogène en ruban, électrolyseur, réservoirs ou cavité saline, reformeur existant gardé en appoint, contrat d'achat d'électricité renouvelable (PV et éolien, profils PECD) ; électricité au prix horaire des quatre jeux publiés, gaz et CO₂ de leur scénario. Douze configurations, dont la règle RFNBO du règlement délégué (UE) 2023/1184 écrite comme contrainte : corrélation mensuelle ou horaire, clause de prix bas, 100 % ou 42 % d'hydrogène renouvelable. Reprend le cas Fos-sur-Mer du dépôt.",
+   "en": "A pommes site model: 100 MW of flat hydrogen demand, electrolyser, tanks or salt cavern, existing reformer kept as backup, a renewable power purchase agreement (PV and wind, PECD profiles); electricity at the hourly price of the four published sets, gas and CO₂ from their scenario. Twelve configurations, including the RFNBO rule of Delegated Regulation (EU) 2023/1184 written as a constraint: monthly or hourly matching, low-price clause, 100 % or 42 % renewable hydrogen. Takes over the repository's Fos-sur-Mer case."
   },
   "on_apprend": {
    "fr": [
-    "dimensionner un électrolyseur et un stockage par optimisation, et lire un coût de l'hydrogène (€/kg)",
+    "dimensionner un électrolyseur, un stockage et un PPA par optimisation, et lire un coût de l'hydrogène (€/kg)",
     "ce que vaut l'hybridation : garder un moyen fossile pour les heures chères",
-    "traduire une règle (corrélation temporelle) en contrainte de modèle, et en lire le coût"
+    "traduire un texte réglementaire (corrélation temporelle, clause de prix bas) en contraintes ajoutées au modèle pommes, et en lire le coût",
+    "pourquoi le même électrolyseur se paie sous un jeu de prix et pas sous un autre"
    ],
    "en": [
-    "size an electrolyser and a storage by optimisation, and read a hydrogen cost (€/kg)",
+    "size an electrolyser, a storage and a PPA by optimisation, and read a hydrogen cost (€/kg)",
     "what hybridisation is worth: keeping a fossil asset for the expensive hours",
-    "translate a rule (temporal matching) into a model constraint, and read its cost"
+    "translate a regulatory text (temporal matching, low-price clause) into constraints added to the pommes model, and read their cost",
+    "why the same electrolyser pays off under one price set and not another"
    ]
   },
   "prerequis": {
@@ -298,31 +300,34 @@
    "en": "Python and pandas; notions of annualised cost (seen on day one)."
   },
   "perimetre": {
-   "fr": "Un site, demande d'hydrogène fixée, électricité au prix de marché ; sans tarif d'acheminement ni subvention dans la version de base.",
-   "en": "One site, fixed hydrogen demand, electricity at market price; no network tariff or subsidy in the base version."
+   "fr": "Un site archétype, demande d'hydrogène fixée, électricité au prix de gros ; sans tarif d'acheminement, sans subvention, règle RFNBO simplifiée (pas d'additionnalité).",
+   "en": "One archetype site, fixed hydrogen demand, electricity at wholesale price; no network tariff, no subsidy, simplified RFNBO rule (no additionality)."
   },
   "prix": {
-   "fr": "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; gaz et CO₂ en hypothèses.",
-   "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ as assumptions."
+   "fr": "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), 2030 et 2040 ; gaz et CO₂ de chaque scénario ; PV et éolien du PECD 2026 dans l'année météo des prix.",
+   "en": "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer), 2030 and 2040; gas and CO₂ from each scenario; PV and wind from the 2026 PECD in the prices' weather year."
   },
   "point_de_depart": {
-   "fr": "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés ; PV français du scénario météo des prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS.",
-   "en": "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets; French PV of the prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
+   "fr": "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassés sur les jeux de prix publiés avec des coûts du TYNDP 2024.",
+   "en": "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets with TYNDP 2024 costs."
   },
   "pistes_mini_projet": {
    "fr": [
-    "Un contrat d'achat d'électricité renouvelable (PPA) éolien ou solaire, au lieu du marché",
-    "Le tarif d'acheminement (TURPE) et la subvention à l'hydrogène bas carbone : le verdict change-t-il ?",
-    "Stockage en cavité saline contre stockage en surface : à partir de quelle taille ?",
-    "Le prix du CO₂ et le captage sur le reformeur : quand le reformeur décarboné bat-il l'électrolyse ?"
+    "Le tarif d'acheminement (TURPE) et l'aide à l'hydrogène bas carbone : le verdict change-t-il ?",
+    "Le prix du contrat d'achat renouvelable : coût complet, valeur de marché, ou un prix négocié ; et le volume contracté",
+    "La cavité saline loin du site : à partir de quelle distance la canalisation la rend-elle inutile ?",
+    "Le captage du CO₂ sur le reformeur : quand le reformeur décarboné bat-il l'électrolyse ?",
+    "Le bas carbone : l'électricité nucléaire du réseau français compte-t-elle, et sous quelle règle ?"
    ],
    "en": [
-    "A renewable power purchase agreement (PPA), wind or solar, instead of the market",
     "The network tariff and the low-carbon hydrogen subsidy: does the verdict change?",
-    "Salt-cavern versus above-ground storage: from what size?",
-    "The CO₂ price and capture on the reformer: when does the decarbonised reformer beat electrolysis?"
+    "The price of the renewable PPA: full cost, market value, or a negotiated price; and the contracted volume",
+    "A salt cavern far from the site: from what distance does the pipeline make it useless?",
+    "CO₂ capture on the reformer: when does the decarbonised reformer beat electrolysis?",
+    "Low-carbon: does nuclear electricity from the French grid count, and under which rule?"
    ]
   },
+  "dossier": "D_electrolyseur",
   "fichiers": {
    "page": null,
    "notebook": null
@@ -330,7 +335,7 @@
  },
  {
   "id": "E",
-  "etat": "en cours",
+  "etat": "prêt",
   "vague": 1,
   "niveau": "découverte",
   "duree_tp_h": 3,
@@ -339,58 +344,61 @@
    "en": "Steam at 180 °C: electrify, keep gas, or both?"
   },
   "question": {
-   "fr": "Une usine produit sa vapeur de procédé avec une chaudière au gaz. Faut-il la remplacer par une chaudière électrique, ajouter un stockage de chaleur pour acheter l'électricité aux heures creuses, ou garder les deux chaudières et choisir heure par heure ? Et le verdict tient-il d'un futur des prix à l'autre ?",
-   "en": "A plant produces its process steam with a gas boiler. Should it switch to an electric boiler, add heat storage to buy electricity in off-peak hours, or keep both boilers and choose hour by hour? And does the verdict hold from one price future to another?"
+   "fr": "La chaudière à gaz d'une usine arrive en fin de vie. Faut-il la remplacer par une chaudière électrique, ajouter un stockage de chaleur pour acheter l'électricité aux heures creuses, ou installer les deux chaudières et choisir heure par heure ? Et le verdict tient-il d'un futur des prix à l'autre ?",
+   "en": "A plant's gas boiler reaches the end of its life. Should it be replaced by an electric boiler, add heat storage to buy electricity in off-peak hours, or install both boilers and choose hour by hour? And does the verdict hold from one price future to another?"
   },
   "resume": {
-   "fr": "Un modèle pommes de site : une demande de vapeur (environ 1 MW en deux postes), chaudière gaz, chaudière électrique, stockage de chaleur haute température ; électricité au prix horaire des jeux publiés, gaz et CO₂ en hypothèses. Cinq configurations (gaz seul, électrique, électrique + stockage, hybride, hybride + stockage) comparées en coût de la vapeur.",
-   "en": "A pommes site model: a steam demand (about 1 MW over two shifts), gas boiler, electric boiler, high-temperature heat storage; electricity at the hourly price of the published sets, gas and CO₂ as assumptions. Five configurations (gas only, electric, electric + storage, hybrid, hybrid + storage) compared by steam cost."
+   "fr": "Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz, chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz et CO₂ du scénario qui a produit ces prix. Cinq configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040, avec et sans prix du CO₂. L'hybride gagne partout ; « tout électrique » contre « gaz » s'inverse d'un jeu de prix à l'autre.",
+   "en": "A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric boiler, heat storage; electricity at the hourly price of the four published sets, gas and CO₂ from the scenario behind those prices. Five configurations sized by pommes and compared by steam cost, in 2030 and 2040, with and without a CO₂ price. The hybrid wins everywhere; \"all-electric\" versus \"gas\" flips from one price set to another."
   },
   "on_apprend": {
    "fr": [
-    "décrire un petit système de site dans pommes_craft : conversion, stockage, demande",
-    "pourquoi l'hybride gaz-électricité est souvent le moins cher, et ce qui le fait basculer",
-    "lire l'effet d'un prix du CO₂ et d'un jeu de prix sur un choix d'investissement"
+    "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution",
+    "pourquoi l'hybride gaz-électricité est le moins cher, et le prix d'électricité qui fait basculer d'une chaudière à l'autre",
+    "prendre le gaz et le CO₂ du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi",
+    "lire l'effet du prix du CO₂ payé par le site sur un choix d'investissement"
    ],
    "en": [
-    "describe a small site system in pommes_craft: conversion, storage, demand",
-    "why the gas-electric hybrid is often the cheapest, and what tips it over",
-    "read the effect of a CO₂ price and of a price set on an investment choice"
+    "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve",
+    "why the gas-electric hybrid is the cheapest, and the electricity price that switches from one boiler to the other",
+    "take gas and CO₂ from the same scenario as the electricity prices: when gas goes up, electricity goes up too",
+    "read the effect of the CO₂ price paid by the site on an investment choice"
    ]
   },
   "prerequis": {
-   "fr": "Python et pandas de base.",
-   "en": "Basic Python and pandas."
+   "fr": "Python et pandas de base ; aucune connaissance de pommes n'est supposée.",
+   "en": "Basic Python and pandas; no prior knowledge of pommes is assumed."
   },
   "perimetre": {
-   "fr": "Un site, vapeur à 180 °C, électricité au prix de marché ; sans tarif d'acheminement, sans pompe à chaleur ni récupération de chaleur dans la version de base.",
-   "en": "One site, steam at 180 °C, electricity at market price; no network tariff, no heat pump or heat recovery in the base version."
+   "fr": "Un site archétype, vapeur à 180 °C, électricité au prix de gros ; sans tarif d'acheminement ni puissance souscrite, sans pompe à chaleur, récupération de chaleur ni panneaux solaires.",
+   "en": "One archetype site, steam at 180 °C, electricity at wholesale price; no network tariff or subscribed capacity, no heat pump, heat recovery or solar panels."
   },
   "prix": {
-   "fr": "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; prix du gaz et du CO₂ en hypothèses.",
-   "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ prices as assumptions."
+   "fr": "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 et ses contextes de prix du gaz, fos-sur-mer), 2030 et 2040 ; gaz et CO₂ de chaque scénario.",
+   "en": "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 and its gas-price contexts, fos-sur-mer), 2030 and 2040; gas and CO₂ from each scenario."
   },
   "point_de_depart": {
-   "fr": "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec le profil PV français du scénario météo de ses prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS.",
-   "en": "The 2025 “industrial heat electrification” notebook, with the French PV profile of its prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
+   "fr": "Le notebook « électrification de la chaleur industrielle » de l'édition 2025 (prix historiques de 2020 et 2023), repassé sur les jeux de prix publiés, avec des coûts sourcés (catalogue de l'agence danoise de l'énergie, ADEME).",
+   "en": "The 2025 “industrial heat electrification” notebook (historical 2020 and 2023 prices), moved onto the published price sets, with sourced costs (Danish Energy Agency catalogue, ADEME)."
   },
   "pistes_mini_projet": {
    "fr": [
-    "Une pompe à chaleur haute température sur une chaleur fatale : à partir de quel COP gagne-t-elle ?",
-    "Une alimentation solaire (PV ou solaire thermique) derrière le compteur",
-    "Le tarif d'acheminement et la puissance souscrite : ce qu'ils coûtent à la chaudière électrique",
-    "Robustesse : choisir la configuration qui regrette le moins sur tous les jeux de prix"
+    "Une pompe à chaleur haute température sur une chaleur fatale : à partir de quel COP bat-elle l'hybride ?",
+    "Le tarif d'acheminement et la puissance souscrite : ce qu'ils coûtent à la chaudière électrique surdimensionnée",
+    "Des panneaux solaires sur le site, avec les profils PV de data/meteo dans l'année météo des prix",
+    "Robustesse : choisir la configuration qui regrette le moins sur toutes les séries de prix"
    ],
    "en": [
-    "A high-temperature heat pump on waste heat: from what COP does it win?",
-    "A solar supply (PV or solar thermal) behind the meter",
-    "The network tariff and subscribed capacity: what they cost the electric boiler",
-    "Robustness: pick the configuration with the least regret across all price sets"
+    "A high-temperature heat pump on waste heat: from what COP does it beat the hybrid?",
+    "The network tariff and subscribed capacity: what they cost the oversized electric boiler",
+    "Solar panels on site, with the PV profiles of data/meteo in the weather year of the prices",
+    "Robustness: pick the configuration with the least regret across all price series"
    ]
   },
+  "dossier": "E_vapeur",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "E_vapeur/page.html",
+   "notebook": "E_vapeur/notebook.ipynb"
   }
  },
  {

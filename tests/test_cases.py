@@ -24,8 +24,33 @@ from pommes_cases.results import MAX_SOLVES  # noqa: E402
 CASES = [p.parent for p in REPO.glob("*/card.yaml")]
 
 
+def _modele(dossier: str):
+    """Le ``model.py`` d'un cas, chargé sous un nom propre (chaque cas a le sien)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(f"model_{dossier}", REPO / dossier / "model.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class _SerieFixe:
+    """Une série de prix donnée à la main, déguisée en série d'un jeu (pour son gaz et son CO₂)."""
+
+    def __init__(self, base, prix):
+        self.jeu, self.scenario, self.annee, self.meteo = base.jeu, base.scenario, base.annee, base.meteo
+        self.label, self._p = f"fixe|{id(self)}", np.asarray(prix, dtype=float)
+
+    def prix(self):
+        return self._p
+
+    def meteo_pecd(self):
+        return "WS003"
+
+
 def test_cartes_et_hypotheses():
-    assert {c.name for c in CASES} >= {"_gabarit", "A_batteries"}
+    assert {c.name for c in CASES} >= {"_gabarit", "A_batteries", "D_electrolyseur", "E_vapeur"}
     for c in CASES:
         load_card(c / "card.yaml")
         load_hypotheses(c / "hypotheses.yaml")
@@ -74,6 +99,41 @@ def test_cout_annuel():
 
     a = 0.04 / (1 - 1.04 ** -25)
     assert abs(M.cout_annuel(2) - (a * (192 + 2 * 171) + 0.65)) < 1e-9
+
+
+def test_vapeur_valeur_analytique():
+    """Cas E, électricité à 50 €/MWh toute l'année : coût de la vapeur des chaudières seules, calculé à la main.
+
+    Une chaudière dimensionnée à la pointe (1,25 MW) : annuité + coût fixe par MW, plus l'énergie et le coût variable
+    par MWh de vapeur. Gaz et CO₂ du TYNDP 2026 NT+ 2030 (33,2 €/MWh, 97,5 €/t).
+    """
+    M = _modele("E_vapeur")
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.full(8760, 50.0))
+    df, _ = M.resoudre([M.Site(c, c, s) for c in ("gaz", "electrique", "hybride")])
+    d = M.demande()
+    a = 0.08 / (1 - 1.08 ** -25)
+    gaz = (d.max() * (a * 90_000 + 2000) + d.sum() * ((33.2 + 97.5 * 0.202) / 0.94 + 1.23)) / d.sum()
+    elec = (d.max() * (a * 220_000 + 1375) + d.sum() * (50 / 0.99 + 0.642)) / d.sum()
+    r = df.set_index("config").cout_vapeur
+    assert abs(r["gaz"] - gaz) < 1e-3 and abs(r["electrique"] - elec) < 1e-3, (r.to_dict(), gaz, elec)
+    assert r["hybride"] <= min(gaz, elec) + 1e-6  # l'hybride ne peut pas faire pire que la meilleure des deux
+
+
+def test_hydrogene_reformeur_et_regle():
+    """Cas D : coût du reformeur gardé, calculé à la main ; et une règle plus stricte ne coûte jamais moins.
+
+    Électricité à 50 €/MWh la nuit (20 h - 8 h) et 120 €/MWh le jour. Le reformeur existant ne coûte que son gaz, son
+    CO₂ et son coût fixe. Avec un PPA, la règle horaire coûte au moins autant que la règle mensuelle. ≈ 3 min.
+    """
+    M = _modele("D_electrolyseur")
+    h = np.arange(8760) % 24
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.where((h >= 8) & (h < 20), 120.0, 50.0))
+    df, _ = M.resoudre([M.Site(c, c, s) for c in ("reformeur", "rfnbo_mensuelle", "rfnbo_horaire")])
+    r = df.set_index("config").cout_kg
+    smr = (100 * 40_000 + 100 * 8760 * 1.31 * (33.2 + 97.5 * 0.202)) / (100 * 8760 * 30)
+    assert abs(r["reformeur"] - smr) < 1e-6, (r["reformeur"], smr)
+    assert r["rfnbo_mensuelle"] <= r["rfnbo_horaire"] + 1e-6, r.to_dict()
+    assert (df.part_rfnbo[df.config.str.startswith("rfnbo")] > 1 - 1e-6).all()
 
 
 if __name__ == "__main__":
