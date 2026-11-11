@@ -45,8 +45,8 @@ prix:
   fr: "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; prix du gaz et du CO₂ en hypothèses."
   en: "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ prices as assumptions."
 point_de_depart:
-  fr: "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec une année solaire type figée dans le dépôt."
-  en: "The 2025 “industrial heat electrification” notebook, with a typical solar year frozen in the repository."
+  fr: "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec le profil PV français du scénario météo de ses prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS."
+  en: "The 2025 “industrial heat electrification” notebook, with the French PV profile of its prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
 pistes_mini_projet:
   fr:
     - "Une pompe à chaleur haute température sur une chaleur fatale : à partir de quel COP gagne-t-elle ?"

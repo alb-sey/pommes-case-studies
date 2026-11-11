@@ -44,8 +44,8 @@ prix:
   fr: "Pas de prix exogène : le modèle dimensionne et calcule ses propres prix."
   en: "No exogenous price: the model sizes the system and computes its own prices."
 point_de_depart:
-  fr: "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche)."
-  en: "The 2025 “100 % renewable” notebook (four countries, back in working order)."
+  fr: "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche) ; facteurs de charge du PECD du TYNDP 2026 (data/meteo, construire_meteo.py pour d'autres scénarios météo) à la place de ceux de l'ERAA 2024."
+  en: "The 2025 “100 % renewable” notebook (four countries, back in working order); TYNDP 2026 PECD capacity factors (data/meteo, construire_meteo.py for other weather scenarios) instead of the ERAA 2024 ones."
 pistes_mini_projet:
   fr:
     - "Combien d'années météo faut-il pour que le dimensionnement ne bouge plus ?"

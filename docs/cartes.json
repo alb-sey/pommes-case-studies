@@ -239,8 +239,8 @@
    "en": "No exogenous price for France: the price comes out of the model, over several weather years; the published sets serve as a benchmark."
   },
   "point_de_depart": {
-   "fr": "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent).",
-   "en": "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent)."
+   "fr": "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent) ; température et facteurs de charge des 30 scénarios météo du TYNDP 2026, ceux du nuage de prix POMMES (data/meteo).",
+   "en": "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent); temperature and capacity factors of the 30 TYNDP 2026 weather scenarios, those of the POMMES price cloud (data/meteo)."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -306,8 +306,8 @@
    "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ as assumptions."
   },
   "point_de_depart": {
-   "fr": "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés.",
-   "en": "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets."
+   "fr": "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés ; PV français du scénario météo des prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS.",
+   "en": "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets; French PV of the prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -371,8 +371,8 @@
    "en": "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ prices as assumptions."
   },
   "point_de_depart": {
-   "fr": "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec une année solaire type figée dans le dépôt.",
-   "en": "The 2025 “industrial heat electrification” notebook, with a typical solar year frozen in the repository."
+   "fr": "Le notebook « électrification de la chaleur industrielle » de l'édition 2025, avec le profil PV français du scénario météo de ses prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS.",
+   "en": "The 2025 “industrial heat electrification” notebook, with the French PV profile of its prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -501,8 +501,8 @@
    "en": "No exogenous price: the model sizes the system and computes its own prices."
   },
   "point_de_depart": {
-   "fr": "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche).",
-   "en": "The 2025 “100 % renewable” notebook (four countries, back in working order)."
+   "fr": "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche) ; facteurs de charge du PECD du TYNDP 2026 (data/meteo, construire_meteo.py pour d'autres scénarios météo) à la place de ceux de l'ERAA 2024.",
+   "en": "The 2025 “100 % renewable” notebook (four countries, back in working order); TYNDP 2026 PECD capacity factors (data/meteo, construire_meteo.py for other weather scenarios) instead of the ERAA 2024 ones."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -682,16 +682,16 @@
    "en": "Basic Python and pandas."
   },
   "perimetre": {
-   "fr": "Sites autonomes, sans réseau ; facteurs de charge à figer une fois dans le dépôt (aucun téléchargement à l'exécution).",
-   "en": "Off-grid sites, no grid; capacity factors to be frozen once in the repository (no download at run time)."
+   "fr": "Sites autonomes, sans réseau ; facteurs de charge ERA5 2015-2024 des quatre sites figés dans le dépôt (data/meteo), aucun jeton ni téléchargement à l'exécution.",
+   "en": "Off-grid sites, no grid; ERA5 2015-2024 capacity factors of the four sites frozen in the repository (data/meteo), no token and no download at run time."
   },
   "prix": {
    "fr": "Pas de prix de l'électricité : le site produit la sienne. Coûts d'investissement et coût du capital par pays en hypothèses.",
    "en": "No electricity price: the site produces its own. Investment costs and cost of capital by country as assumptions."
   },
   "point_de_depart": {
-   "fr": "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 (ses données de vent et de soleil sont à figer).",
-   "en": "The 2025 “hydrogen production location” notebook (its wind and solar data have to be frozen)."
+   "fr": "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 remis en marche sans jeton sur les profils ERA5 du dépôt (renewables.ninja abandonné).",
+   "en": "The 2025 “hydrogen production location” notebook back in working order without a token, on the repository's ERA5 profiles (renewables.ninja dropped)."
   },
   "pistes_mini_projet": {
    "fr": [

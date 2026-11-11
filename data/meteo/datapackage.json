@@ -1,0 +1,271 @@
+{
+  "name": "pommes-case-studies-meteo",
+  "description": "Profils météo horaires des cas d'étude POMMES (facteurs de charge par unité, température en °C), 8 760 heures. Lecteur : pommes_cases/meteo.py.",
+  "resources": [
+    {
+      "name": "pecd2026",
+      "type": "meteo",
+      "path": "pecd2026.parquet",
+      "sha256": "02feadeeace1d5d960a9e2996632350e11406e1a23d6103c81c3859d7cc56a93",
+      "rows": 1445400,
+      "construit": "2026-11-11",
+      "script": "data/construire_meteo.py",
+      "titre": "Facteurs de charge PECD 2026 (TYNDP 2026) et température pondérée population (PECD v4.2), par zone et scénario météo",
+      "colonnes": {
+        "zone": "FR, DE, BE, ES, IT, CH, GB",
+        "annee": "année cible du TYNDP 2026",
+        "meteo": "scénario météo WSnnn",
+        "hour": "0..8759",
+        "pv": "PV au sol (Solar PV Utility), par unité",
+        "pv_toiture": "PV en toiture, par unité",
+        "eolien_terrestre": "par unité",
+        "eolien_mer": "par unité",
+        "temperature": "°C, pondérée par la population de la zone"
+      },
+      "source": "Facteurs de charge : ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, version provisoire du 10/06/2026, paquet PECD (model-input/national-trends/PECD). Température : Copernicus Climate Change Service, Pan-European Climate Database v4.2 (sis-energy-pecd), projections SSP2-4.5 des modèles CMR5, ECE3 et MEHR, population_weighted_temperature, maillage SZON.",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/ ; https://cds.climate.copernicus.eu/datasets/sis-energy-pecd",
+      "licence": "CC-BY-4.0",
+      "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; Copernicus Climate Change Service (C3S), Pan-European Climate Database v4.2, CC BY 4.0.",
+      "version": "TYNDP 2026 draft 2026-06-10 ; PECD v4.2",
+      "sha256_sources": {
+        "CMR5/population_weighted_temperature_szon_2025.zip": "6af52bc83a892debf46d40a86fad81d0fb6720d57e946e5a036a3dd315ba5d30",
+        "CMR5/population_weighted_temperature_szon_2026.zip": "a63085677c27a3a203a143bed896c6c2e18f8674c560ca4e2fa298d5bd3b7614",
+        "CMR5/population_weighted_temperature_szon_2027.zip": "975ba06166ad5331e04a6460dde4e8177fcf8619083db681ff8c9a00e4470647",
+        "CMR5/population_weighted_temperature_szon_2028.zip": "b0aaa75d8b201a6af455c9fa0b54f8a749b3d167be457ecfcb0166db810b621a",
+        "CMR5/population_weighted_temperature_szon_2029.zip": "ac9eaebc65776827aea09e06d98c04e4f102039d45d99a1f9ff3735f2263aa09",
+        "CMR5/population_weighted_temperature_szon_2030.zip": "7c0b2db97ec6977144ff436a0ceb2a335929e2bf82aed9a4b8cbccf8c92f4d20",
+        "CMR5/population_weighted_temperature_szon_2031.zip": "4146918da72812150104422763dc056d9994e227509ca6bef04aa032d440286a",
+        "CMR5/population_weighted_temperature_szon_2032.zip": "5f68458caabf40b94644cda7b70c02a8a977b4d40ee04f8e06abd05c657d5f05",
+        "CMR5/population_weighted_temperature_szon_2033.zip": "25965b93496ab112edd17c7410642d328a33a456d8a26e68867aaa8e7a85f8f4",
+        "CMR5/population_weighted_temperature_szon_2034.zip": "9eea387102c16a410a1e075f85ecfb9d92a8b5fc52efc707c3436cc8631b067c",
+        "ECE3/population_weighted_temperature_szon_2025.zip": "6637477405b3d32fa73b6fdbb85c9cea2c1c9f133ae44015590fb5954ff7b3c9",
+        "ECE3/population_weighted_temperature_szon_2026.zip": "cc7b61b82a1c180656750dabf191eea6d85c84f0d5ffb6212e1c9d6a055898ca",
+        "ECE3/population_weighted_temperature_szon_2027.zip": "b69cba6066568a8062cf5468a38be6d54cb1df2b91ed47693da6f09de8fc9ede",
+        "ECE3/population_weighted_temperature_szon_2028.zip": "40a6d91bb5c93e9cec362e1dcfe1e842be65ba77d1d3a17853a37b94b0637484",
+        "ECE3/population_weighted_temperature_szon_2029.zip": "6f9935d2d38ed96a3cf8f6fa7530100652cfd5db046384ea335912b1e9509697",
+        "ECE3/population_weighted_temperature_szon_2030.zip": "5c1c6a501b360efa5ce583c009dbecc9c006b396144ed2b91be8df6771364e4b",
+        "ECE3/population_weighted_temperature_szon_2031.zip": "8dbaf2057e6aaf4cbf85f0078dc747464591b40fa5dc59b16fb6fd5099fbd1f0",
+        "ECE3/population_weighted_temperature_szon_2032.zip": "61c89672e9427af64549c96be5fad83bff378cc4672518272ee774228c7ebd93",
+        "ECE3/population_weighted_temperature_szon_2033.zip": "ca61391a2714df3d3016ff838f98b45c81f1e7934277db1026bd6b75a0121918",
+        "ECE3/population_weighted_temperature_szon_2034.zip": "f10de8a7c6ed623e104922c8ae055a6915ec29f24be16db506e9bdb71c8333bb",
+        "MEHR/population_weighted_temperature_szon_2025.zip": "b8c16d1805f1deba1eee78ccbe003889a3cbf20de1e79c5914d7d588d4ee0c28",
+        "MEHR/population_weighted_temperature_szon_2026.zip": "37e165a55492f5e8c3c5dc3f6f3848b8d1cbffca82c1b5ae0d2dd5798a2db73d",
+        "MEHR/population_weighted_temperature_szon_2027.zip": "5ab4e3c6e307211e32cf7f5b3e77d62f66d060c10d4a296eb9cdc53f8edf39be",
+        "MEHR/population_weighted_temperature_szon_2028.zip": "1dff34ac93d12e0aaf770ec14ceb0a917d55fdd88ae1812bd4fdc59a9a9e8e51",
+        "MEHR/population_weighted_temperature_szon_2029.zip": "d4eecacb113adaef934a05ae5be5162b2b7416130a4c91f7003cad27648855a8",
+        "MEHR/population_weighted_temperature_szon_2030.zip": "293f057820019876d6eb3e8f38e5899c67435d79901e343c1a2d95b5387f397d",
+        "MEHR/population_weighted_temperature_szon_2031.zip": "08962352c3ab6086c65f6a56e06bd96dc788a08dc97add6535965fc4a3e2b0b2",
+        "MEHR/population_weighted_temperature_szon_2032.zip": "2bec4fd13afdd2730e52ad86287764a905ce3e2f459625b2b01c780f844c04f9",
+        "MEHR/population_weighted_temperature_szon_2033.zip": "7a693c945c1ba3eae845e65eb4e80a0f885efed1166388aff494fd12b0d40799",
+        "MEHR/population_weighted_temperature_szon_2034.zip": "f1d3349393cc38f4d3badde9e0ff3a8749b2b1831f0a45969ebb222214af3895",
+        "CMR5/population_weighted_temperature_szon_2035.zip": "b6cc92a81a5ab6fce9d2e3108e9dda3f71cda2ddee258247b8566233eb2df9d1",
+        "CMR5/population_weighted_temperature_szon_2036.zip": "cb1acdd5542c10e1652f245cece9a32667955215192774b9868e3a0ec5c16a92",
+        "CMR5/population_weighted_temperature_szon_2037.zip": "8e02d402d24468860f6bde32f4c7f5c393be250edca2f565f870781b8041a1fb",
+        "CMR5/population_weighted_temperature_szon_2038.zip": "99a4e5da93ce371812350d772c0f8062d061d63dfb1a129c701b6a328fdcb1c4",
+        "CMR5/population_weighted_temperature_szon_2039.zip": "6eead44b15e2a2988c309625d5efbca567d28eb5d3204947c87311ecf34f0e5b",
+        "ECE3/population_weighted_temperature_szon_2035.zip": "0774e6c8164a08ad37c84e6d6108fbd2089bc633d18a2f4288dc73562cec70e0",
+        "ECE3/population_weighted_temperature_szon_2036.zip": "eade1e0a6a7020ccba7fd5c3cab5ae0b6f86fdd7e27368867f895d449dba1ef9",
+        "ECE3/population_weighted_temperature_szon_2037.zip": "051bd23adc77a06d005fa754c50f1ce62725dd6c76232cb02c5cc4a9f5408814",
+        "ECE3/population_weighted_temperature_szon_2038.zip": "cfd9538de760229befafebb1a1579cd0edad3e01d9c44598301c6e7efad2b402",
+        "ECE3/population_weighted_temperature_szon_2039.zip": "2a62702bac18d91ae0a77dd53fa9662995712cf549088e530417f77b8807c109",
+        "MEHR/population_weighted_temperature_szon_2035.zip": "86d39a8b0d186431b0a28551cef137d28c29d49a8c78c7d470eb6f5bba1ab999",
+        "MEHR/population_weighted_temperature_szon_2036.zip": "fa4e7c1a1ce4b1071807a0251feee4f191d3a074ce7d0f15ce285730eaca1ce8",
+        "MEHR/population_weighted_temperature_szon_2037.zip": "02d5b66040b5cc0b2cb1b6e01ac7ca791ddd68657d94372f2257a9b6ef97d2dc",
+        "MEHR/population_weighted_temperature_szon_2038.zip": "e52a239b64beb385546692c6a784b306b229c25a819a2713430565b6894ae746",
+        "MEHR/population_weighted_temperature_szon_2039.zip": "d0b766f63db9b00e914576a3d616b5add1be0c3b4aa14310970a7956db2064f3",
+        "CMR5/population_weighted_temperature_szon_2040.zip": "7d1b1b196896ef1ddf2b880b4df696c96a370ec6723f16e8afc0a4a39f2aae67",
+        "CMR5/population_weighted_temperature_szon_2041.zip": "d2c16f4df05e000029ee2324b056e4332cb7e76206c7ecb46643c9c9fbfc86db",
+        "CMR5/population_weighted_temperature_szon_2042.zip": "9ccaae4f4ae4fc873c55d6554626e14ea8df96c2f17362027aeafd02c20a40ec",
+        "CMR5/population_weighted_temperature_szon_2043.zip": "0605ce5f0e32222cff2b7b73b43d3825d0982a7b3e14da1b9390738f81936eb4",
+        "CMR5/population_weighted_temperature_szon_2044.zip": "2285135ff0d404235a3b7e0e1273f325b1acca73d8e8139c6642a6164927b695",
+        "ECE3/population_weighted_temperature_szon_2040.zip": "505e9b47ad06d1f6e116d31de70642b825eb5e2c0bf23b0e1b5d70f69117983b",
+        "ECE3/population_weighted_temperature_szon_2041.zip": "488f8ed9dfa7682b4a54e4da1fb5c486ff449a4f69f0b444b7ce5d7e7fc7082a",
+        "ECE3/population_weighted_temperature_szon_2042.zip": "1a2e490d919fce2c59700fdef020cce19b38ef0af152900fb3f2c625f1fd7ed9",
+        "ECE3/population_weighted_temperature_szon_2043.zip": "b08ea711be93660ee23ecbfc4bcc402ec6aa8ffcf233ad8ece84be7f0aebc740",
+        "ECE3/population_weighted_temperature_szon_2044.zip": "344c10397c5ea2d3458ccfc77fe937775df2808e4a39fd6fc87d46db09c2f681",
+        "MEHR/population_weighted_temperature_szon_2040.zip": "7389fbd3d4bf7b450ba073d57657a3d06fbd47de538ad6739b2f45c74f52da06",
+        "MEHR/population_weighted_temperature_szon_2041.zip": "be85bb4e060312866cae145cfbf3caf33b82b4e868d2dc3d02c48d591cd4ed96",
+        "MEHR/population_weighted_temperature_szon_2042.zip": "a6f6eb9ecadbafa40bf792b5af9753dff4b833b8b47f3a28060938f57a25b686",
+        "MEHR/population_weighted_temperature_szon_2043.zip": "61293792bd53774be03a7e1d596fdf4d4fd9945a88281e9de7ad1a36243e1378",
+        "MEHR/population_weighted_temperature_szon_2044.zip": "baca8d5e97a144cf83ceda03106f5c86c654410c7cfaaabfbcc11a5c6830e3e0"
+      },
+      "zones_source": {
+        "FR": "FR00",
+        "DE": "DE00",
+        "BE": "BE00",
+        "ES": "ES00",
+        "IT": "ITN1",
+        "CH": "CH00",
+        "GB": "UK00"
+      },
+      "meteo_defaut": {
+        "2030": "WS003",
+        "2035": "WS037",
+        "2040": "WS071",
+        "2050": "WS092"
+      },
+      "poids_meteo": {
+        "2030": {
+          "WS003": 0.63,
+          "WS021": 0.07,
+          "WS029": 0.3
+        },
+        "2035": {
+          "WS032": 0.24,
+          "WS037": 0.43,
+          "WS059": 0.33
+        },
+        "2040": {
+          "WS065": 0.2,
+          "WS071": 0.4,
+          "WS077": 0.4
+        },
+        "2050": {
+          "WS091": 0.23,
+          "WS092": 0.57,
+          "WS106": 0.2
+        }
+      },
+      "ws_modele": "WS = 30·k + 10·m + j + 1 : k année cible (2030, 2035, 2040, 2050), m modèle (CMR5, ECE3, MEHR), j année simulée moins (année cible − 5). Exemple : WS037 = CMR5, 2036.",
+      "heure_0": "1er janvier 00:00 du calendrier du PECD (8 760 h ; année bissextile : 29 février gardé, 31 décembre coupé) ; même indexation horaire que le modèle de marché du TYNDP 2026, qui a produit les prix tyndp2026 sur ces profils. Fuseau non indiqué par l'ENTSO-E (UTC pour le PECD v4.2).",
+      "traitements": "FR : 30 WS en 2030, 2035, 2040, 3 WS pondérés en 2050 ; voisins : 3 WS pondérés. Italie = zone Nord (ITN1), toutes années ; GB = UK00. Facteurs de charge arrondis à 1e-3, température à 0,1 °C. Profil absent du PECD = colonne vide (aucun profil de substitution).",
+      "absents": {
+        "BE 2030": [
+          "pv"
+        ],
+        "BE 2035": [
+          "pv"
+        ],
+        "BE 2040": [
+          "pv"
+        ],
+        "BE 2050": [
+          "pv",
+          "temperature"
+        ],
+        "CH 2030": [
+          "pv_toiture",
+          "eolien_mer"
+        ],
+        "CH 2035": [
+          "pv_toiture",
+          "eolien_mer"
+        ],
+        "CH 2040": [
+          "pv_toiture",
+          "eolien_mer"
+        ],
+        "CH 2050": [
+          "pv_toiture",
+          "eolien_mer",
+          "temperature"
+        ],
+        "DE 2050": [
+          "temperature"
+        ],
+        "ES 2050": [
+          "temperature"
+        ],
+        "FR 2050": [
+          "temperature"
+        ],
+        "GB 2030": [
+          "pv_toiture"
+        ],
+        "GB 2035": [
+          "pv_toiture"
+        ],
+        "GB 2040": [
+          "pv_toiture"
+        ],
+        "GB 2050": [
+          "pv_toiture",
+          "temperature"
+        ],
+        "IT 2050": [
+          "temperature"
+        ]
+      }
+    },
+    {
+      "name": "sites_era5",
+      "type": "meteo",
+      "path": "sites_era5.parquet",
+      "sha256": "9773617a2f175ab2a7fa36ac1b2dff3ca6352b2a8d6cba581a754ab4a768da30",
+      "rows": 350400,
+      "construit": "2026-11-11",
+      "script": "data/construire_meteo.py",
+      "titre": "ERA5 horaire aux quatre sites du cas J et facteurs de charge PV et éolien, 2015-2024",
+      "colonnes": {
+        "site": "france, maroc, chili, australie",
+        "annee": "année calendaire",
+        "hour": "0..8759 (valid_time UTC, sans 29 février)",
+        "ghi": "rayonnement global horizontal, W/m² moyen de l'heure qui finit",
+        "t2m": "température à 2 m, °C",
+        "vent_100m": "vitesse du vent à 100 m, m/s",
+        "fc_pv": "facteur de charge PV, par unité de puissance crête",
+        "fc_eolien": "facteur de charge éolien, par unité de puissance nominale"
+      },
+      "sites": {
+        "france": {
+          "lat": 43.068888,
+          "lon": 3.048706,
+          "inclinaison": 36,
+          "azimut": 180
+        },
+        "maroc": {
+          "lat": 28.439714,
+          "lon": -10.063477,
+          "inclinaison": 29,
+          "azimut": 180
+        },
+        "chili": {
+          "lat": -23.714954,
+          "lon": -67.532959,
+          "inclinaison": 24,
+          "azimut": 0
+        },
+        "australie": {
+          "lat": -25.918526,
+          "lon": 137.373047,
+          "inclinaison": 30,
+          "azimut": 0
+        }
+      },
+      "source": "Copernicus Climate Change Service, ERA5 hourly time-series data on single levels (reanalysis-era5-single-levels-timeseries), point le plus proche de chaque site.",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries",
+      "licence": "CC-BY-4.0",
+      "attribution": "Contains modified Copernicus Climate Change Service information 2026 ; Hersbach et al. (2020), The ERA5 global reanalysis, QJRMS 146:1999-2049.",
+      "sha256_sources": {
+        "france.zip": "2e8430ba08248f8d3cc3edef67b207b41b89d2cb03f0698b82c6a16bd4295046",
+        "maroc.zip": "0e3adec1eb9bf40a14bcd55d28599838bbf3702a696477a431c26fedbf4108ff",
+        "chili.zip": "b07be1d7c607a6a8335eaf38b9acb5c59f6178e76eefbd8cfa5a10fa96ea3182",
+        "australie.zip": "112717cc8a1097d914115d4270cd7cb71925948e3571ef0de0562bdcabf73d9b"
+      },
+      "meteo_defaut": "2015",
+      "conversion": {
+        "pv": "pvlib : position du soleil au milieu de l'heure, Erbs (GHI -> DNI, DHI), Hay-Davies (plan incliné), température de cellule Faiman (T2m, vent à 10 m), PVWatts γ = -0.004/°C, pertes 10%, écrêté à 1.",
+        "eolien": "courbe de puissance de courbes_puissance.csv appliquée au vent à 100 m, sans lissage, sans correction de densité de l'air ni pertes de sillage ; IEA Wind Task 37, turbine de référence terrestre IEA-3.4-130-RWT (3,37 MW électriques, rotor 130 m, moyeu 110 m)"
+      },
+      "heure_0": "valid_time du 1er janvier 00:00 UTC ; le rayonnement d'une heure est cumulé sur l'heure qui finit à son valid_time (heure 0 : 31 décembre 23:00 -> 1er janvier 00:00) ; 29 février retiré",
+      "points_era5": {
+        "france": {
+          "lat": 43.0,
+          "lon": 3.0
+        },
+        "maroc": {
+          "lat": 28.5,
+          "lon": -10.0
+        },
+        "chili": {
+          "lat": -23.75,
+          "lon": -67.5
+        },
+        "australie": {
+          "lat": -26.0,
+          "lon": 137.25
+        }
+      }
+    }
+  ]
+}

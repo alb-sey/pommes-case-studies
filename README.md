@@ -51,6 +51,27 @@ NetImport(name="reseau", resource="electricity", **net_import_prices(p))
 Le lecteur vérifie l'empreinte SHA-256 de chaque fichier (`data/prix/datapackage.json`) et refuse un fichier
 modifié. Sources, licences, artefacts et reconstruction : [`data/prix/README.md`](data/prix/README.md).
 
+## Les profils météo
+
+Les cas lisent facteurs de charge et température dans [`data/meteo/`](data/meteo/), aux **mêmes années météo que
+leurs prix** :
+- **PECD du TYNDP 2026** (ENTSO-E, CC BY 4.0). Il donne les facteurs de charge PV au sol, PV en toiture, éolien
+  terrestre et éolien en mer, par zone et par scénario météo (WS). Ces WS sont ceux des prix `tyndp2026` et
+  `etage1_tyndp2026`.
+- **PECD v4.2** (Copernicus, CC BY 4.0). Il donne la température pondérée par la population des mêmes WS.
+- **Couverture.** La France a ses 30 WS en 2030, 2035 et 2040. Les voisins ont les 3 WS pondérés du TYNDP.
+- **Cas J.** ERA5 (Copernicus, CC BY 4.0) aux quatre sites du cas, 2015-2024, converti en facteurs de charge.
+
+```python
+from pommes_cases.meteo import load_meteo, availability
+m = load_meteo("FR", 2035)                   # WS037, comme load_prices("tyndp2026", "NT+", "FR", 2035)
+availability(m, "eolien_terrestre")          # hour, year_op, availability
+```
+
+Le lecteur refuse un fichier modifié. Rien n'est téléchargé à l'exécution et aucun jeton n'est demandé.
+- Sources, licences et artefacts : [`data/meteo/README.md`](data/meteo/README.md).
+- Choix et mesures : [`docs/socle_meteo.md`](docs/socle_meteo.md).
+
 ## Installer
 
 Python 3.11 à 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
@@ -144,9 +165,22 @@ renewables.ninja. Ce sont des points de départ, pas des cas : leurs erreurs con
   code_quality, qu'aucun runner ne prenait (pipeline #2287 en échec, `stuck_pending_no_matching_runners`).
   `.gitlab-ci.yml` n'en crée plus aucun et garde un job `test` prêt, éteint : le seul runner du groupe est sur
   calcul-planeterr, exclue pour ces cas. Les tests passent en local (8, venv neuf sur `requirements.txt`).
+- 11/11/2026 — Socle météo. Rapport : [`docs/socle_meteo.md`](docs/socle_meteo.md).
+  - **`data/meteo/pecd2026.parquet`** (7,8 Mo, 165 séries). Facteurs de charge du PECD du TYNDP 2026 et
+    température du PECD v4.2, aux WS des prix. Contrôlé contre les CSV de l'ENTSO-E, à l'arrondi de 1e-3 près.
+  - **`data/meteo/sites_era5.parquet`** (2 Mo). ERA5 aux 4 sites du cas J, 2015-2024, téléchargé une fois par
+    la CDS. PV par pvlib ; éolien par la courbe de la turbine de référence IEA 3,4 MW (Apache-2.0).
+  - **`data/construire_meteo.py`** refait les deux jeux, aux mêmes SHA-256.
+  - **`pommes_cases/meteo.py`** : `load_meteo`, `load_site`, `ws_poids`, `meteo_des_prix`, `availability`.
+    Le contrôle SHA-256 est désormais commun aux prix et à la météo (`pommes_cases/_donnees.py`).
+  - **Tests** : `tests/test_meteo.py`.
+  - **Cas J** : le notebook de 2025 tourne sans jeton (renewables.ninja abandonné).
+  - **Cartes** C, D, E, G et J mises à jour.
 
 ## Licence
 
 Code : MIT (voir `LICENSE`). Données : la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
-(CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer). Prix du cas
+(CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer) ; celle de chaque
+profil météo dans `data/meteo/datapackage.json` (CC BY 4.0 : TYNDP 2026, Copernicus ; courbe de puissance IEA
+sous Apache-2.0). Prix du cas
 `cas_fos_h2_stockage` : T. Knibiehly (thèse, PERSEE), à créditer.

@@ -17,14 +17,12 @@ versionné : jeux qu'on ne peut pas encore publier ou redistribuer). Les jeux se
 
 from __future__ import annotations
 
-import functools
-import hashlib
-import json
-from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 import polars as pl
+
+from ._donnees import IntegrityError, Resource, read_checked, resources
 
 REPO = Path(__file__).resolve().parent.parent
 PRICE_DIRS = (REPO / "data" / "prix", REPO / "data" / "prix_locaux")
@@ -41,45 +39,17 @@ CENTRAL = {
 }
 
 
-class PriceIntegrityError(RuntimeError):
+class PriceIntegrityError(IntegrityError):
     """Le fichier de prix ne correspond pas à l'empreinte SHA-256 de son datapackage."""
 
 
-@dataclass(frozen=True)
-class PriceSet:
+class PriceSet(Resource):
     """Un jeu de prix : son fichier et les métadonnées de son entrée du datapackage."""
-
-    name: str
-    path: Path
-    sha256: str
-    meta: dict
-
-    def default_meteo(self, annee: int) -> str | None:
-        """Année météo par défaut : une seule pour le jeu, ou une par année cible."""
-        d = self.meta.get("meteo_defaut")
-        return d.get(str(annee)) if isinstance(d, dict) else d
-
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 def price_sets() -> dict[str, PriceSet]:
     """Les jeux présents sur cette machine, par nom (``jeu``)."""
-    sets = {}
-    for folder in PRICE_DIRS:
-        pkg = folder / "datapackage.json"
-        if not pkg.exists():
-            continue
-        for res in json.loads(pkg.read_text(encoding="utf-8"))["resources"]:
-            if res.get("type") != "prix":
-                continue
-            sets[res["name"]] = PriceSet(res["name"], folder / res["path"], res["sha256"], res)
-    return sets
+    return resources(PRICE_DIRS, "prix", PriceSet)
 
 
 def catalogue() -> pd.DataFrame:
@@ -88,28 +58,12 @@ def catalogue() -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-@functools.lru_cache(maxsize=8)
-def _read_checked(path: Path, sha256: str, mtime: float, size: int) -> pd.DataFrame:
-    # mtime et size entrent dans la clé du cache : un fichier modifié après une première lecture est recontrôlé.
-    found = _sha256(path)
-    if found != sha256:
-        raise PriceIntegrityError(
-            f"{path.name} : SHA-256 {found[:12]}… différente de celle de datapackage.json ({sha256[:12]}…). "
-            "Le fichier a été modifié ou n'est pas celui publié : le restaurer (git checkout) ou le refaire."
-        )
-    return pd.read_parquet(path)
-
-
 def read_set(jeu: str) -> pd.DataFrame:
     """Tout le jeu ``jeu``, en DataFrame pandas long, après contrôle de l'empreinte."""
     sets = price_sets()
     if jeu not in sets:
         raise KeyError(f"jeu de prix inconnu {jeu!r} ; présents ici : {sorted(sets)}")
-    s = sets[jeu]
-    if not s.path.exists():
-        raise FileNotFoundError(f"{s.path} est inscrit dans datapackage.json mais absent")
-    st = s.path.stat()
-    return _read_checked(s.path, s.sha256, st.st_mtime, st.st_size)
+    return read_checked(sets[jeu], PriceIntegrityError)
 
 
 def load_prices(

@@ -37,14 +37,14 @@ prerequis:
   fr: "Python et pandas de base."
   en: "Basic Python and pandas."
 perimetre:
-  fr: "Sites autonomes, sans réseau ; facteurs de charge à figer une fois dans le dépôt (aucun téléchargement à l'exécution)."
-  en: "Off-grid sites, no grid; capacity factors to be frozen once in the repository (no download at run time)."
+  fr: "Sites autonomes, sans réseau ; facteurs de charge ERA5 2015-2024 des quatre sites figés dans le dépôt (data/meteo), aucun jeton ni téléchargement à l'exécution."
+  en: "Off-grid sites, no grid; ERA5 2015-2024 capacity factors of the four sites frozen in the repository (data/meteo), no token and no download at run time."
 prix:
   fr: "Pas de prix de l'électricité : le site produit la sienne. Coûts d'investissement et coût du capital par pays en hypothèses."
   en: "No electricity price: the site produces its own. Investment costs and cost of capital by country as assumptions."
 point_de_depart:
-  fr: "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 (ses données de vent et de soleil sont à figer)."
-  en: "The 2025 “hydrogen production location” notebook (its wind and solar data have to be frozen)."
+  fr: "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 remis en marche sans jeton sur les profils ERA5 du dépôt (renewables.ninja abandonné)."
+  en: "The 2025 “hydrogen production location” notebook back in working order without a token, on the repository's ERA5 profiles (renewables.ninja dropped)."
 pistes_mini_projet:
   fr:
     - "Raccorder le site à un réseau local pour compléter : à quel prix cela vaut-il le coup ?"

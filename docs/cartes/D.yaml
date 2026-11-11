@@ -45,8 +45,8 @@ prix:
   fr: "Prix français des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer) ; gaz et CO₂ en hypothèses."
   en: "French prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer); gas and CO₂ as assumptions."
 point_de_depart:
-  fr: "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés."
-  en: "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets."
+  fr: "Le notebook « hybridation et stockage pour l'hydrogène » de l'édition 2025 et le cas Fos-sur-Mer du dépôt, repassé sur les jeux de prix publiés ; PV français du scénario météo des prix (PECD du TYNDP 2026, data/meteo) à la place de l'année type PVGIS."
+  en: "The 2025 “hybridisation and storage for hydrogen” notebook and the repository's Fos-sur-Mer case, moved onto the published price sets; French PV of the prices' weather scenario (TYNDP 2026 PECD, data/meteo) instead of the PVGIS typical year."
 pistes_mini_projet:
   fr:
     - "Un contrat d'achat d'électricité renouvelable (PPA) éolien ou solaire, au lieu du marché"

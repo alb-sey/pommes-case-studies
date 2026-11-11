@@ -45,8 +45,8 @@ prix:
   fr: "Pas de prix exogène pour la France : le prix sort du modèle, sur plusieurs années météo ; les jeux publiés servent de point de comparaison."
   en: "No exogenous price for France: the price comes out of the model, over several weather years; the published sets serve as a benchmark."
 point_de_depart:
-  fr: "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent)."
-  en: "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent)."
+  fr: "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent) ; température et facteurs de charge des 30 scénarios météo du TYNDP 2026, ceux du nuage de prix POMMES (data/meteo)."
+  en: "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent); temperature and capacity factors of the 30 TYNDP 2026 weather scenarios, those of the POMMES price cloud (data/meteo)."
 pistes_mini_projet:
   fr:
     - "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?"
