@@ -176,6 +176,12 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
   préparation (CDS), 2015-2024 pour les 4 sites, 2015 par défaut ; PV par pvlib, éolien par une courbe de puissance
   publique.
 - 11/11/2026 — S4, S5 et S6 attendent le socle météo (tâche 8f962190).
+- 12/11/2026 — Cas B : le mix N03 corrigé reste sur la page, présenté comme un ordre de grandeur (disponibilité du
+  nucléaire et demande de 2050 non calées sur RTE).
+- 12/11/2026 — Cas B et C : calage des échanges de `pommes_cases.systeme_fr` accepté (pente 0,25 €/MWh par GW, valeur de
+  l'hydrogène 60 €/MWh ; solde exportateur 41 contre 28 TWh dans le TYNDP 2035).
+- 12/11/2026 — Cas C : les voisins gardent le même prix pour les 30 hivers ; avec la France isolée, les deux bornes
+  suffisent pour le cours.
 
 ## Journal
 
