@@ -133,7 +133,7 @@
  },
  {
   "id": "B",
-  "etat": "en cours",
+  "etat": "prêt",
   "vague": 1,
   "niveau": "intermédiaire",
   "duree_tp_h": 3,
@@ -142,23 +142,23 @@
    "en": "Smart-charged EVs: what becomes of the low-price hours?"
   },
   "question": {
-   "fr": "Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par véhicule et par an, et que devient-il quand des millions de voitures visent les mêmes heures : restent-elles bon marché, ou la flotte crée-t-elle sa propre pointe ?",
-   "en": "An electric car can charge when electricity is cheap. What does smart charging earn, per vehicle and per year, and what becomes of it when millions of cars aim at the same hours: do they stay cheap, or does the fleet create its own peak?"
+   "fr": "Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par voiture et par an, et que devient-il quand des millions de voitures visent les mêmes heures : restent-elles bon marché, ou la flotte crée-t-elle sa propre pointe ?",
+   "en": "An electric car can charge when electricity is cheap. What does smart charging earn, per car and per year, and what becomes of it when millions of cars aim at the same hours: do they stay cheap, or does the fleet create its own peak?"
   },
   "resume": {
-   "fr": "Un modèle pommes de la France : une flotte de VE dont la recharge est une demande flexible (énergie à fournir sur la journée, puissance de charge bornée), face aux prix horaires des jeux publiés, puis dans un dispatch du système français où la flotte fait bouger le prix. Recharge naturelle contre recharge pilotée, de 1 à plusieurs millions de véhicules.",
-   "en": "A pommes model of France: an EV fleet whose charging is a flexible demand (energy to deliver over the day, bounded charging power), facing the hourly prices of the published sets, then inside a dispatch of the French system where the fleet moves the price. Uncontrolled versus smart charging, from one to several million vehicles."
+   "fr": "Une flotte de voitures électriques (profils de conduite, de connexion et de recharge du TYNDP 2026), recharge naturelle ou pilotée (V1G), d'abord face aux prix horaires des quatre jeux publiés, puis dans le dispatch de la France de 2035 (parc du TYNDP 2026, voisins au prix horaire), de 0 à 33 millions de voitures, et enfin dans le mix N03 de RTE en 2050. Face aux prix publiés, le pilotage fait gagner 44 à 97 € par voiture et par an (séries centrales) ; dans le système de 2035, 37 à 65 €, et les heures sous 10 €/MWh fondent : ≈ 600 sans VE, ≈ 300 avec les 16,6 millions du TYNDP pilotés, 70 à 140 avec 33 millions.",
+   "en": "A fleet of electric cars (TYNDP 2026 driving, connection and charging profiles), natural or smart charging (V1G), first facing the hourly prices of the four published sets, then inside the dispatch of France in 2035 (TYNDP 2026 fleet, neighbours at the hourly price), from 0 to 33 million cars, and finally in RTE's N03 mix in 2050. Facing the published prices, smart charging saves 44 to 97 € per car and per year (central series); in the 2035 system, 37 to 65 €, and the hours below 10 €/MWh melt away: ≈ 600 without EVs, ≈ 300 with TYNDP's 16.6 million smart cars, 70 to 140 with 33 million."
   },
   "on_apprend": {
    "fr": [
-    "écrire une demande flexible dans pommes_craft et lire ce qu'elle déplace, heure par heure",
-    "la différence entre un acteur preneur de prix et une flotte qui fait le prix",
-    "pourquoi la valeur du pilotage dépend de la forme des prix plus que de leur niveau"
+    "écrire une flotte pilotée dans pommes_craft (une ressource « énergie des VE », une recharge bornée par les voitures branchées, une batterie, la conduite) et lire ce qu'elle déplace",
+    "la différence entre un acteur preneur de prix et une flotte qui fait le prix : la valeur du pilotage baisse peu, mais les heures bon marché disparaissent",
+    "pourquoi un « N03 » mal recopié change la réponse : vérifier un scénario à sa source"
    ],
    "en": [
-    "write a flexible demand in pommes_craft and read what it shifts, hour by hour",
-    "the difference between a price taker and a fleet that sets the price",
-    "why the value of smart charging depends on the shape of prices more than on their level"
+    "write a smart-charged fleet in pommes_craft (an “EV energy” resource, charging bounded by plugged-in cars, a battery, driving) and read what it shifts",
+    "the difference between a price taker and a fleet that sets the price: the value of smart charging drops little, but the cheap hours disappear",
+    "why a mis-copied “N03” changes the answer: checking a scenario against its source"
    ]
   },
   "prerequis": {
@@ -166,39 +166,42 @@
    "en": "Python and pandas; having done case A helps."
   },
   "perimetre": {
-   "fr": "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans contrainte du réseau de distribution ni tarif d'acheminement dans la version de base.",
-   "en": "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no distribution-grid constraint or network tariff in the base version."
+   "fr": "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans contrainte du réseau de distribution ni tarif d'acheminement ; prévision parfaite de l'année.",
+   "en": "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no distribution-grid constraint or network tariff; perfect foresight over the year."
   },
   "prix": {
-   "fr": "Prix français 2030 et 2040 des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), puis prix calculé par le modèle du système français.",
-   "en": "French 2030 and 2040 prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer), then the price computed by the French system model."
+   "fr": "Prix français 2030 et 2040 des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), puis prix calculé par le modèle de la France de 2035, voisins au prix TYNDP 2026 NT+.",
+   "en": "French 2030 and 2040 prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer), then the price computed by the model of France in 2035, neighbours at the TYNDP 2026 NT+ price."
   },
   "point_de_depart": {
-   "fr": "Le notebook VE de l'édition 2025, corrigé (son « N03 » n'avait pas les capacités du scénario de RTE).",
-   "en": "The 2025 EV notebook, corrected (its “N03” did not have the capacities of RTE's scenario)."
+   "fr": "Le notebook VE de l'édition 2025, corrigé : son « N03 » avait 39 GW de nucléaire au lieu de 51, et 88 GW d'éolien terrestre, l'éolien total de N2 (N03 : 43 GW terrestre et 22 GW en mer).",
+   "en": "The 2025 EV notebook, corrected: its “N03” had 39 GW of nuclear instead of 51, and 88 GW of onshore wind, N2's total wind (N03: 43 GW onshore and 22 GW offshore)."
   },
   "pistes_mini_projet": {
    "fr": [
     "Vehicle-to-grid : que change une flotte qui réinjecte, et combien de cycles la batterie y laisse-t-elle ?",
     "Heures creuses tarifaires contre prix dynamique : quel signal faut-il envoyer aux conducteurs ?",
-    "Les scénarios 2050 de RTE (Futurs énergétiques 2050) : que vaut le pilotage dans un mix N03 ou M23 ?",
-    "Profils de mobilité : recharge au travail, recharge rapide sur autoroute, poids lourds électriques"
+    "La pointe de la flotte pilotée (≈ 50 GW pour 16,6 millions) : que dit le réseau de distribution ?",
+    "Le mix N03 de RTE : caler la disponibilité du nucléaire et la demande de 2050, puis comparer à M23",
+    "La fenêtre de batterie laissée au pilotage : un jour, deux jours, toute la batterie ?"
    ],
    "en": [
     "Vehicle-to-grid: what does a fleet that feeds back change, and how many cycles does the battery give up?",
     "Off-peak tariff versus dynamic price: which signal should drivers receive?",
-    "RTE's 2050 scenarios (Futurs énergétiques 2050): what is smart charging worth in an N03 or M23 mix?",
-    "Mobility profiles: workplace charging, fast charging on motorways, electric trucks"
+    "The peak of the smart fleet (≈ 50 GW for 16.6 million cars): what does the distribution grid say?",
+    "RTE's N03 mix: calibrate the 2050 nuclear availability and demand, then compare with M23",
+    "The battery window left to smart charging: one day, two days, the whole battery?"
    ]
   },
+  "dossier": "B_ve_pilotes",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "B_ve_pilotes/page.html",
+   "notebook": "B_ve_pilotes/notebook.ipynb"
   }
  },
  {
   "id": "C",
-  "etat": "en cours",
+  "etat": "prêt",
   "vague": 1,
   "niveau": "intermédiaire",
   "duree_tp_h": 3,
@@ -207,60 +210,61 @@
    "en": "Temperature sensitivity: what does the winter peak cost, depending on the weather?"
   },
   "question": {
-   "fr": "En France, chaque degré de moins en hiver ajoute plusieurs gigawatts de demande, surtout à cause du chauffage électrique. Si l'on remplace les chaudières au gaz et au fioul par des pompes à chaleur, que deviennent la pointe, le coût de fonctionnement du système et ses émissions — et de combien cela change-t-il d'un hiver doux à un hiver froid ?",
-   "en": "In France, every degree less in winter adds several gigawatts of demand, mostly because of electric heating. If gas and oil boilers are replaced by heat pumps, what happens to the peak, to the system's operating cost and to its emissions — and how much does it change from a mild winter to a cold one?"
+   "fr": "Remplacer les chaudières au gaz et au fioul par des pompes à chaleur ajoute de l'électricité surtout quand il fait froid, et d'autant plus que leur rendement baisse par grand froid. Que coûte cette pointe au système électrique français de 2035, et de combien la réponse change-t-elle d'un hiver doux à un hiver froid ?",
+   "en": "Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as their efficiency drops in cold spells. What does this peak cost the French power system of 2035, and how much does the answer change from a mild winter to a cold one?"
   },
   "resume": {
-   "fr": "Un dispatch horaire de la France sur une année : demande séparée en part thermosensible et part fixe, parc de production fixé, et la même électrification du chauffage rejouée sur plusieurs années météo. La page montre la pointe, les heures de défaillance ou d'import et le coût, année météo par année météo.",
-   "en": "An hourly dispatch of France over a year: demand split into a temperature-sensitive part and a fixed part, a fixed generation fleet, and the same electrification of heating replayed over several weather years. The page shows the peak, the shortage or import hours and the cost, weather year by weather year."
+   "fr": "Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026. La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC, 26 hivers sur 30 passent sans délestage ; avec tout le fossile en PAC, la pointe coûte de 2,9 à 13 Md€/an selon l'hiver (64 à 168 €/MWh de PAC), et la puissance qui manque va de 0 à 73 GW.",
+   "en": "An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026. Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of 30 pass without load shedding; with all fossil heating moved to heat pumps, the peak costs 2.9 to 13 bn€/yr depending on the winter (64 to 168 €/MWh of heat pumps), and the missing capacity ranges from 0 to 73 GW."
   },
   "on_apprend": {
    "fr": [
-    "séparer une courbe de charge en part thermosensible et part fixe, et la transformer (rénovation, PAC, climatisation)",
-    "pourquoi une seule année météo ne suffit pas à dimensionner un système",
-    "lire un coût marginal horaire sortant du modèle et le comparer aux jeux de prix publiés"
+    "séparer une courbe de charge en part fixe et part thermosensible par une régression, et la recalculer pour une autre météo",
+    "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au quadruple selon l'hiver",
+    "lire le coût marginal horaire sortant du modèle et le comparer aux prix publiés pour les mêmes années météo"
    ],
    "en": [
-    "split a load curve into temperature-sensitive and fixed parts, and transform it (retrofit, heat pumps, cooling)",
-    "why a single weather year is not enough to size a system",
-    "read an hourly marginal cost out of the model and compare it with the published price sets"
+    "split a load curve into fixed and temperature-sensitive parts with a regression, and recompute it for another weather",
+    "why a single weather year is not enough to size a system: the same choice costs one to four times as much depending on the winter",
+    "read the hourly marginal cost out of the model and compare it with the published prices for the same weather years"
    ]
   },
   "prerequis": {
-   "fr": "Python et pandas de base.",
-   "en": "Basic Python and pandas."
+   "fr": "Python et pandas de base ; la régression linéaire.",
+   "en": "Basic Python and pandas; linear regression."
   },
   "perimetre": {
-   "fr": "France seule, parc fixé (pas d'investissement), échanges simplifiés ; le chauffage est décrit par sa thermosensibilité, pas bâtiment par bâtiment.",
-   "en": "France alone, fixed fleet (no investment), simplified exchanges; heating is described by its temperature sensitivity, not building by building."
+   "fr": "France seule en 2035, parc fixé (pas d'investissement), voisins résumés par un prix horaire qui ne suit pas la météo française (ou France isolée) ; chauffage décrit par sa thermosensibilité, pas bâtiment par bâtiment.",
+   "en": "France alone in 2035, fixed fleet (no investment), neighbours summarised by an hourly price that does not follow the French weather (or France isolated); heating described by its temperature sensitivity, not building by building."
   },
   "prix": {
-   "fr": "Pas de prix exogène pour la France : le prix sort du modèle, sur plusieurs années météo ; les jeux publiés servent de point de comparaison.",
-   "en": "No exogenous price for France: the price comes out of the model, over several weather years; the published sets serve as a benchmark."
+   "fr": "Pas de prix exogène pour la France : le prix sort du modèle, sur 30 années météo ; voisins au prix du TYNDP 2026 NT+ ; comparaison avec le prix POMMES publié pour les mêmes 30 années météo.",
+   "en": "No exogenous price for France: the price comes out of the model, over 30 weather years; neighbours at the TYNDP 2026 NT+ price; benchmark against the published POMMES price for the same 30 weather years."
   },
   "point_de_depart": {
-   "fr": "Le notebook « charge thermosensible » de l'édition 2025, texte et code réalignés (le COP des pompes à chaleur y était incohérent) ; température et facteurs de charge des 30 scénarios météo du TYNDP 2026, ceux du nuage de prix POMMES (data/meteo).",
-   "en": "The 2025 “thermosensitive load” notebook, with text and code realigned (its heat-pump COP was inconsistent); temperature and capacity factors of the 30 TYNDP 2026 weather scenarios, those of the POMMES price cloud (data/meteo)."
+   "fr": "Le notebook « charge thermosensible » de l'édition 2025, corrigé : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3) ; les deux oubliaient le rendement des chaudières et la baisse du COP par grand froid.",
+   "en": "The 2025 “thermosensitive load” notebook, corrected: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3); both forgot boiler efficiency and the COP drop in cold spells."
   },
   "pistes_mini_projet": {
    "fr": [
     "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?",
     "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?",
-    "La climatisation d'été : quand la pointe change-t-elle de saison ?",
-    "Pilotage de la demande et réseaux de chaleur : décaler le chauffage de quelques heures",
-    "Les voisins : une vague de froid touche aussi l'Allemagne et la Belgique — que reste-t-il à importer ?"
+    "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures",
+    "Les voisins ont froid aussi : donner aux voisins la météo de chaque année (multi-nœuds, cas F)",
+    "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ?"
    ],
    "en": [
     "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?",
     "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?",
-    "Summer cooling: when does the peak change season?",
-    "Demand response and district heating: shifting heating by a few hours",
-    "Neighbours: a cold spell also hits Germany and Belgium — what is left to import?"
+    "Smart heating and building inertia: shifting heating by a few hours",
+    "Neighbours are cold too: give the neighbours each year's weather (multi-node, case F)",
+    "Sizing the peak: how much peaking capacity to shed load only one winter in ten?"
    ]
   },
+  "dossier": "C_thermosensibilite",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "C_thermosensibilite/page.html",
+   "notebook": "C_thermosensibilite/notebook.ipynb"
   }
  },
  {
@@ -355,13 +359,13 @@
    "fr": [
     "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution",
     "pourquoi l'hybride gaz-électricité est le moins cher, et le prix d'électricité qui fait basculer d'une chaudière à l'autre",
-    "prendre le gaz et le CO₂ du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi",
+    "prendre le gaz du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi",
     "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE) sur un choix d'investissement"
    ],
    "en": [
     "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve",
     "why the gas-electric hybrid is the cheapest, and the electricity price that switches from one boiler to the other",
-    "take gas and CO₂ from the same scenario as the electricity prices: when gas goes up, electricity goes up too",
+    "take gas from the same scenario as the electricity prices: when gas goes up, electricity goes up too",
     "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS) on an investment choice"
    ]
   },

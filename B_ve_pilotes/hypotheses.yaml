@@ -1,0 +1,90 @@
+# Hypothèses du cas B « VE pilotés : que deviennent les heures à prix bas ? » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    Des voitures électriques en France, recharge naturelle (chacun branche en rentrant) ou pilotée (aux heures les moins
+    chères, tant que la voiture est branchée et que sa batterie couvre les trajets). Recharge simple (V1G) : aucune
+    voiture ne réinjecte. Coût de l'énergie seul : ni tarif d'acheminement, ni contrainte du réseau de distribution, ni
+    usure des batteries. D'abord face aux prix horaires des jeux publiés (la flotte ne fait pas bouger le prix), puis dans
+    le dispatch de la France de 2035, parc fixé, voisins au prix horaire du TYNDP 2026 (la flotte fait le prix). Prévision
+    parfaite de l'année. Un cas d'école, pas une prévision.
+  en: >-
+    Electric cars in France, natural charging (everyone plugs in when getting home) or smart charging (in the cheapest
+    hours, as long as the car is plugged in and its battery covers the trips). Unidirectional (V1G): no car feeds back.
+    Energy cost only: no network tariff, no distribution-grid constraint, no battery wear. First facing the hourly
+    prices of the published sets (the fleet does not move the price), then inside the dispatch of France in 2035, fixed
+    fleet, neighbours at the TYNDP 2026 hourly price (the fleet sets the price). Perfect foresight over the year. A
+    textbook case, not a forecast.
+
+flotte:
+  - {id: annee, nom: année du système français, valeur: 2035, unite: "-", source: "TYNDP 2026 NT+ (parc, demande, VE, 3 années météo publiées)",
+     statut: choix du cas}
+  - {id: ve_2035, nom: voitures électriques en France en 2035, valeur: 16.6, unite: millions,
+     source: "TYNDP 2026, Electric-Vehicle/EV_ETM_DATA.xlsx (FR, Passenger, NT, 2035) : 16 587 432", statut: vérifié}
+  - {id: energie_vehicule, nom: électricité par voiture, valeur: 2911, unite: kWh/an,
+     formule: "48,29 TWh / 16,59 millions", source: "TYNDP 2026, EV_ETM_DATA.xlsx (2035)", statut: calculé,
+     remarque: "≈ 22 000 km à 13 kWh/100 km ; 2 984 kWh en 2030, 2 832 en 2040"}
+  - {id: borne, nom: puissance de charge moyenne par voiture branchée, valeur: 7.58, unite: kW,
+     formule: "70 % à domicile × 7,4 kW + 30 % en voirie × 16 kW × 0,5 borne par voiture",
+     source: "TYNDP 2026, EV_CHARGING STATIONS.xlsx et EV_MISC_PARAMETERS.xlsx (pEVs prosumer 70 %)", statut: calculé}
+  - {id: rendement_charge, nom: rendement de la charge, valeur: 0.94, unite: "-", source: "TYNDP 2026, EV_CHARGING STATIONS.xlsx",
+     statut: vérifié}
+  - {id: profils, nom: profils de conduite et de connexion, valeur: "24 h, semaine et week-end", unite: "-",
+     source: "TYNDP 2026, DRIVING_PROFILES.xlsx et AVAILABILITY_PROFILES.xlsx (domicile et voirie, moitié navetteurs moitié non : répartition non publiée)",
+     statut: repris, remarque: "calendrier : le 1er janvier est un vendredi (le TYNDP ne donne pas de calendrier)"}
+  - {id: naturelle, nom: recharge naturelle (non pilotée), valeur: "profil « Fixed » du TYNDP", unite: "-",
+     source: "TYNDP 2026 NT+, sorties horaires : recharge « Street Fixed » + « Prosumer Fixed » (identique pour les 3 WS), mise à l'énergie de la flotte",
+     statut: vérifié}
+  - {id: fenetre, nom: énergie de batterie que le pilotage peut décaler, valeur: 16, unite: kWh par voiture,
+     source: "≈ 2 jours de trajets (8 kWh/jour) ; le TYNDP laisse aux voitures pilotées 81 kWh × (1 − 26 à 38 %) de SOC minimal",
+     statut: choix du cas, remarque: "première piste de mini-projet : avec 8 kWh (un jour) ou 55 kWh (la batterie du TYNDP)"}
+  - {id: tailles, nom: tailles de flotte, valeur: "0, 8, 16,6, 25, 33 millions", unite: millions,
+     source: "balayées autour de la flotte du TYNDP 2035 (16,6) ; 33 millions ≈ tout le parc de voitures", statut: choix du cas}
+
+systeme:
+  - {id: parc, nom: parc de production français 2035, valeur: "nucléaire 63 GW, PV 72 GW, éolien 48 GW, hydraulique 21,4 GW, STEP 4,2 GW, gaz et fioul 8,5 GW, effacements 6,6 GW, électrolyseurs 8 GW",
+     unite: GW, source: "TYNDP 2026 NT+ (ENTSO-E & ENTSOG, juin 2026, CC BY 4.0) : data/systeme/fr_parc.parquet", statut: vérifié}
+  - {id: demande, nom: demande hors VE, valeur: "497 à 504 TWh selon l'année météo", unite: TWh,
+     source: "TYNDP 2026 NT+ 2035, demande native des 3 WS publiés", statut: vérifié}
+  - {id: voisins, nom: prix des voisins, valeur: "prix horaire des 6 voisins, pondéré par les capacités d'échange", unite: €/MWh,
+     source: "jeu tyndp2026 (data/prix), même année météo ; pommes_cases.systeme_fr.prix_voisins", statut: choix du cas}
+  - {id: echanges, nom: capacités d'échange, valeur: "22,0 en import, 28,3 en export", unite: GW,
+     source: "flux extrêmes de la France dans les sorties horaires du TYNDP 2026 NT+ 2035, hors Irlande", statut: calculé}
+  - {id: pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
+     source: "calée sur le TYNDP 2026 NT+ 2035 : prix français corrélé à 0,95 heure par heure avec celui du TYNDP, moyenne 49,6 contre 51,5 €/MWh, électrolyse 34,7 contre 33,7 TWh, solde exportateur 41 contre 28 TWh",
+     statut: calculé}
+  - {id: valeur_h2, nom: valeur de l'hydrogène des électrolyseurs, valeur: 60, unite: €/MWh H2,
+     source: "calée comme ci-dessus ; prix de l'hydrogène du TYNDP 2026 en 2035 : 58 €/MWh", statut: calculé}
+  - {id: defaillance, nom: coût de l'énergie non servie, valeur: 3000, unite: €/MWh, source: "plafond des prix du TYNDP 2024 (data/prix/README.md)",
+     statut: choix du cas}
+  - {id: prix_bas, nom: « heure à prix bas », valeur: 10, unite: €/MWh, source: "seuil", statut: choix du cas}
+
+n03:
+  - {id: n03_nucleaire_historique, nom: N03, nucléaire historique, valeur: 24, unite: GW,
+     source: "RTE, Futurs énergétiques 2050, rapport complet (février 2022), ch. 5, « Les scénarios de mix de production à l'horizon 2050 », p. 204",
+     statut: vérifié}
+  - {id: n03_nucleaire_nouveau, nom: N03, nouveau nucléaire, valeur: 27, unite: GW, source: "idem (≈ 14 EPR + quelques SMR)", statut: vérifié}
+  - {id: n03_pv, nom: N03, solaire, valeur: 70, unite: GW, source: "idem", statut: vérifié}
+  - {id: n03_eolien_terrestre, nom: N03, éolien terrestre, valeur: 43, unite: GW, source: "idem", statut: vérifié}
+  - {id: n03_eolien_mer, nom: N03, éolien en mer, valeur: 22, unite: GW, source: "idem", statut: vérifié}
+  - {id: n03_effacements, nom: N03, flexibilités de la demande (hors V2G), valeur: 13, unite: GW, source: "idem", statut: vérifié}
+  - {id: n03_batteries, nom: N03, batteries, valeur: 1, unite: GW, source: "idem ; durée de 2 h : choix du cas", statut: vérifié}
+  - {id: n03_step, nom: STEP (hypothèse commune), valeur: 8, unite: GW, source: "idem, hypothèses communes", statut: vérifié}
+  - {id: n03_imports, nom: capacité d'import (hypothèse commune), valeur: 39, unite: GW, source: "idem, hypothèses communes ; prise aussi en export",
+     statut: vérifié}
+  - {id: n03_hydraulique, nom: hydraulique hors STEP (hypothèse commune), valeur: 22, unite: GW,
+     source: "idem ; le modèle garde les 21,4 GW et les productions du TYNDP 2040", statut: vérifié}
+  - {id: n03_consommation, nom: consommation intérieure en 2050 (trajectoire de référence), valeur: 645, unite: TWh,
+     source: "RTE, Futurs énergétiques 2050, ch. 3, figure 3.22", statut: vérifié}
+  - {id: n03_vehicules, nom: véhicules électriques en 2050, valeur: 35.9, unite: millions, source: "idem, figure 3.22 (hybrides rechargeables compris)",
+     statut: vérifié}
+  - {id: n03_electrolyse, nom: électrolyse en 2050, valeur: 50, unite: TWh, source: "idem, figure 3.22 ; en ruban dans ce cas", statut: vérifié}
+  - {id: n03_erreur_2025, nom: le « N03 » du notebook de 2025, valeur: "39 GW de nucléaire, 88 GW d'éolien terrestre",
+     unite: GW, source: "notebook electric_vehicle_flexibility de l'édition 2025",
+     statut: vérifié, remarque: "N03 a 51 GW de nucléaire (24 + 27) ; 88 GW est l'éolien total de N2 (52 terrestre + 36 en mer) ; N03 en a 65 (43 + 22)"}
+  - {id: n03_meteo, nom: années météo et forme de la demande de N03, valeur: "TYNDP 2026 NT+ 2040 (WS065, WS071, WS077)", unite: "-",
+     source: "la demande native du TYNDP 2040 ramenée au niveau de RTE ; facteurs de charge, hydraulique, disponibilité du nucléaire et prix des voisins des mêmes WS",
+     statut: choix du cas, remarque: "pas de demande horaire du TYNDP en 2050 dans data/systeme ; la forme de 2040 garde la météo cohérente"}

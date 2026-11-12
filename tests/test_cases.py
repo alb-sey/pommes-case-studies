@@ -136,6 +136,51 @@ def test_hydrogene_reformeur_et_regle():
     assert (df.part_rfnbo[df.config.str.startswith("rfnbo")] > 1 - 1e-6).all()
 
 
+def test_ve_pilotage_valeur_analytique():
+    """Cas B : à prix constant, piloter ne rapporte rien ; à prix jour/nuit, la flotte pilotée paie moins, même énergie.
+
+    Une voiture preneuse de prix : son énergie annuelle à la borne est celle du TYNDP, pilotée ou non. ≈ 10 s.
+    """
+    M = _modele("B_ve_pilotes")
+    h = np.arange(8760) % 24
+    df, _ = M.preneur_de_prix({"plat": np.full(8760, 50.0), "jour_nuit": np.where((h >= 8) & (h < 20), 120.0, 20.0)}, 2035)
+    r = df.set_index("serie")
+    e = M.flotte(2035, 1, True).energie_kwh
+    assert abs(r.loc["plat", "gain"]) < 1e-3, r.loc["plat"].to_dict()
+    assert abs(r.loc["plat", "cout_naturelle"] - 50 * e / 1000) < 1e-3
+    assert (abs(r.kwh_vehicule - e) < 1e-3).all(), (r.kwh_vehicule.tolist(), e)
+    assert r.loc["jour_nuit", "gain"] > 0 and r.loc["jour_nuit", "prix_paye_pilotee"] >= 20 - 1e-6
+
+
+def test_thermosensibilite_demande_reconstruite():
+    """Cas C : la régression retrouve l'énergie annuelle des 3 années météo publiées à 1 TWh près ; le COP du TYNDP
+    croît avec la température ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""
+    M = _modele("C_thermosensibilite")
+    from pommes_cases import systeme_fr as S
+    dec = M.decomposition()
+    assert dec.r2 > 0.94
+    for w in S.ws_publies(M.ANNEE):
+        d = M.demande(dec, M.temperature(M.ANNEE, w)).sum() / 1e6
+        ref = S.horaire(M.ANNEE, w)["demande_native"].sum() / 1e6
+        assert abs(d - ref) < 1.0, (w, d, ref)
+    assert (np.diff(M.cop(np.linspace(-15, 20, 36))) > 0).all()
+    assert abs(M.chaleur_fossile_twh() - (113.6 + 56) * 0.93) < 1e-9
+
+
+def test_systeme_lacs_hebdomadaires():
+    """Brique systeme_fr : les lacs turbinent toute leur énergie de chaque semaine, pas plus (piège du groupby linopy)."""
+    from pommes_cases import systeme_fr as S
+    from pommes_cases.solve import solve_with_extra_constraints
+    an = S.systeme(2035, "WS037")
+    ech = S.Echanges.tyndp(2035, {1: S.prix_voisins(2035, "WS037")}, S.PENTE_CALEE)
+    m = S.france_model("test_lacs", {1: an}, 2035, echanges=ech, valeur_h2=S.VALEUR_H2_CALEE)
+    lp = solve_with_extra_constraints(m, S.hooks(S.exchange_hook(ech), S.lake_hook({1: an})))
+    lac = lp.solution["operation_conversion_power"].sel(area=S.ZONE, conversion_tech="lac", year_op=1).values
+    semaines = np.add.reduceat(lac, np.arange(0, 8760, 168))
+    assert (semaines <= an.lac_hebdo + 1e-3).all()
+    assert semaines.sum() > 0.95 * an.lac_hebdo.sum(), (semaines.sum(), an.lac_hebdo.sum())
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

@@ -12,6 +12,8 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
 | [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
+| [`B_ve_pilotes/`](B_ve_pilotes/) | VE pilotés : que deviennent les heures à prix bas ? |
+| [`C_thermosensibilite/`](C_thermosensibilite/) | Thermosensibilité : que coûte la pointe d'hiver, selon la météo ? |
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 
@@ -33,7 +35,9 @@ communes dans `pommes_cases/` : `blocks.py` (une zone au prix exogène ; marché
 (`solve_with_extra_constraints`), `hypotheses.py`, `card.py` (`python -m pommes_cases.card` → `docs/cartes.json`),
 `results.py`, `page.py`. Pour un site (cas D et E) : `blocks.site_model` (plusieurs sites indépendants dans une
 résolution, sans délestage gratuit), `blocks.site_costs` (coût annuel de chaque site, ventilé) et
-`combustibles.gaz_et_co2` (le gaz et le CO₂ du scénario qui a produit une série de prix). Tests :
+`combustibles.gaz_et_co2` (le gaz et le CO₂ du scénario qui a produit une série de prix). Pour le système français
+(cas B et C) : `systeme_fr` (dispatch horaire de la France d'une année cible, parc du TYNDP 2026 NT+ fixé, voisins au
+prix horaire ; flotte de voitures électriques naturelle ou pilotée ; voir plus bas). Tests :
 `python tests/test_cases.py`.
 
 ## Les cartes des cas
@@ -80,6 +84,33 @@ Le lecteur refuse un fichier modifié. Rien n'est téléchargé à l'exécution 
 - Sources, licences et artefacts : [`data/meteo/README.md`](data/meteo/README.md).
 - Choix et mesures : [`docs/socle_meteo.md`](docs/socle_meteo.md).
 
+## Le système électrique français
+
+Les cas qui dispatchent la France (B, C) lisent [`data/systeme/`](data/systeme/) : séries horaires, parc, combustibles,
+capacités d'échange, flotte de VE et COP des pompes à chaleur du TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0), pour 2030,
+2035 et 2040 et les trois années météo publiées de chacune (1,9 Mo ; `data/construire_systeme.py` les refait).
+
+```python
+from pommes_cases import systeme_fr as S
+from pommes_cases.solve import solve_with_extra_constraints
+an = S.systeme(2035, "WS037")                                    # demande, facteurs de charge, nucléaire, lacs
+ech = S.Echanges.tyndp(2035, {1: S.prix_voisins(2035, "WS037")}, S.PENTE_CALEE)
+m = S.france_model("fr", {1: an}, 2035, echanges=ech, valeur_h2=S.VALEUR_H2_CALEE,
+                   ve=(S.Flotte.tyndp(2035, pilotee=True), 2035))
+lp = solve_with_extra_constraints(m, S.hooks(S.exchange_hook(ech), S.lake_hook({1: an})))
+S.bilan(m, lp); S.prix_horaires(lp)
+```
+
+Parc fixé (pas d'investissement) : nucléaire (disponibilité hebdomadaire tirée de la production du TYNDP), PV, éolien,
+lacs (énergie hebdomadaire), STEP, gaz et fioul, effacements, électrolyseurs qui consomment sous la valeur de
+l'hydrogène, délestage au coût de la défaillance ; voisins résumés par leur prix horaire et une pente (€/MWh par GW
+échangé), dans la limite des capacités d'échange. Calage sur le TYNDP 2026 NT+ 2035 (3 années météo) : le prix
+français du modèle suit celui du TYNDP heure par heure (corrélation 0,95 ; moyenne 49,6 contre 51,5 €/MWh),
+l'électrolyse aussi (34,7 contre 33,7 TWh) ; le solde exportateur est plus fort (41 contre 28 TWh). Deux pièges de
+pommes 0.9.0 y sont contournés : dès qu'un `NetImport` existe, toute ressource sans `NetImport` à elle s'importe
+gratuitement ; une contrainte écrite sur un `groupby` de linopy prend une dimension `group` qui se croise avec les
+autres si la clé n'est pas nommée.
+
 ## Installer
 
 Python 3.11 à 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
@@ -112,6 +143,9 @@ moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
 | un site de vapeur (cas E), cinq configurations | 0,9 M colonnes | 5 s |
 | un site d'hydrogène sans règle (cas D), six configurations | 1 M colonnes | 90 à 170 s |
 | un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,22 / 0,66 M colonnes | 30 à 90 s / 6 à 13 min |
+| la France de 2035, parc fixé, une année météo (cas B, C) | 0,5 M colonnes | ≈ 2 s |
+| idem, 10 années météo empilées (cas C) | 5 M colonnes | 27 à 33 s |
+| une voiture face à 25 séries de prix empilées (cas B) | 3,3 M colonnes | 14 à 17 s |
 
 ## Archive 2025
 
@@ -216,9 +250,30 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
   - **Tests** : valeurs analytiques des cas E (chaudières seules à prix constant) et D (reformeur ; la règle horaire
     ne coûte jamais moins que la mensuelle), ≈ 4 min en tout.
 
+- 12/11/2026 — Cas B et C, et la brique « système français ».
+  - **`data/systeme/`** (1,9 Mo) et **`data/construire_systeme.py`** : séries horaires, parc, combustibles, capacités
+    d'échange, flotte de VE et COP des PAC du TYNDP 2026 NT+ (2030, 2035, 2040 ; 3 WS publiés chacune).
+  - **`pommes_cases/systeme_fr.py`** : dispatch de la France à parc fixé, voisins au prix horaire et en paliers, lacs
+    hebdomadaires, électrolyseurs, flotte de VE naturelle ou pilotée (`Flotte`, `add_ev`, `price_taker_model`) ; calé
+    sur le TYNDP (corrélation horaire du prix 0,95).
+  - **Cas [`B_ve_pilotes/`](B_ve_pilotes/)** : une voiture face aux 293 séries publiées (le pilotage fait gagner 44 à
+    97 € par an sous les séries centrales), puis 0 à 33 millions de voitures dans la France de 2035 (les heures sous
+    10 €/MWh passent de ≈ 600 à ≈ 300 avec les 16,6 millions pilotées du TYNDP, 70 à 140 avec 33 millions ; le gain par
+    voiture baisse peu, de 54 à 47 €), et le mix N03 de RTE corrigé (51 GW de nucléaire, 43 + 22 GW d'éolien ; le
+    notebook de 2025 avait 39 GW et l'éolien de N2). 28 résolutions, ≈ 7 min.
+  - **Cas [`C_thermosensibilite/`](C_thermosensibilite/)** : la France de 2035 sur les 30 années météo du TYNDP 2026,
+    demande reconstruite par une régression sur la température (R² 0,95) ; 25 à 100 % du chauffage fossile de 2023 en
+    PAC au COP horaire du TYNDP : la pointe coûte de 2,9 à 13,1 Md€/an selon l'hiver pour 100 % (64 à 168 €/MWh de PAC).
+    Le « 68 contre 56 TWh » de 2025 est tranché par la source : 169 / 3 = 56, mais la chaleur vaut 0,93 × 169 et le COP
+    tombe à 2,3 par grand froid (44 à 81 TWh selon l'hiver). 18 résolutions, ≈ 9 min.
+  - **Cartes** B et C déplacées dans leur dossier et mises à jour ; `docs/cartes.json` régénéré.
+  - **Tests** : à prix constant, piloter ne rapporte rien ; la demande reconstruite retrouve celle du TYNDP ; les lacs
+    respectent leur énergie hebdomadaire.
+
 ## Licence
 
-Code : MIT (voir `LICENSE`). Données : la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
+Code : MIT (voir `LICENSE`). Données : le système français est sous CC BY 4.0 (`data/systeme/datapackage.json`,
+« TYNDP 2026 Scenarios ») ; la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
 (CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer) ; celle de chaque
 profil météo dans `data/meteo/datapackage.json` (CC BY 4.0 : TYNDP 2026, Copernicus ; courbe de puissance IEA
 sous Apache-2.0).

@@ -1,0 +1,67 @@
+# Carte du cas B — lue par le site des cas (pommes_cases.card). Format : _gabarit/card.yaml.
+id: B
+etat: prêt
+vague: 1
+niveau: intermédiaire
+duree_tp_h: 3
+titre:
+  fr: "VE pilotés : que deviennent les heures à prix bas ?"
+  en: "Smart-charged EVs: what becomes of the low-price hours?"
+question:
+  fr: >-
+    Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par voiture et
+    par an, et que devient-il quand des millions de voitures visent les mêmes heures : restent-elles bon marché, ou la
+    flotte crée-t-elle sa propre pointe ?
+  en: >-
+    An electric car can charge when electricity is cheap. What does smart charging earn, per car and per year, and what
+    becomes of it when millions of cars aim at the same hours: do they stay cheap, or does the fleet create its own
+    peak?
+resume:
+  fr: >-
+    Une flotte de voitures électriques (profils de conduite, de connexion et de recharge du TYNDP 2026), recharge
+    naturelle ou pilotée (V1G), d'abord face aux prix horaires des quatre jeux publiés, puis dans le dispatch de la
+    France de 2035 (parc du TYNDP 2026, voisins au prix horaire), de 0 à 33 millions de voitures, et enfin dans le mix
+    N03 de RTE en 2050. Face aux prix publiés, le pilotage fait gagner 44 à 97 € par voiture et par an (séries
+    centrales) ; dans le système de 2035, 37 à 65 €, et les heures sous 10 €/MWh fondent : ≈ 600 sans VE, ≈ 300 avec
+    les 16,6 millions du TYNDP pilotés, 70 à 140 avec 33 millions.
+  en: >-
+    A fleet of electric cars (TYNDP 2026 driving, connection and charging profiles), natural or smart charging (V1G),
+    first facing the hourly prices of the four published sets, then inside the dispatch of France in 2035 (TYNDP 2026
+    fleet, neighbours at the hourly price), from 0 to 33 million cars, and finally in RTE's N03 mix in 2050. Facing the
+    published prices, smart charging saves 44 to 97 € per car and per year (central series); in the 2035 system, 37 to
+    65 €, and the hours below 10 €/MWh melt away: ≈ 600 without EVs, ≈ 300 with TYNDP's 16.6 million smart cars, 70
+    to 140 with 33 million.
+on_apprend:
+  fr:
+    - "écrire une flotte pilotée dans pommes_craft (une ressource « énergie des VE », une recharge bornée par les voitures branchées, une batterie, la conduite) et lire ce qu'elle déplace"
+    - "la différence entre un acteur preneur de prix et une flotte qui fait le prix : la valeur du pilotage baisse peu, mais les heures bon marché disparaissent"
+    - "pourquoi un « N03 » mal recopié change la réponse : vérifier un scénario à sa source"
+  en:
+    - "write a smart-charged fleet in pommes_craft (an “EV energy” resource, charging bounded by plugged-in cars, a battery, driving) and read what it shifts"
+    - "the difference between a price taker and a fleet that sets the price: the value of smart charging drops little, but the cheap hours disappear"
+    - "why a mis-copied “N03” changes the answer: checking a scenario against its source"
+prerequis:
+  fr: "Python et pandas ; avoir fait le cas A aide."
+  en: "Python and pandas; having done case A helps."
+perimetre:
+  fr: "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans contrainte du réseau de distribution ni tarif d'acheminement ; prévision parfaite de l'année."
+  en: "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no distribution-grid constraint or network tariff; perfect foresight over the year."
+prix:
+  fr: "Prix français 2030 et 2040 des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), puis prix calculé par le modèle de la France de 2035, voisins au prix TYNDP 2026 NT+."
+  en: "French 2030 and 2040 prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer), then the price computed by the model of France in 2035, neighbours at the TYNDP 2026 NT+ price."
+point_de_depart:
+  fr: "Le notebook VE de l'édition 2025, corrigé : son « N03 » avait 39 GW de nucléaire au lieu de 51, et 88 GW d'éolien terrestre, l'éolien total de N2 (N03 : 43 GW terrestre et 22 GW en mer)."
+  en: "The 2025 EV notebook, corrected: its “N03” had 39 GW of nuclear instead of 51, and 88 GW of onshore wind, N2's total wind (N03: 43 GW onshore and 22 GW offshore)."
+pistes_mini_projet:
+  fr:
+    - "Vehicle-to-grid : que change une flotte qui réinjecte, et combien de cycles la batterie y laisse-t-elle ?"
+    - "Heures creuses tarifaires contre prix dynamique : quel signal faut-il envoyer aux conducteurs ?"
+    - "La pointe de la flotte pilotée (≈ 50 GW pour 16,6 millions) : que dit le réseau de distribution ?"
+    - "Le mix N03 de RTE : caler la disponibilité du nucléaire et la demande de 2050, puis comparer à M23"
+    - "La fenêtre de batterie laissée au pilotage : un jour, deux jours, toute la batterie ?"
+  en:
+    - "Vehicle-to-grid: what does a fleet that feeds back change, and how many cycles does the battery give up?"
+    - "Off-peak tariff versus dynamic price: which signal should drivers receive?"
+    - "The peak of the smart fleet (≈ 50 GW for 16.6 million cars): what does the distribution grid say?"
+    - "RTE's N03 mix: calibrate the 2050 nuclear availability and demand, then compare with M23"
+    - "The battery window left to smart charging: one day, two days, the whole battery?"

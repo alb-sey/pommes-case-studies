@@ -1,0 +1,65 @@
+# Carte du cas C — lue par le site des cas (pommes_cases.card). Format : _gabarit/card.yaml.
+id: C
+etat: prêt
+vague: 1
+niveau: intermédiaire
+duree_tp_h: 3
+titre:
+  fr: "Thermosensibilité : que coûte la pointe d'hiver, selon la météo ?"
+  en: "Temperature sensitivity: what does the winter peak cost, depending on the weather?"
+question:
+  fr: >-
+    Remplacer les chaudières au gaz et au fioul par des pompes à chaleur ajoute de l'électricité surtout quand il fait
+    froid, et d'autant plus que leur rendement baisse par grand froid. Que coûte cette pointe au système électrique
+    français de 2035, et de combien la réponse change-t-elle d'un hiver doux à un hiver froid ?
+  en: >-
+    Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as their
+    efficiency drops in cold spells. What does this peak cost the French power system of 2035, and how much does the
+    answer change from a mild winter to a cold one?
+resume:
+  fr: >-
+    Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026.
+    La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les
+    pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC,
+    26 hivers sur 30 passent sans délestage ; avec tout le fossile en PAC, la pointe coûte de 2,9 à 13 Md€/an selon
+    l'hiver (64 à 168 €/MWh de PAC), et la puissance qui manque va de 0 à 73 GW.
+  en: >-
+    An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026.
+    Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps
+    replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of
+    30 pass without load shedding; with all fossil heating moved to heat pumps, the peak costs 2.9 to 13 bn€/yr
+    depending on the winter (64 to 168 €/MWh of heat pumps), and the missing capacity ranges from 0 to 73 GW.
+on_apprend:
+  fr:
+    - "séparer une courbe de charge en part fixe et part thermosensible par une régression, et la recalculer pour une autre météo"
+    - "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au quadruple selon l'hiver"
+    - "lire le coût marginal horaire sortant du modèle et le comparer aux prix publiés pour les mêmes années météo"
+  en:
+    - "split a load curve into fixed and temperature-sensitive parts with a regression, and recompute it for another weather"
+    - "why a single weather year is not enough to size a system: the same choice costs one to four times as much depending on the winter"
+    - "read the hourly marginal cost out of the model and compare it with the published prices for the same weather years"
+prerequis:
+  fr: "Python et pandas de base ; la régression linéaire."
+  en: "Basic Python and pandas; linear regression."
+perimetre:
+  fr: "France seule en 2035, parc fixé (pas d'investissement), voisins résumés par un prix horaire qui ne suit pas la météo française (ou France isolée) ; chauffage décrit par sa thermosensibilité, pas bâtiment par bâtiment."
+  en: "France alone in 2035, fixed fleet (no investment), neighbours summarised by an hourly price that does not follow the French weather (or France isolated); heating described by its temperature sensitivity, not building by building."
+prix:
+  fr: "Pas de prix exogène pour la France : le prix sort du modèle, sur 30 années météo ; voisins au prix du TYNDP 2026 NT+ ; comparaison avec le prix POMMES publié pour les mêmes 30 années météo."
+  en: "No exogenous price for France: the price comes out of the model, over 30 weather years; neighbours at the TYNDP 2026 NT+ price; benchmark against the published POMMES price for the same 30 weather years."
+point_de_depart:
+  fr: "Le notebook « charge thermosensible » de l'édition 2025, corrigé : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3) ; les deux oubliaient le rendement des chaudières et la baisse du COP par grand froid."
+  en: "The 2025 “thermosensitive load” notebook, corrected: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3); both forgot boiler efficiency and the COP drop in cold spells."
+pistes_mini_projet:
+  fr:
+    - "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?"
+    - "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?"
+    - "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures"
+    - "Les voisins ont froid aussi : donner aux voisins la météo de chaque année (multi-nœuds, cas F)"
+    - "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ?"
+  en:
+    - "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?"
+    - "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?"
+    - "Smart heating and building inertia: shifting heating by a few hours"
+    - "Neighbours are cold too: give the neighbours each year's weather (multi-node, case F)"
+    - "Sizing the peak: how much peaking capacity to shed load only one winter in ten?"
