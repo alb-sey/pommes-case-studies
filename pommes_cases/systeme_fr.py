@@ -10,9 +10,11 @@ contrôle d'empreinte. Trois usages :
   le prix est sous la valeur de l'hydrogène), délestage au coût de la défaillance, et les **échanges** résumés en
   une offre et une demande de l'Europe en paliers (:func:`exchange_hook`). Plusieurs années météo peuvent tenir
   dans une résolution : chacune est une année d'exploitation indépendante ;
-- :func:`add_ev` — une flotte de VE, à recharge « naturelle » (profil fixé) ou pilotée (batterie de la flotte,
-  recharge bornée par les véhicules branchés, conduite à servir) ; dans :func:`france_model` ou face à un prix
-  exogène (:func:`price_taker_model`).
+- :func:`add_ev` — une flotte de VE pilotée (batterie de la flotte, recharge bornée par les véhicules branchés,
+  conduite à servir) ; dans :func:`france_model` ou face à un prix exogène (:func:`price_taker_model`). Une flotte non
+  pilotée est une demande fixe (:func:`recharge_naturelle`) : le profil « Fixed » du TYNDP, ou la recharge à
+  l'arrivée (:func:`recharge_arrivee`), construite sur les mêmes profils de conduite et de branchement que la flotte
+  pilotée.
 
 Ce que le modèle ne voit pas (à dire sur la page de chaque cas) : réseau intérieur, contraintes dynamiques des
 centrales (rampes, arrêts, minimum technique), réserves, aléas de disponibilité ; les voisins sont résumés par un prix
@@ -164,15 +166,17 @@ class Flotte:
     fenetre_kwh: float               # énergie de batterie que le pilotage peut décaler, par véhicule
     rendement: float = 0.94          # charge : kWh dans la batterie par kWh soutiré
     pilotee: bool = True
+    profil: str = "tyndp"            # non pilotée : « tyndp » (profil Fixed du TYNDP) ou « arrivee » (recharge à l'arrivée)
 
     @classmethod
-    def tyndp(cls, annee: int, vehicules: float | None = None, fenetre_kwh: float = 16.0, pilotee: bool = True):
+    def tyndp(cls, annee: int, vehicules: float | None = None, fenetre_kwh: float = 16.0, pilotee: bool = True,
+              profil: str = "tyndp"):
         p = parc(annee)
         bk = p["ve_part_domicile"] * p["ve_borne_domicile_kw"] * p["ve_borne_domicile_par_ve"] + \
             (1 - p["ve_part_domicile"]) * p["ve_borne_rue_kw"] * p["ve_borne_rue_par_ve"]
         return cls(vehicules=p["ve_nombre"] if vehicules is None else vehicules,
                    energie_kwh=p["ve_energie"] * 1000 / p["ve_nombre"], borne_kw=bk, fenetre_kwh=fenetre_kwh,
-                   rendement=p["ve_rendement_charge"], pilotee=pilotee)
+                   rendement=p["ve_rendement_charge"], pilotee=pilotee, profil=profil)
 
 
 def _calendrier(jour0: int = 4) -> tuple[np.ndarray, np.ndarray]:
@@ -228,8 +232,67 @@ def add_ev(area: Area, year_ops: list[int], flotte: Flotte, annee: int, nom: str
 
 
 def recharge_naturelle(flotte: Flotte, annee: int) -> np.ndarray:
-    """Recharge non pilotée de la flotte (MW, 8 760 h) : profil « fixe » du TYNDP, même énergie annuelle."""
+    """Recharge non pilotée de la flotte (MW, 8 760 h), même énergie annuelle que la flotte pilotée.
+
+    ``flotte.profil`` : « tyndp », le profil « Fixed » du TYNDP (pic à 13 h : il ne tient pas dans l'enveloppe des
+    voitures branchées de :func:`add_ev`, ce n'est pas la même flotte) ; « arrivee », :func:`recharge_arrivee`.
+    """
+    if flotte.profil == "arrivee":
+        return recharge_arrivee(flotte, annee)
+    if flotte.profil != "tyndp":
+        raise ValueError(f"profil de recharge inconnu : {flotte.profil!r}")
     return flotte.vehicules * flotte.energie_kwh / 1000 * profils_flotte(annee)["naturelle"]
+
+
+def recharge_arrivee(flotte: Flotte, annee: int, details: bool = False):
+    """Recharge à l'arrivée (MW, 8 760 h) : les voitures de la flotte pilotée de :func:`add_ev`, mêmes profils de
+    conduite et de branchement, mêmes bornes, mais chacune charge dès qu'elle se branche, à la puissance de sa borne,
+    jusqu'à avoir rendu l'énergie de ses trajets.
+
+    Quatre groupes, comme dans :func:`profils_flotte` : domicile ou voirie, navetteurs ou non (moitié-moitié). Les
+    arrivées d'un groupe sont les hausses de sa part de voitures branchées d'une heure à l'autre. L'énergie de conduite
+    d'une journée (de 5 h à 5 h) est partagée également entre les arrivées de cette journée ; chaque cohorte charge à
+    pleine puissance (7,4 kW à domicile, 16 kW en voirie pour une borne pour deux voitures : 8 kW, comme l'enveloppe de
+    la flotte pilotée) jusqu'à avoir rendu sa part. Même énergie annuelle que la flotte pilotée.
+
+    ``details=True`` renvoie aussi un dict : énergie maximale rendue par voiture à une arrivée (kWh), heures où la
+    recharge dépasse l'enveloppe des voitures branchées de la flotte pilotée, amplitude de l'état de charge de la flotte
+    (kWh par voiture, à comparer à la fenêtre du pilotage).
+    """
+    pv = profils_ve().sort_values("heure")
+    hd, we = _calendrier()
+    p = parc(annee)
+    dom = p["ve_part_domicile"]
+    kw = {"dom": p["ve_borne_domicile_kw"] * p["ve_borne_domicile_par_ve"], "rue": p["ve_borne_rue_kw"] * p["ve_borne_rue_par_ve"]}
+    echelle = flotte.borne_kw / (dom * kw["dom"] + (1 - dom) * kw["rue"])  # une flotte aux bornes d'une autre année
+    groupes = []  # (part de la flotte, kW par voiture, part branchée sur l'année)
+    for lieu, part in (("dom", dom), ("rue", 1 - dom)):
+        for nav in ("nc", "c"):
+            b = np.where(we, pv[f"{lieu}_{nav}_we"].to_numpy()[hd], pv[f"{lieu}_{nav}_s"].to_numpy()[hd])
+            groupes.append((0.5 * part, kw[lieu] * echelle, b))
+    eta, n = flotte.rendement, flotte.vehicules
+    conduite = n * flotte.energie_kwh / 1000 * eta * profils_flotte(annee)["conduite"]  # MWh tirés des batteries
+    jour = ((np.arange(N_HOURS) - 5) % N_HOURS) // 24                                    # journées de 5 h à 5 h
+    arrivees = [np.clip(b - np.roll(b, 1), 0, None) for _, _, b in groupes]             # part du groupe qui arrive
+    par_voiture = sum(w * a for (w, _, _), a in zip(groupes, arrivees))                  # arrivées par voiture de la flotte
+    e_jour = np.bincount(jour, conduite, 365) / (np.bincount(jour, par_voiture, 365) * n)  # MWh par voiture arrivée
+    x = np.zeros(N_HOURS)
+    for (w, k, _), a in zip(groupes, arrivees):
+        for t in np.flatnonzero(a > 0):
+            cohorte = w * a[t] * n                           # voitures
+            reste = e_jour[jour[t]] / (k / 1000 * eta)       # heures de charge à pleine puissance
+            h = 0
+            while reste > 1e-12:
+                x[(t + h) % N_HOURS] += cohorte * k / 1000 * min(1.0, reste)
+                reste -= 1.0
+                h += 1
+    if not details:
+        return x
+    enveloppe = n * flotte.borne_kw / 1000 * profils_flotte(annee)["branche"]
+    soc = np.cumsum(x * eta - conduite)
+    return x, {"kwh_par_arrivee_max": float(e_jour.max() * 1000), "kwh_par_arrivee_moyen": float(e_jour.mean() * 1000),
+               "heures_hors_enveloppe": int((x > enveloppe + 1e-6).sum()),
+               "amplitude_soc_kwh": float((soc.max() - soc.min()) / n * 1000) if n else 0.0}
 
 
 def _frame(year_ops: list[int], values, column: str) -> pl.DataFrame:
@@ -309,14 +372,18 @@ VALEUR_H2_CALEE = 60.0   # €/MWh d'hydrogène
 
 def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echanges: Echanges = Echanges(),
                  valeur_h2: float | None = None, defaillance: float = 3000.0, capacites: dict | None = None,
-                 ve: tuple[Flotte, int] | None = None, folder: Path | None = None) -> EnergyModel:
+                 ve: tuple[Flotte, int] | None = None, recharge_fixe: dict[int, np.ndarray] | None = None,
+                 rendement_step: float = 0.75, rendement_batterie: float = 0.9,
+                 folder: Path | None = None) -> EnergyModel:
     """Le dispatch de la France pour chaque année d'exploitation de ``annees`` (``{year_op: Annee}``).
 
     Parc, coûts et rendements de ``annee_parc`` (``fr_parc``), modifiables par ``capacites`` (``{clé de fr_parc:
     valeur}``). ``valeur_h2`` (€/MWh d'H₂) : les électrolyseurs consomment quand le prix de l'électricité est sous
     ``valeur_h2 × rendement`` ; ``None`` : pas d'électrolyseurs. ``defaillance`` : coût de l'énergie non servie
-    (€/MWh). ``ve`` : ``(flotte, annee des profils)``. Les échanges sont posés par :func:`exchange_hook`, à passer
-    à ``solve_with_extra_constraints`` (avec :func:`lake_hook`).
+    (€/MWh). ``ve`` : ``(flotte, annee des profils)``. ``recharge_fixe`` : recharge non pilotée par année
+    d'exploitation (``{year_op: MW}``), ajoutée à la demande (deux profils de recharge peuvent ainsi tenir dans une
+    résolution). ``rendement_step``, ``rendement_batterie`` : rendements d'un cycle. Les échanges sont posés par
+    :func:`exchange_hook`, à passer à ``solve_with_extra_constraints`` (avec :func:`lake_hook`).
     """
     p = {**parc(annee_parc), **(capacites or {})}
     year_ops = sorted(annees)
@@ -326,8 +393,9 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
     with model.context():
         a = Area(ZONE)
         naturelle = recharge_naturelle(ve[0], ve[1]) if ve and not ve[0].pilotee else 0.0
+        fixe_ve = recharge_fixe or {}
         a.add_component(Demand(name="demande", resource=ELEC, demand=_frame(
-            year_ops, {y: annees[y].demande + naturelle - annees[y].fixe for y in year_ops}, "demand")))
+            year_ops, {y: annees[y].demande + naturelle + fixe_ve.get(y, 0.0) - annees[y].fixe for y in year_ops}, "demand")))
         a.add_component(LoadShedding(name="defaillance", resource=ELEC, cost=defaillance))
         a.add_component(Spillage(name="ecretement", resource=ELEC, cost=0.0, max_capacity=1e6))
         for r in res[1:]:
@@ -348,7 +416,8 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
         if p.get("capacite_effacement", 0) > 0:
             a.add_component(_fixe("effacement", p["capacite_effacement"], factor={ELEC: 1.0},
                                   variable_cost=p["prix_effacement"]))
-        for t, rend, e in (("step", 0.75, p.get("energie_step", 0)), ("batterie", 0.9, p.get("capacite_batterie_gwh", 0))):
+        for t, rend, e in (("step", rendement_step, p.get("energie_step", 0)),
+                           ("batterie", rendement_batterie, p.get("capacite_batterie_gwh", 0))):
             mw = p.get(f"capacite_{t}", 0)
             if mw > 0:
                 a.add_component(StorageTechnology(
@@ -451,6 +520,27 @@ def peak_hook(epsilon: float = 0.01):
     return hook
 
 
+def recharge_peak_hook(nom: str = "recharge_ve", epsilon: float = 1.0):
+    """La pointe de la recharge pilotée rendue unique : ``z_y ≥ recharge(h, y)`` pour toute heure, et ``epsilon·Σ z_y``
+    (€/MW) dans l'objectif.
+
+    Le programme ne voit que l'énergie et son prix : à coût égal, la flotte peut charger plus ou moins fort aux mêmes
+    heures, et la pointe de la recharge change d'une résolution à l'autre sans que le coût bouge. Avec ce terme, le
+    solveur prend, parmi les dispatchs de coût minimal, celui dont la pointe est la plus basse. ``epsilon`` reste très
+    en dessous de tout coût d'énergie : il ne peut déplacer le coût de plus de ``epsilon × pointe`` (quelques dizaines
+    de k€ pour 50 GW, contre des centaines de M€ de gain du pilotage).
+    """
+
+    def hook(lp, params):
+        x = lp.variables["operation_conversion_power"].sel(area=ZONE, conversion_tech=nom)
+        zero = xr.DataArray(np.zeros(params.year_op.size), dims="year_op", coords={"year_op": params.year_op.values})
+        z = lp.add_variables(lower=zero, name="recharge_max")
+        lp.add_constraints(x - z <= 0, name="recharge_max_def")
+        lp.objective = lp.objective + epsilon * z.sum()
+
+    return hook
+
+
 def tac_hook(cout_fixe: float, cout_variable: float, defaillance: float):
     """Une turbine à combustion à investir dans chaque année d'exploitation, à la place du délestage.
 
@@ -484,13 +574,40 @@ def hooks(*fns):
 # --------------------------------------------------------------------------- lecture des résultats
 
 
+def primes_echange(model: EnergyModel, lp) -> dict[int, float]:
+    """Primes des paliers d'échange (€) que :func:`exchange_hook` ajoute à l'objectif, par année d'exploitation.
+
+    ``annualised_totex`` de pommes ne les voit pas : il compte les échanges au prix des voisins, pas la pente. Le
+    coût complet d'une année est ``annualised_totex + primes``.
+    """
+    ech = model.meta["echanges"]
+    sol = lp.solution
+    out = {int(y): 0.0 for y in model.meta["annees"]}
+    j = np.arange(ech.paliers)
+    for nom, ntc in (("palier_export", ech.ntc_export_gw), ("palier_import", ech.ntc_import_gw)):
+        if ntc <= 0 or nom not in sol:
+            continue
+        w = ntc * 1000 / ech.paliers
+        prime = xr.DataArray(ech.pente / 1000 * w * (j + 0.5), dims="palier", coords={"palier": sol[nom].palier.values})
+        tot = (prime * sol[nom]).sum(["palier", "hour"])
+        for y in out:
+            out[y] += float(tot.sel(year_op=y).values)
+    return out
+
+
 def bilan(model: EnergyModel, lp) -> pd.DataFrame:
-    """Une ligne par année d'exploitation : coûts, énergies, pointe, défaillance, prix, émissions."""
+    """Une ligne par année d'exploitation : coûts, énergies, pointe, défaillance, prix, émissions.
+
+    ``cout_systeme_meur`` : ``annualised_totex`` de pommes ; ``cout_objectif_meur`` : le même plus les primes des
+    paliers d'échange (:func:`primes_echange`), le coût que le solveur minimise (hors autres crochets : ``peak_hook``,
+    ``tac_hook``, ``recharge_peak_hook``).
+    """
     sol = lp.solution
     meta = model.meta
     p, ech = meta["parc"], meta["echanges"]
     conv = sol["operation_conversion_power"].sel(area=ZONE)
     prix = prix_horaires(lp)
+    primes = primes_echange(model, lp)
     rows = []
     for y, an in meta["annees"].items():
         c = conv.sel(year_op=y)
@@ -505,6 +622,7 @@ def bilan(model: EnergyModel, lp) -> pd.DataFrame:
         rows.append({
             "year_op": y, **an.infos,
             "cout_systeme_meur": cout / 1e6,
+            "primes_echange_meur": primes[int(y)] / 1e6, "cout_objectif_meur": (cout + primes[int(y)]) / 1e6,
             "demande_twh": float(an.demande.sum() / 1e6), "pointe_demande_gw": float(an.demande.max() / 1e3),
             "defaillance_gwh": float(ens.sum() / 1e3), "heures_defaillance": int((ens > 1).sum()),
             "defaillance_max_gw": float(ens.max() / 1e3),

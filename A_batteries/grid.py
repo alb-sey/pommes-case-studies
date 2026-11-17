@@ -10,8 +10,10 @@ Deux familles, 30 résolutions au plus :
 2. **Le n-ième GW** : la série centrale 2030 de chaque jeu, batterie de 2 h, marché de profondeur finie, pour
    plusieurs valeurs de ``σ`` (baisse du prix quand toute la flotte décharge à pleine puissance). Le revenu
    par kW ne dépend que de ``σ = s × taille`` : une courbe en σ donne toutes les tailles et toutes les pentes.
+   Quand la série a des heures au plafond, sa version « sans les heures au plafond » est empilée dans la même
+   résolution : une heure à 3 000 €/MWh ne baisse que de σ, elle reste payée presque au plafond par toute la flotte.
 
-    python A_batteries/grid.py            # ≈ 15 à 25 min sur un portable récent (HiGHS)
+    python A_batteries/grid.py            # ≈ 15 min sur un portable récent (HiGHS)
     python A_batteries/grid.py --rapide   # séries centrales seulement, ≈ 1 min : pour vérifier une installation
 """
 
@@ -22,13 +24,13 @@ import hashlib
 import logging
 import sys
 import time
+from importlib.metadata import version
 
 import numpy as np
 import pandas as pd
 
 import model as M
 from pommes_cases import prices
-from pommes_cases.price_stats import SCARCITY
 from pommes_cases.results import write_results
 
 JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"]
@@ -74,7 +76,7 @@ def famille_verdict(series: list[M.Serie], n_paquets: int) -> tuple[pd.DataFrame
     for s in series:
         p = s.prix()
         taches.append((s.label, s, False, p))
-        if (p >= SCARCITY).any():
+        if (p >= M.PLAFOND).any():
             taches.append((s.label + "|sans_plafond", s, True, M.sans_plafond(p)))
     paquets = np.array_split(np.arange(len(taches)), min(n_paquets, len(taches)))
     rows, solves = [], []
@@ -97,25 +99,38 @@ def famille_verdict(series: list[M.Serie], n_paquets: int) -> tuple[pd.DataFrame
 
 
 def famille_nieme(sigmas=SIGMAS) -> tuple[pd.DataFrame, list[dict]]:
-    """Revenu par kW d'une flotte de 2 h en fonction de σ, sur la série centrale 2030 de chaque jeu."""
+    """Revenu par kW d'une flotte de 2 h en fonction de σ, sur la série centrale 2030 de chaque jeu, avec et sans
+    les heures au plafond (les deux versions dans la même résolution, une année d'exploitation chacune)."""
     rows, solves = [], []
     for jeu in JEUX:
         s = central(jeu, ANNEE_NIEME)
         p = s.prix()
+        series = {s.label: p}
+        if (p >= M.PLAFOND).any():
+            series[s.label + "|sans_plafond"] = M.sans_plafond(p)
         for sigma in sigmas:
             # La taille n'importe pas (seul σ compte) : 10 GW, pente σ / 10 €/MWh par GW.
-            df, t = M.arbitrage({s.label: p}, durees=(DUREE_NIEME,), puissance_gw=10.0, sigma=sigma)
-            r = df.iloc[0]
-            rows.append({"jeu": jeu, "scenario": s.scenario, "annee": s.annee, "meteo": s.meteo, "sigma": sigma,
-                         "duree_h": DUREE_NIEME, "revenu": r.revenu, "revenu_prix_jeu": r.revenu_prix_jeu,
-                         "cycles": r.cycles})
-            solves.append({"id": f"nieme_{jeu}_{sigma:g}", "series": 1, **t})
-            print(f"n-ième GW : {jeu}, σ = {sigma:g} €/MWh → {r.revenu:.1f} €/kW/an ({t['resolution_s']:.1f} s)", flush=True)
+            df, t = M.arbitrage(series, durees=(DUREE_NIEME,), puissance_gw=10.0, sigma=sigma)
+            for r in df.itertuples():
+                sp = r.serie.endswith("|sans_plafond")
+                rows.append({"jeu": jeu, "scenario": s.scenario, "annee": s.annee, "meteo": s.meteo, "sigma": sigma,
+                             "duree_h": DUREE_NIEME, "sans_plafond": sp, "revenu": r.revenu,
+                             "revenu_prix_jeu": r.revenu_prix_jeu, "revenu_heures_plafond": r.revenu_heures_plafond,
+                             "cycles": r.cycles, "h_plafond": r.h_plafond})
+                print(f"n-ième GW : {jeu}{' sans plafond' if sp else ''}, σ = {sigma:g} €/MWh → {r.revenu:.1f} €/kW/an",
+                      flush=True)
+            solves.append({"id": f"nieme_{jeu}_{sigma:g}", "series": len(series), **t})
     return pd.DataFrame(rows), solves
 
 
 def couts() -> list[dict]:
-    return [{"variante": v, "duree_h": d, "cout": M.cout_annuel(d, v)} for v in M.COUTS for d in DUREES]
+    """Coût annuel de chaque variante (``M.COUTS`` et le document du TYNDP 2024) et deux sensibilités du coût central :
+    taux d'un investisseur, durée de vie courte."""
+    out = [{"variante": v, "duree_h": d, "cout": M.cout_annuel(d, v)} for v in (*M.COUTS, "tyndp2024_doc") for d in DUREES]
+    taux, vie = float(M.H.value("taux_sensibilite")), float(M.H.value("duree_sensibilite"))
+    out += [{"variante": f"tyndp2024_taux{taux * 100:g}", "duree_h": d, "cout": M.cout_annuel(d, taux=taux)} for d in DUREES]
+    out += [{"variante": f"tyndp2024_{vie:g}ans", "duree_h": d, "cout": M.cout_annuel(d, duree_vie=vie)} for d in DUREES]
+    return out
 
 
 def main(rapide: bool = False) -> None:
@@ -129,7 +144,9 @@ def main(rapide: bool = False) -> None:
                   s1 + s2, solveur="HiGHS", rapide=rapide,
                   jeux={j: {"titre": jeux[j].meta.get("titre"), "licence": jeux[j].meta.get("licence"),
                             "attribution": jeux[j].meta.get("attribution"), "sha256": jeux[j].sha256[:12]} for j in JEUX},
-                  rendement=M.ETA_OUT, paliers=M.N_BLOCKS, plafond=SCARCITY, pente_calibree=M.PENTE,
+                  rendement=M.ETA_OUT, paliers=M.N_BLOCKS, plafond=M.PLAFOND, pente_calibree=M.PENTE,
+                  versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
+                            "linopy": version("linopy"), "highspy": version("highspy")},
                   empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
                               for f in ("model.py", "grid.py", "hypotheses.yaml")})
     print(f"{out.name} : {len(s1) + len(s2)} résolutions, {time.perf_counter() - t0:.0f} s")

@@ -102,6 +102,16 @@ def test_cout_annuel():
     assert abs(M.cout_annuel(2) - (a * (192 + 2 * 171) + 0.65)) < 1e-9
     # NREL 2030 (279 $2024/kWh, 4 h) rapporté au coût du TYNDP pour 4 h, au change de 2024
     assert abs(M.facteur_cout("nrel_2030") - 279 * 4 / 1.0824 / (192 + 4 * 171)) < 1e-3
+    # les facteurs sont calculés depuis les hypothèses ; la valeur écrite dans hypotheses.yaml doit les suivre
+    for v in ("nrel_2030", "bnef_europe", "bnef_chine"):
+        assert abs(M.facteur_cout(v) - float(M.H.value(f"facteur_{v}"))) < 1e-3, v
+    assert abs(M.cout_annuel(2) - float(M.H.value("cout_annuel_2h"))) < 0.05
+    assert abs(M.cout_annuel(2, "tyndp2024_doc") - float(M.H.value("cout_annuel_2h_doc"))) < 0.05
+    from pommes_cases import systeme_fr as S
+    from pommes_cases.price_stats import SCARCITY
+    assert M.PLAFOND == SCARCITY
+    # les trois entrées de la calibration (France seule) sont celles des cas B et C
+    assert (float(M.H.value("cal_pente_echanges")), float(M.H.value("cal_valeur_h2"))) == (S.PENTE_CALEE, S.VALEUR_H2_CALEE)
 
 
 def test_pente_calibree():
@@ -164,10 +174,27 @@ def test_ve_pilotage_valeur_analytique():
     df, _ = M.preneur_de_prix({"plat": np.full(8760, 50.0), "jour_nuit": np.where((h >= 8) & (h < 20), 120.0, 20.0)}, 2035)
     r = df.set_index("serie")
     e = M.flotte(2035, 1, True).energie_kwh
-    assert abs(r.loc["plat", "gain"]) < 1e-3, r.loc["plat"].to_dict()
-    assert abs(r.loc["plat", "cout_naturelle"] - 50 * e / 1000) < 1e-3
+    for ref in M.REFERENCES:
+        assert abs(r.loc["plat", f"gain_{ref}"]) < 1e-3, r.loc["plat"].to_dict()
+        assert abs(r.loc["plat", f"cout_{ref}"] - 50 * e / 1000) < 1e-3
+        assert r.loc["jour_nuit", f"gain_{ref}"] > 0
     assert (abs(r.kwh_vehicule - e) < 1e-3).all(), (r.kwh_vehicule.tolist(), e)
-    assert r.loc["jour_nuit", "gain"] > 0 and r.loc["jour_nuit", "prix_paye_pilotee"] >= 20 - 1e-6
+    assert r.loc["jour_nuit", "prix_paye_pilotee"] >= 20 - 1e-6
+    # hypothèses du système lues : ce sont les constantes calées de la brique commune
+    assert (M.PENTE, M.V("valeur_h2")) == (M.S.PENTE_CALEE, M.S.VALEUR_H2_CALEE)
+
+
+def test_recharge_a_l_arrivee():
+    """Cas B : la recharge à l'arrivée a l'énergie de la flotte pilotée, tient dans l'enveloppe de ses voitures
+    branchées et dans sa fenêtre (c'est une solution admissible du pilotage) ; le profil Fixed du TYNDP n'y tient pas."""
+    M = _modele("B_ve_pilotes")
+    d = M.diagnostic_references(2035)
+    fl = M.flotte(2035, 16.6e6, False, "arrivee")
+    x = M.S.recharge_naturelle(fl, 2035)
+    assert abs(x.sum() - fl.vehicules * fl.energie_kwh / 1000) < 1e-6 * x.sum()
+    assert d["arrivee"]["heures_hors_enveloppe"] == 0 and d["arrivee"]["amplitude_soc_gwh"] < d["fenetre_gwh"]
+    assert d["tyndp"]["heures_hors_enveloppe"] > 0 and d["tyndp"]["amplitude_soc_gwh"] > d["fenetre_gwh"]
+    assert 16 <= d["arrivee"]["heure_pic"] <= 20 and d["tyndp"]["heure_pic"] == 13
 
 
 def test_thermosensibilite_demande_reconstruite():
@@ -280,12 +307,6 @@ def test_interconnexion_hypotheses_lues():
         E.RENDEMENT_STEP, E.RENDEMENT_BATTERIE, E.HURDLE, E.VALEUR_H2, E.DEFAILLANCE)
 
 
-if __name__ == "__main__":
-    for name, f in list(globals().items()):
-        if name.startswith("test_"):
-            f()
-            print("ok", name)
-
 
 def test_acierie_flexibilite_analytique():
     """Cas K, électricité à 10 €/MWh douze heures par jour et 100 €/MWh les douze autres (gaz 33,2 €/MWh, CO₂ 97,5 €/t).
@@ -308,3 +329,10 @@ def test_acierie_flexibilite_analytique():
     assert abs(r.loc["libre", "v"] - 0.5 * ecart) < 1e-3, (r.loc["libre", "v"], 0.5 * ecart)
     assert 0 < r.loc["24", "v"] < r.loc["libre", "v"]
     assert M.seuil_hydrogene(33.2, 97.5, 2030) > 10
+
+
+if __name__ == "__main__":
+    for name, f in list(globals().items()):
+        if name.startswith("test_"):
+            f()
+            print("ok", name)

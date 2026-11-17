@@ -7,41 +7,60 @@ perimetre:
   fr: >-
     Une flotte de batteries en France, face au prix horaire d'un jeu de prix. Énergie seule : arbitrage sur le prix
     horaire, sans services système (FCR, aFRR), sans mécanisme de capacité, sans tarif de réseau (TURPE) ni usure des
-    cellules. Prévision parfaite de l'année. Un cas d'école, pas une prévision.
+    cellules. Prévision parfaite de l'année, dans le périmètre comme dans le calcul : la batterie connaît les 8 760 prix
+    d'avance. Le revenu d'une année est tenu 25 ans. Un cas d'école, pas une prévision.
   en: >-
     A fleet of batteries in France, facing the hourly price of a price set. Energy only: arbitrage on the hourly price,
     no ancillary services (FCR, aFRR), no capacity mechanism, no grid tariff and no cell degradation. Perfect foresight
-    over the year. A textbook case, not a forecast.
+    over the year: the battery knows the 8,760 prices in advance. One year's revenue is held for 25 years. A textbook
+    case, not a forecast.
 
 batterie:
   - {id: rendement, nom: rendement aller-retour, valeur: 0.91, unite: "MWh rendu / MWh soutiré",
-     source: "TYNDP 2024 (ENTSO-E), données de scénario, extraites par pommes-tyndp (PERSEE) : storage_factor.csv, battery",
+     source: "TYNDP 2024, millésime 2030, repris par pommes-tyndp (PERSEE, Mines Paris – PSL : données du TYNDP 2024 au format de pommes) : storage_factor.csv, battery",
      statut: repris}
   - {id: cout_puissance, nom: investissement — puissance, valeur: 192, unite: €/kW,
-     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_inv1.csv, battery, year_inv 2030", statut: repris}
+     source: "TYNDP 2024, millésime 2030, repris par pommes-tyndp (PERSEE, Mines Paris – PSL : données du TYNDP 2024 au format de pommes) : storage_inv1.csv, battery, year_inv 2030", statut: repris,
+     remarque: "le document du TYNDP 2024 donne un seul investissement pour 4 h, 716 €/kW (ligne tyndp2024_doc_capex_4h) ; pommes-tyndp le décompose en 192 €/kW + 171 €/kWh, soit 876 €/kW pour 4 h"}
   - {id: cout_energie, nom: investissement — énergie, valeur: 171, unite: €/kWh,
-     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_inv1.csv", statut: repris}
-  - {id: duree_vie, nom: durée de vie, valeur: 25, unite: ans, source: "TYNDP 2024, millésime 2030, via pommes-tyndp",
-     statut: repris}
-  - {id: taux, nom: taux d'actualisation, valeur: 0.04, unite: "-", source: "TYNDP 2024, via pommes-tyndp (finance_rate)",
-     statut: repris}
+     source: "TYNDP 2024, millésime 2030, repris par pommes-tyndp (PERSEE, Mines Paris – PSL : données du TYNDP 2024 au format de pommes) : storage_inv1.csv", statut: repris}
+  - {id: duree_vie, nom: durée de vie, valeur: 25, unite: ans, source: "TYNDP 2024, millésime 2030, repris par pommes-tyndp (PERSEE, Mines Paris – PSL : données du TYNDP 2024 au format de pommes) : storage_inv1.csv",
+     statut: repris, remarque: "30 ans dans le document du TYNDP 2024 ; le revenu d'une année (2030 ou 2040) est tenu sur toute la durée de vie"}
+  - {id: taux, nom: taux d'actualisation, valeur: 0.04, unite: "-", source: "TYNDP 2024, millésime 2030, repris par pommes-tyndp (PERSEE, Mines Paris – PSL : données du TYNDP 2024 au format de pommes) : storage_inv1.csv (finance_rate)",
+     statut: repris, remarque: "un taux de planificateur (social), pas le coût du capital d'un investisseur : voir taux_sensibilite et duree_sensibilite"}
   - {id: cout_fixe, nom: coût fixe d'exploitation, valeur: 650, unite: €/MW/an,
-     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_op.csv", statut: repris}
+     source: "pommes-tyndp : storage_op.csv, battery (saisi au premier dépôt de pommes-tyndp, sans source)", statut: repris,
+     remarque: "relu à la source : le document du TYNDP 2024 donne 17 912 €/MW/an pour une batterie de 4 h en 2030 (2,5 % de l'investissement par an, ligne tyndp2024_doc_om), pas 650 ; le coût annuel central reste proche de celui du document (+4 % pour 2 h), parce que pommes-tyndp a plus d'investissement et moins d'exploitation"}
+  - {id: tyndp2024_doc_capex_4h, nom: "investissement d'une batterie de 4 h, 2030, document du TYNDP 2024", valeur: 716480, unite: €/MW,
+     source: "ENTSO-E & ENTSOG, TYNDP 2024 Scenarios, Final Supply Inputs for TYNDP 2024 Scenarios (03/11/2023), feuille 2.1, « Utility-Scale Battery Storage - 4Hr », Nominal Investment 2030 (https://2024.entsos-tyndp-scenarios.eu/download/)",
+     statut: vérifié}
+  - {id: tyndp2024_doc_om, nom: "coût fixe d'exploitation d'une batterie de 4 h, 2030, document du TYNDP 2024", valeur: 17912, unite: €/MW/an,
+     source: "idem, Fixed O&M 2030", statut: vérifié}
+  - {id: tyndp2024_doc_duree, nom: "durée de vie, document du TYNDP 2024", valeur: 30, unite: ans, source: "idem, Lifetime assumptions", statut: vérifié}
   - {id: cout_annuel_2h, nom: coût annuel d'une batterie de 2 h, valeur: 34.8, unite: €/kW/an,
      formule: "annuité(4 %, 25 ans) × (192 + 2 × 171) + 0,65 = 0,0640 × 534 + 0,65", source: model.cout_annuel,
      statut: calculé}
+  - {id: cout_annuel_2h_doc, nom: "coût annuel d'une batterie de 2 h aux valeurs du document du TYNDP 2024", valeur: 36.2, unite: €/kW/an,
+     formule: "investissement de 4 h ramené à 2 h sur la décomposition de pommes-tyndp (716 / 876 × 534 = 437 €/kW) ; annuité(4 %, 30 ans) × 437 + 2,5 % × 437", source: "model.cout_annuel(2, 'tyndp2024_doc')",
+     statut: calculé, remarque: "contrôle : 1 h 24,6, 4 h 59,3 €/kW/an (contre 23,9 et 56,7 au coût central)"}
+  - {id: taux_sensibilite, nom: taux d'un investisseur (sensibilité), valeur: 0.07, unite: "-",
+     source: "ordre de grandeur du coût du capital d'un projet de stockage", statut: choix du cas,
+     remarque: "2 h : 46,5 €/kW/an au lieu de 34,8 (model.cout_annuel(2, taux=0.07))"}
+  - {id: duree_sensibilite, nom: durée de vie courte (sensibilité), valeur: 15, unite: ans,
+     source: "la durée retenue par le NREL (ligne nrel_2030_usd)", statut: choix du cas,
+     remarque: "2 h : 48,7 €/kW/an au lieu de 34,8 (model.cout_annuel(2, duree_vie=15)) ; avec ≈ 350 cycles par an, l'usure peut l'imposer"}
 
 couts_variantes:
   - {id: bnef_europe_usd, nom: système 4 h clés en main, Europe, 2025, valeur: 177, unite: $/kWh,
      source: "BloombergNEF, Energy Storage System Cost Survey 2025 (déc. 2025), cité par Energy-Storage.News",
-     statut: repris, remarque: "moyenne mondiale 110 $/kWh, États-Unis 219 $/kWh"}
+     statut: repris, remarque: "moyenne mondiale 110 $/kWh, États-Unis 219 $/kWh ; « clés en main » : ce que l'article ne dit pas, c'est si le raccordement au réseau et l'ingénierie (EPC) y sont (rapport payant, non relu)"}
   - {id: bnef_chine_usd, nom: système 4 h clés en main, Chine, 2025, valeur: 73, unite: $/kWh,
      source: "BloombergNEF, Energy Storage System Cost Survey 2025, cité par Energy-Storage.News", statut: repris}
   - {id: change, nom: taux de change, valeur: 1.13, unite: $/€, source: "BCE, taux de référence, ordre de grandeur de la moyenne 2025",
      statut: repris}
   - {id: facteur_bnef_europe, nom: facteur d'échelle Europe 2025 / TYNDP 2030, valeur: 0.715, unite: "-",
      formule: "177 × 4 / 1,13 = 627 €/kW, rapporté aux 192 + 4 × 171 = 876 €/kW du TYNDP pour 4 h",
-     source: "appliqué aux deux composantes (puissance, énergie) du TYNDP", statut: calculé}
+     source: "calculé par model.facteur_cout depuis les lignes ci-dessus (la valeur écrite ici est contrôlée par les tests) ; appliqué aux deux composantes (puissance, énergie) du TYNDP", statut: calculé}
   - {id: facteur_bnef_chine, nom: facteur d'échelle Chine 2025 / TYNDP 2030, valeur: 0.295, unite: "-",
      formule: "73 × 4 / 1,13 = 258 €/kW, rapporté à 876 €/kW", source: "comme ci-dessus", statut: calculé}
   - {id: nrel_2030_usd, nom: "système 4 h, États-Unis, 2030 (projection moyenne), source ouverte ; annualisé ici aux paramètres du TYNDP", valeur: 279, unite: $2024/kWh,
@@ -52,7 +71,7 @@ couts_variantes:
      statut: repris}
   - {id: facteur_nrel_2030, nom: facteur d'échelle NREL 2030 / TYNDP 2030, valeur: 1.177, unite: "-",
      formule: "279 × 4 / 1,0824 = 1 031 €/kW, rapporté aux 876 €/kW du TYNDP pour 4 h",
-     source: "appliqué aux deux composantes du TYNDP (25 ans, 4 %, coût fixe du TYNDP gardés)", statut: calculé}
+     source: "calculé par model.facteur_cout (valeur contrôlée par les tests) ; appliqué aux deux composantes du TYNDP (25 ans, 4 %, coût fixe du TYNDP gardés)", statut: calculé}
 
 prix:
   - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer",
@@ -61,8 +80,8 @@ prix:
   - {id: annees, nom: années cibles, valeur: "2030 et 2040", unite: "-", source: "toutes les séries françaises de ces années",
      statut: choix du cas}
   - {id: plafond, nom: heures au plafond, valeur: 1000, unite: €/MWh,
-     source: "pommes_cases.price_stats.SCARCITY ; « sans les heures au plafond » : ces heures prennent le plus haut prix hors plafond de l'année",
-     statut: choix du cas}
+     source: "le seuil de pommes_cases.price_stats.SCARCITY (les tests vérifient l'égalité) ; « sans les heures au plafond » : ces heures prennent le plus haut prix hors plafond de l'année ; lu par model.py",
+     statut: choix du cas, remarque: "les prix des jeux ne descendent jamais sous 0 €/MWh (plancher) ; leur plafond de défaillance est de 3 000 €/MWh (1 000 à 2 864 dans le TYNDP 2026)"}
 
 marche:
   - {id: profondeur, nom: pente de l'offre résiduelle (s), valeur: 1.8, unite: €/MWh par GW,
@@ -75,5 +94,11 @@ marche:
   - {id: profondeur_france_seule, nom: s dans le modèle France seule, valeur: "0,30 / 0,34 / 0,57 en médiane (2030 / 2035 / 2040) ; 0,25 – 1,2 sur les 3 WS", unite: €/MWh par GW,
      source: "calibration.json (france|2030, 2035, 2040 ; 3 WS publiés ; médiane 0,47 sur les 30 WS de 2035)",
      statut: calculé, remarque: "voisins au prix horaire du TYNDP, pente des échanges calée à 0,25 €/MWh par GW : ils absorbent l'essentiel de la flotte"}
+  - {id: cal_defaillance, nom: "calibration, France seule : coût de l'énergie non servie", valeur: 3000, unite: €/MWh,
+     source: "comme les cas B et C (plafond des prix du TYNDP 2024) ; lu par calibration.py", statut: choix du cas}
+  - {id: cal_pente_echanges, nom: "calibration, France seule : pente des échanges", valeur: 0.25, unite: €/MWh par GW,
+     source: "calée sur le TYNDP 2026 NT+ 2035 pour les cas B et C (pommes_cases.systeme_fr.PENTE_CALEE) ; lu par calibration.py", statut: calculé}
+  - {id: cal_valeur_h2, nom: "calibration, France seule : valeur de l'hydrogène des électrolyseurs", valeur: 60, unite: €/MWh H2,
+     source: "calée comme ci-dessus (pommes_cases.systeme_fr.VALEUR_H2_CALEE) ; lu par calibration.py", statut: calculé}
   - {id: paliers, nom: paliers de l'offre résiduelle, valeur: 10, unite: "-",
      source: "pommes_cases.blocks.price_depth_hook ; prix du palier j : p ∓ σ (j + ½) / 10", statut: choix du cas}

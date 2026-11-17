@@ -35,13 +35,13 @@ sys.path.insert(0, str(REPO))
 from pommes_cases import prices  # noqa: E402
 from pommes_cases.blocks import ZONE, price_depth_hook, price_zone_model  # noqa: E402
 from pommes_cases.hypotheses import load_hypotheses  # noqa: E402
-from pommes_cases.price_stats import SCARCITY  # noqa: E402
 from pommes_cases.solve import solve_with_extra_constraints  # noqa: E402
 from pommes_craft import StorageTechnology  # noqa: E402
 
 H = load_hypotheses(ICI / "hypotheses.yaml")
 ETA_OUT = float(H.value("rendement"))  # rendement aller-retour : 1 MWh soutiré rend ETA_OUT MWh
 N_BLOCKS = int(H.value("paliers"))
+PLAFOND = float(H.value("plafond"))  # €/MWh : une heure à ce prix ou plus est « au plafond » (défaillance)
 
 
 # --------------------------------------------------------------------------- prix
@@ -65,10 +65,10 @@ class Serie:
 
 
 def sans_plafond(p: np.ndarray) -> np.ndarray:
-    """Les heures au plafond (≥ 1 000 €/MWh, défaillance) ramenées au plus haut prix hors plafond de l'année."""
+    """Les heures au plafond (≥ ``PLAFOND``, défaillance) ramenées au plus haut prix hors plafond de l'année."""
     p = np.asarray(p, dtype=float)
-    hors = p[p < SCARCITY]
-    return np.where(p >= SCARCITY, hors.max() if hors.size else SCARCITY, p)
+    hors = p[p < PLAFOND]
+    return np.where(p >= PLAFOND, hors.max() if hors.size else PLAFOND, p)
 
 
 # --------------------------------------------------------------------------- coûts
@@ -79,27 +79,43 @@ def annuite(taux: float, duree: float) -> float:
     return taux / (1 - (1 + taux) ** -duree) if taux else 1 / duree
 
 
-COUTS = ("tyndp2024", "nrel_2030", "bnef_europe", "bnef_chine")
+COUTS = ("tyndp2024", "nrel_2030", "bnef_europe", "bnef_chine")  # les variantes de la page
 PENTE = float(H.value("profondeur"))  # €/MWh par GW, calibrée (calibration.py)
+_V = lambda k: float(H.value(k))  # noqa: E731
 
 
 def facteur_cout(variante: str) -> float:
-    """Facteur appliqué aux deux composantes (puissance, énergie) de l'investissement du TYNDP."""
-    return {"tyndp2024": 1.0, "nrel_2030": float(H.value("facteur_nrel_2030")),
-            "bnef_europe": float(H.value("facteur_bnef_europe")), "bnef_chine": float(H.value("facteur_bnef_chine"))}[variante]
+    """Facteur appliqué aux deux composantes (puissance, énergie) de l'investissement du TYNDP : le prix d'un système
+    de 4 h de la variante (converti en €/kW), rapporté à celui du TYNDP pour 4 h (``cout_puissance + 4 × cout_energie``)."""
+    ref_4h = _V("cout_puissance") + 4 * _V("cout_energie")  # €/kW
+    usd = {"nrel_2030": ("nrel_2030_usd", "change_2024"), "bnef_europe": ("bnef_europe_usd", "change"),
+           "bnef_chine": ("bnef_chine_usd", "change")}
+    if variante == "tyndp2024":
+        return 1.0
+    if variante == "tyndp2024_doc":
+        return _V("tyndp2024_doc_capex_4h") / 1000 / ref_4h
+    prix, change = usd[variante]
+    return _V(prix) * 4 / _V(change) / ref_4h
 
 
-def cout_annuel(duree_h: float, variante: str = "tyndp2024") -> float:
+def cout_annuel(duree_h: float, variante: str = "tyndp2024", taux: float | None = None,
+                duree_vie: float | None = None) -> float:
     """Coût annuel d'une batterie, en €/kW/an : annuité de l'investissement (puissance + énergie) + coût fixe.
 
-    ``variante`` : ``tyndp2024`` (millésime 2030 du TYNDP 2024), ``nrel_2030`` (projection moyenne 2030 du NREL,
-    source ouverte), ``bnef_europe`` ou ``bnef_chine`` (prix observés en 2025, 4 h clés en main), mis à l'échelle
-    sur la décomposition puissance/énergie du TYNDP.
+    ``variante`` : ``tyndp2024`` (millésime 2030 du TYNDP 2024, repris par pommes-tyndp), ``nrel_2030`` (projection
+    moyenne 2030 du NREL, source ouverte), ``bnef_europe`` ou ``bnef_chine`` (prix observés en 2025, 4 h clés en
+    main), mis à l'échelle sur la décomposition puissance/énergie du TYNDP, au taux, à la durée de vie et au coût fixe
+    du TYNDP ; ``tyndp2024_doc`` : les valeurs du document du TYNDP 2024 (investissement de 4 h, 30 ans, exploitation
+    en part de l'investissement). ``taux``, ``duree_vie`` : sensibilités (défaut : celles de ``hypotheses.yaml``).
     """
-    cp, ce = float(H.value("cout_puissance")), float(H.value("cout_energie"))  # €/kW, €/kWh
-    k = facteur_cout(variante)
-    a = annuite(float(H.value("taux")), float(H.value("duree_vie")))
-    return a * k * (cp + ce * duree_h) + float(H.value("cout_fixe")) / 1000
+    cp, ce = _V("cout_puissance"), _V("cout_energie")  # €/kW, €/kWh
+    inv = facteur_cout(variante) * (cp + ce * duree_h)
+    taux = _V("taux") if taux is None else taux
+    if variante == "tyndp2024_doc":
+        vie = _V("tyndp2024_doc_duree") if duree_vie is None else duree_vie
+        return annuite(taux, vie) * inv + _V("tyndp2024_doc_om") / _V("tyndp2024_doc_capex_4h") * inv
+    vie = _V("duree_vie") if duree_vie is None else duree_vie
+    return annuite(taux, vie) * inv + _V("cout_fixe") / 1000
 
 
 # --------------------------------------------------------------------------- modèle
@@ -131,7 +147,7 @@ def _revenus(lp, techs: dict[str, float], labels: dict[int, str], p: dict[int, n
         x_tech = {t: gen.sel(storage_tech=t, year_op=y).values for t in techs}  # MW injectés (> 0) ou soutirés (< 0)
         x = sum(x_tech.values())
         p_eq = p[y] - depth * x  # prix d'équilibre de chaque heure
-        haut = p[y] >= SCARCITY
+        haut = p[y] >= PLAFOND
         for t, duree in techs.items():
             kw = puissance_mw[t] * 1000
             if kw <= 0:

@@ -5,8 +5,9 @@ du cas A, en plus du parc du TYNDP) dans deux modèles de la France d'une année
 et sans elles, et on en tire ``s``.
 
 - **France seule** (:mod:`pommes_cases.systeme_fr`, cas B et C) : parc TYNDP 2026 NT+ fixé, flotte de VE du TYNDP
-  non pilotée, électrolyseurs à la valeur calée de l'hydrogène, voisins au prix horaire du TYNDP en paliers (pente
-  calée, 0,25 €/MWh par GW échangé). 2030, 2035, 2040, sur les 3 WS publiés de chaque année ; en 2035 aussi sur les
+  non pilotée, électrolyseurs à la valeur calée de l'hydrogène (60 €/MWh), voisins au prix horaire du TYNDP en
+  paliers (pente calée, 0,25 €/MWh par GW échangé), défaillance à 3 000 €/MWh : les trois valeurs sont lues dans
+  ``hypotheses.yaml`` (``cal_valeur_h2``, ``cal_pente_echanges``, ``cal_defaillance``). 2030, 2035, 2040, sur les 3 WS publiés de chaque année ; en 2035 aussi sur les
   30 WS du TYNDP 2026 (demande reconstruite par la régression du cas C, voisins au prix moyen des 3 WS).
 - **Multi-nœuds** (:mod:`pommes_cases.europe`, cas F) : la France et ses six voisins modélisés, reste de l'Europe aux
   flux du TYNDP ; 2030, 2035, 2040 sur les 3 WS publiés. Les batteries des voisins sont celles du TYNDP.
@@ -25,22 +26,25 @@ l'injection nette de la flotte (GW, > 0 quand elle décharge) :
 
 ``s`` est linéaire en ``x`` si ``s_rev`` ne dépend pas de ``x``.
 
-    python A_batteries/calibration.py            # ≈ 50 min (multi-nœuds ≈ 2 min par résolution) → calibration.json
+    python A_batteries/calibration.py            # ≈ 1 h (multi-nœuds ≈ 2 min par résolution) → calibration.json
     python A_batteries/calibration.py --rapide   # France seule 2035, 3 WS, 0 / 5 / 10 GW : ≈ 2 min
 
 Les prix et injections horaires de chaque point sont gardés dans ``calibration_cache/`` (hors git) : une relance
-reprend où elle s'était arrêtée.
+reprend où elle s'était arrêtée. Pour un calcul complet sur un arbre propre, vider le cache d'abord : ``calibration.json``
+porte le commit, les versions et les empreintes des fichiers qui l'ont produit.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import logging
 import sys
 import time
 from datetime import date
+from importlib.metadata import version
 
 import numpy as np
 
@@ -62,6 +66,11 @@ DUREE = 2.0                             # h, la durée du « n-ième GW » du ca
 SIGMAS = (0, 2, 5, 10, 15, 20, 30, 40, 60, 80, 120)  # €/MWh, courbe du cas A à inverser
 WS_PAR_RESOLUTION_30 = 10
 NOM = "batterie_cas_A"
+DEFAILLANCE = float(M.H.value("cal_defaillance"))      # €/MWh
+PENTE_ECHANGES = float(M.H.value("cal_pente_echanges"))  # €/MWh par GW
+VALEUR_H2 = float(M.H.value("cal_valeur_h2"))          # €/MWh d'hydrogène
+SOURCES = ("A_batteries/calibration.py", "A_batteries/model.py", "A_batteries/hypotheses.yaml", "pommes_cases/europe.py",
+           "pommes_cases/systeme_fr.py", "pommes_cases/blocks.py", "C_thermosensibilite/model.py")
 
 
 def _cas_c():
@@ -107,9 +116,9 @@ def france_seule(annee: int, ws: list[str], x_gw: float, demandes: dict[str, np.
     else:
         pv = S.prix_voisins_moyen(annee)
         prix_v = {i: pv for i in annees}
-    ech = S.Echanges.tyndp(annee, prix_v, S.PENTE_CALEE)
-    m = S.france_model(f"cas_A_cal_{annee}", annees, annee, echanges=ech, valeur_h2=S.VALEUR_H2_CALEE,
-                       defaillance=3000.0, ve=(S.Flotte.tyndp(annee, pilotee=False), annee))
+    ech = S.Echanges.tyndp(annee, prix_v, PENTE_ECHANGES)
+    m = S.france_model(f"cas_A_cal_{annee}", annees, annee, echanges=ech, valeur_h2=VALEUR_H2,
+                       defaillance=DEFAILLANCE, ve=(S.Flotte.tyndp(annee, pilotee=False), annee))
     _ajoute_flotte(m, x_gw, duree_h)
     lp = solve_with_extra_constraints(m, S.hooks(S.exchange_hook(ech), S.lake_hook(annees)))
     pr, inj = S.prix_horaires(lp), _injection(lp, annees)
@@ -132,6 +141,7 @@ def _point(famille: str, annee: int, ws: list[str], x_gw: float, duree_h: float 
     cle = f"{famille}_{annee}_{'-'.join(ws) if len(ws) <= 3 else ws[0] + '+' + str(len(ws))}_{x_gw:g}gw_{duree_h:g}h"
     f = CACHE / f"{cle}.npz"
     if f.exists():
+        DU_CACHE.append(cle)
         z = np.load(f)
         return {w: (z[f"p_{w}"], z[f"x_{w}"]) for w in ws}
     t0 = time.perf_counter()
@@ -146,6 +156,7 @@ def _point(famille: str, annee: int, ws: list[str], x_gw: float, duree_h: float 
 
 
 TEMPS: list[dict] = []
+DU_CACHE: list[str] = []  # résolutions reprises du cache (0 pour un calcul complet)
 
 
 # --------------------------------------------------------------------------- mesures
@@ -262,7 +273,10 @@ def main(rapide: bool = False) -> None:
     out = M.ICI / ("calibration_rapide.json" if rapide else "calibration.json")
     doc = {"meta": {"date": date.today().isoformat(), "commit": git_commit(M.ICI), "rapide": rapide,
                     "duree_h": DUREE, "rendement": M.ETA_OUT, "sigmas": list(SIGMAS), "plafond": SCARCITY,
-                    "pente_echanges": S.PENTE_CALEE, "valeur_h2": S.VALEUR_H2_CALEE,
+                    "pente_echanges": PENTE_ECHANGES, "valeur_h2": VALEUR_H2, "defaillance": DEFAILLANCE,
+                    "versions": {k: version(k) for k in ("pommes", "pommes_craft", "linopy", "highspy")},
+                    "empreintes": {f: hashlib.sha256((M.REPO / f).read_bytes()).hexdigest()[:12] for f in SOURCES},
+                    "resolutions_lues_dans_le_cache": len(DU_CACHE),
                     "temps_s": round(time.perf_counter() - t0), "resolutions": TEMPS},
            "synthese": synthese(rows), "points": rows}
     out.write_text(json.dumps(_clean(doc), ensure_ascii=False, indent=0, allow_nan=False), encoding="utf-8")
