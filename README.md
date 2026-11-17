@@ -176,7 +176,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | idem, 25 séries empilées dans une résolution | 2,4 M colonnes | 61 s |
 | un site de vapeur (cas E), cinq configurations | 0,48 M colonnes | 4 à 5 s |
 | un site d'hydrogène sans règle (cas D), six configurations | 0,74 M colonnes | 49 s |
-| un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 70 à 105 s / ≈ 6 min |
+| un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 50 à 75 s / 2 à 10 min |
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
 | idem, 10 années météo empilées (cas C) | 3,5 M colonnes | 30 s |
 | une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
@@ -397,6 +397,20 @@ cas.
     heures au plafond), B (recharge naturelle d'une autre flotte, primes d'échange hors du gain), 0 (section
     « Pourquoi »). Les six `results.json` ont été calculés sur un arbre modifié : à relancer sur un commit propre, avec
     les versions dans `meta` et dans les pieds de page.
+- 17/11/2026 — Reprise du cas D après la relecture S8 (grille sur `2d297e3`, arbre propre ; page sur `f724d01`) :
+  - **PPA imposé** : PV et éolien du contrat en `must_run=1.0` (pommes écrit production = capacité × disponibilité) ;
+    le site achète toute la production, le plafond de 2 × porte sur l'énergie disponible (vérifié dans le test du cas
+    et le notebook) ; frais de 10 €/MW/an pour choisir le plus petit PPA sous la règle mensuelle. Sans règle et
+    mensuel inchangés ; horaire +0,01 à +0,07 €/kg : 0,24 à 0,31 €/kg de plus que le mensuel (5,0 à 6,8 %).
+  - **Sensibilités** : plafond du PPA 1,5 / 2 / 3 × (surcoût de l'horaire 0,43-0,60 / 0,24-0,31 / 0,10-0,16 €/kg) ;
+    prix écrêtés à 300 €/MWh (la cavité ne vaut plus rien en 2030 sous fos-sur-mer ; en 2040, 0,84-1,41 €/kg au lieu
+    de 0,88-1,80, les réservoirs presque rien).
+  - **2040** : horaire avec cavité ajouté ; l'électrolyseur le moins cher sans règle est au réseau (non RFNBO), le
+    RFNBO horaire avec cavité coûte 2,6-2,9 €/kg sous le CO₂ du TYNDP 2026, sous le reformeur (4,4).
+  - **RED III** relue dans le texte officiel (art. 22 bis) : 42 % en 2030, 60 % en 2040, lues dans `hypotheses.yaml` ;
+    PCI de l'hydrogène (annexe III de la directive 2018/2001) et facteur du gaz (GIEC 2006, tableaux 2.2-2.3) vérifiés.
+  - Grille de 30 résolutions (21 min 30 sur 6 cœurs), versions de pommes et pommes_craft dans `meta` et au pied de la
+    page ; page (sections par année et part RED III, sensibilités, limites), figures, notebook, carte, README.
 
 ## Licence
 
