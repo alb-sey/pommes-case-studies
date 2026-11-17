@@ -59,8 +59,8 @@ commit suivant. Tout le reste est classé ci-dessous : **bloquant** (à faire av
   120 MJ/kg, directive 2018/2001 annexe III) ; `part_rfnbo` 42 % (D : « mémoire » ; RED III art. 22 bis : 42 % en
   2030, **60 % en 2035**, objectif de l'État membre, pas d'un site ; le texte officiel n'a pas pu être relu ici) ;
   les coûts DEA du cas E sont « repris » alors que la fiche est citée à la page près.
-- **« Jodry et al., Energy Policy 2026 »** est imprimé dans les pieds de page de A à F sans DOI : si l'article n'est
-  pas paru, citer le dépôt fos-sur-mer (MIT) et son commit, ou ajouter le DOI.
+- ~~« Jodry et al., Energy Policy 2026 » sans DOI~~ : DOI 10.1016/j.enpol.2026.115258 **ajouté** (datapackage, pieds de
+  page, notebooks A et E ; décision du 17/11).
 - **README racine** : « Python 3.12 ou 3.13 » n'est vérifié qu'en 3.12.
 
 **Suggestion**

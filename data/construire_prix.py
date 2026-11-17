@@ -364,10 +364,10 @@ def construire_fos(args) -> None:
     meta = {
         "titre": "Prix FR de l'étude fos-sur-mer (2020-2050, 6 variantes)",
         "source": "Étude POMMES fos-sur-mer, fichiers data/import_hourly*.csv (colonne import_price, électricité) ; "
-                  "Jodry et al., Energy Policy (2026)",
+                  "Jodry et al., Energy Policy (2026), https://doi.org/10.1016/j.enpol.2026.115258",
         "url": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/fos-sur-mer",
         "licence": "MIT",
-        "attribution": "© 2025 PERSEE – MINES Paris – PSL (MIT) ; Jodry et al., Energy Policy 2026",
+        "attribution": "© 2025 PERSEE – MINES Paris – PSL (MIT) ; Jodry et al., Energy Policy 2026, https://doi.org/10.1016/j.enpol.2026.115258",
         "commit": git_commit(src),
         "meteo_defaut": "inconnue",
         "heure_0": "heure 1 du fichier source",

@@ -55,7 +55,7 @@ M("""## 1. The prices the plant sees
 
 Four price sets for France, frozen in `data/prix/` with their source, licence and SHA-256 fingerprint (case 0 compares
 them): the official outputs of the **TYNDP 2024** and **TYNDP 2026** (ENTSO-E, CC BY 4.0), the **POMMES model run on
-the TYNDP 2026 assumptions** (CC BY 4.0) and the **fos-sur-mer** study (Jodry et al. 2026, MIT).
+the TYNDP 2026 assumptions** (CC BY 4.0) and the **fos-sur-mer** study (Jodry et al. 2026, *Energy Policy*, doi:10.1016/j.enpol.2026.115258, MIT).
 
 A price series comes out of a scenario that also fixed the **gas and CO₂ prices**. The boiler must pay those, not
 an arbitrary gas price: `pommes_cases.combustibles.gaz_et_co2` reads them in `hypotheses.yaml` (TYNDP 2024 commodity

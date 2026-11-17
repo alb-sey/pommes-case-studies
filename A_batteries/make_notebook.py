@@ -46,7 +46,7 @@ M("""## 1. The prices a battery sees
 Four price sets for France, frozen in `data/prix/` with their source, licence and SHA-256 fingerprint (case 0
 compares them in detail): the official outputs of the **TYNDP 2024** and **TYNDP 2026** (ENTSO-E, CC BY 4.0), the
 **POMMES model run on the TYNDP 2026 assumptions** (17 gas × demand contexts, many weather years, CC BY 4.0) and
-the **fos-sur-mer** study (Jodry et al. 2026, MIT). Each set has a *central* series per year; the others are its
+the **fos-sur-mer** study (Jodry et al. 2026, *Energy Policy*, doi:10.1016/j.enpol.2026.115258, MIT). Each set has a *central* series per year; the others are its
 scenarios and weather years.
 
 What pays a battery is not the average price but the **daily spread**: the gap between the cheap and the

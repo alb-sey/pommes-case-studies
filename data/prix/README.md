@@ -32,7 +32,7 @@ NetImport(name="reseau", resource="electricity", **net_import_prices(p))
 | `tyndp2026` | ENTSO-E & ENTSOG, TYNDP 2026, version provisoire du 10/06/2026, *NT+ Time Series Dashboard*, séries `<nœud>_Mgl_Cost` | NT+ 2030, 2035, 2040, 2050, 3 scénarios météo pondérés chacun ; 7 zones | CC BY 4.0 — « TYNDP 2026 Scenarios » |
 | `etage1_tyndp2026` | jeu energycommons `etage1-tyndp2026`, version 2026.10.1-draft : modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ | 2030, 2035, 2040 ; FR : 2 jeux d'hypothèses × 17 contextes gaz × demande × 3 météos, et 30 années météo au gaz du TYNDP ; voisins : gaz 15, 30, 65 €/MWh et gaz du TYNDP | CC BY 4.0 — R. Girard, MINES Paris – PSL |
 | `papier_tyndp` | calculs POMMES de Girard et al. 2026 (article en préparation) : modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ | 2030, 2035, 2040 ; base sur 30 années météo (gaz du TYNDP, gaz à 30 €/MWh) ; 22 calculs de leviers d'exploitation imposés au rythme du TYNDP (combinaisons et contrôles, décrits dans `scenarios.csv`) ; 9 variantes de demande à 3 années météo pondérées ; 7 zones ; 1 897 séries | CC BY 4.0 — « Girard et al. 2026 » |
-| `fos_sur_mer` | étude POMMES fos-sur-mer (Jodry et al., Energy Policy 2026), `data/import_hourly*.csv` | FR, 2020, 2030, 2040, 2050, 6 variantes | MIT |
+| `fos_sur_mer` | étude POMMES fos-sur-mer (Jodry et al., Energy Policy 2026, [10.1016/j.enpol.2026.115258](https://doi.org/10.1016/j.enpol.2026.115258)), `data/import_hourly*.csv` | FR, 2020, 2030, 2040, 2050, 6 variantes | MIT |
 | `historique_stats.csv` | prix day-ahead observés (ENTSO-E Transparency Platform, trous comblés par Energy-Charts) | statistiques annuelles 2019-2025 et monotone en 101 points, FR, DE-LU, BE, ES, IT Nord, CH ; **sans les séries horaires** | statistiques dérivées |
 
 Correspondance des zones : Italie = zone Nord (`ITN1`) dans les jeux TYNDP 2024 et 2026 (nœud unique `IT` en
@@ -70,6 +70,15 @@ python data/construire_prix.py etage1 --source <etage1-tyndp2026/2026.10.1-draft
 python data/construire_prix.py fos --source <clone de fos-sur-mer>
 python data/construire_prix.py historique --source <historique horaire nettoyé>
 ```
+
+**Lire les scénarios de `papier_tyndp`** (`scenarios.csv`). `base_gtyndp-d1000` et `base_g30-d1000` : le modèle POMMES
+sur les hypothèses du TYNDP 2026 NT+, 30 années météo, au gaz du TYNDP ou à 30 €/MWh. Les `levier_*` rapprochent, un à
+un, le fonctionnement du modèle de celui du TYNDP : **A** l'eau (lacs et STEP) au rythme hebdomadaire du TYNDP, **C**
+les stockages d'hydrogène au rythme hebdomadaire, **T** les turbines à hydrogène plafonnées heure par heure, **S** les
+stockages courts de l'Allemagne au rythme journalier, **B** l'électrolyse plafonnée ; les lettres se combinent (`ACT` :
+A + C + T). Les lignes « contrôle numérique » (`Dv*`, `*x`) vérifient la méthode de l'article et n'ont pas d'intérêt pour
+les cas. Les `variante_*` changent la demande (électricité ± 15 %, variantes High et Low Economy du TYNDP, hydrogène en
+retard) sur trois années météo pondérées. Chaque série dit ainsi *quelle* hypothèse de fonctionnement la sépare du TYNDP.
 
 `papier_tyndp` s'extrait hors du dépôt, des sorties des calculs de l'article, et passe par la même fonction
 d'écriture (`ecrire_jeu`). Son Parquet (11 Mo) n'est pas dans git : il est hébergé sur le cloud des Mines (partage
