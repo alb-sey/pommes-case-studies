@@ -1,10 +1,13 @@
 """Cas C — la grille : toutes les résolutions dont la page et le notebook ont besoin → ``results.json``.
 
-Deux familles, 18 résolutions :
+Trois familles, 27 résolutions :
 
 1. **Voisins au prix moyen** : les 30 années météo de 2035 × quatre parts du chauffage fossile passées aux PAC (0,
    25, 50 et 100 %, ``parts`` de ``hypotheses.yaml``), 10 années météo par résolution ;
-2. **France isolée** (aucun échange) : les 30 années météo × deux parts (0 et 100 %).
+2. **France isolée** (aucun échange) : les 30 années météo × deux parts (0 et 100 %) ;
+3. **Sensibilités** (tout le fossile en PAC, voisins moyens, 30 années météo) : COP abaissé par grand froid,
+   rendement des chaudières 0,85, tertiaire à 64 TWh (bloc ``sensibilites`` de ``hypotheses.yaml``) ; plus la TAC à
+   ± 30 %, sans résolution.
 
 Puis, pour chaque année météo, **le surcoût pour le système électrique** par rapport à « sans PAC », en deux
 parts : l'**énergie** (coût d'exploitation en plus, et le combustible d'une turbine à combustion pour l'énergie qui
@@ -14,7 +17,7 @@ brûlent plus. Et trois contrôles : la régression (validation croisée, un WS 
 reconstruite des 3 WS publiés contre celle du TYNDP, le prix moyen du modèle sans PAC contre le prix POMMES publié
 pour les mêmes années météo (jeu ``etage1_tyndp2026``, contexte « nuage »).
 
-    python C_thermosensibilite/grid.py            # ≈ 10 min sur un portable récent (HiGHS)
+    python C_thermosensibilite/grid.py            # ≈ 20 min sur un portable récent (HiGHS)
     python C_thermosensibilite/grid.py --rapide   # deux années météo, sans et avec PAC, ≈ 30 s : contrôle d'installation
 """
 
@@ -43,18 +46,47 @@ PAR_RESOLUTION = 10
 # la plus basse ; WS042 a l'heure la plus froide, −10,6 °C)
 EXTRAITS = ("WS037", "WS060")
 PRIX_REF = ("etage1_tyndp2026", "nuage_gtyndp-d1000")
+# Sensibilités (tout le fossile en PAC, voisins moyens, 30 années météo) : valeurs de hypotheses.yaml, bloc sensibilites.
+# La TAC à ± 30 % ne demande pas de résolution : seul le coût de la puissance change.
+SENSIBILITES = {"cop_froid": {"cop_m10": M.V("sens_cop_m10")},
+                "rendement_085": {"rendement_chaudiere": M.V("sens_rendement_chaudiere")},
+                "tertiaire_64": {"fossile_tertiaire": M.V("sens_fossile_tertiaire")}}
 
 
-def famille(ws: list[str], parts, voisins: str, dec, norm, extraits=()) -> tuple[pd.DataFrame, list[dict], dict]:
+def synthese_sensibilites(df: pd.DataFrame) -> list[dict]:
+    """Min, médiane, max sur les 30 années météo de chaque sensibilité (100 %, voisins moyens), et la TAC à ± 30 %."""
+    base = df[(df.voisins == "moyens") & (df.part == max(PARTS))]
+    lignes = {v: g for v, g in base.groupby("variante")}
+    for nom, f in (("tac_moins30", 1 - M.V("sens_tac")), ("tac_plus30", 1 + M.V("sens_tac"))):
+        g = lignes["base"].copy()
+        g["surcout_puissance_meur"] = g.surcout_puissance_meur * f
+        g["surcout_systeme_meur"] = g.surcout_energie_meur + g.surcout_puissance_meur
+        g["systeme_par_mwh_pac"] = g.surcout_systeme_meur / g.pac_twh
+        lignes[nom] = g
+    out = []
+    for nom in ("base", *SENSIBILITES, "tac_moins30", "tac_plus30"):
+        g = lignes[nom]
+        r = {"variante": nom}
+        for c in ("pac_twh", "pac_pointe_gw", "pointe_manquante_gw", "surcout_energie_meur", "surcout_puissance_meur",
+                  "surcout_systeme_meur", "systeme_par_mwh_pac", "combustible_evite_meur"):
+            r |= {f"{c}_min": float(g[c].min()), f"{c}_med": float(g[c].median()), f"{c}_max": float(g[c].max())}
+        out.append(r)
+    return out
+
+
+def famille(ws: list[str], parts, voisins: str, dec, norm, extraits=(), variante: str = "base"
+            ) -> tuple[pd.DataFrame, list[dict], dict]:
     rows, solves, ext = [], [], {}
     for part in parts:
         for k in range(0, len(ws), PAR_RESOLUTION):
             lot = ws[k:k + PAR_RESOLUTION]
-            b, info, e = M.resoudre(lot, part, voisins, dec=dec, norm=norm, extraits=extraits)
-            rows.append(b)
+            b, info, e = M.resoudre(lot, part, voisins, dec=dec, norm=norm, extraits=extraits,
+                                    variante=SENSIBILITES.get(variante))
+            rows.append(b.assign(variante=variante))
             ext.update({f"{w}|{part:g}": v for w, v in e.items()})
-            solves.append({"id": f"{voisins}_{part:g}_{k // PAR_RESOLUTION + 1}", **info})
-            print(f"{voisins}, PAC {part:.0%}, {lot[0]}…{lot[-1]} : {info['resolution_s']:.0f} s "
+            sfx = "" if variante == "base" else f"_{variante}"
+            solves.append({"id": f"{voisins}_{part:g}{sfx}_{k // PAR_RESOLUTION + 1}", **info})
+            print(f"{voisins}, PAC {part:.0%}, {variante}, {lot[0]}…{lot[-1]} : {info['resolution_s']:.0f} s "
                   f"({info['variables'] / 1e6:.1f} M variables)", flush=True)
     return pd.concat(rows, ignore_index=True), solves, ext
 
@@ -76,9 +108,6 @@ def surcout(df: pd.DataFrame) -> pd.DataFrame:
     df["surcout_energie_meur"] = df.surcout_exploitation_meur + df.energie_manquante_gwh * M.cout_variable_tac() / 1000
     df["surcout_puissance_meur"] = df.pointe_manquante_gw * M.cout_tac()
     df["surcout_systeme_meur"] = df.surcout_energie_meur + df.surcout_puissance_meur
-    ev = df.part.map(lambda x: M.combustible_evite_meur(x))
-    df["combustible_evite_twh"] = ev.map(lambda v: v[0])
-    df["combustible_evite_meur"] = ev.map(lambda v: v[1])
     pac = df.pac_twh.replace(0, np.nan)
     for c in ("systeme", "energie", "puissance"):  # M€/TWh = €/MWh de PAC
         df[f"{c}_par_mwh_pac"] = df[f"surcout_{c}_meur"] / pac
@@ -117,10 +146,17 @@ def main(rapide: bool = False) -> None:
     if not rapide:
         b, s2, _ = famille(ws, PARTS_ISOLEE, "isolee", dec, norm)
         tables.append(b)
+        for v in SENSIBILITES:
+            c, s3, _ = famille(ws, (max(PARTS),), "moyens", dec, norm, variante=v)
+            tables.append(c)
+            s2 += s3
     df = surcout(pd.concat(tables, ignore_index=True))
+    sens = synthese_sensibilites(df) if not rapide else []
+    df_sens, df = df[df.variante != "base"], df[df.variante == "base"]
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     cols = [c for c in df.columns if c not in ("year_op", "annee", "meteo")]
-    write_results(out, {"ws": df[cols].to_dict("records"), "extraits": [{"cle": k, **v} for k, v in ext.items()],
+    write_results(out, {"ws": df[cols].to_dict("records"), "ws_sensibilites": df_sens[cols].to_dict("records"),
+                        "sensibilites": sens, "extraits": [{"cle": k, **v} for k, v in ext.items()],
                         **controles(dec)},
                   s1 + s2, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
                   chaleur_fossile_twh=M.chaleur_fossile_twh(), cout_tac=M.cout_tac(), cout_variable_tac=M.cout_variable_tac(),

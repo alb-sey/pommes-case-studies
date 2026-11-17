@@ -110,6 +110,13 @@ footer p { margin: 0 0 6px; }
 </section>
 
 <section class="card">
+  <h2 data-t="s_titre"></h2>
+  <p class="note" data-t="s_aide"></p>
+  <div class="tablewrap"><table id="tab_sens"></table></div>
+  <div class="readout" id="read_sens"></div>
+</section>
+
+<section class="card">
   <h2 data-t="l_titre"></h2>
   <ul id="limites" class="note" style="padding-left:18px;margin:0"></ul>
 </section>
@@ -150,6 +157,10 @@ const T = {
     th_d: ["année météo", "énergie (TWh)", "TYNDP (TWh)", "pointe (GW)", "TYNDP (GW)", "écart horaire (GW)"],
     th_cv: ["année laissée de côté", "R² sur elle", "écart horaire (GW)", "écart de pointe (GW)", "T lissée min (°C)"],
     l_titre: "Limites",
+    s_titre: "4. Sensibilités",
+    s_aide: "Tout le fossile en PAC, voisins au prix moyen, les 30 années météo refaites pour chaque variante (la TAC à ± 30 % ne change que le coût de la puissance). Min. à max. sur les 30 hivers, médiane entre parenthèses.",
+    th_s: ["variante", "PAC (TWh)", "pointe des PAC (GW)", "puissance manquante (GW)", "surcoût (Md€/an)", "€/MWh de PAC", "combustible évité (Md€/an)"],
+    sv: {base: "le cas", cop_froid: "COP 1,9 à −10 °C (au lieu de 2,3)", rendement_085: "chaudières à 0,85 (au lieu de 0,93)", tertiaire_64: "tertiaire à 64 TWh (au lieu de 56)", tac_moins30: "TAC −30 %", tac_plus30: "TAC +30 %"},
     axe_sx: "prix moyen publié, POMMES sur le TYNDP 2026 (€/MWh)", axe_sy: "prix moyen du modèle (€/MWh)",
     hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
@@ -177,6 +188,10 @@ const T = {
     th_d: ["weather year", "energy (TWh)", "TYNDP (TWh)", "peak (GW)", "TYNDP (GW)", "hourly gap (GW)"],
     th_cv: ["year left out", "R² on it", "hourly gap (GW)", "peak gap (GW)", "min smoothed T (°C)"],
     l_titre: "Limitations",
+    s_titre: "4. Sensitivities",
+    s_aide: "All fossil heating to heat pumps, neighbours at the average price, the 30 weather years rerun for each variant (OCGT cost ± 30 % only changes the capacity cost). Min to max over the 30 winters, median in brackets.",
+    th_s: ["variant", "heat pumps (TWh)", "heat-pump peak (GW)", "missing capacity (GW)", "extra cost (bn€/yr)", "€/MWh of heat pumps", "avoided fuel (bn€/yr)"],
+    sv: {base: "the case", cop_froid: "COP 1.9 at −10 °C (instead of 2.3)", rendement_085: "boilers at 0.85 (instead of 0.93)", tertiaire_64: "offices at 64 TWh (instead of 56)", tac_moins30: "OCGT −30 %", tac_plus30: "OCGT +30 %"},
     axe_sx: "published average price, POMMES on TYNDP 2026 (€/MWh)", axe_sy: "model average price (€/MWh)",
     hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
@@ -331,6 +346,19 @@ const LIMITES = {
     "The premium of the exchange steps guides the solver but is not counted in the operating cost (≈ 0.2 to 0.3 bn€/yr, given separately in results.json).",
     "The extra cost counts neither the heat pumps nor the avoided boilers; avoided fuel is valued at the gas price, oil included (lower bound)."],
 };
+function sensibilites() {
+  const t = T[S.lang], L = D.tables.sensibilites || [], fr = S.lang === "fr";
+  if (!L.length) return;
+  const r3 = (r, c, f = 1, d = 0) => `${fmt(r[c + "_min"] / f, d)} – ${fmt(r[c + "_max"] / f, d)} (${fmt(r[c + "_med"] / f, d)})`;
+  document.getElementById("tab_sens").innerHTML = `<thead><tr>${t.th_s.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    L.map(r => `<tr><td>${t.sv[r.variante]}</td><td class="num">${r3(r, "pac_twh")}</td><td class="num">${r3(r, "pac_pointe_gw")}</td><td class="num">${r3(r, "pointe_manquante_gw")}</td><td class="num">${r3(r, "surcout_systeme_meur", 1000, 1)}</td><td class="num">${r3(r, "systeme_par_mwh_pac")}</td><td class="num">${fmt(r.combustible_evite_meur_med / 1000, 1)}</td></tr>`).join("") + "</tbody>";
+  const b = L.find(r => r.variante === "base"), hi = L.reduce((a, r) => r.surcout_systeme_meur_med > a.surcout_systeme_meur_med ? r : a, b);
+  const lo = L.reduce((a, r) => r.surcout_systeme_meur_med < a.surcout_systeme_meur_med ? r : a, b);
+  document.getElementById("read_sens").innerHTML = fr
+    ? `Le surcoût médian va de ${fmt(lo.surcout_systeme_meur_med / 1000, 1)} (${t.sv[lo.variante]}) à ${fmt(hi.surcout_systeme_meur_med / 1000, 1)} Md€/an (${t.sv[hi.variante]}), contre ${fmt(b.surcout_systeme_meur_med / 1000, 1)} pour le cas : aucune de ces hypothèses ne change l'ordre de grandeur, ni l'écart d'un hiver à l'autre.`
+    : `The median extra cost ranges from ${fmt(lo.surcout_systeme_meur_med / 1000, 1)} (${t.sv[lo.variante]}) to ${fmt(hi.surcout_systeme_meur_med / 1000, 1)} bn€/yr (${t.sv[hi.variante]}), against ${fmt(b.surcout_systeme_meur_med / 1000, 1)} for the case: none of these assumptions changes the order of magnitude, nor the spread between winters.`;
+}
+
 function limites() { document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x}</li>`).join(""); }
 
 function hyp() {
@@ -349,7 +377,7 @@ function render() {
   seg("voisins", "voisins", [["moyens", t.v_moyens], ["isolee", t.v_isolee]]);
   seg("hiver", "hiver", [["WS037", t.h37], ["WS060", t.h60]]);
   seg("part2", "part2", [0, 0.25, 0.5, 1].map(p => [p, `${fmt(100 * p)} %`]));
-  bars(); area(); demande(); limites(); hyp();
+  bars(); area(); demande(); sensibilites(); limites(); hyp();
   const ref = D.meta.jeux.etage1_tyndp2026, v = D.meta.versions, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
   document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{ref}", `${ref.attribution} (${ref.licence})`).replace("{versions}", versions)
     .replace("{n}", D.meta.n_resolutions).replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;

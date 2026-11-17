@@ -196,6 +196,11 @@ def test_thermosensibilite_demande_reconstruite():
     assert abs(M.chaleur_fossile_twh() - M.V("chaleur_fossile")) < 0.05
     twh, meur = M.combustible_evite_meur(1.0)
     assert abs(twh - M.V("combustible_evite")) < 0.05 and abs(meur / twh - M.V("prix_combustible_evite")) < 0.05
+    # sensibilité du COP : 1,9 à −10 °C, inchangé au-dessus de 7 °C ; chaleur des autres sensibilités
+    v = {"cop_m10": M.V("sens_cop_m10")}
+    assert abs(M.cop(np.array([-10.0]), variante=v)[0] - 1.9) < 1e-9
+    assert np.allclose(M.cop(np.array([7.0, 12.0]), variante=v), M.cop(np.array([7.0, 12.0])))
+    assert abs(M.chaleur_fossile_twh({"rendement_chaudiere": 0.85}) - 169.6 * 0.85) < 1e-9
 
 
 def test_thermosensibilite_puissance_manquante_unique():

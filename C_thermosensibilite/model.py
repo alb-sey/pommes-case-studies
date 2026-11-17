@@ -157,15 +157,29 @@ def demande(dec: Decomposition, t: np.ndarray) -> np.ndarray:
 # --------------------------------------------------------------------------- pompes à chaleur
 
 
-def cop(t: np.ndarray, annee: int = ANNEE) -> np.ndarray:
-    """COP horaire des PAC du TYNDP 2026 (France), cubique de la température pondérée population."""
+def W(k: str, variante: dict | None = None) -> float:
+    """La valeur ``k`` de ``hypotheses.yaml``, ou celle de la ``variante`` (sensibilité : ``{id: valeur}``)."""
+    return float((variante or {}).get(k, V(k)))
+
+
+def cop(t: np.ndarray, annee: int = ANNEE, variante: dict | None = None) -> np.ndarray:
+    """COP horaire des PAC du TYNDP 2026 (France), cubique de la température pondérée population.
+
+    Variante ``{"cop_m10": c}`` (sensibilité « PAC du parc existant par grand froid ») : le COP est multiplié par un
+    facteur qui vaut 1 au-dessus de ``sens_cop_pivot`` (7 °C) et décroît linéairement jusqu'à ``c / COP(−10 °C)`` à
+    −10 °C (prolongé en dessous).
+    """
     p = S.parc(annee)
-    return np.polyval([p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]], t)
+    c = np.polyval([p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]], t)
+    if variante and "cop_m10" in variante:
+        t0, c10 = V("sens_cop_pivot"), float(np.polyval([p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]], -10.0))
+        c = c * (1 - (1 - variante["cop_m10"] / c10) * np.clip((t0 - np.asarray(t, float)) / (t0 + 10), 0, None))
+    return c
 
 
-def chaleur_fossile_twh() -> float:
+def chaleur_fossile_twh(variante: dict | None = None) -> float:
     """Chaleur que fournissaient les chaudières au gaz et au fioul en 2023 (TWh_th) : énergie finale × rendement."""
-    return (V("fossile_residentiel") + V("fossile_tertiaire")) * V("rendement_chaudiere")
+    return (W("fossile_residentiel", variante) + W("fossile_tertiaire", variante)) * W("rendement_chaudiere", variante)
 
 
 @dataclass
@@ -180,22 +194,24 @@ def normalisation(dec: Decomposition, annee: int = ANNEE) -> Normalisation:
                                         for w in tous_les_ws(annee)])))
 
 
-def pac(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float, annee: int = ANNEE) -> np.ndarray:
+def pac(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float, annee: int = ANNEE,
+        variante: dict | None = None) -> np.ndarray:
     """Électricité des PAC qui remplacent ``part`` du chauffage fossile (MW, 8 760 h), pour la température ``t``."""
     if part == 0:
         return np.zeros(N)
-    return chaleur(dec, norm, t, part) / cop(t, annee)
+    return chaleur(dec, norm, t, part, variante) / cop(t, annee, variante)
 
 
-def chaleur(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float) -> np.ndarray:
+def chaleur(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float,
+            variante: dict | None = None) -> np.ndarray:
     """Chaleur fournie par les PAC (MW_th, 8 760 h) : ``part`` de la chaleur fossile, au profil des degrés-heures."""
-    return part * chaleur_fossile_twh() * 1e6 * dec.chauffage_base(t).clip(0) / norm.chauffage_moyen_mwh
+    return part * chaleur_fossile_twh(variante) * 1e6 * dec.chauffage_base(t).clip(0) / norm.chauffage_moyen_mwh
 
 
-def combustible_evite_meur(part: float, annee: int = ANNEE) -> tuple[float, float]:
+def combustible_evite_meur(part: float, annee: int = ANNEE, variante: dict | None = None) -> tuple[float, float]:
     """(TWh, M€/an) : le gaz et le fioul que les chaudières ne brûlent plus, au gaz et au CO₂ du TYNDP de l'année."""
     p = S.parc(annee)
-    twh = part * (V("fossile_residentiel") + V("fossile_tertiaire"))
+    twh = part * (W("fossile_residentiel", variante) + W("fossile_tertiaire", variante))
     return twh, twh * (p["prix_gaz"] + p["co2_ccgt"] * p["prix_co2"])
 
 
@@ -234,12 +250,13 @@ def prime_echanges(lp, ech: S.Echanges, y: int) -> float:
 
 def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Decomposition | None = None,
              norm: Normalisation | None = None, extraits: tuple[str, ...] = (),
-             pointe: str = "minmax") -> tuple[pd.DataFrame, dict, dict]:
+             pointe: str = "minmax", variante: dict | None = None) -> tuple[pd.DataFrame, dict, dict]:
     """Les années météo ``ws_list`` (une année d'exploitation chacune) dans une résolution.
 
     ``pointe`` : ``"minmax"`` (défaut, délestage maximal unique, :func:`pommes_cases.systeme_fr.peak_hook`), ``"tac"``
     (une TAC à investir dans chaque année, :func:`pommes_cases.systeme_fr.tac_hook` : la capacité choisie est
-    ``tac_gw``) ou ``"aucune"`` (le programme d'avant : délestage maximal non unique).
+    ``tac_gw``) ou ``"aucune"`` (le programme d'avant : délestage maximal non unique). ``variante`` : des valeurs
+    d'hypothèses remplacées (sensibilités : ``rendement_chaudiere``, ``fossile_tertiaire``, ``cop_m10``).
     Renvoie (bilan par WS, temps et taille de la résolution, extraits horaires des WS de ``extraits`` : deux semaines
     autour de l'heure la plus froide).
     """
@@ -248,7 +265,7 @@ def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Deco
     annees, pacs, ve = {}, {}, S.ve_tyndp(ANNEE)
     for i, w in enumerate(ws_list, start=1):
         t = temperature(ANNEE, w)
-        pacs[i] = pac(dec, norm, t, part)
+        pacs[i] = pac(dec, norm, t, part, variante=variante)
         annees[i] = S.systeme(ANNEE, w, demande=demande(dec, t) + ve + pacs[i])
         annees[i].infos.update({"ws": w, "part": part, "voisins": voisins})
     ech = echanges(voisins)
@@ -268,7 +285,9 @@ def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Deco
         t = an.temperature
         p = pacs[y]
         hv = hiver()
+        ev_twh, ev_meur = combustible_evite_meur(part, variante=variante)
         rows.append({"pac_twh": p.sum() / 1e6, "pac_pointe_gw": p.max() / 1e3,
+                     "combustible_evite_twh": ev_twh, "combustible_evite_meur": ev_meur,
                      "prix_pac": float((prix[y] * p).sum() / p.sum()) if p.sum() else None,
                      "prix_hiver": float(prix[y][hv].mean()),
                      "t_min": float(t.min()), "t_hiver": float(t[hv].mean()), "h_sous_m5": int((t < -5).sum()),

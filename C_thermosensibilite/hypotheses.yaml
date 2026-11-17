@@ -108,3 +108,18 @@ pointe:
      statut: choix du cas}
   - {id: ve_c, nom: recharge des VE, valeur: "51,5 TWh nets (53,2 de charge − 1,7 de réinjection), profil du TYNDP", unite: TWh,
      source: "TYNDP 2026 NT+ 2035 : recharge nette des VE telle que le TYNDP l'a pilotée (moyenne des 3 WS publiés), lue dans data/systeme/fr_horaire.parquet (systeme_fr.ve_tyndp)", statut: vérifié}
+
+sensibilites:
+  - {id: sens_cop_m10, nom: COP à −10 °C (sensibilité), valeur: 1.9, unite: "-",
+     formule: "COP(t) × [1 − (1 − 1,9 / COP(−10 °C)) × (7 − t) / 17] sous 7 °C",
+     source: "milieu de la plage 1,8 à 2,0 proposée à la relecture pour des PAC air-eau du parc existant par grand froid ; le COP du TYNDP vaut 2,3 à −10 °C",
+     statut: choix du cas, remarque: "tout le fossile en PAC, voisins moyens, 30 années météo (3 résolutions) ; model.cop(..., variante)"}
+  - {id: sens_cop_pivot, nom: température où la sensibilité du COP commence, valeur: 7, unite: °C,
+     source: "point de mesure A7 des PAC air-eau (norme EN 14511) ; choix", statut: choix du cas}
+  - {id: sens_rendement_chaudiere, nom: rendement des chaudières remplacées (sensibilité), valeur: 0.85, unite: MWh chaleur / MWh combustible,
+     source: "parc existant plutôt que chaudière à condensation récente (remarque de rendement_chaudiere : 0,8 à 0,9)", statut: choix du cas,
+     remarque: "moins de chaleur à fournir pour le même combustible évité"}
+  - {id: sens_fossile_tertiaire, nom: chauffage au gaz et au fioul du tertiaire (sensibilité), valeur: 64, unite: TWh,
+     source: "série Ceren 2013-2020 du SDES, valeur 2020, gaz compté en PCS (borne haute : ≈ 58 TWh en PCI)", statut: repris}
+  - {id: sens_tac, nom: écart sur le coût annuel de la TAC (sensibilité), valeur: 0.3, unite: "-",
+     source: "± 30 % sur 54,7 k€/MW/an ; sans résolution : seul le surcoût « puissance » change", statut: choix du cas}

@@ -31,7 +31,7 @@ def main(rapide: bool = False) -> None:
         "hyp": M.H.table(),
         "tables": {"ws": [{k: r.get(k) for k in COLONNES} for r in t["ws"]], "extraits": t["extraits"],
                    "validation": t["validation"], "prix_reference": t["prix_reference"], "regression": t["regression"],
-                   "validation_croisee": t["validation_croisee"]},
+                   "validation_croisee": t["validation_croisee"], "sensibilites": t.get("sensibilites", [])},
     }
     out = M.ICI / ("page_rapide.html" if rapide else "page.html")
     size = render_page(M.ICI / "page_modele.html", data, out)
