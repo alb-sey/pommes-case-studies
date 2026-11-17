@@ -181,6 +181,36 @@ def test_systeme_lacs_hebdomadaires():
     assert semaines.sum() > 0.95 * an.lac_hebdo.sum(), (semaines.sum(), an.lac_hebdo.sum())
 
 
+def test_rente_par_mw_analytique():
+    """Rente par MW : Σ (p_vers − p_de)⁺ et Σ (p_de − p_vers)⁺, sur trois heures données à la main."""
+    from pommes_cases.europe import rente_par_mw
+    assert rente_par_mw(np.array([10.0, 50.0, 30.0]), np.array([40.0, 20.0, 30.0])) == (30.0, 30.0)
+    assert rente_par_mw(np.zeros(5), np.full(5, 7.0)) == (35.0, 0.0)
+
+
+def test_europe_france_seule_au_prix_du_multi_noeuds():
+    """Brique europe : la France seule, voisins au prix calculé par le multi-nœuds, retrouve le même prix français
+    heure par heure (décomposition d'un LP) ; +1 GW sur FR-ES rapporte moins que le premier ordre (convexité), et moins
+    dans le multi-nœuds que vu de la France seule (effet en retour sur le prix espagnol)."""
+    from pommes_cases import europe as E
+    from pommes_cases.solve import solve_with_extra_constraints
+
+    def resout(**kw):
+        m = E.modele("test_eu", 2030, ["WS003"], **kw)
+        lp = solve_with_extra_constraints(m, E.hooks(m))
+        return E.prix_zones(m, lp), E.cout_total(lp)
+
+    pr, v0 = resout()
+    voisins = {z: pr[z] for z in E.ZONES if z != "FR"}
+    pm, w0 = resout(statuts=E.statuts("FR"), prix=voisins)
+    assert np.abs(pm["FR"][1] - pr["FR"][1]).max() < 1e-6
+    plus = {("FR", "ES"): E.ntc_tyndp(2030)[("FR", "ES")] + 1000, ("ES", "FR"): E.ntc_tyndp(2030)[("ES", "FR")] + 1000}
+    _, v1 = resout(ntc=plus)
+    _, w1 = resout(statuts=E.statuts("FR"), prix=voisins, ntc=plus)
+    premier_ordre = 1000 * sum(E.rente_par_mw(pr["FR"][1], pr["ES"][1]))
+    assert 0 < v0 - v1 <= w0 - w1 <= premier_ordre * (1 + 1e-6), (v0 - v1, w0 - w1, premier_ordre)
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

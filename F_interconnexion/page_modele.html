@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeur d'une interconnexion</title>
+<meta name="description" content="Cas d'étude POMMES : ce que vaut un gigawatt d'interconnexion France-Espagne ou France-Allemagne, calculé par un modèle multi-nœuds et par la France seule face aux prix de ses voisins.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --zero: #1f1e1b;
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 280px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+svg .dash { stroke-dasharray: 5 4; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label><span data-t="frontiere"></span><span class="seg" data-ctl="x"></span></label>
+  </div>
+  <p class="note" data-t="ctl_aide"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="j_titre"></h2>
+  <p class="note" data-t="j_aide"></p>
+  <div class="controls"><label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label></div>
+  <svg id="strip" role="img"></svg>
+  <div class="legend" id="legend_j"></div>
+  <div class="readout" id="read_j"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="g_titre"></h2>
+  <p class="note" data-t="g_aide"></p>
+  <svg id="gains" role="img"></svg>
+  <div class="legend" id="legend_g"></div>
+  <div class="readout" id="read_g"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_g"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="m_titre"></h2>
+  <p class="note" data-t="m_aide"></p>
+  <div class="controls"><label><span data-t="m_zone"></span><span class="seg" data-ctl="zone"></span></label></div>
+  <svg id="mono" role="img"></svg>
+  <div class="legend" id="legend_m"></div>
+  <div class="readout" id="read_m"></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="c_titre"></summary>
+    <p class="note" data-t="c_aide"></p>
+    <div class="tablewrap"><table id="tab_c"></table></div>
+  </details>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hy_titre"></summary>
+    <p class="note" data-t="hy_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas F", lang: "English",
+    titre: "Que vaut une interconnexion France-Espagne ou France-Allemagne ?",
+    chapo: "Ajouter un gigawatt de ligne entre la France et un voisin : combien le système européen y gagne-t-il ? On peut le calculer avec un modèle qui contient les deux pays, ou avec la France seule face au prix de son voisin. Les deux réponses coïncident pour le premier gigawatt, puis s'écartent : le prix exogène ne voit pas que la ligne fait bouger le prix du voisin.",
+    ecole: "Cas d'école, pas une prévision",
+    frontiere: "Frontière", ctl_aide: "Ce choix vaut pour toute la page.",
+    x_ES: "France-Espagne", x_DE: "France-Allemagne",
+    j_titre: "1. La formule, sur les prix publiés",
+    j_aide: "Un MW de ligne dans chaque sens rapporte, sur l'année, l'écart de prix entre les deux bouts heure par heure : Σ |p_voisin − p_France| (la rente de congestion par MW, celle de l'analyse coûts-bénéfices du TYNDP). Aucune résolution : chaque point est une série de prix publiée (scénario, année météo). Trait pointillé : coût annualisé d'un MW de ligne, tiré du golfe de Gascogne.",
+    annee: "Année", axe_j: "rente par MW de ligne (k€/MW/an)", cout: "coût d'un MW de ligne",
+    g_titre: "2. Ajouter des gigawatts : trois façons de compter",
+    g_aide: "2035, parc du TYNDP 2026, trois années météo pondérées. On ajoute (ou retire) de la capacité dans les deux sens et on relance chaque modèle. Gain = baisse du coût d'exploitation (de tout le système modélisé ; pour la France seule, achats et ventes au prix du voisin compris). Les droites partent de la rente par MW lue avant l'ajout (le premier ordre).",
+    axe_g: "gain (M€/an)", axe_gx: "capacité ajoutée (GW, chaque sens)",
+    europe: "multi-nœuds (7 zones)", france_miroir: "France seule, voisins au prix du multi-nœuds", france_tyndp: "France seule, voisins aux prix du TYNDP", trois_zones: "3 zones (FR, ES, DE)",
+    po: "premier ordre (rente × capacité)", cl: "coût de la ligne",
+    tableau: "Le tableau",
+    th_g: ["modèle", "GW", "gain (M€/an)", "premier ordre (M€/an)", "gain / premier ordre", "prix FR (€/MWh)", "prix du voisin (€/MWh)", "rente sur la frontière (M€/an)"],
+    m_titre: "3. Ce que le prix exogène ne voit pas",
+    m_aide: "Monotones de prix (les 3 années météo réunies, de l'heure la plus chère à la moins chère) avant et après +6 GW. Dans le multi-nœuds, les deux prix se rapprochent ; vu de la France seule, le prix du voisin ne bouge pas, par construction.",
+    m_zone: "Prix de", axe_m: "€/MWh", axe_mx: "part des heures de l'année",
+    avant: "référence", apres_e: "+6 GW, multi-nœuds", apres_m: "+6 GW, France seule (prix du multi-nœuds)",
+    c_titre: "Le multi-nœuds face au TYNDP (calage)",
+    c_aide: "Les sept zones modélisées avec le parc du TYNDP 2026 NT+, comparées à ses prix publiés, sous l'année météo de plus grand poids. Le modèle n'a ni réseau ni stockage d'hydrogène, ni contraintes dynamiques des centrales : il reproduit la forme des prix (corrélation), moins bien les heures à prix nul.",
+    th_c: ["année", "zone", "prix modèle", "prix TYNDP", "corrélation horaire", "heures < 10 €/MWh (modèle / TYNDP)"],
+    th_c2: ["année", "frontière", "rente par MW, modèle (k€/MW/an)", "rente par MW, TYNDP", "flux France → voisin, modèle (TWh)", "flux, TYNDP (TWh)"],
+    hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Prix : {jeux}. Système : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; météo : PECD (TYNDP 2026, C3S). Coût de la ligne : INELFE (golfe de Gascogne). Calcul : pommes 0.11.0, pommes_craft 0.6.0, HiGHS ; {n} résolutions, commit {commit}, {date}. Code (MIT) et notebook : dossier F_interconnexion du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case F", lang: "Français",
+    titre: "What is a France-Spain or France-Germany interconnector worth?",
+    chapo: "Adding one gigawatt of line between France and a neighbour: how much does the European system gain? It can be computed with a model holding both countries, or with France alone facing its neighbour's price. The two answers agree for the first gigawatt, then part: the exogenous price does not see that the line moves the neighbour's price.",
+    ecole: "A textbook case, not a forecast",
+    frontiere: "Border", ctl_aide: "This choice applies to the whole page.",
+    x_ES: "France-Spain", x_DE: "France-Germany",
+    j_titre: "1. The formula, on published prices",
+    j_aide: "One MW of line in each direction earns, over the year, the hourly price gap between both ends: Σ |p_neighbour − p_France| (the congestion rent per MW, as in the TYNDP cost-benefit analysis). No solve: each dot is a published price series (scenario, weather year). Dashed line: annualised cost of one MW of line, taken from the Bay of Biscay project.",
+    annee: "Year", axe_j: "rent per MW of line (k€/MW/yr)", cout: "cost of one MW of line",
+    g_titre: "2. Adding gigawatts: three ways of counting",
+    g_aide: "2035, TYNDP 2026 fleet, three weighted weather years. Capacity is added (or removed) in both directions and each model is re-run. Gain = drop in operating cost (of the whole modelled system; for France alone, purchases and sales at the neighbour's price included). Straight lines start from the rent per MW read before the addition (first order).",
+    axe_g: "gain (M€/yr)", axe_gx: "added capacity (GW, each direction)",
+    europe: "multi-node (7 zones)", france_miroir: "France alone, neighbours at the multi-node price", france_tyndp: "France alone, neighbours at TYNDP prices", trois_zones: "3 zones (FR, ES, DE)",
+    po: "first order (rent × capacity)", cl: "line cost",
+    tableau: "The table",
+    th_g: ["model", "GW", "gain (M€/yr)", "first order (M€/yr)", "gain / first order", "FR price (€/MWh)", "neighbour price (€/MWh)", "rent on the border (M€/yr)"],
+    m_titre: "3. What the exogenous price does not see",
+    m_aide: "Price-duration curves (3 weather years pooled, from the dearest hour to the cheapest) before and after +6 GW. In the multi-node model the two prices converge; seen from France alone, the neighbour's price does not move, by construction.",
+    m_zone: "Price of", axe_m: "€/MWh", axe_mx: "share of the hours of the year",
+    avant: "reference", apres_e: "+6 GW, multi-node", apres_m: "+6 GW, France alone (multi-node prices)",
+    c_titre: "The multi-node model against TYNDP (calibration)",
+    c_aide: "The seven zones modelled with the TYNDP 2026 NT+ fleet, compared with its published prices, under the weather year of largest weight. The model has no hydrogen network or storage and no plant dynamics: it reproduces the shape of prices (correlation), less well the zero-price hours.",
+    th_c: ["year", "zone", "model price", "TYNDP price", "hourly correlation", "hours < 10 €/MWh (model / TYNDP)"],
+    th_c2: ["year", "border", "rent per MW, model (k€/MW/yr)", "rent per MW, TYNDP", "flow France → neighbour, model (TWh)", "flow, TYNDP (TWh)"],
+    hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Prices: {jeux}. System: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0; weather: PECD (TYNDP 2026, C3S). Line cost: INELFE (Bay of Biscay). Computation: pommes 0.11.0, pommes_craft 0.6.0, HiGHS; {n} solves, commit {commit}, {date}. Code (MIT) and notebook: folder F_interconnexion of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES / TYNDP 2026"};
+const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026"], COUL = {tyndp2024: "--c1", tyndp2026: "--c2", etage1_tyndp2026: "--c3"};
+const CFG = ["europe", "france_miroir", "france_tyndp"], CC = {europe: "--c1", france_miroir: "--c2", france_tyndp: "--c4", trois_zones: "--c3"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: D.meta.annee, x: "ES", zone: "X"};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 0) => x === null || x === undefined ? "–" : x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
+const fr = () => S.lang === "fr";
+const k = v => v / 1e3, M = v => v / 1e6;
+const L_ = () => D.tables.lignes;
+const ref = c => L_().find(r => r.config === c && !r.frontiere);
+const vars = (c, x) => L_().filter(r => r.config === c && r.frontiere === x).sort((a, b) => a.delta_gw - b.delta_gw);
+
+function strip() {
+  const t = T[S.lang], svg = document.getElementById("strip"); svg.innerHTML = "";
+  const rows = D.tables.jeux.filter(r => r.annee === S.annee && r.frontiere === S.x);
+  const W = width(svg), L = 6, R2 = 10, top = 8, rowH = 44, H = top + rowH * JEUX.length + 38;
+  const all = D.tables.jeux.filter(r => r.frontiere === S.x).map(r => k(r.rente_mw));
+  const xmax = Math.max(...all, k(D.meta.cout_annuel_mw)) * 1.05, x = v => L + (W - L - R2) * v / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const step = xmax > 300 ? 100 : 50;
+  for (let v = 0; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, v)); }
+  svg.appendChild(el("text", {x: W - R2, y: H - 2, "text-anchor": "end", class: "lbl"}, t.axe_j));
+  const cx = x(k(D.meta.cout_annuel_mw));
+  svg.appendChild(el("line", {x1: cx, x2: cx, y1: top, y2: H - 30, stroke: css("--ink"), "stroke-width": 1.5, class: "dash"}));
+  JEUX.forEach((j, i) => {
+    const yc = top + 22 + i * rowH;
+    svg.appendChild(el("text", {x: L, y: yc - 10, class: "lbl"}, NOMS[j]));
+    rows.filter(r => r.jeu === j).forEach((r, n) => {
+      const c = el("circle", {cx: x(k(r.rente_mw)), cy: yc + 6 + ((n * 7) % 5 - 2) * 2.2, r: r.central ? 6.5 : 4, fill: css(COUL[j]), "fill-opacity": r.central ? 1 : 0.55, stroke: css("--surface"), "stroke-width": 1.2});
+      svg.appendChild(c);
+      hover(c, `<b>${NOMS[j]}</b> · ${r.scenario} · ${r.meteo}<br>${fr() ? "prix moyens" : "average prices"} FR ${fmt(r.prix_FR, 1)} · ${S.x} ${fmt(r.prix_X, 1)} €/MWh<br>${fr() ? "France → voisin" : "France → neighbour"} ${fmt(k(r.rente_mw_export))} · ${fr() ? "voisin → France" : "neighbour → France"} ${fmt(k(r.rente_mw_import))}<br><b>${fmt(k(r.rente_mw))} k€/MW/${fr() ? "an" : "yr"}</b>`);
+    });
+  });
+  document.getElementById("legend_j").innerHTML = JEUX.map(j => `<span><i style="background:${css(COUL[j])};border-radius:50%"></i>${NOMS[j]} · ${rows.filter(r => r.jeu === j).length}</span>`).join("") +
+    `<span><i style="background:none;border-top:2px dashed ${css("--ink")};border-radius:0;height:0;width:14px"></i>${t.cout} (${fmt(k(D.meta.cout_annuel_mw))} k€/MW/${fr() ? "an" : "yr"})</span>`;
+  const v = rows.map(r => k(r.rente_mw)), above = v.filter(a => a > k(D.meta.cout_annuel_mw)).length;
+  const g = rows.filter(r => r.jeu === "etage1_tyndp2026" && /^tyndp_g(15|30|65)/.test(r.scenario));
+  const gm = s => { const a = g.filter(r => r.scenario.startsWith(s)).map(r => k(r.rente_mw)); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; };
+  document.getElementById("read_j").innerHTML = (fr()
+    ? `${t["x_" + S.x]}, ${S.annee} : de <b>${fmt(Math.min(...v))}</b> à <b>${fmt(Math.max(...v))} k€/MW/an</b> selon la série ; ${above} séries sur ${v.length} paient la ligne.`
+    : `${t["x_" + S.x]}, ${S.annee}: from <b>${fmt(Math.min(...v))}</b> to <b>${fmt(Math.max(...v))} k€/MW/yr</b> depending on the series; ${above} series out of ${v.length} pay for the line.`) +
+    (gm("tyndp_g15") !== null ? (fr()
+      ? ` Dans le jeu POMMES, la rente suit le prix du gaz : ${fmt(gm("tyndp_g15"))}, ${fmt(gm("tyndp_g30"))} puis ${fmt(gm("tyndp_g65"))} k€/MW/an pour un gaz à 15, 30 et 65 €/MWh — l'écart entre la France nucléaire et un voisin où le gaz fait le prix.`
+      : ` In the POMMES set, the rent follows the gas price: ${fmt(gm("tyndp_g15"))}, ${fmt(gm("tyndp_g30"))} then ${fmt(gm("tyndp_g65"))} k€/MW/yr for gas at 15, 30 and 65 €/MWh — the gap between nuclear France and a neighbour where gas sets the price.`) : "");
+}
+
+function gains() {
+  const t = T[S.lang], svg = document.getElementById("gains"); svg.innerHTML = "";
+  const W = width(svg), L = 50, R2 = 12, top = 12, B = 40, H = W < 480 ? 260 : 300;
+  const ds = [0, ...D.meta.deltas], dmin = Math.min(...ds), dmax = Math.max(...ds);
+  const series = CFG.map(c => ({c, pts: [{d: 0, g: 0}, ...vars(c, S.x).map(r => ({d: r.delta_gw, g: M(r.gain), r}))].sort((a, b) => a.d - b.d)})).filter(s => s.pts.length > 1);
+  const po = c => M(ref(c)["rente_mw_FR" + S.x] * 1000);
+  const ys = series.flatMap(s => s.pts.map(p => p.g)).concat(series.map(s => po(s.c) * dmax), [M(D.meta.cout_annuel_mw * 1000) * dmax, M(D.meta.cout_annuel_mw * 1000) * dmin]);
+  const ymin = Math.min(0, ...ys) * 1.05, ymax = Math.max(...ys) * 1.05;
+  const x = v => L + (W - L - R2) * (v - dmin) / (dmax - dmin), y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const step = (ymax - ymin) > 1500 ? 500 : (ymax - ymin) > 600 ? 200 : 100;
+  for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(v), y2: y(v), class: "grid", stroke: v === 0 ? css("--zero") : null}));
+    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
+  for (const v of ds) svg.appendChild(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, fmt(v, v % 1 ? 1 : 0)));
+  svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_gx));
+  svg.appendChild(el("text", {x: L + 4, y: top + 10, class: "lbl"}, t.axe_g));
+  const cl = M(D.meta.cout_annuel_mw * 1000);
+  svg.appendChild(el("line", {x1: x(dmin), x2: x(dmax), y1: y(cl * dmin), y2: y(cl * dmax), stroke: css("--ink"), "stroke-width": 1.5, class: "dash"}));
+  for (const s of series) {
+    const c = css(CC[s.c]);
+    svg.appendChild(el("line", {x1: x(dmin), x2: x(dmax), y1: y(po(s.c) * dmin), y2: y(po(s.c) * dmax), stroke: c, "stroke-width": 1, "stroke-opacity": 0.6, class: "dash"}));
+    svg.appendChild(el("path", {d: s.pts.map((p, n) => `${n ? "L" : "M"}${x(p.d).toFixed(1)},${y(p.g).toFixed(1)}`).join(" "), fill: "none", stroke: c, "stroke-width": 2.4}));
+    s.pts.filter(p => p.r).forEach(p => { const q = el("circle", {cx: x(p.d), cy: y(p.g), r: 4.5, fill: c, stroke: css("--surface"), "stroke-width": 1.5});
+      svg.appendChild(q); hover(q, `<b>${t[s.c]}</b><br>${fmt(p.d, 1)} GW : ${fmt(p.g)} M€/${fr() ? "an" : "yr"}<br>${t.po} : ${fmt(M(p.r.premier_ordre))}<br>${t.cl} : ${fmt(M(p.r.cout_ligne))}`); });
+  }
+  document.getElementById("legend_g").innerHTML = series.map(s => `<span><i style="background:${css(CC[s.c])}"></i>${t[s.c]}</span>`).join("") +
+    `<span><i style="background:none;border-top:2px dashed ${css("--muted")};border-radius:0;height:0;width:14px"></i>${t.po}</span><span><i style="background:none;border-top:2px dashed ${css("--ink")};border-radius:0;height:0;width:14px"></i>${t.cl}</span>`;
+  const g = (c, d) => { const r = vars(c, S.x).find(r => r.delta_gw === d); return r ? M(r.gain) : null; };
+  const e1 = g("europe", 1), e3 = g("europe", 3), m1 = g("france_miroir", 1), e6 = g("europe", 6), m6 = g("france_miroir", 6), t6 = g("france_tyndp", 6), em = g("europe", -2.2);
+  const z3 = L_().find(r => r.config === "trois_zones" && r.frontiere === S.x);
+  document.getElementById("read_g").innerHTML = (fr()
+    ? `Le premier gigawatt vaut <b>${fmt(e1)} M€/an</b> au système (multi-nœuds), ${fmt(m1)} M€/an vu de la France seule au même prix de départ : ${fmt(100 * e1 / m1)} %. À +6 GW, l'écart se creuse : <b>${fmt(e6)}</b> contre ${fmt(m6)} M€/an (${fmt(100 * e6 / m6)} %), et ${fmt(t6)} M€/an face aux prix publiés du TYNDP. La ligne coûte ${fmt(cl)} M€/an par GW : ` +
+      `${e6 > cl * 6 ? `à +6 GW, le multi-nœuds rembourse encore l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an), ` : `à +6 GW, le multi-nœuds ne rembourse plus l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an) ; `}mais les trois derniers gigawatts y rapportent <b>${fmt((e6 - e3) / 3)} M€/an chacun</b>, ${(e6 - e3) / 3 < cl ? "sous" : "au-dessus de"} leur coût, quand la France seule leur prête encore ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/an : le prix exogène ne dit pas où s'arrêter. Retirer 2,2 GW coûterait ${fmt(-em)} M€/an, plus que ${fmt(2.2 * cl)} M€/an d'annuité : c'est le test « sans le projet ».` +
+      (z3 ? ` Avec trois zones seulement (FR, ES, DE ; autres voisins au prix publié), +3 GW valent ${fmt(M(z3.gain))} M€/an, contre ${fmt(e3)} à sept zones.` : "")
+    : `The first gigawatt is worth <b>${fmt(e1)} M€/yr</b> to the system (multi-node), ${fmt(m1)} M€/yr seen from France alone at the same starting price: ${fmt(100 * e1 / m1)} %. At +6 GW the gap widens: <b>${fmt(e6)}</b> against ${fmt(m6)} M€/yr (${fmt(100 * e6 / m6)} %), and ${fmt(t6)} M€/yr facing TYNDP published prices. The line costs ${fmt(cl)} M€/yr per GW: ` +
+      `${e6 > cl * 6 ? `at +6 GW, the multi-node model still pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr), ` : `at +6 GW, the multi-node model no longer pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr); `}but the last three gigawatts earn <b>${fmt((e6 - e3) / 3)} M€/yr each</b>, ${(e6 - e3) / 3 < cl ? "below" : "above"} their cost, while France alone still credits them with ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/yr: the exogenous price does not say where to stop. Removing 2.2 GW would cost ${fmt(-em)} M€/yr, more than the ${fmt(2.2 * cl)} M€/yr annuity: the "without the project" test.` +
+      (z3 ? ` With three zones only (FR, ES, DE; other neighbours at their published price), +3 GW is worth ${fmt(M(z3.gain))} M€/yr, against ${fmt(e3)} with seven zones.` : ""));
+  const rows = ["europe", "france_miroir", "france_tyndp", "trois_zones"].flatMap(c => vars(c, S.x));
+  document.getElementById("tab_g").innerHTML = `<thead><tr>${t.th_g.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${t[r.config]}</td><td class="num">${fmt(r.delta_gw, 1)}</td><td class="num">${fmt(M(r.gain))}</td><td class="num">${fmt(M(r.premier_ordre))}</td><td class="num">${fmt(r.gain / r.premier_ordre, 2)}</td><td class="num">${fmt(r.prix_FR, 1)}</td><td class="num">${fmt(r["prix_" + S.x], 1)}</td><td class="num">${fmt(M(r["rente_realisee_FR" + S.x]))}</td></tr>`).join("") + "</tbody>";
+}
+
+function mono() {
+  const t = T[S.lang], svg = document.getElementById("mono"); svg.innerHTML = "";
+  const z = S.zone === "X" ? S.x : "FR";
+  const r0 = ref("europe"), re = vars("europe", S.x).find(r => r.delta_gw === 6), rm = vars("france_miroir", S.x).find(r => r.delta_gw === 6);
+  const set = [[re, "--c1", t.apres_e], [rm, "--c2", t.apres_m], [r0, "--ink", t.avant]].filter(s => s[0] && s[0]["monotone_" + z]);
+  const W = width(svg), L = 44, R2 = 12, top = 10, B = 40, H = W < 480 ? 240 : 270;
+  const cap = 200, ymax = Math.min(cap, Math.max(...set.flatMap(s => s[0]["monotone_" + z]))) * 1.05;
+  const x = v => L + (W - L - R2) * v / 100, y = v => top + (H - top - B) * (1 - Math.min(v, ymax) / ymax);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  for (let v = 0; v <= ymax; v += 25) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(v), y2: y(v), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, v)); }
+  for (const v of [0, 25, 50, 75, 100]) svg.appendChild(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, v + " %"));
+  svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_mx));
+  svg.appendChild(el("text", {x: L + 4, y: top + 10, class: "lbl"}, `${t.axe_m} · ${z}`));
+  for (const [r, c] of set) svg.appendChild(el("path", {d: r["monotone_" + z].map((v, n) => `${n ? "L" : "M"}${x(n).toFixed(1)},${y(v).toFixed(1)}`).join(" "),
+    fill: "none", stroke: css(c), "stroke-width": r === r0 ? 1.6 : 2.4, class: r === r0 ? "dash" : ""}));
+  document.getElementById("legend_m").innerHTML = set.map(s => s[0] === r0
+    ? `<span><i style="background:none;border-top:2px dashed ${css(s[1])};border-radius:0;height:0;width:14px"></i>${s[2]}</span>`
+    : `<span><i style="background:${css(s[1])}"></i>${s[2]}</span>`).join("");
+  if (!re || !rm) { document.getElementById("read_m").textContent = ""; return; }
+  const px = r => r["prix_" + S.x], dr = r => M(r["rente_realisee_FR" + S.x]);
+  document.getElementById("read_m").innerHTML = fr()
+    ? `Avec +6 GW, le prix moyen du voisin (${S.x}) passe de ${fmt(px(r0), 1)} à <b>${fmt(px(re), 1)} €/MWh</b> dans le multi-nœuds ; il reste à ${fmt(px(rm), 1)} vu de la France seule. Le prix français passe de ${fmt(r0.prix_FR, 1)} à ${fmt(re.prix_FR, 1)} (multi-nœuds) ou ${fmt(rm.prix_FR, 1)} €/MWh (France seule). La rente encaissée sur la frontière passe de ${fmt(dr(r0))} à <b>${fmt(dr(re))} M€/an</b> dans le multi-nœuds — les écarts de prix se referment — mais à ${fmt(dr(rm))} M€/an vu de la France seule : plus de capacité au même écart. Quand le prix exogène suffit-il ? Pour un petit ajout, face à un voisin profond dont le prix bouge peu.`
+    : `With +6 GW, the neighbour's (${S.x}) average price goes from ${fmt(px(r0), 1)} to <b>${fmt(px(re), 1)} €/MWh</b> in the multi-node model; it stays at ${fmt(px(rm), 1)} seen from France alone. The French price goes from ${fmt(r0.prix_FR, 1)} to ${fmt(re.prix_FR, 1)} (multi-node) or ${fmt(rm.prix_FR, 1)} €/MWh (France alone). The rent collected on the border goes from ${fmt(dr(r0))} to <b>${fmt(dr(re))} M€/yr</b> in the multi-node model — price gaps close — but to ${fmt(dr(rm))} M€/yr seen from France alone: more capacity at the same gap. When is the exogenous price enough? For a small addition, facing a deep neighbour whose price barely moves.`;
+}
+
+function calage() {
+  const t = T[S.lang], C = D.calage; if (!C) return;
+  let h = `<thead><tr>${t.th_c.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [a, v] of Object.entries(C.annees)) for (const [z, r] of Object.entries(v.zones))
+    h += `<tr><td>${a} (${v.ws})</td><td>${z}</td><td class="num">${fmt(r.prix_modele, 1)}</td><td class="num">${fmt(r.prix_tyndp, 1)}</td><td class="num">${fmt(r.correlation, 2)}</td><td class="num">${fmt(r.heures_bas_modele)} / ${fmt(r.heures_bas_tyndp)}</td></tr>`;
+  h += `</tbody></table><table><thead><tr>${t.th_c2.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [a, v] of Object.entries(C.annees)) for (const [x, r] of Object.entries(v.rentes))
+    h += `<tr><td>${a}</td><td>FR-${x}</td><td class="num">${fmt(k(r.modele))}</td><td class="num">${fmt(k(r.tyndp))}</td><td class="num">${fmt(r.flux_modele_twh, 1)}</td><td class="num">${fmt(r.flux_tyndp_twh, 1)}</td></tr>`;
+  document.getElementById("tab_c").innerHTML = h + "</tbody>";
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  seg("x", "x", [["ES", t.x_ES], ["DE", t.x_DE]]);
+  seg("annee", "annee", [...new Set(D.tables.jeux.map(r => r.annee))].sort().map(a => [a, String(a)]));
+  seg("zone", "zone", [["X", S.x], ["FR", "FR"]]);
+  strip(); gains(); mono(); calage(); hyp();
+  const jeux = Object.entries(D.meta.jeux_prix).map(([j, m]) => `${m.attribution || NOMS[j] || j} (${m.licence})`).join(" ; ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
+    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

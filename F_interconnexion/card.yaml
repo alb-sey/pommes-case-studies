@@ -1,6 +1,6 @@
-# Carte du cas F — à déplacer dans son dossier (card.yaml) par la session qui le construit. Format : _gabarit/card.yaml.
+# Carte du cas F (format : _gabarit/card.yaml).
 id: F
-etat: en cours
+etat: prêt
 vague: 1
 niveau: avancé
 duree_tp_h: 4
@@ -18,42 +18,46 @@ question:
     detail or summarised by their price?
 resume:
   fr: >-
-    Deux façons de faire le même calcul : un modèle pommes multi-nœuds (France et voisins, parc et demande de chaque
-    pays) où l'on augmente la capacité d'échange, et un modèle de la France seule face aux prix exogènes des voisins.
-    On compare le gain de coût, la rente de congestion et l'effet sur les prix, ligne par ligne.
+    Trois façons de faire le même calcul, sur la France de 2035 et ses six voisins (parc du TYNDP 2026) : la rente de
+    congestion lue sur les prix publiés, sans modèle ; un modèle pommes multi-nœuds à sept zones où l'on ajoute de
+    -2,2 à +6 GW sur une frontière ; la France seule face aux prix de ses voisins. On compare le gain, le premier ordre
+    et l'effet sur les prix, et l'on confronte la ligne au coût du golfe de Gascogne.
   en: >-
-    Two ways to do the same calculation: a multi-node pommes model (France and neighbours, each country's fleet and
-    demand) where the exchange capacity is raised, and a model of France alone facing the neighbours' exogenous
-    prices. The cost gain, the congestion rent and the effect on prices are compared, line by line.
+    Three ways to do the same calculation, on France in 2035 and its six neighbours (TYNDP 2026 fleet): the congestion
+    rent read on published prices, with no model; a seven-zone multi-node pommes model where -2.2 to +6 GW are added
+    on a border; France alone facing its neighbours' prices. The gain, the first-order value and the effect on prices
+    are compared, and the line is set against the cost of the Bay of Biscay project.
 on_apprend:
   fr:
     - "construire un modèle multi-nœuds dans pommes_craft et lire les flux et les prix nodaux"
     - "ce que mesure la valeur duale d'une capacité d'échange, et ce qu'est une rente de congestion"
-    - "les limites d'un prix exogène : ce que le modèle « France seule » ne voit pas"
+    - "les limites d'un prix exogène : ce que le modèle « France seule » ne voit pas, et quand il suffit"
+    - "convexité du coût en la capacité : pourquoi le premier ordre majore le gain d'un ajout"
   en:
     - "build a multi-node model in pommes_craft and read flows and nodal prices"
     - "what the dual value of an exchange capacity measures, and what a congestion rent is"
-    - "the limits of an exogenous price: what the “France alone” model cannot see"
+    - "the limits of an exogenous price: what the “France alone” model cannot see, and when it is enough"
+    - "convexity of cost in capacity: why the first-order value overstates the gain of an addition"
 prerequis:
   fr: "Python et pandas ; avoir fait le cas 0 ou le cas A aide. Notion de dualité (vue le premier jour)."
   en: "Python and pandas; having done case 0 or case A helps. Notion of duality (seen on day one)."
 perimetre:
-  fr: "Modèle de transport entre pays (capacités d'échange, sans lois de Kirchhoff), dispatch d'une année, parc fixé ; le coût de construction de la ligne est une hypothèse."
-  en: "Transport model between countries (exchange capacities, no Kirchhoff laws), one-year dispatch, fixed fleet; the line's construction cost is an assumption."
+  fr: "Modèle de transport entre sept zones (capacités d'échange, sans lois de Kirchhoff), dispatch de 2035 sous trois années météo, parc fixé, flux vers le reste de l'Europe imposés ; coût de la ligne tiré du golfe de Gascogne."
+  en: "Transport model between seven zones (exchange capacities, no Kirchhoff laws), 2035 dispatch under three weather years, fixed fleet, flows to the rest of Europe imposed; line cost taken from the Bay of Biscay project."
 prix:
-  fr: "Multi-nœuds : prix calculés par le modèle. France seule : prix des voisins dans les jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026)."
-  en: "Multi-node: prices computed by the model. France alone: neighbours' prices from the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026)."
+  fr: "Formule : TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 (2030, 2035, 2040). Multi-nœuds : prix calculés par le modèle. France seule : prix publiés du TYNDP 2026 NT+, ou ceux du multi-nœuds."
+  en: "Formula: TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 (2030, 2035, 2040). Multi-node: prices computed by the model. France alone: published TYNDP 2026 NT+ prices, or the multi-node ones."
 point_de_depart:
-  fr: "Le notebook « interconnexions » de l'édition 2025 (Espagne, France, Italie, Allemagne), avec une erreur d'unité corrigée."
-  en: "The 2025 “interconnections” notebook (Spain, France, Italy, Germany), with a unit error corrected."
+  fr: "Le notebook « interconnexions » de l'édition 2025 (Espagne, France, Italie, Allemagne ; la ligne France-Espagne y passait par erreur à 3,6 TW), refait sur le TYNDP 2026 et la rente de congestion."
+  en: "The 2025 “interconnections” notebook (Spain, France, Italy, Germany; its France-Spain line was mistakenly set to 3.6 TW), redone on TYNDP 2026 and the congestion rent."
 pistes_mini_projet:
   fr:
     - "Le projet du golfe de Gascogne : la nouvelle ligne France-Espagne se rembourse-t-elle, selon le jeu de prix ?"
     - "Partage de la rente : qui gagne, qui perd, entre consommateurs et producteurs de chaque côté ?"
     - "Plusieurs années météo : la valeur d'une interconnexion est-elle surtout faite de quelques semaines ?"
-    - "Ajouter le Royaume-Uni, la Suisse et la Belgique : la valeur de FR-ES change-t-elle ?"
+    - "La frontière du modèle : remplacer les flux imposés vers le reste de l'Europe par des prix exogènes — la profondeur de l'Allemagne en dépend-elle ?"
   en:
     - "The Bay of Biscay project: does the new France-Spain line pay back, depending on the price set?"
     - "Sharing the rent: who wins, who loses, between consumers and producers on each side?"
     - "Several weather years: is an interconnector's value mostly made of a few weeks?"
-    - "Add the United Kingdom, Switzerland and Belgium: does the value of FR-ES change?"
+    - "The model's boundary: replace the imposed flows to the rest of Europe by exogenous prices — does Germany's depth depend on it?"

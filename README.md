@@ -16,6 +16,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`C_thermosensibilite/`](C_thermosensibilite/) | Thermosensibilité : que coûte la pointe d'hiver, selon la météo ? |
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
+| [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
 
 Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
@@ -37,7 +38,8 @@ communes dans `pommes_cases/` : `blocks.py` (une zone au prix exogène ; marché
 résolution, sans délestage gratuit), `blocks.site_costs` (coût annuel de chaque site, ventilé) et
 `combustibles.gaz_et_co2` (le gaz et le CO₂ du scénario qui a produit une série de prix). Pour le système français
 (cas B et C) : `systeme_fr` (dispatch horaire de la France d'une année cible, parc du TYNDP 2026 NT+ fixé, voisins au
-prix horaire ; flotte de voitures électriques naturelle ou pilotée ; voir plus bas). Tests :
+prix horaire ; flotte de voitures électriques naturelle ou pilotée ; voir plus bas). Pour la France et ses voisins
+(cas F) : `europe` (multi-nœuds à sept zones ; chaque zone modélisée, au prix exogène ou à flux imposés). Tests :
 `python tests/test_cases.py`.
 
 ## Les cartes des cas
@@ -111,6 +113,31 @@ pommes (relevés en 0.9.0, toujours là en 0.11.0) y sont contournés : dès qu'
 sans `NetImport` à elle s'importe gratuitement ; une contrainte écrite sur un `groupby` de linopy prend une dimension `group` qui se croise avec les
 autres si la clé n'est pas nommée.
 
+## La France et ses voisins (multi-nœuds)
+
+Le cas F (et tout cas qui a besoin de voisins qui réagissent) lit [`data/europe/`](data/europe/) : la France et ses six
+voisins (BE, CH, DE, ES, IT Nord, GB) du TYNDP 2026 NT+, pour 2030, 2035 et 2040 et les trois années météo publiées de
+chacune (5 Mo, CC BY 4.0 ; `data/construire_europe.py` les refait et contrôle que le bilan horaire de chaque zone se
+referme).
+
+```python
+from pommes_cases import europe as E
+from pommes_cases.solve import solve_with_extra_constraints
+m = E.modele("eu", 2035, ["WS037"])                                 # les sept zones modélisées
+lp = solve_with_extra_constraints(m, E.hooks(m))
+E.prix_zones(m, lp)                                                 # {zone: {year_op: 8 760 prix}}
+E.modele("fr", 2035, ["WS037"], statuts=E.statuts("FR"))            # la France seule, voisins aux prix publiés
+E.modele("bat", 2030, ["WS003"], capacites={"FR": {"capacite_batterie": 5000, "capacite_batterie_gwh": 10000}})
+```
+
+Chaque zone prend un statut : modélisée (parc du TYNDP, dispatch horaire), au prix exogène (achats et ventes à son prix,
+dans la limite des lignes) ou à flux imposés ; les échanges avec le reste de l'Europe sont ceux du TYNDP. Les
+électrolyseurs suivent une courbe de demande lue dans les sorties du TYNDP : une valeur unique de l'hydrogène ferait un
+plateau de prix dans toutes les zones et effacerait les écarts entre elles. Calage sur les prix publiés (année météo de
+plus grand poids) : corrélation horaire 0,87 à 0,94 selon la zone en 2030, 0,80 à 0,91 en 2035 ; en 2040 le TYNDP a des
+heures de rareté que le modèle n'a pas (0,46 à 0,87). Option `ve=` : une flotte de VE française de
+`systeme_fr` à la place de la recharge du TYNDP (variante multi-nœuds du cas B).
+
 ## Installer
 
 Python 3.12 ou 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
@@ -150,6 +177,9 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
 | idem, 10 années météo empilées (cas C) | 3,5 M colonnes | 30 s |
 | une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
+| la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 s |
+| idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 115 s |
+| la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 11 s |
 
 Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
 sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
@@ -311,10 +341,35 @@ cas.
     `PLAN_POMMES_2026.md`, non envoyé.
   - **Tests** : 19/19.
 
+- 17/11/2026 — Cas F (interconnexions) et la brique multi-nœuds.
+  - **`data/europe/`** (5 Mo) et **`data/construire_europe.py`** : la France et ses six voisins (BE, CH, DE, ES, IT Nord,
+    GB) du TYNDP 2026 NT+, 2030, 2035 et 2040, 3 WS chacune : séries horaires, flux entre zones, parc (centrales une par
+    une, effacements par bande, courbe de demande des électrolyseurs lue dans les sorties), échanges avec le reste de
+    l'Europe. Le constructeur vérifie que le bilan horaire de chaque zone se referme.
+  - **`pommes_cases/europe.py`** : modèle multi-nœuds pommes_craft (zones liées par des `Link` / `TransportTechnology`),
+    chaque zone modélisée, au prix exogène ou à flux imposés ; lacs hebdomadaires ; `prix_zones`, `flux`,
+    `rente_par_mw`, `bilan_zones` ; option `capacites=` (x GW de batteries en France, pour la pente `s` du cas A) et
+    `ve=` (flotte de `systeme_fr`). Calage sur les prix publiés : corrélation horaire 0,87-0,94 en 2030, 0,80-0,91 en 2035,
+    0,46-0,87 en 2040 (le TYNDP 2040 a des heures de rareté que le modèle n'a pas).
+  - **Cas [`F_interconnexion/`](F_interconnexion/)** : la rente de congestion sur 166 séries publiées par frontière ; le
+    multi-nœuds à sept zones contre la France seule (voisins aux prix du multi-nœuds, ou aux prix publiés) et un modèle à
+    trois zones, −2,2 à +6 GW sur FR-ES et FR-DE en 2035. Le premier GW : 164 M€/an (multi-nœuds) contre 181 (France
+    seule) ; +6 GW sur FR-ES : 626 contre 1 033, le prix espagnol passant de 52 à 45 €/MWh ; les trois derniers GW y
+    rapportent 75 M€/an chacun, sous le coût de la ligne (85, golfe de Gascogne annualisé). Retirer le golfe de Gascogne
+    coûterait 521 M€/an en 2035. 30 résolutions, 28 min ; notebook exécuté, page FR/EN, figures FR/EN ; carte déplacée
+    dans le dossier et mise à jour, `docs/cartes.json` régénéré.
+  - **Voisins du jeu POMMES (étage 1)** : les 3 contextes de gaz suffisent au cas F (la rente suit le gaz régulièrement
+    entre eux) ; les 14 autres contextes (≈ 27 Mo) ne sont pas ajoutés.
+  - **Cas B** : variante multi-nœuds (`B_ve_pilotes/multi_noeuds.py`, hors grille et page) : avec des voisins modélisés,
+    les heures bon marché fondent plus vite (115 contre 301 heures sous 10 €/MWh pour 16,6 millions de voitures pilotées)
+    et le gain par voiture baisse de ≈ 15 % (43 contre 52 €).
+  - **Tests** : la rente par MW sur une valeur analytique ; la France seule au prix du multi-nœuds retrouve le même prix
+    français, et +1 GW y rapporte entre le gain du multi-nœuds et le premier ordre (convexité).
+
 ## Licence
 
-Code : MIT (voir `LICENSE`). Données : le système français est sous CC BY 4.0 (`data/systeme/datapackage.json`,
-« TYNDP 2026 Scenarios ») ; la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
+Code : MIT (voir `LICENSE`). Données : le système français et les sept zones du multi-nœuds sont sous CC BY 4.0
+(`data/systeme/datapackage.json`, `data/europe/datapackage.json`, « TYNDP 2026 Scenarios ») ; la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
 (CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer) ; celle de chaque
 profil météo dans `data/meteo/datapackage.json` (CC BY 4.0 : TYNDP 2026, Copernicus ; courbe de puissance IEA
 sous Apache-2.0).

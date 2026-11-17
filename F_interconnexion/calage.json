@@ -1,0 +1,257 @@
+{
+ "date": "2026-11-17",
+ "annees": {
+  "2030": {
+   "ws": "WS003",
+   "zones": {
+    "FR": {
+     "prix_modele": 62.93130561640926,
+     "prix_tyndp": 57.501123230249654,
+     "ecart_type_modele": 31.651050367237147,
+     "ecart_type_tyndp": 32.30123947999221,
+     "correlation": 0.9174490365207556,
+     "heures_bas_modele": 10,
+     "heures_bas_tyndp": 350
+    },
+    "BE": {
+     "prix_modele": 68.55485697243488,
+     "prix_tyndp": 60.2932169028275,
+     "ecart_type_modele": 30.250407639046863,
+     "ecart_type_tyndp": 32.323882810357546,
+     "correlation": 0.8775375668642821,
+     "heures_bas_modele": 78,
+     "heures_bas_tyndp": 451
+    },
+    "CH": {
+     "prix_modele": 73.31633324179023,
+     "prix_tyndp": 63.02583235494758,
+     "ecart_type_modele": 26.372997338987584,
+     "ecart_type_tyndp": 31.270989351745225,
+     "correlation": 0.8962248819245435,
+     "heures_bas_modele": 22,
+     "heures_bas_tyndp": 679
+    },
+    "DE": {
+     "prix_modele": 67.05625584873796,
+     "prix_tyndp": 56.80560041232477,
+     "ecart_type_modele": 31.760011379274964,
+     "ecart_type_tyndp": 33.34053172008207,
+     "correlation": 0.9066611712160917,
+     "heures_bas_modele": 775,
+     "heures_bas_tyndp": 1054
+    },
+    "ES": {
+     "prix_modele": 74.80885662342702,
+     "prix_tyndp": 65.61385278811734,
+     "ecart_type_modele": 28.79152292889365,
+     "ecart_type_tyndp": 30.8190322148958,
+     "correlation": 0.9079477894117929,
+     "heures_bas_modele": 398,
+     "heures_bas_tyndp": 801
+    },
+    "IT": {
+     "prix_modele": 84.79123868502089,
+     "prix_tyndp": 74.29972948667223,
+     "ecart_type_modele": 23.2437227610135,
+     "ecart_type_tyndp": 30.568301175162354,
+     "correlation": 0.8668602410483502,
+     "heures_bas_modele": 0,
+     "heures_bas_tyndp": 336
+    },
+    "GB": {
+     "prix_modele": 21.057343338190005,
+     "prix_tyndp": 24.715631337819374,
+     "ecart_type_modele": 33.36308938154543,
+     "ecart_type_tyndp": 35.44405963024836,
+     "correlation": 0.9405143468603617,
+     "heures_bas_modele": 5362,
+     "heures_bas_tyndp": 5036
+    }
+   },
+   "rentes": {
+    "ES": {
+     "modele": 144608.54240492676,
+     "tyndp": 143150.3913399279,
+     "flux_modele_twh": 15.74339998962365,
+     "flux_tyndp_twh": 10.214515
+    },
+    "DE": {
+     "modele": 85250.36012269364,
+     "tyndp": 71992.95940609835,
+     "flux_modele_twh": 9.529593782464524,
+     "flux_tyndp_twh": 1.205922
+    }
+   },
+   "resolution_s": 33.2957612919854,
+   "variables": 3505190
+  },
+  "2035": {
+   "ws": "WS037",
+   "zones": {
+    "FR": {
+     "prix_modele": 39.06191702186471,
+     "prix_tyndp": 41.96422945610056,
+     "ecart_type_modele": 27.33316425479249,
+     "ecart_type_tyndp": 36.185467864134225,
+     "correlation": 0.9017640291158285,
+     "heures_bas_modele": 216,
+     "heures_bas_tyndp": 803
+    },
+    "BE": {
+     "prix_modele": 56.05081895106036,
+     "prix_tyndp": 52.1884177866664,
+     "ecart_type_modele": 38.026675428976304,
+     "ecart_type_tyndp": 40.53329063473566,
+     "correlation": 0.836561691276654,
+     "heures_bas_modele": 246,
+     "heures_bas_tyndp": 697
+    },
+    "CH": {
+     "prix_modele": 48.58179221219572,
+     "prix_tyndp": 48.00026031664687,
+     "ecart_type_modele": 25.590514752135828,
+     "ecart_type_tyndp": 35.84092892249677,
+     "correlation": 0.8819234074458462,
+     "heures_bas_modele": 590,
+     "heures_bas_tyndp": 1185
+    },
+    "DE": {
+     "prix_modele": 47.61183606079282,
+     "prix_tyndp": 41.98602735955485,
+     "ecart_type_modele": 37.00182711517796,
+     "ecart_type_tyndp": 37.442081170375396,
+     "correlation": 0.8583642933797325,
+     "heures_bas_modele": 1861,
+     "heures_bas_tyndp": 2041
+    },
+    "ES": {
+     "prix_modele": 38.961055458219775,
+     "prix_tyndp": 37.34313133824319,
+     "ecart_type_modele": 31.2932119613772,
+     "ecart_type_tyndp": 35.794983090983834,
+     "correlation": 0.9055885472462096,
+     "heures_bas_modele": 1557,
+     "heures_bas_tyndp": 3020
+    },
+    "IT": {
+     "prix_modele": 62.75578567936432,
+     "prix_tyndp": 57.88688257450948,
+     "ecart_type_modele": 23.55211753778984,
+     "ecart_type_tyndp": 36.432157898330786,
+     "correlation": 0.7968047045114409,
+     "heures_bas_modele": 172,
+     "heures_bas_tyndp": 622
+    },
+    "GB": {
+     "prix_modele": 12.26541048904297,
+     "prix_tyndp": 20.729455533636454,
+     "ecart_type_modele": 24.995384181867596,
+     "ecart_type_tyndp": 42.81407658881302,
+     "correlation": 0.9111088248167475,
+     "heures_bas_modele": 6313,
+     "heures_bas_tyndp": 5446
+    }
+   },
+   "rentes": {
+    "ES": {
+     "modele": 125711.8269078203,
+     "tyndp": 145192.2402511686,
+     "flux_modele_twh": -6.961173245326241,
+     "flux_tyndp_twh": -8.023991
+    },
+    "DE": {
+     "modele": 174886.14646175495,
+     "tyndp": 116742.90975509398,
+     "flux_modele_twh": 5.483549225907336,
+     "flux_tyndp_twh": 0.827562
+    }
+   },
+   "resolution_s": 27.01157199998852,
+   "variables": 3198474
+  },
+  "2040": {
+   "ws": "WS071",
+   "zones": {
+    "FR": {
+     "prix_modele": 41.7625955765195,
+     "prix_tyndp": 65.25345317037504,
+     "ecart_type_modele": 33.83550189139231,
+     "ecart_type_tyndp": 110.72289151650473,
+     "correlation": 0.7190569741716117,
+     "heures_bas_modele": 399,
+     "heures_bas_tyndp": 1107
+    },
+    "BE": {
+     "prix_modele": 70.8122261336656,
+     "prix_tyndp": 130.95937536171826,
+     "ecart_type_modele": 64.76444658820498,
+     "ecart_type_tyndp": 374.24777209216103,
+     "correlation": 0.5316217529557031,
+     "heures_bas_modele": 401,
+     "heures_bas_tyndp": 964
+    },
+    "CH": {
+     "prix_modele": 56.1306328078755,
+     "prix_tyndp": 83.69422827624018,
+     "ecart_type_modele": 34.27429154261228,
+     "ecart_type_tyndp": 116.97851205730359,
+     "correlation": 0.6630760853711912,
+     "heures_bas_modele": 624,
+     "heures_bas_tyndp": 1050
+    },
+    "DE": {
+     "prix_modele": 51.07711405793808,
+     "prix_tyndp": 129.9766107960819,
+     "ecart_type_modele": 42.14949956616887,
+     "ecart_type_tyndp": 380.5386234360558,
+     "correlation": 0.45920379139481926,
+     "heures_bas_modele": 1871,
+     "heures_bas_tyndp": 1994
+    },
+    "ES": {
+     "prix_modele": 31.923870916994723,
+     "prix_tyndp": 33.95443949825173,
+     "ecart_type_modele": 33.221848805636114,
+     "ecart_type_tyndp": 41.55572501749179,
+     "correlation": 0.8158274804051563,
+     "heures_bas_modele": 2251,
+     "heures_bas_tyndp": 3496
+    },
+    "IT": {
+     "prix_modele": 72.48426430850726,
+     "prix_tyndp": 85.31089719383016,
+     "ecart_type_modele": 28.092919124488294,
+     "ecart_type_tyndp": 53.408676560383135,
+     "correlation": 0.7918767457772528,
+     "heures_bas_modele": 194,
+     "heures_bas_tyndp": 584
+    },
+    "GB": {
+     "prix_modele": 17.54975136171498,
+     "prix_tyndp": 44.9832372316374,
+     "ecart_type_modele": 30.884386653731926,
+     "ecart_type_tyndp": 95.43873517332685,
+     "correlation": 0.8706636064165311,
+     "heures_bas_modele": 5423,
+     "heures_bas_tyndp": 4288
+    }
+   },
+   "rentes": {
+    "ES": {
+     "modele": 161897.01139018685,
+     "tyndp": 351596.2600528244,
+     "flux_modele_twh": -21.464013018256736,
+     "flux_tyndp_twh": -17.474022
+    },
+    "DE": {
+     "modele": 162273.4422879916,
+     "tyndp": 632451.6803232748,
+     "flux_modele_twh": 8.793492938286123,
+     "flux_tyndp_twh": 11.563308
+    }
+   },
+   "resolution_s": 29.136654500034638,
+   "variables": 3198483
+  }
+ }
+}
