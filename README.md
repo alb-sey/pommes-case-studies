@@ -365,6 +365,14 @@ cas.
     et le gain par voiture baisse de ≈ 15 % (43 contre 52 €).
   - **Tests** : la rente par MW sur une valeur analytique ; la France seule au prix du multi-nœuds retrouve le même prix
     français, et +1 GW y rapporte entre le gain du multi-nœuds et le premier ordre (convexité).
+- 17/11/2026 — Jeux de prix.
+  - **`papier_tyndp`** rejoint `data/prix/` sous CC BY 4.0 (attribution « Girard et al. 2026 », article en
+    préparation) : prix POMMES sur le TYNDP 2026 NT+, 1 897 séries, 7 zones, 2030-2040 ; scénarios décrits dans
+    `data/prix/scenarios.csv`. Le cas 0 ne le montre pas (`analyse.jeux(locaux=True)` l'ajoute).
+  - **Prix day-ahead observés** : les séries horaires restent hors du dépôt. Les prix day-ahead ne sont pas dans la
+    liste des données d'ENTSO-E réutilisables librement et les bourses en réservent la diffusion ; seules les
+    statistiques dérivées sont publiées (`historique_stats.csv`).
+  - `ecrire_jeu` encode la colonne `hour` en `DELTA_BINARY_PACKED` (le Parquet du papier : 23,7 → 11,1 Mo).
 
 ## Licence
 
