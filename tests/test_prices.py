@@ -32,8 +32,33 @@ def test_jeux_publies_ont_licence():
     for nom, res in publies.items():
         assert res.meta.get("licence") and res.meta.get("attribution"), nom
     assert publies["papier_tyndp"].meta["licence"] == "CC-BY-4.0"
-    p = load_prices("papier_tyndp", "base_gtyndp-d1000", "FR", 2035)  # WS037 par défaut
-    assert p.height == 8760 and float(p["import_price"].min()) >= 0
+    assert publies["papier_tyndp"].meta["telechargement"].startswith("https://")
+    if publies["papier_tyndp"].path.exists():  # sinon, le premier appel le télécharge (réseau)
+        p = load_prices("papier_tyndp", "base_gtyndp-d1000", "FR", 2035)  # WS037 par défaut
+        assert p.height == 8760 and float(p["import_price"].min()) >= 0
+
+
+def test_telechargement_au_premier_appel():
+    """Une ressource absente est téléchargée depuis ``telechargement`` puis contrôlée ; une mauvaise est refusée."""
+    import pandas as pd
+
+    from pommes_cases._donnees import Resource, read_checked, sha256
+
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "source.parquet"
+        pd.DataFrame({"hour": range(24), "price": 1.5}).to_parquet(source, index=False)
+        cible = Path(tmp) / "data" / "jeu.parquet"
+        cible.parent.mkdir()
+        res = Resource("jeu", cible, sha256(source), {"telechargement": source.as_uri()})
+        assert len(read_checked(res, PriceIntegrityError)) == 24 and cible.exists()
+        cible.unlink()
+        faux = Resource("jeu", cible, "0" * 64, {"telechargement": source.as_uri()})
+        try:
+            read_checked(faux, PriceIntegrityError)
+        except PriceIntegrityError:
+            pass
+        else:
+            raise AssertionError("un fichier téléchargé d'empreinte fausse a été accepté")
 
 
 def test_refuse_fichier_modifie():
@@ -82,6 +107,7 @@ def test_net_import():
 
 
 if __name__ == "__main__":
-    for t in (test_format, test_jeux_publies_ont_licence, test_refuse_fichier_modifie, test_net_import):
+    for t in (test_format, test_jeux_publies_ont_licence, test_telechargement_au_premier_appel,
+              test_refuse_fichier_modifie, test_net_import):
         t()
         print(f"{t.__name__} : ok")

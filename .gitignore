@@ -21,6 +21,8 @@ venv*/
 # Jeux de prix non publiés ou non redistribuables (historique ENTSO-E…) et téléchargements bruts
 data/prix_locaux/
 data/brut/
+# Jeu hébergé sur le cloud des Mines, téléchargé au premier appel (data/prix/datapackage.json, « telechargement »)
+data/prix/papier_tyndp.parquet
 
 # Sorties de contrôle (grille rapide, gabarit exécuté)
 */results_rapide.json
@@ -32,3 +34,6 @@ _gabarit/page.html
 # Cas A : prix et injections horaires de la calibration de s (A_batteries/calibration.py)
 A_batteries/calibration_cache/
 */calibration_rapide.json
+
+# Jeu du papier TYNDP : Parquet hébergé sur le cloud des Mines, téléchargé au premier appel (décision du 17/11/2026)
+data/prix/papier_tyndp.parquet

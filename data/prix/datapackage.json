@@ -112,6 +112,7 @@
       "name": "papier_tyndp",
       "type": "prix",
       "path": "papier_tyndp.parquet",
+      "telechargement": "https://cloud.minesparis.psl.eu/index.php/s/v6JCrh65WTTDHBW/download?path=%2Fpommes-case-studies%2Fprix%2F2026-11-17&files=papier_tyndp.parquet",
       "sha256": "5c44692fc202b47c92696505aee26c16a7dff78d0efc54359178bd9adcd7c83c",
       "rows": 16617720,
       "construit": "2026-11-17",
