@@ -34,6 +34,3 @@ _gabarit/page.html
 # Cas A : prix et injections horaires de la calibration de s (A_batteries/calibration.py)
 A_batteries/calibration_cache/
 */calibration_rapide.json
-
-# Jeu du papier TYNDP : Parquet hébergé sur le cloud des Mines, téléchargé au premier appel (décision du 17/11/2026)
-data/prix/papier_tyndp.parquet

@@ -368,7 +368,9 @@ cas.
 - 17/11/2026 — Jeux de prix.
   - **`papier_tyndp`** rejoint `data/prix/` sous CC BY 4.0 (attribution « Girard et al. 2026 », article en
     préparation) : prix POMMES sur le TYNDP 2026 NT+, 1 897 séries, 7 zones, 2030-2040 ; scénarios décrits dans
-    `data/prix/scenarios.csv`. Le cas 0 ne le montre pas (`analyse.jeux(locaux=True)` l'ajoute).
+    `data/prix/scenarios.csv`. Le cas 0 ne le montre pas (`analyse.jeux(locaux=True)` l'ajoute). Le Parquet (11 Mo)
+    est hébergé sur le cloud des Mines, hors de l'historique git : le lecteur le télécharge au premier appel
+    (`telechargement` dans le datapackage) et contrôle sa SHA-256.
   - **Prix day-ahead observés** : les séries horaires restent hors du dépôt. Les prix day-ahead ne sont pas dans la
     liste des données d'ENTSO-E réutilisables librement et les bourses en réservent la diffusion ; seules les
     statistiques dérivées sont publiées (`historique_stats.csv`).

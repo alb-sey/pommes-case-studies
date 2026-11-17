@@ -69,7 +69,9 @@ python data/construire_prix.py historique --source <historique horaire nettoyé>
 ```
 
 `papier_tyndp` s'extrait hors du dépôt, des sorties des calculs de l'article, et passe par la même fonction
-d'écriture (`ecrire_jeu`). Attribution à reproduire : « Girard et al. 2026 », article en préparation ; sa référence
+d'écriture (`ecrire_jeu`). Son Parquet (11 Mo) n'est pas dans git : il est hébergé sur le cloud des Mines (partage
+energycommons), et le lecteur le télécharge au premier appel (champ `telechargement` du datapackage) dans
+`data/prix/`, puis contrôle son empreinte comme pour les autres jeux. Ensuite, tout marche hors ligne. Attribution à reproduire : « Girard et al. 2026 », article en préparation ; sa référence
 remplacera cette mention une fois l'article publié.
 
 Sources : TYNDP 2024 https://2024.entsos-tyndp-scenarios.eu/download/ ; TYNDP 2026
