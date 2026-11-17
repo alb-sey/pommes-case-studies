@@ -27,6 +27,7 @@ from typing import Callable
 
 import linopy
 import xarray as xr
+from pommes import solve_model
 from pommes.model.build_model import build_model
 
 
@@ -50,7 +51,9 @@ def solve_with_extra_constraints(
     """Construit le modèle pommes de ``model``, appelle ``add_fn(lp, params)``, résout, range les résultats.
 
     ``model.solver_name`` choisit le solveur (HiGHS par défaut) ; ``solver_options`` s'ajoutent à
-    ``model.solver_options``. Lève :class:`SolveError` si l'optimum n'est pas atteint. Renvoie le modèle
+    ``model.solver_options``. Avec ``quiet`` (défaut), la résolution passe par ``pommes.solve_model``, comme
+    ``run()`` : le journal du solveur va dans un fichier (``pommes.configure_logging(solver_logs=...)`` le garde),
+    sans bannière ; ``quiet=False`` l'affiche. Lève :class:`SolveError` si l'optimum n'est pas atteint. Renvoie le modèle
     linopy résolu (aussi rangé dans ``model.linopy_model``) ; les temps de construction et de résolution, en
     secondes, sont dans ``model.solve_times``.
     """
@@ -60,10 +63,11 @@ def solve_with_extra_constraints(
         add_fn(lp, params)
     t1 = time.perf_counter()
     options = {**model.solver_options, **solver_options}
-    if quiet and model.solver_name == "highs":
-        options.setdefault("output_flag", False)
     io_api = "direct" if model.solver_name in ("highs", "gurobi") else None  # sans fichier .lp intermédiaire
-    status, condition = lp.solve(solver_name=model.solver_name, io_api=io_api, progress=False, **options)
+    if quiet:
+        status, condition = solve_model(lp, model.solver_name, io_api=io_api, **options)
+    else:
+        status, condition = lp.solve(solver_name=model.solver_name, io_api=io_api, progress=False, **options)
     t2 = time.perf_counter()
     if condition != "optimal":
         raise SolveError(f"{model.name} : résolution {status} / {condition}")
