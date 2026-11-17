@@ -123,12 +123,14 @@ def main() -> None:
                     help="jeton de l'API ENTSO-E (par défaut : variable d'environnement ENTSOE_API_KEY)")
     ap.add_argument("--annees", type=int, nargs="+", default=list(range(2019, 2026)))
     ap.add_argument("--zones", nargs="+", default=list(ZONES_ENTSOE), choices=list(ZONES_ENTSOE))
+    ap.add_argument("--dossier", type=Path, default=LOCAL,
+                    help="où écrire le jeu (défaut : data/prix_locaux/, que lit load_prices)")
     args = ap.parse_args()
     if not args.jeton:
         ap.error("pas de jeton : export ENTSOE_API_KEY=<votre jeton>, ou --jeton (voir l'aide pour l'obtenir)")
     from entsoe import EntsoePandasClient
 
-    construire(EntsoePandasClient(api_key=args.jeton), sorted(args.annees), args.zones)
+    construire(EntsoePandasClient(api_key=args.jeton), sorted(args.annees), args.zones, args.dossier)
 
 
 if __name__ == "__main__":
