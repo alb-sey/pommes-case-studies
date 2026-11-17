@@ -183,6 +183,36 @@ def test_thermosensibilite_demande_reconstruite():
         assert abs(d - ref) < 1.0, (w, d, ref)
     assert (np.diff(M.cop(np.linspace(-15, 20, 36))) > 0).all()
     assert abs(M.chaleur_fossile_twh() - (113.6 + 56) * 0.93) < 1e-9
+    # le profil de chaleur : degrés-heures seuls (sans les pentes sous 5 et 0 °C), une année moyenne donne toute la chaleur
+    norm = M.normalisation(dec)
+    q = [M.chaleur(dec, norm, M.temperature(M.ANNEE, w), 1.0).sum() / 1e6 for w in M.tous_les_ws()]
+    assert abs(np.mean(q) - M.chaleur_fossile_twh()) < 1e-6
+    t = M.temperature(M.ANNEE, "WS060")
+    assert np.allclose(dec.chauffage(t) - dec.chauffage_base(t),
+                       dec.coef_chauffage[24] * np.maximum(0, 5 - M.lisse(t, 12)) + dec.coef_chauffage[25] * np.maximum(0, -M.lisse(t, 12)))
+    # les hypothèses affichées sont celles que le modèle calcule ou lit
+    assert M.V("echanges_pente") == S.PENTE_CALEE and M.V("valeur_h2") == S.VALEUR_H2_CALEE
+    assert abs(M.cout_variable_tac() - M.V("tac_variable")) < 0.5 and abs(M.cout_tac() - M.V("tac_annuel")) < 0.05
+    assert abs(M.chaleur_fossile_twh() - M.V("chaleur_fossile")) < 0.05
+    twh, meur = M.combustible_evite_meur(1.0)
+    assert abs(twh - M.V("combustible_evite")) < 0.05 and abs(meur / twh - M.V("prix_combustible_evite")) < 0.05
+
+
+def test_thermosensibilite_puissance_manquante_unique():
+    """Cas C : avec ``systeme_fr.peak_hook``, le délestage maximal d'un hiver froid est le même d'une résolution à
+    l'autre (deux graines HiGHS, seul ou avec un autre hiver), coût et énergie délestée inchangés. ≈ 15 s."""
+    M = _modele("C_thermosensibilite")
+    dec = M.decomposition()
+    norm = M.normalisation(dec)
+    orig, r = M.solve_with_extra_constraints, []
+    for lot, graine in ((["WS060"], 1), (["WS042", "WS060"], 7)):
+        M.solve_with_extra_constraints = lambda m, f, g=graine: orig(m, f, random_seed=g)
+        b, _, _ = M.resoudre(lot, 1.0, dec=dec, norm=norm)
+        r.append(b.set_index("ws").loc["WS060"])
+    M.solve_with_extra_constraints = orig
+    a, b = r
+    assert abs(a.defaillance_max_gw - b.defaillance_max_gw) < 1e-3, (a.defaillance_max_gw, b.defaillance_max_gw)
+    assert abs(a.cout_systeme_meur - b.cout_systeme_meur) < 1e-2 and abs(a.defaillance_gwh - b.defaillance_gwh) < 1e-2
 
 
 def test_systeme_lacs_hebdomadaires():

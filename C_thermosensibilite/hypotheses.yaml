@@ -33,18 +33,28 @@ cadre:
   - {id: echanges_ntc, nom: capacités d'échange, valeur: "22,0 en import, 27,6 en export", unite: GW,
      source: "flux extrêmes de la France dans les sorties horaires du TYNDP 2026 NT+ 2035 (hors Irlande)", statut: calculé}
   - {id: echanges_pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
-     source: "calée avec la valeur de l'hydrogène sur le TYNDP 2026 NT+ 2035 (3 WS publiés, prix horaire des voisins) : prix français corrélé à 0,95 heure par heure avec celui du TYNDP, moyenne 49,6 contre 51,5 €/MWh, électrolyse 34,7 contre 33,7 TWh, solde exportateur 41 contre 28 TWh ; pommes_cases.systeme_fr.PENTE_CALEE",
-     statut: calculé}
+     source: "calée avec la valeur de l'hydrogène sur le TYNDP 2026 NT+ 2035 (3 WS publiés, prix horaire des voisins) : prix français corrélé à 0,95 heure par heure avec celui du TYNDP, moyenne 49,6 contre 51,5 €/MWh, électrolyse 34,7 contre 33,7 TWh, solde exportateur 41 contre 28 TWh ; la valeur calée est pommes_cases.systeme_fr.PENTE_CALEE (un test vérifie l'égalité)",
+     statut: calculé, remarque: "la prime des paliers d'échange est dans l'objectif du solveur, pas dans le coût d'exploitation compté : results.json la donne à part (prime_echanges_meur)"}
   - {id: valeur_h2, nom: valeur de l'hydrogène des électrolyseurs, valeur: 60, unite: €/MWh H2,
-     source: "calée comme ci-dessus (prix de l'hydrogène du TYNDP 2026 en 2035 : 58 €/MWh) ; pommes_cases.systeme_fr.VALEUR_H2_CALEE",
+     source: "calée comme ci-dessus (prix de l'hydrogène du TYNDP 2026 en 2035 : 58 €/MWh) ; la valeur calée est pommes_cases.systeme_fr.VALEUR_H2_CALEE (un test vérifie l'égalité)",
      statut: calculé}
+  - {id: mois_hiver, nom: les heures « d'hiver » d'une année météo, valeur: "janvier, février et décembre de la même année simulée", unite: "-",
+     source: "choix : chaque année météo est un dispatch d'une année civile indépendante ; le décembre qui précède appartient à un autre WS (et n'existe pas pour WS031, WS041, WS051, premières années de leur modèle climatique)",
+     statut: choix du cas, remarque: "la fin d'un hiver et le début du suivant : sert aux moyennes « d'hiver » (température, prix, vent), pas au dispatch"}
 
 demande:
   - {id: tau, nom: constante de temps de la température lissée, valeur: 12, unite: h,
      source: "inertie des bâtiments ; retenue pour le meilleur ajustement parmi 0, 6, 12, 24, 48 h (R² 0,93 à 0,95)", statut: choix du cas}
   - {id: seuil_chauffage, nom: seuil de chauffage, valeur: 15, unite: °C, source: "convention des degrés-jours unifiés (base 15 °C) ; ajustement meilleur qu'à 16 °C",
      statut: choix du cas}
+  - {id: seuil_pente_1, nom: première pente en plus du chauffage, valeur: 5, unite: °C,
+     source: "choix : la demande électrique croît plus vite par grand froid (COP des PAC déjà installées qui baisse, appoint résistif) ; servent à la demande native, pas au profil de chaleur des PAC ajoutées",
+     statut: choix du cas}
+  - {id: seuil_pente_2, nom: seconde pente en plus du chauffage, valeur: 0, unite: °C, source: "idem", statut: choix du cas}
   - {id: seuil_clim, nom: seuil de climatisation, valeur: 20, unite: °C, source: "choix", statut: choix du cas}
+  - {id: calage_t_min, nom: température lissée la plus basse des années de calage, valeur: -4.1, unite: °C,
+     source: "calculé sur la température de WS032, WS037, WS059 lissée sur 12 h (model.validation_croisee) ; WS042 et WS060 descendent à −8,1 et −7,5 °C",
+     statut: calculé, remarque: "plus froid que −4,1 °C, la régression extrapole ses pentes : la validation croisée (un WS laissé de côté) est sur la page"}
   - {id: demande_native, nom: demande à décomposer, valeur: "≈ 500 TWh/an (FR00 + prosommateurs, hors VE, électrolyse et PAC hybrides)", unite: TWh,
      source: "TYNDP 2026 NT+ 2035, demande native des 3 WS publiés (WS032, WS037, WS059) : data/systeme/fr_horaire.parquet", statut: vérifié}
 
@@ -57,9 +67,12 @@ pompes_a_chaleur:
      source: "notebook « thermosensitive_load » de l'édition 2025, qui cite le Ceren (2023) ; la série Ceren 2013-2020 du SDES donne 64 TWh en 2020 (gaz en PCS)",
      statut: repris}
   - {id: rendement_chaudiere, nom: rendement des chaudières remplacées, valeur: 0.93, unite: MWh chaleur / MWh combustible,
-     source: "TYNDP 2026, Heat/HHP_CH4_BOILERS.xlsx : 1,075 GJ de gaz par GJ de chaleur",
+     source: "TYNDP 2026, Heat/HHP_CH4_BOILERS.xlsx : 1,075 GJ de gaz par GJ de chaleur ; l'appliquer au parc existant est un choix du cas",
      statut: vérifié, remarque: "chaudière à condensation récente ; un parc existant fait plutôt 0,8 à 0,9 : moins de chaleur à fournir"}
-  - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 158, unite: TWh_th,
+  - {id: profil_chaleur, nom: profil horaire de la chaleur des PAC, valeur: "degrés-heures sous 15 °C × gradient par heure du jour (sans les pentes sous 5 et 0 °C)", unite: "-",
+     source: "model.Decomposition.chauffage_base ; normalisé pour qu'une année météo moyenne des 30 fournisse toute la chaleur",
+     statut: choix du cas, remarque: "les pentes sous 5 et 0 °C de la régression sont électriques (elles contiennent déjà la baisse du COP) : les garder puis diviser par COP(t) comptait deux fois le COP (pointe des PAC ≈ 20 % trop haute dans la version du 12/11)"}
+  - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 157.7, unite: TWh_th,
      formule: "(113,6 + 56) × 0,93", source: model.chaleur_fossile_twh, statut: calculé}
   - {id: cop, nom: COP horaire des PAC, valeur: "2,3 à −10 °C ; 2,6 à 0 °C ; 3,3 à 15 °C", unite: "-",
      source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,01) : data/systeme/fr_parc.parquet",
@@ -67,9 +80,15 @@ pompes_a_chaleur:
   - {id: erreur_2025, nom: PAC du notebook de 2025 (texte 68 TWh, code 56 TWh), valeur: "56 = 169 / 3 ; 68 = 169 / 2,5",
      unite: TWh, source: "notebook « thermosensitive_load » de l'édition 2025 : le texte annonce un COP de 3 mais 68 TWh",
      statut: calculé,
-     remarque: "le code avait raison pour un COP de 3, mais les deux oublient le rendement des chaudières et la baisse du COP par grand froid ; ce cas compte la chaleur (158 TWh) et un COP horaire : ≈ 54 TWh"}
-  - {id: parts, nom: part du chauffage fossile de 2023 passée aux PAC, valeur: "0, 25 %, 50 %, 100 %", unite: "-",
-     source: "balayée ; le TYNDP 2026 NT+ compte déjà ses propres PAC dans la demande de 2035 : ce levier s'y ajoute", statut: choix du cas}
+     remarque: "le code avait raison pour un COP de 3, et sa moyenne tombe juste : ce cas compte la chaleur (157,7 TWh) et un COP horaire, et trouve 55,7 TWh en moyenne des 30 années (54,4 en médiane). Ce qui manquait, c'est la dispersion (45 à 75 TWh selon l'hiver) et la pointe (26 à 52 GW)"}
+  - {id: parts, nom: part du chauffage fossile de 2023 passée aux PAC, valeur: [0, 0.25, 0.5, 1], unite: "-",
+     source: "balayée (France isolée : 0 et la plus grande) ; le TYNDP 2026 NT+ compte déjà ses propres PAC dans la demande de 2035 : ce levier s'y ajoute", statut: choix du cas}
+  - {id: combustible_evite, nom: gaz et fioul que les chaudières ne brûlent plus (tout le fossile), valeur: 169.6, unite: TWh PCI,
+     formule: "113,6 + 56", source: model.combustible_evite_meur, statut: calculé}
+  - {id: prix_combustible_evite, nom: prix du combustible évité, valeur: 70.8, unite: €/MWh,
+     formule: "gaz 30,3 €/MWh + 0,205 tCO₂/MWh × 197,5 €/t",
+     source: "gaz et CO₂ du TYNDP 2026 NT+ 2035, lus dans data/systeme/fr_parc.parquet (prix_gaz, co2_ccgt, prix_co2)",
+     statut: calculé, remarque: "tout au prix du gaz : borne basse (le fioul, 27,6 TWh dans les logements, coûte plus cher et émet plus) ; ni l'investissement des PAC ni celui des chaudières évitées ne sont comptés"}
 
 pointe:
   - {id: tac_invest, nom: investissement d'une turbine à combustion (TAC), valeur: 600000, unite: €/MW,
@@ -79,6 +98,13 @@ pointe:
   - {id: tac_fixe, nom: coût fixe d'exploitation, valeur: 20000, unite: €/MW/an, source: "TYNDP 2024 via pommes-tyndp : conversion_op1.csv, ocgt", statut: repris}
   - {id: tac_annuel, nom: coût annuel d'un MW de TAC, valeur: 54.7, unite: k€/MW/an,
      formule: "annuité(4 %, 30 ans) × 600 + 20 = 0,0578 × 600 + 20", source: model.cout_tac, statut: calculé,
-     remarque: "« le coût de la pointe » : la puissance qui manque, payée au prix d'une TAC, plus le gaz qu'elle brûle"}
-  - {id: ve_c, nom: recharge des VE, valeur: "53 TWh, profil du TYNDP", unite: TWh,
-     source: "TYNDP 2026 NT+ 2035 : recharge nette des VE telle que le TYNDP l'a pilotée (moyenne des 3 WS publiés)", statut: vérifié}
+     remarque: "le surcoût « puissance » : la capacité ferme qui manque, payée au prix d'une TAC"}
+  - {id: tac_variable, nom: coût variable d'une TAC, valeur: 170, unite: €/MWh,
+     formule: "(gaz 30,3 + 0,205 × CO₂ 197,5) / 0,42 + 1,6",
+     source: "gaz, CO₂, rendement et coût variable d'une OCGT du TYNDP 2026 NT+ 2035, lus dans data/systeme/fr_parc.parquet ; model.cout_variable_tac",
+     statut: calculé, remarque: "le surcoût « énergie » paie à ce prix l'énergie que la TAC sert à la place du délestage"}
+  - {id: epsilon_pointe, nom: pénalité du délestage maximal, valeur: 0.01, unite: €/MW,
+     source: "choix : rend unique le délestage maximal de chaque année (pommes_cases.systeme_fr.peak_hook) sans toucher au coût ; vérifié en résolvant deux fois WS042 et WS060 (README)",
+     statut: choix du cas}
+  - {id: ve_c, nom: recharge des VE, valeur: "51,5 TWh nets (53,2 de charge − 1,7 de réinjection), profil du TYNDP", unite: TWh,
+     source: "TYNDP 2026 NT+ 2035 : recharge nette des VE telle que le TYNDP l'a pilotée (moyenne des 3 WS publiés), lue dans data/systeme/fr_horaire.parquet (systeme_fr.ve_tyndp)", statut: vérifié}

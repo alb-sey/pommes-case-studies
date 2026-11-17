@@ -3,14 +3,16 @@
 Deux familles, 18 résolutions :
 
 1. **Voisins au prix moyen** : les 30 années météo de 2035 × quatre parts du chauffage fossile passées aux PAC (0,
-   25, 50 et 100 %), 10 années météo par résolution ;
+   25, 50 et 100 %, ``parts`` de ``hypotheses.yaml``), 10 années météo par résolution ;
 2. **France isolée** (aucun échange) : les 30 années météo × deux parts (0 et 100 %).
 
-Puis, pour chaque année météo, **le coût de la pointe** par rapport à « sans PAC » : coût d'exploitation en plus,
-plus la puissance qui manque (le délestage maximal) payée au prix d'une turbine à combustion, plus le gaz qu'elle
-brûlerait à la place du délestage. Et deux contrôles : la demande reconstruite des 3 WS publiés contre celle du
-TYNDP, le prix moyen du modèle sans PAC contre le prix POMMES publié pour les mêmes années météo (jeu
-``etage1_tyndp2026``, contexte « nuage »).
+Puis, pour chaque année météo, **le surcoût pour le système électrique** par rapport à « sans PAC », en deux
+parts : l'**énergie** (coût d'exploitation en plus, et le combustible d'une turbine à combustion pour l'énergie qui
+serait délestée) et la **puissance** (la capacité ferme qui manque, délestage maximal rendu unique par
+``systeme_fr.peak_hook``, payée au prix annuel d'une TAC). En regard : le gaz et le fioul que les chaudières ne
+brûlent plus. Et trois contrôles : la régression (validation croisée, un WS publié laissé de côté), la demande
+reconstruite des 3 WS publiés contre celle du TYNDP, le prix moyen du modèle sans PAC contre le prix POMMES publié
+pour les mêmes années météo (jeu ``etage1_tyndp2026``, contexte « nuage »).
 
     python C_thermosensibilite/grid.py            # ≈ 10 min sur un portable récent (HiGHS)
     python C_thermosensibilite/grid.py --rapide   # deux années météo, sans et avec PAC, ≈ 30 s : contrôle d'installation
@@ -23,6 +25,7 @@ import hashlib
 import logging
 import sys
 import time
+from importlib.metadata import version
 
 import numpy as np
 import pandas as pd
@@ -30,12 +33,15 @@ import pandas as pd
 import model as M
 from pommes_cases import prices
 from pommes_cases import systeme_fr as S
+from pommes_cases.page import git_commit
 from pommes_cases.results import write_results
 
-PARTS = (0.0, 0.25, 0.5, 1.0)
-PARTS_ISOLEE = (0.0, 1.0)
+PARTS = tuple(float(x) for x in M.H.value("parts"))
+PARTS_ISOLEE = (0.0, max(PARTS))
 PAR_RESOLUTION = 10
-EXTRAITS = ("WS037", "WS060")  # le WS central du TYNDP en 2035, et l'hiver le plus froid des 30
+# Le WS central du TYNDP en 2035, et l'hiver le plus froid des 30 (température moyenne de janvier-février et décembre
+# la plus basse ; WS042 a l'heure la plus froide, −10,6 °C)
+EXTRAITS = ("WS037", "WS060")
 PRIX_REF = ("etage1_tyndp2026", "nuage_gtyndp-d1000")
 
 
@@ -53,8 +59,13 @@ def famille(ws: list[str], parts, voisins: str, dec, norm, extraits=()) -> tuple
     return pd.concat(rows, ignore_index=True), solves, ext
 
 
-def cout_pointe(df: pd.DataFrame) -> pd.DataFrame:
-    """Coût de la pointe de chaque ligne par rapport à la même année météo sans PAC (M€/an)."""
+def surcout(df: pd.DataFrame) -> pd.DataFrame:
+    """Surcoût pour le système électrique de chaque ligne, par rapport à la même année météo sans PAC (M€/an).
+
+    Énergie : coût d'exploitation en plus (hors délestage) + l'énergie délestée en plus, servie par une TAC à son coût
+    variable. Puissance : la capacité ferme qui manque en plus (délestage maximal, unique) × coût annuel d'une TAC.
+    En regard : le combustible que les chaudières ne brûlent plus (``combustible_evite_meur``).
+    """
     df = df.copy()
     df["cout_exploitation_meur"] = df.cout_systeme_meur - df.defaillance_gwh * M.V("defaillance") / 1000
     ref = df[df.part == 0].set_index(["voisins", "ws"])
@@ -62,10 +73,15 @@ def cout_pointe(df: pd.DataFrame) -> pd.DataFrame:
     df["surcout_exploitation_meur"] = df.cout_exploitation_meur.to_numpy() - r.cout_exploitation_meur.to_numpy()
     df["pointe_manquante_gw"] = (df.defaillance_max_gw.to_numpy() - r.defaillance_max_gw.to_numpy()).clip(0)
     df["energie_manquante_gwh"] = (df.defaillance_gwh.to_numpy() - r.defaillance_gwh.to_numpy()).clip(0)
-    df["cout_pointe_meur"] = (df.surcout_exploitation_meur + df.pointe_manquante_gw * M.cout_tac()
-                              + df.energie_manquante_gwh * M.cout_variable_tac() / 1000)
+    df["surcout_energie_meur"] = df.surcout_exploitation_meur + df.energie_manquante_gwh * M.cout_variable_tac() / 1000
+    df["surcout_puissance_meur"] = df.pointe_manquante_gw * M.cout_tac()
+    df["surcout_systeme_meur"] = df.surcout_energie_meur + df.surcout_puissance_meur
+    ev = df.part.map(lambda x: M.combustible_evite_meur(x))
+    df["combustible_evite_twh"] = ev.map(lambda v: v[0])
+    df["combustible_evite_meur"] = ev.map(lambda v: v[1])
     pac = df.pac_twh.replace(0, np.nan)
-    df["cout_par_mwh_pac"] = df.cout_pointe_meur / pac  # M€/TWh = €/MWh
+    for c in ("systeme", "energie", "puissance"):  # M€/TWh = €/MWh de PAC
+        df[f"{c}_par_mwh_pac"] = df[f"surcout_{c}_meur"] / pac
     return df
 
 
@@ -82,7 +98,7 @@ def controles(dec) -> dict:
     for w in M.tous_les_ws():
         p = prices.load_prices(*PRIX_REF, "FR", M.ANNEE, w)["import_price"].to_numpy()
         ref.append({"ws": w, "prix_moyen": float(p.mean()), "heures_plafond": int((p >= 1000).sum())})
-    return {"validation": val, "prix_reference": ref,
+    return {"validation": val, "prix_reference": ref, "validation_croisee": M.validation_croisee(),
             "regression": {"r2": dec.r2, "rmse_gw": dec.rmse_mw / 1e3,
                            "gradient_gw_par_degre": -dec.gradient(M.temperature(M.ANNEE, "WS037")) / 1e3,
                            "tau_h": M.V("tau"), "seuil": M.V("seuil_chauffage")}}
@@ -91,6 +107,7 @@ def controles(dec) -> dict:
 def main(rapide: bool = False) -> None:
     logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
     t0 = time.perf_counter()
+    commit = git_commit(M.ICI)  # au départ : une autre session peut commiter pendant la grille
     dec = M.decomposition()
     norm = M.normalisation(dec)
     ws = list(EXTRAITS) if rapide else M.tous_les_ws()
@@ -100,17 +117,21 @@ def main(rapide: bool = False) -> None:
     if not rapide:
         b, s2, _ = famille(ws, PARTS_ISOLEE, "isolee", dec, norm)
         tables.append(b)
-    df = cout_pointe(pd.concat(tables, ignore_index=True))
+    df = surcout(pd.concat(tables, ignore_index=True))
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     cols = [c for c in df.columns if c not in ("year_op", "annee", "meteo")]
     write_results(out, {"ws": df[cols].to_dict("records"), "extraits": [{"cle": k, **v} for k, v in ext.items()],
                         **controles(dec)},
-                  s1 + s2, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
+                  s1 + s2, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
                   chaleur_fossile_twh=M.chaleur_fossile_twh(), cout_tac=M.cout_tac(), cout_variable_tac=M.cout_variable_tac(),
+                  prix_combustible_evite=M.combustible_evite_meur(1.0)[1] / M.combustible_evite_meur(1.0)[0],
+                  versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
+                            "linopy": version("linopy"), "highspy": version("highspy")},
                   jeux={j: {"titre": prices.price_sets()[j].meta.get("titre"), "licence": prices.price_sets()[j].meta.get("licence"),
                             "attribution": prices.price_sets()[j].meta.get("attribution")} for j in ("tyndp2026", PRIX_REF[0])},
-                  empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
-                              for f in ("model.py", "grid.py", "hypotheses.yaml")})
+                  empreintes={f: hashlib.sha256((M.REPO / f).read_bytes()).hexdigest()[:12]
+                              for f in ("C_thermosensibilite/model.py", "C_thermosensibilite/grid.py",
+                                        "C_thermosensibilite/hypotheses.yaml", "pommes_cases/systeme_fr.py")})
     print(f"{out.name} : {len(s1) + len(s2)} résolutions, {time.perf_counter() - t0:.0f} s")
 
 

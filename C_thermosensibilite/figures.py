@@ -1,7 +1,8 @@
 """Cas C — les deux figures, en français et en anglais, depuis ``results.json`` → ``figures/``.
 
-1. ``pointe_{fr,en}.png`` : le coût de la pointe de chaque année météo (Md€/an) selon la part du chauffage fossile
-   passée aux PAC, contre la température la plus basse de l'année ;
+1. ``pointe_{fr,en}.png`` : le surcoût pour le système électrique de chaque année météo (Md€/an) selon la part du
+   chauffage fossile passée aux PAC, contre la température la plus basse de l'année ; en tirets, le combustible que
+   les chaudières ne brûlent plus ;
 2. ``hiver_{fr,en}.png`` : les deux semaines les plus froides de l'hiver le plus froid (WS060), sans et avec PAC.
 
     python C_thermosensibilite/figures.py
@@ -19,21 +20,25 @@ from pommes_cases.results import read_results
 # Palette catégorielle par défaut (slots 1-4), validée en mode clair ; ordre fixe.
 COULEURS = {0.25: "#1baf7a", 0.5: "#eda100", 1.0: "#eb6834", "demande": "#2a78d6", "pac": "#eb6834", "defaillance": "#1f1e1b"}
 TXT = {
-    "fr": {"titre_p": "Le coût de la pointe d'hiver, année météo par année météo",
+    "fr": {"titre_p": "Le surcoût des PAC pour le système électrique, année météo par année météo",
            "x_p": "température la plus basse de l'année (°C, pondérée par la population)",
-           "y_p": "coût de la pointe (Md€/an)",
+           "y_p": "surcoût pour le système électrique (Md€/an)",
            "part": "{:.0%} du chauffage fossile en PAC",
-           "note_p": "France 2035 (TYNDP 2026 NT+), 30 années météo, voisins au prix horaire moyen. Coût de la pointe : "
-                     "exploitation en plus, puissance manquante au prix d'une TAC, gaz qu'elle brûle. Cas d'école, pas une prévision.",
+           "evite": "combustible évité",
+           "note_p": "France 2035 (TYNDP 2026 NT+), 30 années météo, voisins au prix horaire moyen. Surcoût : exploitation en "
+                     "plus et capacité ferme manquante au prix d'une TAC. Tirets : gaz et fioul évités, au gaz et au CO₂ du "
+                     "TYNDP 2035. Achat des PAC non compté. Cas d'école, pas une prévision.",
            "titre_h": "Les deux semaines les plus froides de l'hiver le plus froid (WS060)",
            "y_h": "GW", "demande": "demande (VE compris)", "pac": "PAC (tout le fossile)", "defaillance": "puissance manquante",
            "sans": "sans PAC", "avec": "avec PAC", "x_h": "jours"},
-    "en": {"titre_p": "The cost of the winter peak, weather year by weather year",
+    "en": {"titre_p": "The extra cost of heat pumps for the power system, weather year by weather year",
            "x_p": "coldest temperature of the year (°C, population-weighted)",
-           "y_p": "cost of the peak (bn€/yr)",
+           "y_p": "extra cost for the power system (bn€/yr)",
            "part": "{:.0%} of fossil heating to heat pumps",
-           "note_p": "France 2035 (TYNDP 2026 NT+), 30 weather years, neighbours at the average hourly price. Cost of the "
-                     "peak: extra operating cost, missing capacity at the price of a gas turbine, the gas it burns. A textbook case.",
+           "evite": "avoided fuel",
+           "note_p": "France 2035 (TYNDP 2026 NT+), 30 weather years, neighbours at the average hourly price. Extra cost: "
+                     "extra operation and missing firm capacity at the price of an OCGT. Dashes: avoided gas and oil, at "
+                     "TYNDP 2035 gas and CO₂ prices. Heat pumps not paid for. A textbook case, not a forecast.",
            "titre_h": "The two coldest weeks of the coldest winter (WS060)",
            "y_h": "GW", "demande": "demand (EVs included)", "pac": "heat pumps (all fossil heating)",
            "defaillance": "missing capacity", "sans": "without heat pumps", "avec": "with heat pumps", "x_h": "days"},
@@ -47,8 +52,12 @@ def figure_pointe(res: dict, lang: str) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(7.5, 4.4))
     for part in (0.25, 0.5, 1.0):
         s = d[d.part == part]
-        ax.scatter(s.t_min, s.cout_pointe_meur / 1000, s=28, color=COULEURS[part], label=t["part"].format(part),
+        ax.scatter(s.t_min, s.surcout_systeme_meur / 1000, s=28, color=COULEURS[part], label=t["part"].format(part),
                    edgecolor="white", linewidth=0.6, zorder=3)
+        ev = s.combustible_evite_meur.iloc[0] / 1000
+        ax.axhline(ev, color=COULEURS[part], ls="--", lw=1, zorder=2)
+        ax.annotate(f"{t['evite']} {ev:.1f}".replace(".", "," if lang == "fr" else "."), (d.t_min.max(), ev),
+                    xytext=(0, 3), textcoords="offset points", ha="right", fontsize=8, color=COULEURS[part])
     ax.set_xlabel(t["x_p"])
     ax.set_ylabel(t["y_p"])
     ax.set_title(t["titre_p"], loc="left", fontsize=12)

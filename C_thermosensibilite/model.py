@@ -7,12 +7,16 @@ les **30 années météo** (WS) du TYNDP 2026 : facteurs de charge et températu
 thermosensible par une régression sur ces 3 WS (:func:`decomposition`) : calendrier (heure de la semaine, mois) +
 chauffage (degrés-heures sous 15 °C d'une température lissée, avec un gradient par heure du jour, et deux pentes en
 plus sous 5 °C et 0 °C) + climatisation (degrés-heures au-dessus de 20 °C). La demande d'un autre WS est la part
-fixe plus la part thermosensible recalculée sur sa température (:func:`demande`).
+fixe plus la part thermosensible recalculée sur sa température (:func:`demande`). Les années de calage ne descendent
+pas sous −4,1 °C (température lissée) : plus froid, la régression extrapole (:func:`validation_croisee` la contrôle,
+un WS laissé de côté).
 
 **Le levier : des pompes à chaleur à la place des chaudières au gaz et au fioul** (:func:`pac`). La chaleur que
 fournissaient ces chaudières (énergie finale × rendement) est fournie par des PAC, au COP horaire du TYNDP 2026
-(fonction de la température) ; elle suit le profil horaire du chauffage de la régression. ``part`` = la part du
-chauffage fossile de 2023 qui passe aux PAC.
+(fonction de la température) ; elle suit le profil horaire des **degrés-heures** de la régression (la part chauffage
+« de base », :meth:`Decomposition.chauffage_base`), sans les pentes sous 5 et 0 °C : celles-ci sont électriques (le
+COP des PAC déjà dans la demande du TYNDP qui baisse, l'appoint résistif qui s'allume), les garder puis diviser par
+COP(t) compterait deux fois la baisse du COP. ``part`` = la part du chauffage fossile de 2023 qui passe aux PAC.
 
 **Le reste de la demande** : la recharge des VE du TYNDP (telle qu'il l'a pilotée, moyenne des 3 WS) ; les
 électrolyseurs consomment quand le prix est bas (valeur de l'hydrogène calée, :mod:`pommes_cases.systeme_fr`).
@@ -20,6 +24,10 @@ chauffage fossile de 2023 qui passe aux PAC.
 **Les voisins** (:class:`pommes_cases.systeme_fr.Echanges`) : prix horaire des six voisins du TYNDP 2026 NT+, moyenné
 heure par heure sur les trois WS publiés — les voisins n'ont donc **pas** la météo du WS français, ils n'ont pas
 froid en même temps que la France ; ou France isolée (aucun échange), la borne pessimiste.
+
+**La puissance qui manque** (:func:`pommes_cases.systeme_fr.peak_hook`) : le délestage maximal de chaque année est
+rendu unique par une variable ``z_y ≥ délestage(h, y)`` pénalisée de 0,01 €/MW ; sans elle, lacs et STEP déplacent le
+délestage à coût égal et son maximum n'est pas défini. ``z_y`` est la capacité ferme qui manque pour ne rien délester.
 """
 
 from __future__ import annotations
@@ -66,7 +74,7 @@ def _regresseurs(t: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     hod = np.eye(24)[np.arange(N) % 24]
     cal = np.column_stack([np.eye(168)[np.arange(N) % 168], np.eye(12)[np.minimum(np.arange(N) // 730, 11)][:, 1:]])
     ch = np.column_stack([np.maximum(0, V("seuil_chauffage") - ts)[:, None] * hod,
-                          np.maximum(0, 5 - ts), np.maximum(0, 0 - ts)])
+                          np.maximum(0, V("seuil_pente_1") - ts), np.maximum(0, V("seuil_pente_2") - ts)])
     cl = np.maximum(0, ts - V("seuil_clim"))[:, None] * hod
     return cal, ch, cl
 
@@ -80,7 +88,12 @@ class Decomposition:
     rmse_mw: float
 
     def chauffage(self, t: np.ndarray) -> np.ndarray:
+        """Part chauffage de la demande électrique (MW) : degrés-heures et pentes sous 5 et 0 °C."""
         return _regresseurs(t)[1] @ self.coef_chauffage
+
+    def chauffage_base(self, t: np.ndarray) -> np.ndarray:
+        """Les degrés-heures seuls (MW) : la part chauffage sans les pentes sous 5 et 0 °C, profil de la chaleur."""
+        return _regresseurs(t)[1][:, :24] @ self.coef_chauffage[:24]
 
     def clim(self, t: np.ndarray) -> np.ndarray:
         return _regresseurs(t)[2] @ self.coef_clim
@@ -92,9 +105,9 @@ class Decomposition:
         return float(np.polyfit(ts[h], self.chauffage(t)[h], 1)[0])
 
 
-def decomposition(annee: int = ANNEE) -> Decomposition:
-    """Régression de la demande native du TYNDP (3 WS publiés) sur la température de chaque WS."""
-    ws = S.ws_publies(annee)
+def decomposition(annee: int = ANNEE, ws: list[str] | None = None) -> Decomposition:
+    """Régression de la demande native du TYNDP (3 WS publiés, ou ``ws``) sur la température de chaque WS."""
+    ws = ws or S.ws_publies(annee)
     d = [S.horaire(annee, w)["demande_native"].to_numpy(float) for w in ws]
     t = [temperature(annee, w) for w in ws]
     blocs = [_regresseurs(x) for x in t]
@@ -107,6 +120,25 @@ def decomposition(annee: int = ANNEE) -> Decomposition:
     base = np.mean([di - b[1] @ c_ch - b[2] @ c_cl for di, b in zip(d, blocs)], axis=0)
     return Decomposition(base=base, coef_chauffage=c_ch, coef_clim=c_cl, r2=float(1 - r.var() / y.var()),
                          rmse_mw=float(r.std()))
+
+
+def validation_croisee(annee: int = ANNEE) -> list[dict]:
+    """Un WS publié laissé de côté : régression sur les deux autres, R² et écart de la demande prédite sur celui-là."""
+    ws, out = S.ws_publies(annee), []
+    for w in ws:
+        dec = decomposition(annee, [x for x in ws if x != w])
+        t = temperature(annee, w)
+        d, y = demande(dec, t), S.horaire(annee, w)["demande_native"].to_numpy(float)
+        e2 = float(((y - d) ** 2).mean())
+        out.append({"ws": w, "r2": 1 - e2 / float(y.var()), "rmse_gw": e2 ** 0.5 / 1e3,
+                    "energie_gap_twh": float((d - y).sum() / 1e6), "pointe_gap_gw": float((d.max() - y.max()) / 1e3),
+                    "t_lissee_min": float(lisse(t, V("tau")).min())})
+    return out
+
+
+def hiver(n: int = N) -> np.ndarray:
+    """Les heures « d'hiver » d'une année simulée : janvier-février et décembre de la même année (voir hypotheses.yaml)."""
+    return np.r_[0:59 * 24, 334 * 24:n]
 
 
 def temperature(annee: int, ws: str) -> np.ndarray:
@@ -144,15 +176,27 @@ class Normalisation:
 
 
 def normalisation(dec: Decomposition, annee: int = ANNEE) -> Normalisation:
-    return Normalisation(float(np.mean([dec.chauffage(temperature(annee, w)).clip(0).sum() for w in tous_les_ws(annee)])))
+    return Normalisation(float(np.mean([dec.chauffage_base(temperature(annee, w)).clip(0).sum()
+                                        for w in tous_les_ws(annee)])))
 
 
 def pac(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float, annee: int = ANNEE) -> np.ndarray:
     """Électricité des PAC qui remplacent ``part`` du chauffage fossile (MW, 8 760 h), pour la température ``t``."""
     if part == 0:
         return np.zeros(N)
-    chaleur = part * chaleur_fossile_twh() * 1e6 * dec.chauffage(t).clip(0) / norm.chauffage_moyen_mwh
-    return chaleur / cop(t, annee)
+    return chaleur(dec, norm, t, part) / cop(t, annee)
+
+
+def chaleur(dec: Decomposition, norm: Normalisation, t: np.ndarray, part: float) -> np.ndarray:
+    """Chaleur fournie par les PAC (MW_th, 8 760 h) : ``part`` de la chaleur fossile, au profil des degrés-heures."""
+    return part * chaleur_fossile_twh() * 1e6 * dec.chauffage_base(t).clip(0) / norm.chauffage_moyen_mwh
+
+
+def combustible_evite_meur(part: float, annee: int = ANNEE) -> tuple[float, float]:
+    """(TWh, M€/an) : le gaz et le fioul que les chaudières ne brûlent plus, au gaz et au CO₂ du TYNDP de l'année."""
+    p = S.parc(annee)
+    twh = part * (V("fossile_residentiel") + V("fossile_tertiaire"))
+    return twh, twh * (p["prix_gaz"] + p["co2_ccgt"] * p["prix_co2"])
 
 
 def cout_tac() -> float:
@@ -173,13 +217,29 @@ def cout_variable_tac(annee: int = ANNEE) -> float:
 def echanges(voisins: str) -> S.Echanges:
     if voisins == "isolee":
         return S.Echanges(prix=0.0, pente=0.0, ntc_import_gw=0.0, ntc_export_gw=0.0)
-    return S.Echanges.tyndp(ANNEE, None, S.PENTE_CALEE)
+    return S.Echanges.tyndp(ANNEE, None, V("echanges_pente"))
+
+
+def prime_echanges(lp, ech: S.Echanges, y: int) -> float:
+    """Prime des paliers d'échange de l'année ``y`` (€) : dans l'objectif du solveur, hors du coût d'exploitation."""
+    tot = 0.0
+    for nom, ntc in (("import", ech.ntc_import_gw), ("export", ech.ntc_export_gw)):
+        if ntc <= 0:
+            continue
+        w = ntc * 1000 / ech.paliers
+        prime = ech.pente / 1000 * w * (np.arange(ech.paliers) + 0.5)
+        tot += float((lp.solution[f"palier_{nom}"].sel(year_op=y).sum("hour").values * prime).sum())
+    return tot
 
 
 def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Decomposition | None = None,
-             norm: Normalisation | None = None, extraits: tuple[str, ...] = ()) -> tuple[pd.DataFrame, dict, dict]:
+             norm: Normalisation | None = None, extraits: tuple[str, ...] = (),
+             pointe: str = "minmax") -> tuple[pd.DataFrame, dict, dict]:
     """Les années météo ``ws_list`` (une année d'exploitation chacune) dans une résolution.
 
+    ``pointe`` : ``"minmax"`` (défaut, délestage maximal unique, :func:`pommes_cases.systeme_fr.peak_hook`), ``"tac"``
+    (une TAC à investir dans chaque année, :func:`pommes_cases.systeme_fr.tac_hook` : la capacité choisie est
+    ``tac_gw``) ou ``"aucune"`` (le programme d'avant : délestage maximal non unique).
     Renvoie (bilan par WS, temps et taille de la résolution, extraits horaires des WS de ``extraits`` : deux semaines
     autour de l'heure la plus froide).
     """
@@ -197,20 +257,27 @@ def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Deco
         ech = S.Echanges(prix={y: pv for y in annees}, pente=ech.pente, ntc_import_gw=ech.ntc_import_gw,
                          ntc_export_gw=ech.ntc_export_gw)
     t0 = time.perf_counter()
-    m = S.france_model("cas_C", annees, ANNEE, echanges=ech, valeur_h2=S.VALEUR_H2_CALEE, defaillance=V("defaillance"))
-    lp = solve_with_extra_constraints(m, S.hooks(S.exchange_hook(ech), S.lake_hook(annees)))
+    m = S.france_model("cas_C", annees, ANNEE, echanges=ech, valeur_h2=V("valeur_h2"), defaillance=V("defaillance"))
+    crochet = {"minmax": S.peak_hook(V("epsilon_pointe")),
+               "tac": S.tac_hook(cout_tac() * 1000, cout_variable_tac(), V("defaillance")), "aucune": None}[pointe]
+    lp = solve_with_extra_constraints(m, S.hooks(S.exchange_hook(ech), S.lake_hook(annees), crochet))
     b = S.bilan(m, lp).drop(columns=["annee", "meteo"])
     prix = S.prix_horaires(lp)
     rows = []
     for y, an in annees.items():
         t = an.temperature
         p = pacs[y]
-        hiver = np.r_[0:59 * 24, 334 * 24:N]
+        hv = hiver()
         rows.append({"pac_twh": p.sum() / 1e6, "pac_pointe_gw": p.max() / 1e3,
                      "prix_pac": float((prix[y] * p).sum() / p.sum()) if p.sum() else None,
-                     "prix_hiver": float(prix[y][hiver].mean()),
-                     "t_min": float(t.min()), "t_hiver": float(t[hiver].mean()), "h_sous_m5": int((t < -5).sum()),
-                     "eolien_hiver": float(an.cf["eolien_terrestre"][hiver].mean())})
+                     "prix_hiver": float(prix[y][hv].mean()),
+                     "t_min": float(t.min()), "t_hiver": float(t[hv].mean()), "h_sous_m5": int((t < -5).sum()),
+                     "t_lissee_min": float(lisse(t, V("tau")).min()),
+                     "eolien_hiver": float(an.cf["eolien_terrestre"][hv].mean())})
+        rows[-1]["prime_echanges_meur"] = prime_echanges(lp, ech, y) / 1e6
+        if pointe == "tac":
+            rows[-1]["tac_gw"] = float(lp.solution["tac_capacite"].sel(year_op=y)) / 1e3
+            rows[-1]["tac_twh"] = float(lp.solution["tac_production"].sel(year_op=y).sum()) / 1e6
     b = pd.concat([b.reset_index(drop=True), pd.DataFrame(rows)], axis=1)
     ext = {}
     sol = lp.solution

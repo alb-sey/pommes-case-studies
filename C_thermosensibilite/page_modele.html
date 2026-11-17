@@ -103,8 +103,15 @@ footer p { margin: 0 0 6px; }
   <p class="note" data-t="d_aide"></p>
   <div class="readout" id="read_d"></div>
   <div class="tablewrap"><table id="tab_d"></table></div>
+  <p class="note" id="read_cv"></p>
+  <div class="tablewrap"><table id="tab_cv"></table></div>
   <svg id="scatter" role="img"></svg>
   <div class="readout" id="read_s"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <ul id="limites" class="note" style="padding-left:18px;margin:0"></ul>
 </section>
 
 <section class="card">
@@ -126,48 +133,54 @@ const T = {
     titre: "Thermosensibilité : que coûte la pointe d'hiver, selon la météo ?",
     chapo: "Remplacer les chaudières au gaz et au fioul par des pompes à chaleur ajoute de l'électricité surtout quand il fait froid, et d'autant plus que le COP baisse par grand froid. Que coûte cette pointe au système français de 2035, et de combien la réponse change-t-elle d'un hiver à l'autre ? Le même système, rejoué sur les 30 années météo du TYNDP 2026.",
     ecole: "Cas d'école, pas une prévision",
-    p_titre: "1. Le coût de la pointe, hiver par hiver",
-    p_aide: "Chaque barre est une année météo (classées de la moins chère à la plus chère). Coût de la pointe, par rapport à la même année sans PAC : coût d'exploitation en plus, puissance qui manque payée au prix d'une turbine à combustion, et le gaz qu'elle brûlerait. La couleur dit la température la plus basse de l'année.",
+    p_titre: "1. Le surcoût pour le système électrique, hiver par hiver",
+    p_aide: "Chaque barre est une année météo (classées de la moins chère à la plus chère), par rapport à la même année sans PAC. Énergie : le coût d'exploitation en plus, et le combustible d'une turbine à combustion (TAC) pour l'énergie qui serait délestée. Puissance : la capacité ferme qui manque pour ne rien délester, payée au prix annuel d'une TAC. Le trait : le gaz et le fioul que les chaudières ne brûlent plus, au gaz et au CO₂ du TYNDP 2035. Ni l'achat des PAC ni celui des chaudières évitées ne sont comptés.",
     part: "Part du chauffage fossile de 2023 passée aux PAC", voisins: "Voisins",
     v_moyens: "au prix horaire moyen", v_isolee: "France isolée",
-    tableau: "Le tableau", axe_p: "coût de la pointe (Md€/an)",
-    th_p: ["année météo", "T min (°C)", "PAC (TWh)", "pointe des PAC (GW)", "puissance manquante (GW)", "coût (Md€/an)", "€/MWh de PAC", "heures de délestage"],
+    tableau: "Le tableau", axe_p: "surcoût (Md€/an)",
+    th_p: ["année météo", "T min (°C)", "PAC (TWh)", "pointe des PAC (GW)", "puissance manquante (GW)", "énergie (Md€/an)", "puissance (Md€/an)", "surcoût (Md€/an)", "€/MWh de PAC", "heures de délestage"],
+    energie: "énergie (exploitation en plus)", puissance: "puissance (TAC)", evite: "combustible évité",
     froid: "plus froid", doux: "plus doux",
     h_titre: "2. Deux semaines de grand froid",
     h_aide: "La demande heure par heure autour de l'heure la plus froide de l'année, et ce que le système n'arrive pas à servir (hachures). Voisins au prix horaire moyen.",
-    hiver: "Hiver", h37: "central du TYNDP (WS037)", h60: "le plus froid des 30 (WS060)",
+    hiver: "Hiver", h37: "central du TYNDP (WS037)", h60: "le plus froid des 30 (WS060)", h60_def: "« Le plus froid » : la température moyenne de janvier, février et décembre la plus basse des 30 années (WS042 a l'heure la plus froide, −10,6 °C).",
     demande: "demande sans les PAC (VE compris)", pac: "PAC", manque: "puissance manquante", axe_h: "GW", jours: "jours",
     d_titre: "3. Ce que le modèle sait de la demande et du prix",
-    d_aide: "Le TYNDP ne publie la demande que pour 3 années météo. Une régression sur la température la sépare en une part fixe et une part thermosensible ; la demande des 27 autres années en découle. Contrôles : la demande reconstruite des 3 années publiées, et le prix moyen du modèle (sans PAC) contre celui que POMMES a calculé pour les mêmes 30 années météo.",
+    d_aide: "Le TYNDP ne publie la demande que pour 3 années météo. Une régression sur la température la sépare en une part fixe et une part thermosensible ; la demande des 27 autres années en découle. Contrôles : la demande reconstruite des 3 années publiées, la même régression refaite sans l'une d'elles, et le prix moyen du modèle (sans PAC) contre celui que POMMES a calculé pour les mêmes 30 années météo.",
     th_d: ["année météo", "énergie (TWh)", "TYNDP (TWh)", "pointe (GW)", "TYNDP (GW)", "écart horaire (GW)"],
+    th_cv: ["année laissée de côté", "R² sur elle", "écart horaire (GW)", "écart de pointe (GW)", "T lissée min (°C)"],
+    l_titre: "Limites",
     axe_sx: "prix moyen publié, POMMES sur le TYNDP 2026 (€/MWh)", axe_sy: "prix moyen du modèle (€/MWh)",
     hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Parc, demande, VE, COP, échanges : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0. Température : Copernicus C3S, PECD v4.2, CC BY 4.0. Prix de comparaison : {ref}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Code (MIT) et notebook : dossier C_thermosensibilite du dépôt pommes-case-studies.",
+    pied: "Parc, demande, VE, COP, échanges : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0. Température : Copernicus C3S, PECD v4.2, CC BY 4.0. Prix de comparaison : {ref}. Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date}. Code (MIT) et notebook : dossier C_thermosensibilite du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case C", lang: "Français",
     titre: "Temperature sensitivity: what does the winter peak cost, depending on the weather?",
     chapo: "Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as the COP drops in cold spells. What does this peak cost the French power system of 2035, and how much does the answer change from one winter to the next? The same system, replayed over the 30 weather years of TYNDP 2026.",
     ecole: "A textbook case, not a forecast",
-    p_titre: "1. The cost of the peak, winter by winter",
-    p_aide: "Each bar is a weather year (sorted from cheapest to most expensive). Cost of the peak, compared with the same year without heat pumps: extra operating cost, missing capacity paid at the price of a gas turbine, and the gas it would burn. The colour gives the coldest temperature of the year.",
+    p_titre: "1. The extra cost for the power system, winter by winter",
+    p_aide: "Each bar is a weather year (sorted from cheapest to most expensive), compared with the same year without heat pumps. Energy: the extra operating cost, and the fuel of a gas turbine (OCGT) for the energy that would be shed. Capacity: the firm capacity missing to shed nothing, paid at the annual cost of an OCGT. The line: the gas and oil the boilers no longer burn, at the TYNDP 2035 gas and CO₂ prices. Neither the heat pumps nor the avoided boilers are paid for.",
     part: "Share of 2023 fossil heating moved to heat pumps", voisins: "Neighbours",
     v_moyens: "at the average hourly price", v_isolee: "France isolated",
-    tableau: "The table", axe_p: "cost of the peak (bn€/yr)",
-    th_p: ["weather year", "min T (°C)", "heat pumps (TWh)", "heat-pump peak (GW)", "missing capacity (GW)", "cost (bn€/yr)", "€/MWh of heat pumps", "load-shedding hours"],
+    tableau: "The table", axe_p: "extra cost (bn€/yr)",
+    th_p: ["weather year", "min T (°C)", "heat pumps (TWh)", "heat-pump peak (GW)", "missing capacity (GW)", "energy (bn€/yr)", "capacity (bn€/yr)", "extra cost (bn€/yr)", "€/MWh of heat pumps", "load-shedding hours"],
+    energie: "energy (extra operation)", puissance: "capacity (OCGT)", evite: "avoided fuel",
     froid: "colder", doux: "milder",
     h_titre: "2. Two weeks of cold",
     h_aide: "Hourly demand around the coldest hour of the year, and what the system cannot serve (hatched). Neighbours at the average hourly price.",
-    hiver: "Winter", h37: "TYNDP central (WS037)", h60: "coldest of the 30 (WS060)",
+    hiver: "Winter", h37: "TYNDP central (WS037)", h60: "coldest of the 30 (WS060)", h60_def: "“The coldest”: the lowest mean temperature of January, February and December among the 30 years (WS042 has the coldest hour, −10.6 °C).",
     demande: "demand without heat pumps (EVs included)", pac: "heat pumps", manque: "missing capacity", axe_h: "GW", jours: "days",
     d_titre: "3. What the model knows about demand and price",
-    d_aide: "TYNDP publishes demand for 3 weather years only. A regression on temperature splits it into a fixed part and a temperature-sensitive part; the demand of the 27 other years follows. Checks: the rebuilt demand of the 3 published years, and the model's average price (without heat pumps) against the one POMMES computed for the same 30 weather years.",
+    d_aide: "TYNDP publishes demand for 3 weather years only. A regression on temperature splits it into a fixed part and a temperature-sensitive part; the demand of the 27 other years follows. Checks: the rebuilt demand of the 3 published years, the same regression refitted without one of them, and the model's average price (without heat pumps) against the one POMMES computed for the same 30 weather years.",
     th_d: ["weather year", "energy (TWh)", "TYNDP (TWh)", "peak (GW)", "TYNDP (GW)", "hourly gap (GW)"],
+    th_cv: ["year left out", "R² on it", "hourly gap (GW)", "peak gap (GW)", "min smoothed T (°C)"],
+    l_titre: "Limitations",
     axe_sx: "published average price, POMMES on TYNDP 2026 (€/MWh)", axe_sy: "model average price (€/MWh)",
     hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Fleet, demand, EVs, COP, exchanges: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. Temperature: Copernicus C3S, PECD v4.2, CC BY 4.0. Benchmark prices: {ref}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Code (MIT) and notebook: folder C_thermosensibilite of the pommes-case-studies repository.",
+    pied: "Fleet, demand, EVs, COP, exchanges: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. Temperature: Copernicus C3S, PECD v4.2, CC BY 4.0. Benchmark prices: {ref}. Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}. Code (MIT) and notebook: folder C_thermosensibilite of the pommes-case-studies repository.",
   },
 };
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", part: 1, voisins: "moyens", hiver: "WS060", part2: 1};
@@ -200,9 +213,10 @@ function bars() {
   const t = T[S.lang], svg = document.getElementById("bars"); svg.innerHTML = "";
   const parts = S.voisins === "isolee" ? [1] : [0.25, 0.5, 1];
   if (!parts.includes(S.part)) S.part = 1;
-  const rows = R.filter(r => r.voisins === S.voisins && r.part === S.part).sort((a, b) => a.cout_pointe_meur - b.cout_pointe_meur);
+  const rows = R.filter(r => r.voisins === S.voisins && r.part === S.part).sort((a, b) => a.surcout_systeme_meur - b.surcout_systeme_meur);
   const W = width(svg), L = 44, R2 = 8, top = 10, B = 34, H = W < 480 ? 240 : 280;
-  const ymax = Math.max(...R.filter(r => r.voisins === S.voisins && r.part > 0).map(r => r.cout_pointe_meur)) / 1000 * 1.05;
+  const ev = rows[0].combustible_evite_meur / 1000;
+  const ymax = Math.max(ev, ...R.filter(r => r.voisins === S.voisins && r.part > 0).map(r => r.surcout_systeme_meur / 1000)) * 1.05;
   const bw = (W - L - R2) / rows.length, y = v => top + (H - top - B) * (1 - v / ymax);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const step = ymax > 20 ? 5 : ymax > 8 ? 2 : 1;
@@ -210,19 +224,27 @@ function bars() {
     svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
   svg.appendChild(el("text", {x: L, y: H - 4, class: "lbl"}, t.axe_p));
   rows.forEach((r, i) => {
-    const v = r.cout_pointe_meur / 1000, b = el("rect", {x: L + i * bw + 1, y: y(v), width: Math.max(1, bw - 2), height: y(0) - y(v), rx: 2, fill: froid(r.t_min)});
-    svg.appendChild(b);
-    hover(b, `<b>${r.ws}</b> · T min ${fmt(r.t_min, 1)} °C · ${fmt(r.h_sous_m5)} h < −5 °C<br>${S.lang === "fr" ? "PAC" : "heat pumps"} ${fmt(r.pac_twh, 1)} TWh, ${fmt(r.pac_pointe_gw, 1)} GW<br>` +
-      `${t.th_p[4]} : ${fmt(r.pointe_manquante_gw, 1)} GW<br><b>${fmt(v, 1)} Md€</b> · ${fmt(r.cout_par_mwh_pac)} €/MWh`);
+    const e = Math.max(0, r.surcout_energie_meur) / 1000, p = r.surcout_puissance_meur / 1000, x = L + i * bw + 1, w = Math.max(1, bw - 2);
+    const g = el("g");
+    g.appendChild(el("rect", {x, y: y(e), width: w, height: y(0) - y(e), fill: css("--c1")}));
+    g.appendChild(el("rect", {x, y: y(e + p), width: w, height: y(e) - y(e + p), fill: css("--c2")}));
+    g.appendChild(el("rect", {x, y: y(e + p), width: w, height: y(0) - y(e + p), fill: "transparent"}));
+    svg.appendChild(g);
+    hover(g, `<b>${r.ws}</b> · T min ${fmt(r.t_min, 1)} °C · ${fmt(r.h_sous_m5)} h < −5 °C<br>${S.lang === "fr" ? "PAC" : "heat pumps"} ${fmt(r.pac_twh, 1)} TWh, ${fmt(r.pac_pointe_gw, 1)} GW<br>` +
+      `${t.th_p[4]} : ${fmt(r.pointe_manquante_gw, 1)} GW<br>${t.energie} : ${fmt(r.surcout_energie_meur / 1000, 1)} · ${t.puissance} : ${fmt(p, 1)}<br><b>${fmt(r.surcout_systeme_meur / 1000, 1)} ${S.lang === "fr" ? "Md€" : "bn€"}</b> · ${fmt(r.systeme_par_mwh_pac)} €/MWh`);
   });
-  document.getElementById("legend_p").innerHTML = `<span><i style="background:${froid(-10)}"></i>${t.froid} (−10 °C)</span><span><i style="background:${froid(-5)}"></i>−5 °C</span><span><i style="background:${froid(0)}"></i>${t.doux} (0 °C)</span>`;
-  const c = rows.map(r => r.cout_pointe_meur / 1000), lo = rows[0], hi = rows[rows.length - 1], med = c[Math.floor(c.length / 2)], fr = S.lang === "fr";
-  const pm = rows.map(r => r.pointe_manquante_gw).sort((a, b) => a - b);
+  svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(ev), y2: y(ev), stroke: css("--ink"), "stroke-width": 1.5, "stroke-dasharray": "5 3"}));
+  svg.appendChild(el("text", {x: L + 4, y: y(ev) - 5, class: "lbl"}, `${t.evite} : ${fmt(ev, 1)}`));
+  document.getElementById("legend_p").innerHTML = `<span><i style="background:${css("--c1")}"></i>${t.energie}</span><span><i style="background:${css("--c2")}"></i>${t.puissance}</span><span><i style="background:transparent;border-top:2px dashed ${css("--ink")};border-radius:0;height:0"></i>${t.evite}</span>`;
+  const q = a => { const b = [...a].sort((u, v) => u - v); return {lo: b[0], med: b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2, hi: b[b.length - 1]}; };
+  const c = q(rows.map(r => r.surcout_systeme_meur / 1000)), ce = q(rows.map(r => r.surcout_energie_meur / 1000)), cp = q(rows.map(r => r.surcout_puissance_meur / 1000));
+  const pm = q(rows.map(r => r.pointe_manquante_gw)), mw = q(rows.map(r => r.systeme_par_mwh_pac)), lo = rows[0], hi = rows[rows.length - 1], fr = S.lang === "fr";
+  const pe = rows.reduce((a, r) => a + r.surcout_energie_meur, 0) / rows.reduce((a, r) => a + r.surcout_systeme_meur, 0);
   document.getElementById("read_p").innerHTML = fr
-    ? `Sur 30 hivers, la pointe coûte de <b>${fmt(c[0], 1)}</b> (${lo.ws}) à <b>${fmt(c[c.length - 1], 1)} Md€/an</b> (${hi.ws}), ${fmt(med, 1)} Md€ en médiane : un facteur ${fmt(c[c.length - 1] / c[0], 1)} d'un hiver à l'autre, pour la même électrification (${fmt(lo.cout_par_mwh_pac)} à ${fmt(hi.cout_par_mwh_pac)} €/MWh de PAC). La puissance qui manque va de ${fmt(pm[0])} à ${fmt(pm[pm.length - 1])} GW : dimensionner sur l'hiver médian (${fmt(pm[Math.floor(pm.length / 2)])} GW) laisse sans courant lors des hivers froids.`
-    : `Over 30 winters, the peak costs from <b>${fmt(c[0], 1)}</b> (${lo.ws}) to <b>${fmt(c[c.length - 1], 1)} bn€/yr</b> (${hi.ws}), ${fmt(med, 1)} bn€ median: a factor ${fmt(c[c.length - 1] / c[0], 1)} from one winter to another, for the same electrification (${fmt(lo.cout_par_mwh_pac)} to ${fmt(hi.cout_par_mwh_pac)} €/MWh of heat pumps). Missing capacity ranges from ${fmt(pm[0])} to ${fmt(pm[pm.length - 1])} GW: sizing on the median winter (${fmt(pm[Math.floor(pm.length / 2)])} GW) leaves the cold winters short.`;
+    ? `Sur 30 hivers, le surcoût va de <b>${fmt(c.lo, 1)}</b> (${lo.ws}) à <b>${fmt(c.hi, 1)} Md€/an</b> (${hi.ws}), ${fmt(c.med, 1)} Md€ en médiane (${fmt(mw.lo)} à ${fmt(mw.hi)} €/MWh de PAC). L'énergie en fait ${fmt(100 * pe)} % (${fmt(ce.lo, 1)} à ${fmt(ce.hi, 1)} Md€), la puissance le reste (${fmt(cp.lo, 1)} à ${fmt(cp.hi, 1)} Md€ : ${fmt(pm.lo)} à ${fmt(pm.hi)} GW de capacité ferme en plus, ${fmt(pm.med)} GW en médiane — dimensionner sur l'hiver médian laisse les hivers froids sans courant). En regard, les chaudières ne brûlent plus ${fmt(lo.combustible_evite_twh)} TWh de gaz et de fioul : <b>${fmt(ev, 1)} Md€/an</b> au gaz et au CO₂ du TYNDP 2035.`
+    : `Over 30 winters, the extra cost ranges from <b>${fmt(c.lo, 1)}</b> (${lo.ws}) to <b>${fmt(c.hi, 1)} bn€/yr</b> (${hi.ws}), ${fmt(c.med, 1)} bn€ median (${fmt(mw.lo)} to ${fmt(mw.hi)} €/MWh of heat pumps). Energy makes up ${fmt(100 * pe)} % of it (${fmt(ce.lo, 1)} to ${fmt(ce.hi, 1)} bn€), capacity the rest (${fmt(cp.lo, 1)} to ${fmt(cp.hi, 1)} bn€: ${fmt(pm.lo)} to ${fmt(pm.hi)} GW of extra firm capacity, ${fmt(pm.med)} GW median — sizing on the median winter leaves the cold winters short). Against this, the boilers no longer burn ${fmt(lo.combustible_evite_twh)} TWh of gas and oil: <b>${fmt(ev, 1)} bn€/yr</b> at the TYNDP 2035 gas and CO₂ prices.`;
   document.getElementById("tab_p").innerHTML = `<thead><tr>${t.th_p.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${r.ws}</td><td class="num">${fmt(r.t_min, 1)}</td><td class="num">${fmt(r.pac_twh, 1)}</td><td class="num">${fmt(r.pac_pointe_gw, 1)}</td><td class="num">${fmt(r.pointe_manquante_gw, 1)}</td><td class="num">${fmt(r.cout_pointe_meur / 1000, 2)}</td><td class="num">${fmt(r.cout_par_mwh_pac)}</td><td class="num">${fmt(r.heures_defaillance)}</td></tr>`).join("") + "</tbody>";
+    rows.map(r => `<tr><td>${r.ws}</td><td class="num">${fmt(r.t_min, 1)}</td><td class="num">${fmt(r.pac_twh, 1)}</td><td class="num">${fmt(r.pac_pointe_gw, 1)}</td><td class="num">${fmt(r.pointe_manquante_gw, 1)}</td><td class="num">${fmt(r.surcout_energie_meur / 1000, 2)}</td><td class="num">${fmt(r.surcout_puissance_meur / 1000, 2)}</td><td class="num">${fmt(r.surcout_systeme_meur / 1000, 2)}</td><td class="num">${fmt(r.systeme_par_mwh_pac)}</td><td class="num">${fmt(r.heures_defaillance)}</td></tr>`).join("") + "</tbody>";
 }
 
 function area() {
@@ -254,6 +276,7 @@ function area() {
   document.getElementById("read_h").innerHTML = fr
     ? `Pointe de la demande : <b>${fmt(Math.max(...tot))} GW</b>, dont ${fmt(Math.max(...e.pac))} GW de PAC au plus froid (${fmt(Math.min(...e.temperature), 1)} °C). Puissance manquante au pire : <b>${fmt(m, 1)} GW</b>.`
     : `Demand peak: <b>${fmt(Math.max(...tot))} GW</b>, of which ${fmt(Math.max(...e.pac))} GW of heat pumps at the coldest (${fmt(Math.min(...e.temperature), 1)} °C). Missing capacity at worst: <b>${fmt(m, 1)} GW</b>.`;
+  document.getElementById("read_h").innerHTML += S.hiver === "WS060" ? `<br><span class="note">${t.h60_def}</span>` : "";
 }
 
 function demande() {
@@ -263,6 +286,12 @@ function demande() {
     : `Regression on the 3 published years: R² = ${fmt(g.r2, 3)}, residual standard deviation ${fmt(g.rmse_gw, 1)} GW; heating weighs ${fmt(g.gradient_gw_par_degre, 1)} GW per degree below ${fmt(g.seuil)} °C (temperature smoothed over ${fmt(g.tau_h)} h).`;
   document.getElementById("tab_d").innerHTML = `<thead><tr>${t.th_d.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     D.tables.validation.map(r => `<tr><td>${r.ws}</td><td class="num">${fmt(r.energie_twh, 1)}</td><td class="num">${fmt(r.energie_tyndp_twh, 1)}</td><td class="num">${fmt(r.pointe_gw, 1)}</td><td class="num">${fmt(r.pointe_tyndp_gw, 1)}</td><td class="num">${fmt(r.ecart_type_gw, 1)}</td></tr>`).join("") + "</tbody>";
+  const cv = D.tables.validation_croisee, r2 = cv.map(r => r.r2);
+  document.getElementById("read_cv").innerHTML = fr
+    ? `Refaite sur deux des trois années et testée sur la troisième, la régression garde un R² de ${fmt(Math.min(...r2), 2)} à ${fmt(Math.max(...r2), 2)}. Mais les années de calage ne descendent pas sous ${fmt(Math.min(...cv.map(r => r.t_lissee_min)), 1)} °C (température lissée), et les hivers les plus froids des 30 vont à ${fmt(Math.min(...R.map(r => r.t_lissee_min)), 1)} °C : par grand froid, la demande est extrapolée.`
+    : `Refitted on two of the three years and tested on the third, the regression keeps an R² of ${fmt(Math.min(...r2), 2)} to ${fmt(Math.max(...r2), 2)}. But the calibration years never go below ${fmt(Math.min(...cv.map(r => r.t_lissee_min)), 1)} °C (smoothed temperature), and the coldest of the 30 winters reach ${fmt(Math.min(...R.map(r => r.t_lissee_min)), 1)} °C: in cold spells, demand is extrapolated.`;
+  document.getElementById("tab_cv").innerHTML = `<thead><tr>${t.th_cv.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    cv.map(r => `<tr><td>${r.ws}</td><td class="num">${fmt(r.r2, 3)}</td><td class="num">${fmt(r.rmse_gw, 1)}</td><td class="num">${fmt(r.pointe_gap_gw, 1)}</td><td class="num">${fmt(r.t_lissee_min, 1)}</td></tr>`).join("") + "</tbody>";
   const svg = document.getElementById("scatter"); svg.innerHTML = "";
   const base = R.filter(r => r.voisins === "moyens" && r.part === 0), ref = Object.fromEntries(D.tables.prix_reference.map(r => [r.ws, r.prix_moyen]));
   const W = width(svg), L = 40, R2 = 10, top = 10, B = 38, H = W < 480 ? 230 : 260, lo = 25, hi = 85;
@@ -284,6 +313,26 @@ function demande() {
     : `Correlation ${fmt(cov / sx / sy, 2)} between the two average prices, but the model narrows them (${fmt(Math.min(...ys))} to ${fmt(Math.max(...ys))} €/MWh, against ${fmt(Math.min(...xs))} to ${fmt(Math.max(...xs))}): its neighbours have the same price every year.`;
 }
 
+const LIMITES = {
+  fr: [
+    "Périmètre : la France seule ; les voisins vendent et achètent à un prix horaire qui ne suit pas la météo française (borne optimiste), ou pas du tout (France isolée, borne pessimiste). Ni réseau intérieur, ni contraintes dynamiques des centrales, ni réserves, ni aléas ; prévision parfaite de l'année.",
+    "Prix bornés : plancher à 0 €/MWh (l'écrêtement est gratuit), plafond au coût de la défaillance, 3 000 €/MWh.",
+    "La puissance manquante est la capacité ferme qu'il faudrait pour ne rien délester, payée au prix d'une TAC neuve : pas le parc de pointe optimal (qui laisserait délester quelques heures), ni des effacements, du stockage ou des imports en plus.",
+    "Le chauffage fossile de 2023 est « à climat réel » : 2023 a été doux, la chaleur d'une année moyenne est sans doute un peu plus haute. Ni rénovation ni appoint résistif ; le rendement de 0,93 (chaudière à condensation récente) appliqué au parc existant est un choix du cas : un parc à 0,85 laisserait moins de chaleur à fournir.",
+    "Hydraulique, disponibilité du nucléaire (enveloppe hebdomadaire maximale de sa production dans le TYNDP) et recharge des VE sont les mêmes pour les 30 années. Les PAC hybrides du TYNDP (≈ 2 TWh) sont retirées de la demande ; ses propres PAC y restent, le levier s'y ajoute.",
+    "La prime des paliers d'échange guide le solveur mais n'est pas comptée dans le coût d'exploitation (≈ 0,2 à 0,3 Md€/an, donnée à part dans results.json).",
+    "Le surcoût ne compte ni l'achat des PAC ni celui des chaudières évitées ; le combustible évité est compté au prix du gaz, fioul compris (borne basse)."],
+  en: [
+    "Scope: France alone; the neighbours buy and sell at an hourly price that does not follow the French weather (optimistic bound), or not at all (France isolated, pessimistic bound). No internal grid, no plant dynamics, no reserves, no outages; perfect foresight over the year.",
+    "Bounded prices: floor at 0 €/MWh (curtailment is free), cap at the value of lost load, 3,000 €/MWh.",
+    "Missing capacity is the firm capacity needed to shed nothing, paid at the price of a new OCGT: not the optimal peaking fleet (which would let a few hours be shed), nor extra demand response, storage or imports.",
+    "2023 fossil heating is at actual climate: 2023 was mild, so an average year's heat is probably a bit higher. No retrofit, no resistive backup; the 0.93 efficiency (recent condensing boiler) applied to the existing stock is a choice of the case: a stock at 0.85 would leave less heat to supply.",
+    "Hydro, nuclear availability (maximum weekly envelope of its TYNDP output) and EV charging are the same for all 30 years. TYNDP hybrid heat pumps (≈ 2 TWh) are removed from demand; its own heat pumps stay in it, the lever adds to them.",
+    "The premium of the exchange steps guides the solver but is not counted in the operating cost (≈ 0.2 to 0.3 bn€/yr, given separately in results.json).",
+    "The extra cost counts neither the heat pumps nor the avoided boilers; avoided fuel is valued at the gas price, oil included (lower bound)."],
+};
+function limites() { document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x}</li>`).join(""); }
+
 function hyp() {
   const t = T[S.lang];
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -300,10 +349,10 @@ function render() {
   seg("voisins", "voisins", [["moyens", t.v_moyens], ["isolee", t.v_isolee]]);
   seg("hiver", "hiver", [["WS037", t.h37], ["WS060", t.h60]]);
   seg("part2", "part2", [0, 0.25, 0.5, 1].map(p => [p, `${fmt(100 * p)} %`]));
-  bars(); area(); demande(); hyp();
-  const ref = D.meta.jeux.etage1_tyndp2026;
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{ref}", `${ref.attribution} (${ref.licence})`).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  bars(); area(); demande(); limites(); hyp();
+  const ref = D.meta.jeux.etage1_tyndp2026, v = D.meta.versions, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{ref}", `${ref.attribution} (${ref.licence})`).replace("{versions}", versions)
+    .replace("{n}", D.meta.n_resolutions).replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };

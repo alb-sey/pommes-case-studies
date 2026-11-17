@@ -430,6 +430,49 @@ def lake_hook(annees: dict[int, Annee]):
     return hook
 
 
+def peak_hook(epsilon: float = 0.01):
+    """Le délestage maximal de chaque année d'exploitation rendu unique : ``z_y ≥ délestage(h, y)`` pour toute heure,
+    et ``epsilon·Σ z_y`` (€/MW) dans l'objectif.
+
+    Le programme ne paie que l'énergie délestée : lacs et STEP déplacent le délestage d'une heure à l'autre à coût égal,
+    et son maximum change d'une résolution à l'autre (de plus de 13 GW pour un hiver froid du cas C). Avec ce terme,
+    parmi les dispatchs de coût minimal, le solveur prend celui qui déleste le moins fort : ``z_y`` est la capacité
+    ferme qui manque pour ne rien délester. ``epsilon`` doit rester très en dessous de tout coût d'énergie (0,01 €/MW
+    contre 3 000 €/MWh de défaillance) : le coût et l'énergie délestée ne bougent pas.
+    """
+
+    def hook(lp, params):
+        ens = lp.variables["operation_load_shedding_power"].sel(area=ZONE, resource=ELEC)
+        zero = xr.DataArray(np.zeros(params.year_op.size), dims="year_op", coords={"year_op": params.year_op.values})
+        z = lp.add_variables(lower=zero, name="delestage_max")
+        lp.add_constraints(ens - z <= 0, name="delestage_max_def")
+        lp.objective = lp.objective + epsilon * z.sum()
+
+    return hook
+
+
+def tac_hook(cout_fixe: float, cout_variable: float, defaillance: float):
+    """Une turbine à combustion à investir dans chaque année d'exploitation, à la place du délestage.
+
+    ``cap_y`` (MW) coûte ``cout_fixe`` €/MW/an ; elle produit ``g(h, y) ≤ cap_y`` au coût ``cout_variable`` (€/MWh),
+    et seulement là où le système délesterait (``g ≤ délestage``) : chaque MWh qu'elle sert est payé ``cout_variable``
+    au lieu de ``defaillance``. Le solveur choisit la capacité : il ne l'installe que pour les heures assez nombreuses
+    (plus de ``cout_fixe / (defaillance − cout_variable)`` heures) ; au-delà, il déleste encore.
+    """
+
+    def hook(lp, params):
+        ens = lp.variables["operation_load_shedding_power"].sel(area=ZONE, resource=ELEC)
+        y = params.year_op.values
+        cap = lp.add_variables(lower=xr.DataArray(np.zeros(len(y)), dims="year_op", coords={"year_op": y}),
+                               name="tac_capacite")
+        gen = lp.add_variables(lower=xr.zeros_like(ens.lower), name="tac_production")
+        lp.add_constraints(gen - cap <= 0, name="tac_capacite_def")
+        lp.add_constraints(gen - ens <= 0, name="tac_production_def")
+        lp.objective = lp.objective + cout_fixe * cap.sum() + (cout_variable - defaillance) * gen.sum()
+
+    return hook
+
+
 def hooks(*fns):
     def hook(lp, params):
         for f in fns:
