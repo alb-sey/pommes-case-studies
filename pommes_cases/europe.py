@@ -61,6 +61,8 @@ VRE = ("pv", "pv_toiture", "eolien_terrestre", "eolien_mer")
 VALEUR_H2 = 60.0      # €/MWh d'H₂, la valeur calée de systeme_fr (VALEUR_H2_CALEE) ; le TYNDP 2035 : 58,3
 DEFAILLANCE = 3000.0  # €/MWh
 HURDLE = 0.01         # €/MWh par MWh transporté : départage les flux de sens opposés sans changer les prix
+RENDEMENT_STEP = 0.75     # rendement d'un cycle (pompage puis turbinage)
+RENDEMENT_BATTERIE = 0.9  # rendement d'un cycle
 
 
 class EuropeIntegrityError(IntegrityError):
@@ -212,7 +214,9 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
            prix: dict | None = None, ntc: dict | None = None, capacites: dict | None = None,
            valeur_h2: float = VALEUR_H2, electrolyse: str = "tyndp", defaillance: float = DEFAILLANCE,
            prix_gaz: float | None = None,
-           prix_co2: float | None = None, ve=None, folder: Path | None = None) -> EnergyModel:
+           prix_co2: float | None = None, ve=None, folder: Path | None = None,
+           rendement_step: float = RENDEMENT_STEP, rendement_batterie: float = RENDEMENT_BATTERIE,
+           hurdle: float = HURDLE) -> EnergyModel:
     """Le modèle multi-nœuds de ``annee``, une année d'exploitation par WS de ``ws`` (1, 2…).
 
     ``statuts`` : ``{zone: "modele" | "prix" | "fixe"}`` (défaut : les sept modélisées). ``prix`` : prix des zones au
@@ -223,6 +227,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
     (:func:`tranches_electrolyse`). ``prix_gaz`` et ``prix_co2`` remplacent ceux du TYNDP (€/MWh PCI, €/t). ``ve`` :
     ``(Flotte, année des profils)`` de :mod:`pommes_cases.systeme_fr` — la recharge des voitures françaises du TYNDP est
     retirée de la demande et remplacée par cette flotte, naturelle ou pilotée (cas B face à des voisins modélisés).
+    ``rendement_step``, ``rendement_batterie`` : rendements d'un cycle ; ``hurdle`` : coût par MWh transporté (€/MWh),
+    qui départage les flux de sens opposés.
     """
     st = {z: "modele" for z in ZONES} | (statuts or {})
     modelees = [z for z in ZONES if st[z] == "modele"]
@@ -272,7 +278,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
             if p.get("capacite_lac", 0) > 0:
                 a.add_component(_fixe("lac", p["capacite_lac"], factor={ELEC: 1.0}))
                 lacs.append(z)
-            for t, rend, e in (("step", 0.75, p.get("energie_step", 0)), ("batterie", 0.9, p.get("capacite_batterie_gwh", 0))):
+            for t, rend, e in (("step", rendement_step, p.get("energie_step", 0)),
+                               ("batterie", rendement_batterie, p.get("capacite_batterie_gwh", 0))):
                 mw = p.get(f"capacite_{t}", 0)
                 if mw > 0 and e > 0:
                     a.add_component(StorageTechnology(
@@ -314,7 +321,7 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
             if de not in areas or vers not in areas or (st[de] != "modele" and st[vers] != "modele"):
                 continue
             tt = TransportTechnology(name="ligne", resource=ELEC, life_span=1000, invest_cost=0.0, fixed_cost=0.0,
-                                     finance_rate=0.0, hurdle_costs=HURDLE, power_capacity_investment_min=float(mw),
+                                     finance_rate=0.0, hurdle_costs=hurdle, power_capacity_investment_min=float(mw),
                                      power_capacity_investment_max=float(mw))
             lk = Link(name=f"{de}_{vers}", area_from=areas[de], area_to=areas[vers])
             lk.add_transport_technology(tt)

@@ -58,6 +58,10 @@ details summary { cursor: pointer; font-weight: 600; }
 footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
 footer p { margin: 0 0 6px; }
 svg .dash { stroke-dasharray: 5 4; }
+input[type=range] { width: 180px; accent-color: var(--accent); }
+.controls output { font-variant-numeric: tabular-nums; color: var(--ink); }
+ul.limites { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+ul.limites li { margin-bottom: 4px; }
 @media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
 </style>
 </head>
@@ -77,7 +81,10 @@ svg .dash { stroke-dasharray: 5 4; }
 <section class="card">
   <div class="controls">
     <label><span data-t="frontiere"></span><span class="seg" data-ctl="x"></span></label>
+    <label><span><span data-t="taux"></span> : <output id="o_taux"></output></span><input type="range" id="taux"></label>
+    <label><span><span data-t="duree"></span> : <output id="o_duree"></output></span><input type="range" id="duree"></label>
   </div>
+  <div class="readout" id="read_cout"></div>
   <p class="note" data-t="ctl_aide"></p>
 </section>
 
@@ -100,6 +107,20 @@ svg .dash { stroke-dasharray: 5 4; }
 </section>
 
 <section class="card">
+  <h2 data-t="p_titre"></h2>
+  <p class="note" data-t="p_aide"></p>
+  <div class="tablewrap"><table id="tab_p"></table></div>
+  <div class="readout" id="read_p"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="gz_titre"></h2>
+  <p class="note" data-t="gz_aide"></p>
+  <div class="tablewrap"><table id="tab_gz"></table></div>
+  <div class="readout" id="read_gz"></div>
+</section>
+
+<section class="card">
   <h2 data-t="m_titre"></h2>
   <p class="note" data-t="m_aide"></p>
   <div class="controls"><label><span data-t="m_zone"></span><span class="seg" data-ctl="zone"></span></label></div>
@@ -112,8 +133,14 @@ svg .dash { stroke-dasharray: 5 4; }
   <details>
     <summary data-t="c_titre"></summary>
     <p class="note" data-t="c_aide"></p>
+    <div class="readout" id="read_c"></div>
     <div class="tablewrap"><table id="tab_c"></table></div>
   </details>
+</section>
+
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <ul class="limites" id="limites"></ul>
 </section>
 
 <section class="card">
@@ -135,64 +162,90 @@ const T = {
     titre: "Que vaut une interconnexion France-Espagne ou France-Allemagne ?",
     chapo: "Ajouter un gigawatt de ligne entre la France et un voisin : combien le système européen y gagne-t-il ? On peut le calculer avec un modèle qui contient les deux pays, ou avec la France seule face au prix de son voisin. Les deux réponses sont proches pour le premier gigawatt, puis s'écartent : le prix exogène ne voit pas que la ligne fait bouger le prix du voisin.",
     ecole: "Cas d'école, pas une prévision",
-    frontiere: "Frontière", ctl_aide: "Ce choix vaut pour toute la page.",
+    frontiere: "Frontière", ctl_aide: "Ces choix valent pour toute la page. Le coût d'un MW de ligne est celui du golfe de Gascogne (3,1 Md€ courants de 2023 pour 2,2 GW), annualisé au taux et sur la durée choisis, plus l'exploitation (1 % de l'investissement par an). Défauts : 4 % (taux réel de l'analyse coûts-bénéfices de l'ENTSO-E), 40 ans (l'ENTSO-E compte 25 ans, la durée de vie réelle est plutôt de 40 ans et plus).",
+    taux: "Taux d'actualisation", duree: "Durée de vie",
     x_ES: "France-Espagne", x_DE: "France-Allemagne",
+    cout_txt: "Un MW de ligne coûte <b>{c} k€/MW/an</b> ({g} M€/an pour 1 GW). On le compare au gain d'une <b>seule année, 2035</b> : comme si chaque année de la vie de la ligne valait 2035.",
+    cout_de: " Sur France-Allemagne, c'est le coût d'une liaison sous-marine en courant continu : une ligne terrestre coûterait moins, ce coût est une borne haute.",
     j_titre: "1. La formule, sur les prix publiés",
-    j_aide: "Un MW de ligne dans chaque sens rapporte, sur l'année, l'écart de prix entre les deux bouts heure par heure : Σ |p_voisin − p_France| (la rente de congestion par MW, celle de l'analyse coûts-bénéfices du TYNDP). Aucune résolution : chaque point est une série de prix publiée (scénario, année météo). Trait pointillé : coût annualisé d'un MW de ligne, tiré du golfe de Gascogne.",
+    j_aide: "Un MW de ligne dans chaque sens rapporte, sur l'année, l'écart de prix entre les deux bouts heure par heure : Σ |p_voisin − p_France| (la rente de congestion par MW, au premier ordre : prix inchangés, ligne pleine dès que les prix diffèrent, sans pertes ; avec 2 à 3 % de pertes, elle baisse de 4 à 7 %). Aucune résolution : chaque point est une série de prix publiée (scénario, année météo). Trait pointillé : coût annualisé d'un MW de ligne (curseurs plus haut).",
     annee: "Année", axe_j: "rente par MW de ligne (k€/MW/an)", cout: "coût d'un MW de ligne",
     g_titre: "2. Ajouter des gigawatts : trois façons de compter",
-    g_aide: "2035, parc du TYNDP 2026, trois années météo pondérées. On ajoute (ou retire) de la capacité dans les deux sens et on relance chaque modèle. Gain = baisse du coût d'exploitation (de tout le système modélisé ; pour la France seule, achats et ventes au prix du voisin compris). Les droites partent de la rente par MW lue avant l'ajout (le premier ordre).",
+    g_aide: "2035, parc du TYNDP 2026, gaz 30,3 €/MWh et CO₂ 197,5 €/t (ceux du TYNDP), trois années météo pondérées. On ajoute (ou retire) de la capacité dans les deux sens et on relance chaque modèle. Gain = baisse du coût d'exploitation de l'année (de tout le système modélisé ; pour la France seule, achats et ventes au prix du voisin compris). Les droites partent de la rente par MW lue avant l'ajout (le premier ordre).",
     axe_g: "gain (M€/an)", axe_gx: "capacité ajoutée (GW, chaque sens)",
     europe: "multi-nœuds (7 zones)", france_miroir: "France seule, voisins au prix du multi-nœuds", france_tyndp: "France seule, voisins aux prix du TYNDP", trois_zones: "3 zones (FR, ES, DE)",
     po: "premier ordre (rente × capacité)", cl: "coût de la ligne",
     tableau: "Le tableau",
     th_g: ["modèle", "GW", "gain (M€/an)", "premier ordre (M€/an)", "gain / premier ordre", "prix FR (€/MWh)", "prix du voisin (€/MWh)", "rente sur la frontière (M€/an)"],
-    m_titre: "3. Ce que le prix exogène ne voit pas",
+    p_titre: "3. La rente n'est pas le gain",
+    p_aide: "La rente de congestion (flux × écart de prix) est un transfert : ce que les gestionnaires de réseau encaissent, d'autres le paient. Le gain du système se partage entre la rente, les consommateurs (ce qu'ils paient pour la demande, les VE et les PAC, au prix horaire de leur zone) et les producteurs, stockages et électrolyseurs (par différence). Multi-nœuds, trois années météo pondérées ; un signe + est un gain.",
+    th_p: ["GW", "gain du système", "rente, cette frontière", "rente, toutes frontières", "consommateurs FR", "consommateurs du voisin", "autres consommateurs", "producteurs et autres (par différence)"],
+    gz_titre: "4. Le verdict sous trois prix du gaz",
+    gz_aide: "La grille tourne au gaz et au CO₂ du TYNDP 2035 (30,3 €/MWh, 197,5 €/t). Ici, France-Espagne sur une seule année météo (WS037, la plus lourde) : +1 et +6 GW au gaz à 15, 30,3 et 65 €/MWh, CO₂ inchangé. France seule, prix POMMES : voisins aux prix publiés du jeu POMMES / TYNDP 2026 au gaz le plus proche (15, 30, 65).",
+    th_gz: ["gaz (€/MWh)", "prix FR / ES (€/MWh)", "rente par MW (k€/MW/an)", "multi-nœuds +1 GW", "+6 GW", "France seule, prix du multi-nœuds +1", "+6", "France seule, prix POMMES +1", "+6"],
+    m_titre: "5. Ce que le prix exogène ne voit pas",
     m_aide: "Monotones de prix (les 3 années météo réunies, de l'heure la plus chère à la moins chère) avant et après +6 GW. Dans le multi-nœuds, les deux prix se rapprochent ; vu de la France seule, le prix du voisin ne bouge pas, par construction.",
     m_zone: "Prix de", axe_m: "€/MWh", axe_mx: "part des heures de l'année",
     avant: "référence", apres_e: "+6 GW, multi-nœuds", apres_m: "+6 GW, France seule (prix du multi-nœuds)",
     c_titre: "Le multi-nœuds face au TYNDP (calage)",
-    c_aide: "Les sept zones modélisées avec le parc du TYNDP 2026 NT+, comparées à ses prix publiés, sous l'année météo de plus grand poids. Le modèle n'a ni réseau ni stockage d'hydrogène, ni contraintes dynamiques des centrales : il reproduit la forme des prix (corrélation), moins bien les heures à prix nul.",
-    th_c: ["année", "zone", "prix modèle", "prix TYNDP", "corrélation horaire", "heures < 10 €/MWh (modèle / TYNDP)"],
-    th_c2: ["année", "frontière", "rente par MW, modèle (k€/MW/an)", "rente par MW, TYNDP", "flux France → voisin, modèle (TWh)", "flux, TYNDP (TWh)"],
-    hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
+    c_aide: "Les sept zones modélisées avec le parc du TYNDP 2026 NT+, comparées à ses sorties publiées, sous chacune des trois années météo de la grille (moyennes pondérées comme le TYNDP ; corrélation : moyenne, et plage sur les trois années). Le modèle n'a ni réseau ni stockage d'hydrogène, ni contraintes dynamiques des centrales.",
+    th_c: ["année", "zone", "prix modèle", "prix TYNDP", "corrélation horaire (plage)", "heures < 10 €/MWh (modèle / TYNDP)", "thermique, modèle / TYNDP (TWh)", "électrolyse, modèle / TYNDP (TWh)"],
+    th_c2: ["année", "frontière", "rente par MW, modèle (k€/MW/an ; plage des 3 années)", "rente par MW, TYNDP", "flux France → voisin, modèle (TWh)", "flux, TYNDP (TWh)"],
+    l_titre: "Ce que le cas ne compte pas",
+    limites: ["Une seule année, 2035, comparée à une annuité : ni la montée du parc, ni les autres années de la vie de la ligne.", "Les rentes et les gains sont ceux d'un modèle de transport sans pertes ni lois de Kirchhoff : avec 2 à 3 % de pertes en courant continu, la rente baisse de 4 à 7 % ; « N séries paient la ligne » est une borne haute.", "Ni sécurité d'approvisionnement (aucune défaillance dans le système de 2035 : le prix français ne dépasse pas {pmax} €/MWh), ni réserves, ni renforcements du réseau intérieur que demande une nouvelle ligne.", "Prix de modèle : plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance à 3 000 €/MWh ; prévision parfaite.", "Les flux ne sont pas uniques : deux dispatchs de même coût peuvent faire passer des flux différents (à prix français identiques, la France seule fait passer {fm} TWh vers l'Espagne, le multi-nœuds {fe}). Les coûts, les gains et la plupart des prix sont uniques ; le partage entre consommateurs et producteurs dépend des prix des heures dégénérées.", "Flux vers le reste de l'Europe (Portugal, Pays-Bas, Pologne…) imposés : l'Espagne et l'Allemagne y sont un peu moins profondes qu'en réalité.", "Coût de ligne d'une liaison sous-marine appliqué aussi à France-Allemagne (borne haute) ; 3,1 Md€ en euros courants de 2023, non convertis.", "Mémoire vive : une résolution à sept zones et trois années météo (9,6 M de variables) demande {ram} Go ; une année météo, ≈ 3 Go."],
+    hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. Une valeur « lu dans data/… » vient des données du TYNDP gelées dans le dépôt.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Système : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; météo : PECD (TYNDP 2026, C3S). Coût de la ligne : INELFE (golfe de Gascogne). Calcul : pommes 0.11.0, pommes_craft 0.6.0, HiGHS ; {n} résolutions, commit {commit}, {date}. Code (MIT) et notebook : dossier F_interconnexion du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Système : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; météo : PECD (TYNDP 2026, C3S). Coût de la ligne : INELFE (golfe de Gascogne) ; annualisation : ENTSO-E, 4th CBA Guideline (2024). Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date}. Code (MIT) et notebook : dossier F_interconnexion du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case F", lang: "Français",
     titre: "What is a France-Spain or France-Germany interconnector worth?",
     chapo: "Adding one gigawatt of line between France and a neighbour: how much does the European system gain? It can be computed with a model holding both countries, or with France alone facing its neighbour's price. The two answers agree for the first gigawatt, then part: the exogenous price does not see that the line moves the neighbour's price.",
     ecole: "A textbook case, not a forecast",
-    frontiere: "Border", ctl_aide: "This choice applies to the whole page.",
+    frontiere: "Border", ctl_aide: "These choices apply to the whole page. The cost of one MW of line is that of the Bay of Biscay project (€3.1bn in 2023 money for 2.2 GW), annualised at the chosen rate and lifetime, plus operation (1 % of the investment per year). Defaults: 4 % (real rate of ENTSO-E's cost-benefit analysis), 40 years (ENTSO-E counts 25 years; the actual lifetime is rather 40 years and more).",
+    taux: "Discount rate", duree: "Lifetime",
     x_ES: "France-Spain", x_DE: "France-Germany",
+    cout_txt: "One MW of line costs <b>{c} k€/MW/yr</b> ({g} M€/yr for 1 GW). It is compared with the gain of a <b>single year, 2035</b>: as if every year of the line's life were 2035.",
+    cout_de: " On France-Germany this is the cost of a subsea DC link: an overhead line would cost less, so this cost is an upper bound.",
     j_titre: "1. The formula, on published prices",
-    j_aide: "One MW of line in each direction earns, over the year, the hourly price gap between both ends: Σ |p_neighbour − p_France| (the congestion rent per MW, as in the TYNDP cost-benefit analysis). No solve: each dot is a published price series (scenario, weather year). Dashed line: annualised cost of one MW of line, taken from the Bay of Biscay project.",
+    j_aide: "One MW of line in each direction earns, over the year, the hourly price gap between both ends: Σ |p_neighbour − p_France| (the congestion rent per MW, to first order: prices unchanged, line full whenever prices differ, no losses; with 2 to 3 % losses it drops by 4 to 7 %). No solve: each dot is a published price series (scenario, weather year). Dashed line: annualised cost of one MW of line (sliders above).",
     annee: "Year", axe_j: "rent per MW of line (k€/MW/yr)", cout: "cost of one MW of line",
     g_titre: "2. Adding gigawatts: three ways of counting",
-    g_aide: "2035, TYNDP 2026 fleet, three weighted weather years. Capacity is added (or removed) in both directions and each model is re-run. Gain = drop in operating cost (of the whole modelled system; for France alone, purchases and sales at the neighbour's price included). Straight lines start from the rent per MW read before the addition (first order).",
+    g_aide: "2035, TYNDP 2026 fleet, gas 30.3 €/MWh and CO₂ 197.5 €/t (TYNDP's), three weighted weather years. Capacity is added (or removed) in both directions and each model is re-run. Gain = drop in the year's operating cost (of the whole modelled system; for France alone, purchases and sales at the neighbour's price included). Straight lines start from the rent per MW read before the addition (first order).",
     axe_g: "gain (M€/yr)", axe_gx: "added capacity (GW, each direction)",
     europe: "multi-node (7 zones)", france_miroir: "France alone, neighbours at the multi-node price", france_tyndp: "France alone, neighbours at TYNDP prices", trois_zones: "3 zones (FR, ES, DE)",
     po: "first order (rent × capacity)", cl: "line cost",
     tableau: "The table",
     th_g: ["model", "GW", "gain (M€/yr)", "first order (M€/yr)", "gain / first order", "FR price (€/MWh)", "neighbour price (€/MWh)", "rent on the border (M€/yr)"],
-    m_titre: "3. What the exogenous price does not see",
+    p_titre: "3. The rent is not the gain",
+    p_aide: "The congestion rent (flow × price gap) is a transfer: what system operators collect, someone else pays. The system gain is shared between the rent, consumers (what they pay for demand, EVs and heat pumps, at their zone's hourly price) and producers, storage and electrolysers (by difference). Multi-node, three weighted weather years; a + sign is a gain.",
+    th_p: ["GW", "system gain", "rent, this border", "rent, all borders", "FR consumers", "neighbour's consumers", "other consumers", "producers and others (by difference)"],
+    gz_titre: "4. The verdict under three gas prices",
+    gz_aide: "The grid runs at TYNDP's 2035 gas and CO₂ prices (30.3 €/MWh, 197.5 €/t). Here, France-Spain on a single weather year (WS037, the heaviest): +1 and +6 GW with gas at 15, 30.3 and 65 €/MWh, CO₂ unchanged. France alone, POMMES prices: neighbours at the published prices of the POMMES / TYNDP 2026 set at the nearest gas price (15, 30, 65).",
+    th_gz: ["gas (€/MWh)", "FR / ES price (€/MWh)", "rent per MW (k€/MW/yr)", "multi-node +1 GW", "+6 GW", "France alone, multi-node prices +1", "+6", "France alone, POMMES prices +1", "+6"],
+    m_titre: "5. What the exogenous price does not see",
     m_aide: "Price-duration curves (3 weather years pooled, from the dearest hour to the cheapest) before and after +6 GW. In the multi-node model the two prices converge; seen from France alone, the neighbour's price does not move, by construction.",
     m_zone: "Price of", axe_m: "€/MWh", axe_mx: "share of the hours of the year",
     avant: "reference", apres_e: "+6 GW, multi-node", apres_m: "+6 GW, France alone (multi-node prices)",
     c_titre: "The multi-node model against TYNDP (calibration)",
-    c_aide: "The seven zones modelled with the TYNDP 2026 NT+ fleet, compared with its published prices, under the weather year of largest weight. The model has no hydrogen network or storage and no plant dynamics: it reproduces the shape of prices (correlation), less well the zero-price hours.",
-    th_c: ["year", "zone", "model price", "TYNDP price", "hourly correlation", "hours < 10 €/MWh (model / TYNDP)"],
-    th_c2: ["year", "border", "rent per MW, model (k€/MW/yr)", "rent per MW, TYNDP", "flow France → neighbour, model (TWh)", "flow, TYNDP (TWh)"],
-    hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
+    c_aide: "The seven zones modelled with the TYNDP 2026 NT+ fleet, compared with its published outputs, under each of the grid's three weather years (averages weighted as in TYNDP; correlation: mean, and range over the three years). The model has no hydrogen network or storage and no plant dynamics.",
+    th_c: ["year", "zone", "model price", "TYNDP price", "hourly correlation (range)", "hours < 10 €/MWh (model / TYNDP)", "thermal, model / TYNDP (TWh)", "electrolysis, model / TYNDP (TWh)"],
+    th_c2: ["year", "border", "rent per MW, model (k€/MW/yr; range over 3 years)", "rent per MW, TYNDP", "flow France → neighbour, model (TWh)", "flow, TYNDP (TWh)"],
+    l_titre: "What the case does not count",
+    limites: ["A single year, 2035, set against an annuity: neither the fleet's evolution nor the other years of the line's life.", "Rents and gains come from a transport model without losses or Kirchhoff laws: with 2 to 3 % DC losses the rent drops by 4 to 7 %; “N series pay for the line” is an upper bound.", "No security of supply (no unserved energy in the 2035 system: the French price never exceeds {pmax} €/MWh), no reserves, no internal grid reinforcements that a new line requires.", "Model prices: floor at 0 €/MWh (never negative), scarcity cap at 3,000 €/MWh; perfect foresight.", "Flows are not unique: two dispatches of equal cost can move different flows (at identical French prices, France alone sends {fm} TWh to Spain, the multi-node model {fe}). Costs, gains and most prices are unique; the split between consumers and producers depends on the prices of degenerate hours.", "Flows to the rest of Europe (Portugal, Netherlands, Poland…) imposed: Spain and Germany are a little less deep than in reality.", "Subsea-link cost applied to France-Germany too (upper bound); €3.1bn in 2023 money, not converted.", "Memory: a seven-zone solve with three weather years (9.6 M variables) needs {ram} GB; one weather year, ≈ 3 GB."],
+    hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. A value “lu dans data/…” (read in data/…) comes from the TYNDP data frozen in the repository.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. System: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0; weather: PECD (TYNDP 2026, C3S). Line cost: INELFE (Bay of Biscay). Computation: pommes 0.11.0, pommes_craft 0.6.0, HiGHS; {n} solves, commit {commit}, {date}. Code (MIT) and notebook: folder F_interconnexion of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. System: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0; weather: PECD (TYNDP 2026, C3S). Line cost: INELFE (Bay of Biscay); annualisation: ENTSO-E, 4th CBA Guideline (2024). Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}. Code (MIT) and notebook: folder F_interconnexion of the pommes-case-studies repository.",
   },
 };
 const NOMS = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES / TYNDP 2026"};
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026"], COUL = {tyndp2024: "--c1", tyndp2026: "--c2", etage1_tyndp2026: "--c3"};
 const CFG = ["europe", "france_miroir", "france_tyndp"], CC = {europe: "--c1", france_miroir: "--c2", france_tyndp: "--c4", trois_zones: "--c3"};
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: D.meta.annee, x: "ES", zone: "X"};
+const AN = D.meta.annualisation;
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: D.meta.annee, x: "ES", zone: "X",
+  taux: AN.taux * 100, duree: AN.duree};
+// Coût annualisé d'un MW de ligne (€/MW/an) : le calcul de model.cout_annuel_mw, aux valeurs des curseurs.
+function coutMW() { const t = S.taux / 100, a = t / (1 - Math.pow(1 + t, -S.duree)); return AN.gascogne_cout * 1e6 * (a + AN.om) / AN.gascogne_mw; }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (x, d = 0) => x === null || x === undefined ? "–" : x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
 const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -223,13 +276,13 @@ function strip() {
   const rows = D.tables.jeux.filter(r => r.annee === S.annee && r.frontiere === S.x);
   const W = width(svg), L = 6, R2 = 10, top = 8, rowH = 44, H = top + rowH * JEUX.length + 38;
   const all = D.tables.jeux.filter(r => r.frontiere === S.x).map(r => k(r.rente_mw));
-  const xmax = Math.max(...all, k(D.meta.cout_annuel_mw)) * 1.05, x = v => L + (W - L - R2) * v / xmax;
+  const xmax = Math.max(...all, k(coutMW())) * 1.05, x = v => L + (W - L - R2) * v / xmax;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const step = xmax > 300 ? 100 : 50;
   for (let v = 0; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
     svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, v)); }
   svg.appendChild(el("text", {x: W - R2, y: H - 2, "text-anchor": "end", class: "lbl"}, t.axe_j));
-  const cx = x(k(D.meta.cout_annuel_mw));
+  const cx = x(k(coutMW()));
   svg.appendChild(el("line", {x1: cx, x2: cx, y1: top, y2: H - 30, stroke: css("--ink"), "stroke-width": 1.5, class: "dash"}));
   JEUX.forEach((j, i) => {
     const yc = top + 22 + i * rowH;
@@ -241,13 +294,14 @@ function strip() {
     });
   });
   document.getElementById("legend_j").innerHTML = JEUX.map(j => `<span><i style="background:${css(COUL[j])};border-radius:50%"></i>${NOMS[j]} · ${rows.filter(r => r.jeu === j).length}</span>`).join("") +
-    `<span><i style="background:none;border-top:2px dashed ${css("--ink")};border-radius:0;height:0;width:14px"></i>${t.cout} (${fmt(k(D.meta.cout_annuel_mw))} k€/MW/${fr() ? "an" : "yr"})</span>`;
-  const v = rows.map(r => k(r.rente_mw)), above = v.filter(a => a > k(D.meta.cout_annuel_mw)).length;
+    `<span><i style="background:none;border-top:2px dashed ${css("--ink")};border-radius:0;height:0;width:14px"></i>${t.cout} (${fmt(k(coutMW()))} k€/MW/${fr() ? "an" : "yr"})</span>`;
+  const v = rows.map(r => k(r.rente_mw)), above = v.filter(a => a > k(coutMW())).length;
+  const parJeu = JEUX.map(j => { const a = rows.filter(r => r.jeu === j); return `${NOMS[j]} ${a.filter(r => r.rente_mw > coutMW()).length}/${a.length}`; }).join(", ");
   const g = rows.filter(r => r.jeu === "etage1_tyndp2026" && /^tyndp_g(15|30|65)/.test(r.scenario));
   const gm = s => { const a = g.filter(r => r.scenario.startsWith(s)).map(r => k(r.rente_mw)); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; };
   document.getElementById("read_j").innerHTML = (fr()
-    ? `${t["x_" + S.x]}, ${S.annee} : de <b>${fmt(Math.min(...v))}</b> à <b>${fmt(Math.max(...v))} k€/MW/an</b> selon la série ; ${above} séries sur ${v.length} paient la ligne.`
-    : `${t["x_" + S.x]}, ${S.annee}: from <b>${fmt(Math.min(...v))}</b> to <b>${fmt(Math.max(...v))} k€/MW/yr</b> depending on the series; ${above} series out of ${v.length} pay for the line.`) +
+    ? `${t["x_" + S.x]}, ${S.annee} : de <b>${fmt(Math.min(...v))}</b> à <b>${fmt(Math.max(...v))} k€/MW/an</b> selon la série ; <b>${above} séries sur ${v.length}</b> paient la ligne au coût choisi (${parJeu}) — une borne haute : rente au premier ordre, sans pertes, d'une seule année.`
+    : `${t["x_" + S.x]}, ${S.annee}: from <b>${fmt(Math.min(...v))}</b> to <b>${fmt(Math.max(...v))} k€/MW/yr</b> depending on the series; <b>${above} series out of ${v.length}</b> pay for the line at the chosen cost (${parJeu}) — an upper bound: first-order rent, no losses, a single year.`) +
     (gm("tyndp_g15") !== null ? (fr()
       ? ` Dans le jeu POMMES, la rente suit le prix du gaz : ${fmt(gm("tyndp_g15"))}, ${fmt(gm("tyndp_g30"))} puis ${fmt(gm("tyndp_g65"))} k€/MW/an pour un gaz à 15, 30 et 65 €/MWh — l'écart entre la France nucléaire et un voisin où le gaz fait le prix.`
       : ` In the POMMES set, the rent follows the gas price: ${fmt(gm("tyndp_g15"))}, ${fmt(gm("tyndp_g30"))} then ${fmt(gm("tyndp_g65"))} k€/MW/yr for gas at 15, 30 and 65 €/MWh — the gap between nuclear France and a neighbour where gas sets the price.`) : "");
@@ -259,7 +313,7 @@ function gains() {
   const ds = [0, ...D.meta.deltas], dmin = Math.min(...ds), dmax = Math.max(...ds);
   const series = CFG.map(c => ({c, pts: [{d: 0, g: 0}, ...vars(c, S.x).map(r => ({d: r.delta_gw, g: M(r.gain), r}))].sort((a, b) => a.d - b.d)})).filter(s => s.pts.length > 1);
   const po = c => M(ref(c)["rente_mw_FR" + S.x] * 1000);
-  const ys = series.flatMap(s => s.pts.map(p => p.g)).concat(series.map(s => po(s.c) * dmax), [M(D.meta.cout_annuel_mw * 1000) * dmax, M(D.meta.cout_annuel_mw * 1000) * dmin]);
+  const ys = series.flatMap(s => s.pts.map(p => p.g)).concat(series.map(s => po(s.c) * dmax), [M(coutMW() * 1000) * dmax, M(coutMW() * 1000) * dmin]);
   const ymin = Math.min(0, ...ys) * 1.05, ymax = Math.max(...ys) * 1.05;
   const x = v => L + (W - L - R2) * (v - dmin) / (dmax - dmin), y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
@@ -269,7 +323,7 @@ function gains() {
   for (const v of ds) svg.appendChild(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, fmt(v, v % 1 ? 1 : 0)));
   svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_gx));
   svg.appendChild(el("text", {x: L + 4, y: top + 10, class: "lbl"}, t.axe_g));
-  const cl = M(D.meta.cout_annuel_mw * 1000);
+  const cl = M(coutMW() * 1000);
   svg.appendChild(el("line", {x1: x(dmin), x2: x(dmax), y1: y(cl * dmin), y2: y(cl * dmax), stroke: css("--ink"), "stroke-width": 1.5, class: "dash"}));
   for (const s of series) {
     const c = css(CC[s.c]);
@@ -281,14 +335,17 @@ function gains() {
   document.getElementById("legend_g").innerHTML = series.map(s => `<span><i style="background:${css(CC[s.c])}"></i>${t[s.c]}</span>`).join("") +
     `<span><i style="background:none;border-top:2px dashed ${css("--muted")};border-radius:0;height:0;width:14px"></i>${t.po}</span><span><i style="background:none;border-top:2px dashed ${css("--ink")};border-radius:0;height:0;width:14px"></i>${t.cl}</span>`;
   const g = (c, d) => { const r = vars(c, S.x).find(r => r.delta_gw === d); return r ? M(r.gain) : null; };
-  const e1 = g("europe", 1), e3 = g("europe", 3), m1 = g("france_miroir", 1), e6 = g("europe", 6), m6 = g("france_miroir", 6), t6 = g("france_tyndp", 6), em = g("europe", -2.2);
+  const R = D.meta.retrait;
+  const e1 = g("europe", 1), e3 = g("europe", 3), m1 = g("france_miroir", 1), e6 = g("europe", 6), m6 = g("france_miroir", 6), t6 = g("france_tyndp", 6), em = g("europe", R);
   const z3 = L_().find(r => r.config === "trois_zones" && r.frontiere === S.x);
   document.getElementById("read_g").innerHTML = (fr()
     ? `Le premier gigawatt vaut <b>${fmt(e1)} M€/an</b> au système (multi-nœuds), ${fmt(m1)} M€/an vu de la France seule au même prix de départ : ${fmt(100 * e1 / m1)} %. À +6 GW, l'écart se creuse : <b>${fmt(e6)}</b> contre ${fmt(m6)} M€/an (${fmt(100 * e6 / m6)} %), et ${fmt(t6)} M€/an face aux prix publiés du TYNDP. La ligne coûte ${fmt(cl)} M€/an par GW : ` +
-      `${e6 > cl * 6 ? `à +6 GW, le multi-nœuds rembourse encore l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an), ` : `à +6 GW, le multi-nœuds ne rembourse plus l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an) ; `}mais les trois derniers gigawatts y rapportent <b>${fmt((e6 - e3) / 3)} M€/an chacun</b>, ${(e6 - e3) / 3 < cl ? "sous" : "au-dessus de"} leur coût, quand la France seule leur prête encore ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/an : le prix exogène ne dit pas où s'arrêter. Retirer 2,2 GW coûterait ${fmt(-em)} M€/an, plus que ${fmt(2.2 * cl)} M€/an d'annuité : c'est le test « sans le projet ».` +
+      `${e6 > cl * 6 ? `à +6 GW, le multi-nœuds rembourse encore l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an), ` : `à +6 GW, le multi-nœuds ne rembourse plus l'ensemble (${fmt(e6)} contre ${fmt(6 * cl)} M€/an) ; `}mais les trois derniers gigawatts y rapportent <b>${fmt((e6 - e3) / 3)} M€/an chacun</b>, ${(e6 - e3) / 3 < cl ? "sous" : "au-dessus de"} leur coût, quand la France seule leur prête encore ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/an : le prix exogène ne dit pas où s'arrêter.` +
+      (S.x === "ES" ? ` Retirer les ${fmt(-R, 1)} GW du golfe de Gascogne coûterait ${fmt(-em)} M€/an en 2035, ${-em > -R * cl ? "plus" : "moins"} que leur coût annuel (annuité et exploitation) de ${fmt(-R * cl)} M€/an : c'est le test « sans le projet », sur une seule année.` : ` Retirer ${fmt(-R, 1)} GW (la capacité du golfe de Gascogne, sans projet équivalent sur cette frontière) coûterait ${fmt(-em)} M€/an.`) +
       (z3 ? ` Avec trois zones seulement (FR, ES, DE ; autres voisins au prix publié), +3 GW valent ${fmt(M(z3.gain))} M€/an, contre ${fmt(e3)} à sept zones.` : "")
     : `The first gigawatt is worth <b>${fmt(e1)} M€/yr</b> to the system (multi-node), ${fmt(m1)} M€/yr seen from France alone at the same starting price: ${fmt(100 * e1 / m1)} %. At +6 GW the gap widens: <b>${fmt(e6)}</b> against ${fmt(m6)} M€/yr (${fmt(100 * e6 / m6)} %), and ${fmt(t6)} M€/yr facing TYNDP published prices. The line costs ${fmt(cl)} M€/yr per GW: ` +
-      `${e6 > cl * 6 ? `at +6 GW, the multi-node model still pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr), ` : `at +6 GW, the multi-node model no longer pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr); `}but the last three gigawatts earn <b>${fmt((e6 - e3) / 3)} M€/yr each</b>, ${(e6 - e3) / 3 < cl ? "below" : "above"} their cost, while France alone still credits them with ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/yr: the exogenous price does not say where to stop. Removing 2.2 GW would cost ${fmt(-em)} M€/yr, more than the ${fmt(2.2 * cl)} M€/yr annuity: the "without the project" test.` +
+      `${e6 > cl * 6 ? `at +6 GW, the multi-node model still pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr), ` : `at +6 GW, the multi-node model no longer pays back the whole (${fmt(e6)} against ${fmt(6 * cl)} M€/yr); `}but the last three gigawatts earn <b>${fmt((e6 - e3) / 3)} M€/yr each</b>, ${(e6 - e3) / 3 < cl ? "below" : "above"} their cost, while France alone still credits them with ${fmt((m6 - g("france_miroir", 3)) / 3)} M€/yr: the exogenous price does not say where to stop.` +
+      (S.x === "ES" ? ` Removing the ${fmt(-R, 1)} GW of the Bay of Biscay project would cost ${fmt(-em)} M€/yr in 2035, ${-em > -R * cl ? "more" : "less"} than their annual cost (annuity and operation) of ${fmt(-R * cl)} M€/yr: the "without the project" test, on a single year.` : ` Removing ${fmt(-R, 1)} GW (the Bay of Biscay capacity; no equivalent project on this border) would cost ${fmt(-em)} M€/yr.`) +
       (z3 ? ` With three zones only (FR, ES, DE; other neighbours at their published price), +3 GW is worth ${fmt(M(z3.gain))} M€/yr, against ${fmt(e3)} with seven zones.` : ""));
   const rows = ["europe", "france_miroir", "france_tyndp", "trois_zones"].flatMap(c => vars(c, S.x));
   document.getElementById("tab_g").innerHTML = `<thead><tr>${t.th_g.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -321,21 +378,74 @@ function mono() {
     : `With +6 GW, the neighbour's (${S.x}) average price goes from ${fmt(px(r0), 1)} to <b>${fmt(px(re), 1)} €/MWh</b> in the multi-node model; it stays at ${fmt(px(rm), 1)} seen from France alone. The French price goes from ${fmt(r0.prix_FR, 1)} to ${fmt(re.prix_FR, 1)} (multi-node) or ${fmt(rm.prix_FR, 1)} €/MWh (France alone). The rent collected on the border goes from ${fmt(dr(r0))} to <b>${fmt(dr(re))} M€/yr</b> in the multi-node model — price gaps close — but to ${fmt(dr(rm))} M€/yr seen from France alone: more capacity at the same gap. When is the exogenous price enough? For a small addition, facing a deep neighbour whose price barely moves.`;
 }
 
+function cout() {
+  const t = T[S.lang], c = coutMW();
+  document.getElementById("o_taux").textContent = fmt(S.taux, 1) + " %";
+  document.getElementById("o_duree").textContent = fmt(S.duree) + (fr() ? " ans" : " yrs");
+  document.getElementById("read_cout").innerHTML = t.cout_txt.replace("{c}", fmt(k(c))).replace("{g}", fmt(M(c * 1000))) + (S.x === "DE" ? t.cout_de : "");
+}
+
+function partage() {
+  const t = T[S.lang], rows = vars("europe", S.x).filter(r => r.gain_producteurs !== undefined && r.gain_producteurs !== null);
+  const box = document.getElementById("tab_p");
+  if (!rows.length) { box.innerHTML = ""; document.getElementById("read_p").textContent = ""; return; }
+  const r0 = ref("europe"), dr = r => r["rente_realisee_FR" + S.x] - r0["rente_realisee_FR" + S.x];
+  const autres = r => r.gain_consommateurs - (r.gain_conso_FR || 0) - (r["gain_conso_" + S.x] || 0);
+  const c = v => `<td class="num">${v > 0 ? "+" : ""}${fmt(M(v))}</td>`;
+  box.innerHTML = `<thead><tr>${t.th_p.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="num">${fmt(r.delta_gw, 1)}</td>${c(r.gain)}${c(dr(r))}${c(r.delta_rente_totale)}${c(r.gain_conso_FR)}${c(r["gain_conso_" + S.x])}${c(autres(r))}${c(r.gain_producteurs)}</tr>`).join("") + "</tbody>";
+  const r6 = rows.find(r => r.delta_gw === 6) || rows[rows.length - 1];
+  const s = v => (v > 0 ? "+" : "") + fmt(M(v));
+  document.getElementById("read_p").innerHTML = fr()
+    ? `Avec ${fmt(r6.delta_gw)} GW de plus, le système gagne <b>${s(r6.gain)} M€/an</b>, mais la rente sur la frontière varie de ${s(dr(r6))} M€/an (${s(r6.delta_rente_totale)} sur toutes les frontières) : la rente n'est pas le gain. Ce que la rente perd et ce que le système gagne vont aux consommateurs (${s(r6.gain_consommateurs)} M€/an, dont France ${s(r6.gain_conso_FR)} et ${S.x} ${s(r6["gain_conso_" + S.x])}) et aux producteurs (${s(r6.gain_producteurs)}). Le prix monte du côté qui exporte et baisse du côté qui importe : chaque pays a ses gagnants et ses perdants. Ne pas lire la rente comme la valeur de la ligne.`
+    : `With ${fmt(r6.delta_gw)} more GW, the system gains <b>${s(r6.gain)} M€/yr</b>, but the rent on the border changes by ${s(dr(r6))} M€/yr (${s(r6.delta_rente_totale)} over all borders): the rent is not the gain. What the rent loses and the system gains goes to consumers (${s(r6.gain_consommateurs)} M€/yr, of which France ${s(r6.gain_conso_FR)} and ${S.x} ${s(r6["gain_conso_" + S.x])}) and to producers (${s(r6.gain_producteurs)}). The price rises on the exporting side and falls on the importing side: each country has winners and losers. Do not read the rent as the line's value.`;
+}
+
+function gaz() {
+  const t = T[S.lang], G = D.combustibles, box = document.getElementById("tab_gz"), rd = document.getElementById("read_gz");
+  if (!G) { box.innerHTML = ""; rd.textContent = ""; return; }
+  const gazs = [...new Set(G.lignes.map(r => r.gaz))].sort((a, b) => a - b);
+  const g = (gz, c, d) => G.lignes.find(r => r.gaz === gz && r.config === c && r.delta_gw === d);
+  const cl = M(coutMW() * 1000), cell = r => r ? `<td class="num">${fmt(M(r.gain))} <span class="note">(${fmt(r.gain / r.premier_ordre, 2)})</span></td>` : "<td>–</td>";
+  box.innerHTML = `<thead><tr>${t.th_gz.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + gazs.map(gz => {
+    const e = g(gz, "europe", 1);
+    return `<tr><td class="num">${fmt(gz, gz % 1 ? 1 : 0)}</td><td class="num">${fmt(e.ref_prix_FR, 1)} / ${fmt(e.ref_prix_ES, 1)}</td><td class="num">${fmt(k(e.ref_rente_mw_FRES))}</td>` +
+      ["europe", "france_miroir", "france_pommes"].flatMap(c => [1, 6].map(d => cell(g(gz, c, d)))).join("") + "</tr>"; }).join("") + "</tbody>";
+  const lo = gazs[0], hi = gazs[gazs.length - 1], E = (gz, d) => M(g(gz, "europe", d).gain), Mi = (gz, d) => M(g(gz, "france_miroir", d).gain);
+  const pay = (gz, d) => E(gz, d) > d * cl;
+  rd.innerHTML = fr()
+    ? `Sur cette année météo, +1 GW vaut ${fmt(E(lo, 1))} M€/an au gaz à ${fmt(lo)} €/MWh et <b>${fmt(E(hi, 1))}</b> à ${fmt(hi)} €/MWh (coût : ${fmt(cl)} M€/an) ; +6 GW, ${fmt(E(lo, 6))} et <b>${fmt(E(hi, 6))}</b> M€/an (coût : ${fmt(6 * cl)}). Le gain suit le gaz : c'est l'écart entre la France nucléaire et une Espagne où le gaz fait le prix. Au coût choisi, +6 GW ${pay(lo, 6) ? "paient" : "ne paient pas"} leur coût au gaz bas, ${pay(hi, 6) ? "le paient" : "ne le paient pas"} au gaz haut. L'écart à la France seule (même prix de départ) ne dépend presque pas du gaz en proportion : à +6 GW, le multi-nœuds garde ${fmt(100 * E(lo, 6) / Mi(lo, 6))} % du gain de la France seule au gaz bas, ${fmt(100 * E(hi, 6) / Mi(hi, 6))} % au gaz haut. Le verdict « la ligne paie » dépend donc du gaz et du coût ; le message « le prix exogène surestime les gigawatts suivants » n'en dépend pas.`
+    : `On this weather year, +1 GW is worth ${fmt(E(lo, 1))} M€/yr with gas at ${fmt(lo)} €/MWh and <b>${fmt(E(hi, 1))}</b> at ${fmt(hi)} €/MWh (cost: ${fmt(cl)} M€/yr); +6 GW, ${fmt(E(lo, 6))} and <b>${fmt(E(hi, 6))}</b> M€/yr (cost: ${fmt(6 * cl)}). The gain follows gas: it is the gap between nuclear France and a Spain where gas sets the price. At the chosen cost, +6 GW ${pay(lo, 6) ? "pay" : "do not pay"} for themselves with cheap gas, ${pay(hi, 6) ? "pay" : "do not pay"} with dear gas. The gap to France alone (same starting price) hardly depends on gas in proportion: at +6 GW the multi-node model keeps ${fmt(100 * E(lo, 6) / Mi(lo, 6))} % of France alone's gain with cheap gas, ${fmt(100 * E(hi, 6) / Mi(hi, 6))} % with dear gas. The verdict "the line pays" thus depends on gas and on cost; the message "the exogenous price overstates the next gigawatts" does not.`;
+}
+
 function calage() {
   const t = T[S.lang], C = D.calage; if (!C) return;
   let h = `<thead><tr>${t.th_c.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
   for (const [a, v] of Object.entries(C.annees)) for (const [z, r] of Object.entries(v.zones))
-    h += `<tr><td>${a} (${v.ws})</td><td>${z}</td><td class="num">${fmt(r.prix_modele, 1)}</td><td class="num">${fmt(r.prix_tyndp, 1)}</td><td class="num">${fmt(r.correlation, 2)}</td><td class="num">${fmt(r.heures_bas_modele)} / ${fmt(r.heures_bas_tyndp)}</td></tr>`;
+    h += `<tr><td>${a}</td><td>${z}</td><td class="num">${fmt(r.prix_modele, 1)}</td><td class="num">${fmt(r.prix_tyndp, 1)}</td><td class="num">${fmt(r.correlation, 2)} (${fmt(r.correlation_min, 2)}–${fmt(r.correlation_max, 2)})</td><td class="num">${fmt(r.heures_bas_modele)} / ${fmt(r.heures_bas_tyndp)}</td><td class="num">${fmt(r.thermique_modele_twh, 1)} / ${fmt(r.thermique_tyndp_twh, 1)}</td><td class="num">${fmt(r.electrolyse_modele_twh, 1)} / ${fmt(r.electrolyse_tyndp_twh, 1)}</td></tr>`;
   h += `</tbody></table><table><thead><tr>${t.th_c2.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
   for (const [a, v] of Object.entries(C.annees)) for (const [x, r] of Object.entries(v.rentes))
-    h += `<tr><td>${a}</td><td>FR-${x}</td><td class="num">${fmt(k(r.modele))}</td><td class="num">${fmt(k(r.tyndp))}</td><td class="num">${fmt(r.flux_modele_twh, 1)}</td><td class="num">${fmt(r.flux_tyndp_twh, 1)}</td></tr>`;
+    h += `<tr><td>${a}</td><td>FR-${x}</td><td class="num">${fmt(k(r.modele))} (${fmt(k(r.modele_min))}–${fmt(k(r.modele_max))})</td><td class="num">${fmt(k(r.tyndp))}</td><td class="num">${fmt(r.flux_modele_twh, 1)}</td><td class="num">${fmt(r.flux_tyndp_twh, 1)}</td></tr>`;
   document.getElementById("tab_c").innerHTML = h + "</tbody>";
+  const A = C.annees, y = a => A[a], sg = r => { const v = 100 * (r.modele / r.tyndp - 1); return (v > 0 ? "+" : "") + fmt(v); };
+  const de35 = y("2035").rentes.DE, es35 = y("2035").rentes.ES, z35 = y("2035").zones, z40 = y("2040").zones, de40 = y("2040").rentes.DE, es40 = y("2040").rentes.ES;
+  const c30 = Object.values(y("2030").zones).map(r => r.correlation), c35 = Object.values(z35).map(r => r.correlation);
+  document.getElementById("read_c").innerHTML = fr()
+    ? `<b>2030</b> : bonne forme des prix (corrélation ${fmt(Math.min(...c30), 2)} à ${fmt(Math.max(...c30), 2)}). <b>2035</b>, l'année du cas : corrélation ${fmt(Math.min(...c35), 2)} à ${fmt(Math.max(...c35), 2)}, mais les rentes s'écartent de celles du TYNDP : FR-ES ${sg(es35)} %, FR-DE <b>${sg(de35)} %</b> (moyennes pondérées), avec ${fmt(de35.flux_modele_twh, 1)} TWh de la France vers l'Allemagne contre ${fmt(de35.flux_tyndp_twh, 1)} au TYNDP. Le thermique est sous-utilisé : Allemagne ${fmt(z35.DE.thermique_modele_twh, 1)} TWh contre ${fmt(z35.DE.thermique_tyndp_twh, 1)}, Espagne ${fmt(z35.ES.thermique_modele_twh, 1)} contre ${fmt(z35.ES.thermique_tyndp_twh, 1)} (ni contraintes dynamiques, ni réserves, ni chaleur couplée dans le modèle). Les gains de FR-DE sont donc à lire avec prudence. <b>2040 n'est pas reproduit</b> : le TYNDP y a des heures de rareté (ses turbines à hydrogène gardent une marge) que ce modèle n'a pas (rente FR-DE ${fmt(k(de40.modele))} contre ${fmt(k(de40.tyndp))} k€/MW/an, FR-ES ${fmt(k(es40.modele))} contre ${fmt(k(es40.tyndp))}) : le cas ne résout pas 2040.`
+    : `<b>2030</b>: good price shape (correlation ${fmt(Math.min(...c30), 2)} to ${fmt(Math.max(...c30), 2)}). <b>2035</b>, the case's year: correlation ${fmt(Math.min(...c35), 2)} to ${fmt(Math.max(...c35), 2)}, but rents depart from TYNDP's: FR-ES ${sg(es35)} %, FR-DE <b>${sg(de35)} %</b> (weighted averages), with ${fmt(de35.flux_modele_twh, 1)} TWh from France to Germany against ${fmt(de35.flux_tyndp_twh, 1)} in TYNDP. Thermal plants run too little: Germany ${fmt(z35.DE.thermique_modele_twh, 1)} TWh against ${fmt(z35.DE.thermique_tyndp_twh, 1)}, Spain ${fmt(z35.ES.thermique_modele_twh, 1)} against ${fmt(z35.ES.thermique_tyndp_twh, 1)} (no plant dynamics, reserves or combined heat in the model). FR-DE gains are thus to be read with care. <b>2040 is not reproduced</b>: TYNDP has scarcity hours there (its hydrogen turbines keep a margin) that this model lacks (FR-DE rent ${fmt(k(de40.modele))} against ${fmt(k(de40.tyndp))} k€/MW/yr, FR-ES ${fmt(k(es40.modele))} against ${fmt(k(es40.tyndp))}): the case does not solve 2040.`;
+}
+
+function limites() {
+  const t = T[S.lang], r0 = ref("europe"), rm = ref("france_miroir");
+  const pmax = Math.max(...L_().filter(r => r.config === "europe").map(r => r.prix_max_FR || 0));
+  document.getElementById("limites").innerHTML = t.limites.map(l => `<li>${l.replace("{pmax}", fmt(pmax)).replace("{ram}", D.meta.ram_go ? fmt(D.meta.ram_go) : "≈ 15")
+    .replace("{fm}", rm ? fmt(rm.flux_FRES_twh, 1) : "–").replace("{fe}", r0 ? fmt(r0.flux_FRES_twh, 1) : "–")}</li>`).join("");
 }
 
 function hyp() {
   const t = T[S.lang];
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}${h.remarque ? ` <span class="note">— ${h.remarque}</span>` : ""}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
 }
 
 function render() {
@@ -347,10 +457,14 @@ function render() {
   seg("x", "x", [["ES", t.x_ES], ["DE", t.x_DE]]);
   seg("annee", "annee", [...new Set(D.tables.jeux.map(r => r.annee))].sort().map(a => [a, String(a)]));
   seg("zone", "zone", [["X", S.x], ["FR", "FR"]]);
-  strip(); gains(); mono(); calage(); hyp();
+  for (const [id, key, [lo, hi], step] of [["taux", "taux", AN.plage_taux, 0.5], ["duree", "duree", AN.plage_duree, 5]]) {
+    const i = document.getElementById(id); i.min = lo; i.max = hi; i.step = step; i.value = S[key];
+    i.oninput = () => { S[key] = Number(i.value); render(); }; }
+  cout(); strip(); gains(); partage(); gaz(); mono(); calage(); limites(); hyp();
   const jeux = Object.entries(D.meta.jeux_prix).map(([j, m]) => `${m.attribution || NOMS[j] || j} (${m.licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  const v = D.meta.versions || {}, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)
+    .replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };

@@ -16,6 +16,12 @@ Le lien entre les deux : le coût d'exploitation optimal ``V(C)`` est convexe en
 rente par MW. Pour un ajout ``ΔC``, ``ΔC × rente par MW`` (le premier ordre) majore le gain exact ; pour un retrait,
 il minore la perte. L'écart grandit avec ``ΔC`` et avec la sensibilité des prix voisins aux flux — ce que le prix
 exogène ne voit pas.
+
+**Rente ≠ gain.** La rente de congestion est un transfert entre acteurs ; le gain du système est la baisse du coût
+d'exploitation. Dans le multi-nœuds, ``−Δcoût = Δrente − Δ(paiements des consommateurs) + Δ(surplus des producteurs)``
+(multiplier le bilan de chaque zone par son prix) : :func:`resoudre` donne la rente sur toutes les frontières
+modélisées et ce que paient les consommateurs de chaque zone (demande, VE, PAC au prix horaire) ; le surplus des
+producteurs (et des stockages, électrolyseurs, productions fatales et échanges imposés) s'en déduit par différence.
 """
 
 from __future__ import annotations
@@ -37,35 +43,61 @@ from pommes_cases.solve import solve_with_extra_constraints  # noqa: E402
 
 H = load_hypotheses(ICI / "hypotheses.yaml")
 V = lambda k: float(H.value(k))  # noqa: E731
+liste = lambda k: tuple(float(x) for x in str(H.value(k)).split(","))  # noqa: E731
 ANNEE = int(V("annee"))
 FRONTIERES = ("ES", "DE")
-DELTAS = tuple(float(x) for x in str(H.value("deltas")).split(","))   # GW
+RETRAIT = -V("gascogne_mw") / 1000                                     # GW : la frontière sans le golfe de Gascogne
+DELTAS = (RETRAIT, *liste("deltas"))                                   # GW
+GAZ_VARIANTES = liste("gaz_variantes")                                 # €/MWh PCI (combustibles.py)
 CONFIGS = {
     "europe": "les sept zones modélisées",
     "france_tyndp": "France seule, voisins aux prix publiés du TYNDP 2026 NT+",
     "france_miroir": "France seule, voisins aux prix du multi-nœuds de référence",
     "trois_zones": "France, Espagne, Allemagne modélisées ; autres voisins aux prix publiés",
+    "france_pommes": "France seule, voisins aux prix du jeu POMMES / TYNDP 2026 au même gaz (combustibles.py)",
 }
 
 
-def cout_annuel_mw() -> float:
-    """Coût annualisé d'un MW de ligne (€/MW/an), depuis le golfe de Gascogne (hypotheses.yaml)."""
-    t, n = V("taux"), V("duree")
+def cout_annuel_mw(taux: float | None = None, duree: float | None = None) -> float:
+    """Coût annualisé d'un MW de ligne (€/MW/an), depuis le golfe de Gascogne : annuité au ``taux`` sur ``duree`` ans
+    plus l'exploitation (défaut : hypotheses.yaml). La page refait le même calcul avec ses curseurs."""
+    t = V("taux") if taux is None else taux
+    n = V("duree") if duree is None else duree
     a = t / (1 - (1 + t) ** -n)
     return V("gascogne_cout") * 1e6 * (a + V("om")) / V("gascogne_mw")
 
 
 def statuts(config: str) -> dict[str, str] | None:
     return {"europe": None, "france_tyndp": E.statuts("FR"), "france_miroir": E.statuts("FR"),
-            "trois_zones": E.statuts("FR", "ES", "DE")}[config]
+            "france_pommes": E.statuts("FR"), "trois_zones": E.statuts("FR", "ES", "DE")}[config]
+
+
+def ntc_base(annee: int = ANNEE) -> dict:
+    """Capacités d'échange de référence : celles du TYNDP, FR↔ES et FR↔DE lues dans hypotheses.yaml en 2035."""
+    base = E.ntc_tyndp(annee)
+    if annee == ANNEE:
+        for x in FRONTIERES:
+            base[("FR", x)] = base[(x, "FR")] = V(f"ntc_fr_{x.lower()}")
+    return base
 
 
 def ntc(frontiere: str | None, delta_gw: float, annee: int = ANNEE) -> dict:
-    """Les capacités FR↔``frontiere`` augmentées de ``delta_gw`` dans chaque sens (bornées à 0)."""
-    if frontiere is None or delta_gw == 0:
-        return {}
-    base = E.ntc_tyndp(annee)
-    return {k: max(base[k] + delta_gw * 1000, 0.0) for k in (("FR", frontiere), (frontiere, "FR"))}
+    """Les capacités de référence, FR↔``frontiere`` augmentées de ``delta_gw`` dans chaque sens (bornées à 0)."""
+    base = ntc_base(annee)
+    if frontiere is not None:
+        for k in (("FR", frontiere), (frontiere, "FR")):
+            base[k] = max(base[k] + delta_gw * 1000, 0.0)
+    return base
+
+
+def controle_donnees() -> dict[str, tuple[float, float]]:
+    """Les hypothèses « lu dans data/europe » face à ``data/europe/eu_parc`` (2035) : ``{id: (hypothèse, données)}``."""
+    eu = E.parc(ANNEE, "EU")
+    return {"ntc_fr_es": (V("ntc_fr_es"), eu["ntc_FR_ES"]), "ntc_fr_es_retour": (V("ntc_fr_es"), eu["ntc_ES_FR"]),
+            "ntc_fr_de": (V("ntc_fr_de"), eu["ntc_FR_DE"]), "ntc_fr_de_retour": (V("ntc_fr_de"), eu["ntc_DE_FR"]),
+            "prix_gaz": (V("prix_gaz"), eu["prix_gaz"]), "prix_co2": (V("prix_co2"), eu["prix_co2"]),
+            "cout_nucleaire": (V("cout_nucleaire"),
+                               eu["prix_nucleaire"] / eu["rendement_nucleaire"] + eu["variable_nucleaire"])}
 
 
 def _pondere(d: dict[int, float], poids: dict[int, float]) -> float:
@@ -77,24 +109,44 @@ def monotone(p: np.ndarray, n: int = 101) -> list[float]:
     return [round(float(x), 2) for x in np.quantile(p, np.linspace(1, 0, n))]
 
 
+def paiements_consommateurs(m, pr: dict) -> dict[str, dict[int, float]]:
+    """Ce que paient les consommateurs de chaque zone modélisée (€ par année d'exploitation) : demande, recharge des VE
+    et pompes à chaleur du TYNDP, au prix horaire de la zone."""
+    out = {}
+    for z in m.meta["entrees"]:
+        out[z] = {}
+        for y, w in m.meta["ws"].items():
+            h = E.horaire(m.meta["annee"], w, z)
+            out[z][y] = float((pr[z][y] * (h.demande + h.ve + h.pac).to_numpy(float)).sum())
+    return out
+
+
 def resoudre(config: str, frontiere: str | None = None, delta_gw: float = 0.0, ws: list[str] | None = None,
-             prix_miroir: dict | None = None, annee: int = ANNEE, garder_prix: bool = False) -> dict:
+             prix_miroir: dict | None = None, annee: int = ANNEE, garder_prix: bool = False,
+             prix_gaz: float | None = None) -> dict:
     """Une résolution : ``config`` (voir :data:`CONFIGS`), ``delta_gw`` ajoutés sur FR↔``frontiere``.
 
     ``ws`` : années météo empilées (défaut : les trois publiées, pondérées comme le TYNDP). ``prix_miroir`` : prix des
-    voisins pour ``"france_miroir"`` (``{zone: {year_op: 8 760 prix}}``, sortis d'une résolution ``"europe"``). Renvoie
-    un dict : coût pondéré (€/an), prix moyens, rentes par MW sur FR-ES et FR-DE, flux, temps ; avec
+    voisins pour ``"france_miroir"`` (``{zone: {year_op: 8 760 prix}}``, sortis d'une résolution ``"europe"``) ou pour
+    ``"france_pommes"`` (prix d'un autre jeu). ``prix_gaz`` : remplace le gaz de hypotheses.yaml (€/MWh PCI ; CO₂
+    inchangé). Renvoie un dict : coût pondéré (€/an), prix moyens, rentes par MW sur FR-ES et FR-DE, flux, rente sur
+    toutes les frontières modélisées et paiements des consommateurs de chaque zone modélisée (€/an), temps ; avec
     ``garder_prix``, les prix horaires (``"prix"``) en plus.
     """
     ws = list(ws or E.ws_publies(annee))
     t0 = time.perf_counter()
     kw = {}
-    if config == "france_miroir":
+    if config in ("france_miroir", "france_pommes"):
         if prix_miroir is None:
-            raise ValueError("france_miroir : passer prix_miroir (prix d'une résolution « europe »)")
+            raise ValueError(f"{config} : passer prix_miroir (prix des voisins)")
         kw["prix"] = {z: prix_miroir[z] for z in E.ZONES if z != "FR"}
+    if annee == ANNEE:  # combustibles lus dans hypotheses.yaml ; les autres années (calage) gardent ceux du TYNDP
+        kw |= {"prix_gaz": V("prix_gaz") if prix_gaz is None else prix_gaz, "prix_co2": V("prix_co2")}
+    elif prix_gaz is not None:
+        kw["prix_gaz"] = prix_gaz
     m = E.modele(f"cas_F_{config}", annee, ws, statuts=statuts(config), ntc=ntc(frontiere, delta_gw, annee),
-                 valeur_h2=V("valeur_h2"), defaillance=V("defaillance"), **kw)
+                 valeur_h2=V("valeur_h2"), defaillance=V("defaillance"), rendement_step=V("rendement_step"),
+                 rendement_batterie=V("rendement_batterie"), hurdle=V("hurdle"), **kw)
     lp = solve_with_extra_constraints(m, E.hooks(m))
     poids = m.meta["poids"]
     pr = E.prix_zones(m, lp)
@@ -113,6 +165,14 @@ def resoudre(config: str, frontiere: str | None = None, delta_gw: float = 0.0, w
             out[f"flux_FR{x}_twh"] = _pondere({y: sens * v.sum() / 1e6 for y, v in f.items()}, poids)
             out[f"rente_realisee_FR{x}"] = _pondere(
                 {y: float((sens * v * (pr[x][y] - pr["FR"][y])).sum()) for y, v in f.items()}, poids)  # €/an
+    # rente sur toutes les frontières modélisées (un transfert) et paiements des consommateurs de chaque zone modélisée
+    out["rente_totale"] = _pondere({y: sum(float((x[y] * (pr[b][y] - pr[a][y])).sum()) for (a, b), x in fl.items())
+                                    for y in poids}, poids)
+    for z, v in paiements_consommateurs(m, pr).items():
+        out[f"conso_{z}"] = _pondere(v, poids)
+    out["prix_max_FR"] = float(max(p.max() for p in pr["FR"].values()))
+    out["defaillance_mwh"] = _pondere({y: float(lp.solution["operation_load_shedding_power"].sel(
+        resource=E.ELEC, year_op=y).sum()) for y in poids}, poids)
     out["temps"] = {**m.solve_times, "variables": int(lp.nvars), "contraintes": int(lp.ncons),
                     "total_s": time.perf_counter() - t0}
     if garder_prix:

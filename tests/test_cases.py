@@ -264,6 +264,22 @@ def test_europe_france_seule_au_prix_du_multi_noeuds():
     assert 0 < v0 - v1 <= w0 - w1 <= premier_ordre * (1 + 1e-6), (v0 - v1, w0 - w1, premier_ordre)
 
 
+def test_interconnexion_hypotheses_lues():
+    """Cas F : les hypothèses « lu dans data/europe » (capacités FR-ES et FR-DE, gaz, CO₂, nucléaire) valent encore ce
+    que disent les données ; le coût d'un MW de ligne est l'annuité du golfe de Gascogne (85,3 k€/MW/an à 4 %, 40 ans,
+    1 %), 104,3 k€ à 25 ans ; le retrait est la capacité du golfe de Gascogne ; les constantes de la brique europe
+    sont celles du cas."""
+    M = _modele("F_interconnexion")
+    for k, (h, d) in M.controle_donnees().items():
+        assert abs(h - d) <= 0.01 * max(1.0, abs(d)) / 10, (k, h, d)
+    assert abs(M.cout_annuel_mw() / 1e3 - 85.28) < 0.01
+    assert abs(M.cout_annuel_mw(duree=25) / 1e3 - 104.3) < 0.05
+    assert M.DELTAS[0] == -2.2 and M.ntc("ES", M.DELTAS[0])[("FR", "ES")] == 2800
+    E = M.E
+    assert (M.V("rendement_step"), M.V("rendement_batterie"), M.V("hurdle"), M.V("valeur_h2"), M.V("defaillance")) == (
+        E.RENDEMENT_STEP, E.RENDEMENT_BATTERIE, E.HURDLE, E.VALEUR_H2, E.DEFAILLANCE)
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

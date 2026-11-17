@@ -1,7 +1,8 @@
 # Hypothèses du cas F « Que vaut une interconnexion France-Espagne ou France-Allemagne ? » — valeur, unité, source, statut.
 # Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
 # source secondaire, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
-# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul. Une valeur lue dans data/ le dit dans sa
+# source ; model.controle_donnees() vérifie qu'elle n'a pas changé là-bas.
 
 perimetre:
   fr: >-
@@ -10,51 +11,82 @@ perimetre:
     modèle de transport (capacité par frontière et par sens, sans lois de Kirchhoff ni pertes) ; les échanges avec les
     pays au-delà des sept zones sont ceux du TYNDP, imposés. Ni réseau intérieur, ni contraintes dynamiques des
     centrales, ni réserves ; hydrogène valorisé par une courbe de demande lue dans le TYNDP, sans réseau ni stockage
-    d'hydrogène ; prévision parfaite. La valeur d'une ligne est un gain de coût d'exploitation du système (surplus),
-    comparé au coût annualisé de la ligne. Un cas d'école, pas une prévision.
+    d'hydrogène ; prévision parfaite. La valeur d'une ligne est un gain de coût d'exploitation du système (surplus)
+    d'une seule année, 2035, comparé à l'annuité de la ligne. Ni sécurité d'approvisionnement, ni réserves, ni
+    renforcements du réseau intérieur. Un cas d'école, pas une prévision.
   en: >-
     France and its six neighbours (Belgium, Switzerland, Germany, Spain, Northern Italy, Great Britain) in 2035, TYNDP
     2026 NT+ fleet fixed, hourly dispatch of one year under the three published weather years. Exchanges are a
     transport model (capacity per border and direction, no Kirchhoff laws, no losses); exchanges with countries beyond
     the seven zones are TYNDP's, imposed. No internal grid, no plant dynamics, no reserves; hydrogen valued by a demand
     curve read in the TYNDP, without hydrogen network or storage; perfect foresight. A line's value is a saving in
-    system operating cost (surplus), compared with the line's annualised cost. A textbook case, not a forecast.
+    system operating cost (surplus) of a single year, 2035, compared with the line's annuity. No security of supply,
+    no reserves, no internal grid reinforcements. A textbook case, not a forecast.
 
 systeme:
   - {id: annee, nom: année du système, valeur: 2035, unite: "-",
      source: "TYNDP 2026 NT+ (parc, demande, échanges, 3 années météo publiées) ; data/europe", statut: choix du cas}
   - {id: poids_ws, nom: poids des trois années météo, valeur: "WS032 0,24 · WS037 0,43 · WS059 0,33", unite: "-",
-     source: "TYNDP 2026 Scenarios, poids des WS retenus (data/meteo/datapackage.json)", statut: vérifié}
+     source: "TYNDP 2026 Scenarios, poids des WS retenus (lu dans data/meteo/datapackage.json)", statut: vérifié}
   - {id: zones, nom: zones modélisées, valeur: "FR, BE, CH, DE, ES, IT (zone Nord), GB", unite: "-",
      source: "TYNDP 2026 NT+, nœuds XX00 et XX00RETE (ITN1, UK00)", statut: choix du cas,
      remarque: "les flux vers le reste de l'Europe (PT, NL, AT, PL…) et les parcs en mer raccordés à part sont ceux du TYNDP, imposés"}
   - {id: ntc_fr_es, nom: capacité d'échange France-Espagne, valeur: 5000, unite: MW (chaque sens),
-     source: "sorties horaires du TYNDP 2026 NT+ 2035, flux extrême sur les 3 WS (data/europe/eu_parc)", statut: calculé,
-     remarque: "golfe de Gascogne compris (2 800 → 5 000 MW)"}
+     source: "lu dans data/europe/eu_parc (ntc_FR_ES, ntc_ES_FR) : flux extrême des sorties horaires du TYNDP 2026 NT+ 2035 sur les 3 WS",
+     statut: calculé, remarque: "golfe de Gascogne compris (2 800 → 5 000 MW)"}
   - {id: ntc_fr_de, nom: capacité d'échange France-Allemagne, valeur: 4800, unite: MW (chaque sens),
-     source: "sorties horaires du TYNDP 2026 NT+ 2035, flux extrême sur les 3 WS (data/europe/eu_parc)", statut: calculé}
-  - {id: electrolyse, nom: demande des électrolyseurs, valeur: "courbe en tranches (seuils 10 à 100 €/MWh)", unite: "-",
-     source: "sorties horaires du TYNDP 2026 NT+ : taux d'utilisation par classe de prix, 3 WS (data/construire_europe.py)",
+     source: "lu dans data/europe/eu_parc (ntc_FR_DE, ntc_DE_FR) : flux extrême des sorties horaires du TYNDP 2026 NT+ 2035 sur les 3 WS",
+     statut: calculé}
+  - {id: prix_gaz, nom: prix du gaz (toutes les zones), valeur: 30.29, unite: €/MWh PCI,
+     source: "lu dans data/europe/eu_parc (prix_gaz) : TYNDP 2026 Scenarios, prix des combustibles NT+ 2035", statut: vérifié}
+  - {id: prix_co2, nom: prix du CO₂ (toutes les zones), valeur: 197.51, unite: €/t,
+     source: "lu dans data/europe/eu_parc (prix_co2) : TYNDP 2026 Scenarios, NT+ 2035", statut: vérifié}
+  - {id: gaz_variantes, nom: autres prix du gaz (sensibilité, une année météo), valeur: "15, 65", unite: €/MWh PCI,
+     source: "les contextes de gaz des voisins du jeu POMMES / TYNDP 2026 (etage1_tyndp2026 : 15, 30, 65 €/MWh)",
+     statut: choix du cas, remarque: "CO₂ gardé à 197,5 €/t ; combustibles.py"}
+  - {id: cout_nucleaire, nom: coût variable du nucléaire, valeur: 15.63, unite: €/MWh élec,
+     formule: "2,19 €/MWh de combustible / 0,33 + 9 €/MWh",
+     source: "lu dans data/europe/eu_parc (prix_nucleaire, rendement_nucleaire, variable_nucleaire) : TYNDP 2026 Scenarios, CommonData",
+     statut: calculé}
+  - {id: electrolyse, nom: demande des électrolyseurs, valeur: "courbe en tranches : seuils 10 à 80 €/MWh, plus une tranche à 3 000 €/MWh en Espagne (5 % de la capacité) et en Suisse (17 %)", unite: "-",
+     source: "lu dans data/europe/eu_parc (ely:k) : taux d'utilisation par classe de prix des sorties horaires du TYNDP 2026 NT+, 3 WS (data/construire_europe.py)",
      statut: calculé,
-     remarque: "une valeur unique de l'hydrogène fait un plateau de prix dans toutes les zones et efface les écarts entre elles"}
+     remarque: "une valeur unique de l'hydrogène fait un plateau de prix dans toutes les zones et efface les écarts entre elles ; une tranche à 3 000 €/MWh tourne à toute heure sans défaillance"}
   - {id: valeur_h2, nom: prix de l'hydrogène brûlé par les turbines, valeur: 60, unite: €/MWh,
      source: "TYNDP 2026, prix de l'hydrogène 2035 : 58,3 €/MWh ; 60 = valeur calée de systeme_fr (cas B, C)", statut: choix du cas}
+  - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
+     source: "ordre de grandeur courant d'un cycle pompage-turbinage (70 à 80 %)", statut: choix du cas}
+  - {id: rendement_batterie, nom: rendement d'un cycle des batteries, valeur: 0.9, unite: "-",
+     source: "ordre de grandeur courant d'une batterie lithium-ion (85 à 90 %)", statut: choix du cas}
+  - {id: hurdle, nom: coût de transport sur une ligne, valeur: 0.01, unite: €/MWh transporté,
+     source: "départage les flux de sens opposés sans changer les prix", statut: choix du cas,
+     remarque: "les flux restent non uniques : deux dispatchs de même coût peuvent faire passer des flux différents"}
   - {id: defaillance, nom: coût de la défaillance, valeur: 3000, unite: €/MWh, source: "plafond des prix du TYNDP (3 000 €/MWh)",
      statut: choix du cas}
 
 lignes:
-  - {id: deltas, nom: capacités ajoutées (ou retirées) sur une frontière, valeur: "-2.2, 1, 3, 6", unite: GW (chaque sens),
-     source: "−2,2 GW : la frontière sans le golfe de Gascogne ; +1, +3, +6 : renforcements", statut: choix du cas}
+  - {id: deltas, nom: capacités ajoutées sur une frontière, valeur: "1, 3, 6", unite: GW (chaque sens),
+     source: "renforcements ; le retrait (−2,2 GW, la frontière France-Espagne sans le golfe de Gascogne) est lu dans gascogne_mw",
+     statut: choix du cas}
   - {id: gascogne_mw, nom: capacité ajoutée par le golfe de Gascogne, valeur: 2200, unite: MW,
      source: "INELFE (RTE et Red Eléctrica), page du projet : capacité d'échange portée de 2 800 à 5 000 MW, 2 × 1 000 MW en courant continu",
      statut: vérifié}
-  - {id: gascogne_cout, nom: investissement du golfe de Gascogne, valeur: 3100, unite: M€,
+  - {id: gascogne_cout, nom: investissement du golfe de Gascogne, valeur: 3100, unite: M€ courants (2023),
      source: "INELFE, page du projet (https://www.inelfe.eu/en/projects/bay-biscay) : 1 750 M€ prévus, portés à 3 100 M€ par les régulateurs des deux pays le 02/03/2023",
-     statut: vérifié, remarque: "mise en service visée en 2028 ; financée en partie par la BEI (1,6 Md€) et le MIE (578 M€)"}
-  - {id: taux, nom: taux d'actualisation, valeur: 0.04, unite: "-/an", source: "ordre de grandeur d'un taux régulé réel", statut: choix du cas}
-  - {id: duree, nom: durée de vie de la ligne, valeur: 40, unite: ans, source: "-", statut: choix du cas}
-  - {id: om, nom: exploitation et maintenance, valeur: 0.01, unite: "part de l'investissement par an", source: "-", statut: choix du cas}
+     statut: vérifié,
+     remarque: "euros courants de la décision de 2023, non convertis ; mise en service visée en 2028 ; financée en partie par la BEI (1,6 Md€) et le MIE (578 M€)"}
+  - {id: taux, nom: taux d'actualisation, valeur: 0.04, unite: "-/an (réel)",
+     source: "ENTSO-E, 4th Guideline for Cost Benefit Analysis of Grid Development Projects (approuvée par la Commission, avril 2024), p. 26 : « The real discount rate to be used is 4 % per annum »",
+     statut: vérifié, remarque: "la page le fait varier de 3 à 8 %"}
+  - {id: duree, nom: durée de vie de la ligne, valeur: 40, unite: ans,
+     source: "ENTSO-E, 4th CBA Guideline, p. 26 et note 18 : période d'évaluation de 25 ans, valeur résiduelle nulle ; la durée de vie réelle des ouvrages est « rather towards 40 years and longer »",
+     statut: choix du cas, remarque: "l'ACB de l'ENTSO-E compterait 25 ans ; la page fait varier la durée de 25 à 50 ans"}
+  - {id: om, nom: exploitation et maintenance, valeur: 0.01, unite: "part de l'investissement par an",
+     source: "ENTSO-E, TYNDP 2024 Implementation Guidelines, § 7.2, p. 88 : « in the range of 0.7 – 2.2 % » de l'investissement par an (investissement non mûr)",
+     statut: choix du cas, remarque: "1 % pris dans la fourchette de l'ENTSO-E"}
   - {id: cout_annuel_mw, nom: coût annualisé d'un MW de ligne, valeur: 85, unite: k€/MW/an,
      formule: "3 100 M€ × (a(4 %, 40 ans) + 1 %) / 2 200 MW, a = 0,0505", source: "calculé depuis les quatre lignes précédentes",
      statut: calculé,
-     remarque: "appliqué à tout renforcement, faute de mieux : une liaison sous-marine en courant continu, borne haute pour une ligne terrestre (France-Allemagne)"}
+     remarque: "appliqué à tout renforcement, faute de mieux : une liaison sous-marine en courant continu, borne haute pour une ligne terrestre (France-Allemagne) ; comparé au gain d'une seule année, 2035, comme si chaque année de la vie de la ligne valait 2035"}
+  - {id: plage_taux, nom: plage du curseur de taux (page), valeur: "3, 8", unite: "%", source: "autour des 4 % de l'ENTSO-E, jusqu'au coût du capital d'un investisseur privé", statut: choix du cas}
+  - {id: plage_duree, nom: plage du curseur de durée (page), valeur: "25, 50", unite: ans, source: "de la période d'évaluation de l'ENTSO-E (25 ans) à une durée de vie longue", statut: choix du cas}
