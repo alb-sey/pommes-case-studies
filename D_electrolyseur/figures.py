@@ -1,9 +1,11 @@
-"""Cas D — les deux figures, en français et en anglais, depuis ``results.json`` → ``figures/``.
+"""Cas D — les trois figures, en français et en anglais, depuis ``results.json`` → ``figures/``.
 
 1. ``hybridation_{fr,en}.png`` : coût de l'hydrogène des six configurations sans règle, série centrale de chaque jeu,
    2030 et 2040 ;
 2. ``regle_{fr,en}.png`` : 2030, ce que coûte la règle de l'hydrogène renouvelable, en corrélation mensuelle puis
-   horaire, à 100 % et à 42 % d'hydrogène renouvelable.
+   horaire, à 100 % et à la part de RED III (42 %) d'hydrogène renouvelable ;
+3. ``sensibilites_{fr,en}.png`` : le surcoût de l'horaire selon le plafond du PPA (1,5, 2, 3 fois la consommation de
+   l'électrolyseur), et la valeur de la cavité saline avec les prix publiés et écrêtés à 300 €/MWh.
 
     python D_electrolyseur/figures.py
 """
@@ -19,7 +21,7 @@ from pommes_cases.results import read_results
 JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"]
 SANS = ["reformeur", "electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite", "hybride", "hybride_reservoir"]
 REGLE100 = ["electrolyseur", "rfnbo_mensuelle", "rfnbo_horaire", "rfnbo_horaire_cavite", "rfnbo_horaire_sans_clause"]
-REGLE42 = ["hybride", "rfnbo42_mensuelle", "rfnbo42_horaire"]
+REGLE42 = ["hybride", "rfnbo_red3_mensuelle", "rfnbo_red3_horaire"]
 # Palette catégorielle par défaut (8 slots), validée (scripts/validate_palette.js, mode clair) ; une couleur par
 # configuration dans chaque figure, l'électrolyseur sur réseau en bleu dans les deux.
 SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
@@ -36,7 +38,7 @@ NOMS = {
            "rfnbo_mensuelle": "RFNBO, corrélation mensuelle", "rfnbo_horaire": "RFNBO, corrélation horaire",
            "rfnbo_horaire_cavite": "RFNBO horaire, avec cavité",
            "rfnbo_horaire_sans_clause": "RFNBO horaire, sans clause de prix bas",
-           "rfnbo42_mensuelle": "42 % RFNBO, mensuelle", "rfnbo42_horaire": "42 % RFNBO, horaire"},
+           "rfnbo_red3_mensuelle": "part RED III, mensuelle", "rfnbo_red3_horaire": "part RED III, horaire"},
     "en": {"tyndp2024": "TYNDP 2024", "tyndp2026": "TYNDP 2026 NT+", "etage1_tyndp2026": "POMMES / TYNDP 2026",
            "fos_sur_mer": "fos-sur-mer",
            "reformeur": "reformer only", "electrolyseur": "electrolyser only (grid)",
@@ -45,19 +47,27 @@ NOMS = {
            "rfnbo_mensuelle": "RFNBO, monthly matching", "rfnbo_horaire": "RFNBO, hourly matching",
            "rfnbo_horaire_cavite": "RFNBO hourly, with cavern",
            "rfnbo_horaire_sans_clause": "RFNBO hourly, no low-price clause",
-           "rfnbo42_mensuelle": "42 % RFNBO, monthly", "rfnbo42_horaire": "42 % RFNBO, hourly"},
+           "rfnbo_red3_mensuelle": "RED III share, monthly", "rfnbo_red3_horaire": "RED III share, hourly"},
 }
 TXT = {
     "fr": {"titre_h": "Hydrogène en continu : électrolyseur, stockage ou reformeur ?",
            "titre_r": "2030 : ce que coûte la règle de l'hydrogène renouvelable",
-           "x": "coût de l'hydrogène (€/kg)", "p100": "100 % renouvelable", "p42": "42 % renouvelable",
+           "x": "coût de l'hydrogène (€/kg)", "p100": "100 % renouvelable", "p42": "part de RED III : 42 % renouvelable",
            "note": "Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Site archétype, 100 MW d'H₂ en ruban. "
-                   "Sans tarif de réseau ni subvention. Cas d'école, pas une prévision."},
+                   "Sans tarif de réseau ni subvention. Cas d'école, pas une prévision.",
+           "titre_s": "Ce dont dépendent les chiffres : le plafond du PPA et les heures de défaillance",
+           "s_plafond": "2030 : surcoût de l'horaire sur le mensuel (€/kg)\nselon le plafond du PPA",
+           "plafond": "PPA ≤ {x} × la consommation", "s_cavite": "Valeur de la cavité saline (€/kg)\nprix publiés et écrêtés à 300 €/MWh",
+           "publies": "{a}, prix publiés", "plafonnes": "{a}, prix écrêtés", "xs": "€/kg"},
     "en": {"titre_h": "Hydrogen around the clock: electrolyser, storage or reformer?",
            "titre_r": "2030: what the renewable hydrogen rule costs",
-           "x": "hydrogen cost (€/kg)", "p100": "100 % renewable", "p42": "42 % renewable",
+           "x": "hydrogen cost (€/kg)", "p100": "100 % renewable", "p42": "RED III share: 42 % renewable",
            "note": "Central series of each set; gas and CO₂ from the same scenario. Archetype site, 100 MW of flat H₂ "
-                   "demand. No grid tariff, no subsidy. A textbook case, not a forecast."},
+                   "demand. No grid tariff, no subsidy. A textbook case, not a forecast.",
+           "titre_s": "What the numbers depend on: the PPA cap and the scarcity hours",
+           "s_plafond": "2030: extra cost of hourly over monthly (€/kg)\nby PPA cap",
+           "plafond": "PPA ≤ {x} × consumption", "s_cavite": "Value of the salt cavern (€/kg)\npublished prices and capped at 300 €/MWh",
+           "publies": "{a}, published prices", "plafonnes": "{a}, capped prices", "xs": "€/kg"},
 }
 
 
@@ -122,12 +132,58 @@ def figure_regle(d: pd.DataFrame, lang: str = "en") -> plt.Figure:
     return fig
 
 
+def surcout_plafond(d: pd.DataFrame) -> pd.DataFrame:
+    """2030 : horaire − mensuel (€/kg) par jeu, selon le plafond du PPA (colonnes : 1,5, 2, 3)."""
+    c = d[(d.annee == 2030) & (d.config == "rfnbo_horaire") & ((d.groupe == "central") | (d.famille == "ppa_max"))]
+    mens = d[(d.groupe == "central") & (d.annee == 2030) & (d.config == "rfnbo_mensuelle")].set_index("jeu").cout_kg
+    v = c.pivot_table(index="jeu", columns="ppa_max", values="cout_kg")
+    return v.sub(mens, axis=0).reindex(JEUX)
+
+
+def valeur_cavite(d: pd.DataFrame) -> pd.DataFrame:
+    """Valeur de la cavité (électrolyseur seul − électrolyseur avec cavité, €/kg), prix publiés et écrêtés."""
+    c = d[d.groupe.isin(["central", "plafonne"]) & d.config.isin(["electrolyseur", "electrolyseur_cavite"])]
+    v = c.pivot_table(index=["jeu", "annee", "groupe"], columns="config", values="cout_kg")
+    return (v["electrolyseur"] - v["electrolyseur_cavite"]).unstack(["annee", "groupe"]).reindex(JEUX)
+
+
+def figure_sensibilites(d: pd.DataFrame, lang: str = "en") -> plt.Figure:
+    N, T = NOMS[lang], TXT[lang]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 6.5))
+    for ax, (v, series, titre) in zip(axes, (
+            (surcout_plafond(d), [(x, T["plafond"].format(x=f"{x:g}".replace(".", "," if lang == "fr" else ".")))
+                                  for x in sorted(surcout_plafond(d).columns)], T["s_plafond"]),
+            (valeur_cavite(d), [((a, g), T["publies" if g == "central" else "plafonnes"].format(a=a))
+                                for a in (2030, 2040) for g in ("central", "plafonne")], T["s_cavite"]))):
+        h = 0.8 / len(series)
+        for k, (col, lab) in enumerate(series):
+            ys = [i + (k - (len(series) - 1) / 2) * h for i in range(len(JEUX))]
+            vals = v[col].to_numpy()
+            ax.barh(ys, vals, height=h * 0.85, color=SLOTS[k], label=lab)
+            for y, x in zip(ys, vals):
+                ax.text(x + 0.02, y, f"{x:.2f}", va="center", fontsize=7, color="#1f1e1b")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=8, frameon=False)
+        ax.set_yticks(range(len(JEUX)), [N[j] for j in JEUX] if ax is axes[0] else [""] * len(JEUX))
+        ax.set_title(titre, loc="left", fontweight="bold", fontsize=10)
+        ax.invert_yaxis()
+        ax.set_xlabel(T["xs"])
+        ax.set_xlim(0, v.max().max() * 1.2)
+        ax.grid(axis="x", color="#e5e4de", lw=0.8)
+        ax.set_axisbelow(True)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+    fig.suptitle(T["titre_s"], x=0.01, ha="left", fontweight="bold")
+    fig.text(0.01, 0.01, T["note"], fontsize=7.5, color="#5f5e5a")
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.86, bottom=0.25, wspace=0.12)
+    return fig
+
+
 def main() -> None:
     d = table()
     out = M.ICI / "figures"
     out.mkdir(exist_ok=True)
     for lang in ("fr", "en"):
-        for nom, f in (("hybridation", figure_hybridation), ("regle", figure_regle)):
+        for nom, f in (("hybridation", figure_hybridation), ("regle", figure_regle), ("sensibilites", figure_sensibilites)):
             fig = f(d, lang)
             fig.savefig(out / f"{nom}_{lang}.png", dpi=150)
             plt.close(fig)

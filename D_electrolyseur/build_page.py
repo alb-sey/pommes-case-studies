@@ -1,5 +1,6 @@
 """Cas D — construit ``page.html``, la page « jouer » : un fichier autonome (JS pur, données embarquées, FR/EN
-par ``?lang=en``) qui s'ouvre hors ligne. Les boutons ne recalculent rien : ils lisent ``results.json`` (``grid.py``).
+par ``?lang=en``) qui s'ouvre hors ligne. Les boutons ne recalculent rien : ils lisent ``results.json`` (``grid.py``),
+dont le pied de page reprend aussi les versions de pommes et de pommes_craft qui ont calculé la grille.
 
     python D_electrolyseur/build_page.py            # results.json → page.html
     python D_electrolyseur/build_page.py --rapide   # results_rapide.json → page_rapide.html (contrôle)
@@ -16,7 +17,8 @@ from pommes_cases.results import read_results
 COLONNES = ("jeu", "scenario", "annee", "meteo", "config", "groupe", "famille", "capex", "regle", "cout_kg",
             "cout_meur",
             "electrolyseur_mw_e", "reformeur_mw", "reservoir_mwh", "cavite_mwh", "pv_mw", "eolien_mw",
-            "part_electrolytique", "part_rfnbo", "facteur_charge", "emissions_kt", "heures_prix_bas", "seuil_prix_bas")
+            "part_electrolytique", "part_rfnbo", "part_exigee", "facteur_charge", "emissions_kt", "heures_prix_bas",
+            "seuil_prix_bas", "ppa_max", "ppa_sur_conso", "heures_plafonnees")
 
 
 def main(rapide: bool = False) -> None:

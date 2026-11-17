@@ -78,6 +78,7 @@ footer p { margin: 0 0 6px; }
   <p class="note" data-t="h_aide1"></p>
   <div class="controls">
     <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="prix"></span><span class="seg" data-ctl="prix"></span></label>
     <label id="lab_capex"><span data-t="capex"></span><span class="seg" data-ctl="capex"></span></label>
   </div>
   <svg id="bars1" role="img"></svg>
@@ -90,12 +91,28 @@ footer p { margin: 0 0 6px; }
   <h2 data-t="r_titre"></h2>
   <p class="note" data-t="r_aide"></p>
   <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee2"></span></label>
     <label><span data-t="part"></span><span class="seg" data-ctl="part"></span></label>
   </div>
   <svg id="bars2" role="img"></svg>
   <div class="legend" id="legend2"></div>
   <div class="readout" id="read2"></div>
   <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab2"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="s_titre"></h2>
+  <p class="note" data-t="s_aide1"></p>
+  <div class="tablewrap"><table id="tab_ppa"></table></div>
+  <div class="readout" id="read_ppa"></div>
+  <p class="note" style="margin-top:14px" data-t="s_aide2"></p>
+  <div class="tablewrap"><table id="tab_plaf"></table></div>
+  <div class="readout" id="read_plaf"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <ul id="limites" class="note" style="padding-left:18px;margin:0"></ul>
 </section>
 
 <section class="card">
@@ -118,16 +135,23 @@ const T = {
     chapo: "Un site industriel consomme 100 MW d'hydrogène jour et nuit, produit aujourd'hui par un reformeur au gaz. Électrolyseur seul, avec des réservoirs ou une cavité saline, reformeur gardé en appoint : pommes dimensionne chaque solution au moindre coût. Puis la règle européenne de l'hydrogène renouvelable : produire dans le même mois que l'électricité renouvelable achetée, ou, dès 2030, dans la même heure.",
     ecole: "Cas d'école, pas une prévision",
     h_titre1: "1. Électrolyseur, stockage ou reformeur ?",
-    h_aide1: "Sans règle : l'électrolyseur achète l'électricité du réseau au prix horaire. Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Coût complet : annuités (8 %), exploitation, énergie.",
+    h_aide1: "Sans règle : l'électrolyseur achète l'électricité du réseau au prix horaire, et son hydrogène n'est pas renouvelable au sens de l'UE (pas RFNBO). Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Coût complet : annuités (8 %), exploitation, énergie. « Prix écrêtés » : chaque heure au-dessus de 300 €/MWh y est ramenée.",
     annee: "Année", capex: "Coût de l'électrolyseur", capex_a: "TYNDP de l'année", capex_b: "bas (TYNDP 2050)",
-    part: "Hydrogène renouvelable exigé",
+    prix: "Prix", prix_a: "publiés", prix_b: "écrêtés à 300 €/MWh",
+    part: "Hydrogène renouvelable exigé", part_red: "part de RED III",
     axe: "coût de l'hydrogène (€/kg)", tableau: "Le tableau",
-    th: ["jeu de prix", "configuration", "€/kg", "électrolyseur (MWe)", "stockage (GWh)", "PV (MW)", "éolien (MW)", "part électrolytique", "facteur de charge", "ktCO₂/an"],
-    r_titre: "2. 2030 : ce que coûte la règle de l'hydrogène renouvelable",
-    r_aide: "L'électricité de l'électrolyseur ne compte comme renouvelable que si un contrat d'achat (PV et éolien en France) en a produit autant dans le même mois, ou dans la même heure, sauf aux heures où le prix est sous le seuil de la clause de prix bas (20 €/MWh, ou 0,36 × prix du quota de CO₂). Règlement délégué (UE) 2023/1184, art. 6.",
+    th: ["jeu de prix", "configuration", "€/kg", "électrolyseur (MWe)", "stockage (GWh)", "PV (MW)", "éolien (MW)", "part électrolytique", "facteur de charge", "ktCO₂/an (directes)"],
+    r_titre: "2. Ce que coûte la règle de l'hydrogène renouvelable",
+    r_aide: "L'électricité de l'électrolyseur ne compte comme renouvelable que si un contrat d'achat (PPA : PV et éolien en France) en a produit autant dans le même mois, ou dans la même heure, sauf aux heures où le prix est sous le seuil de la clause de prix bas (20 €/MWh, ou 0,36 tCO₂/MWh × prix du quota). Règlement délégué (UE) 2023/1184, art. 4(2), 6 et 7. Le site achète toute la production du PPA et revend ce qu'il n'utilise pas. « Part de RED III » : 42 % de l'hydrogène renouvelable en 2030, 60 % en 2040 (directive 2023/2413, art. 22 bis : objectif national de 2030 et de 2035, appliqué ici au site) ; le reformeur fait le reste.",
+    s_titre: "3. Ce dont dépendent ces chiffres",
+    s_aide1: "Le plafond du PPA. Le volume du contrat est plafonné à 2 fois l'électricité que consomme l'électrolyseur (énergie disponible : la production est imposée). Sous la règle horaire, ce plafond est atteint : surcoût de l'horaire sur le mensuel (€/kg), 2030, selon le plafond.",
+    s_aide2: "Les heures de défaillance. Les prix de modèle ont un plafond de défaillance (jusqu'à 3 000 €/MWh) ; un stockage qui évite ces heures en tire une part de sa valeur. Les mêmes sites, prix écrêtés à 300 €/MWh : valeur du stockage (électrolyseur seul − électrolyseur avec stockage, €/kg).",
+    th_ppa: ["jeu de prix", "PPA ≤ 1,5 ×", "≤ 2 × (défaut)", "≤ 3 ×", "PV + éolien à 2 × (MW)"],
+    th_plaf: ["jeu de prix", "année", "heures > 300 €/MWh", "cavité : publiés", "écrêtés", "réservoirs : publiés", "écrêtés"],
+    l_titre: "Limites",
     hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     thh: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Coûts : TYNDP 2024 (ENTSO-E), via pommes-tyndp. Profils PV et éolien : PECD du TYNDP 2026 ; prix TYNDP 2024 et fos-sur-mer : météo des prix ≠ météo des facteurs de charge. Code (MIT) et notebook : dossier D_electrolyseur du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date}. Coûts : TYNDP 2024 (ENTSO-E), via pommes-tyndp. Profils PV et éolien : PECD du TYNDP 2026 ; prix TYNDP 2024 et fos-sur-mer : météo des prix ≠ météo des facteurs de charge. Code (MIT) et notebook : dossier D_electrolyseur du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case D", lang: "Français",
@@ -135,38 +159,69 @@ const T = {
     chapo: "An industrial site consumes 100 MW of hydrogen day and night, today produced by a gas reformer. Electrolyser alone, with tanks or a salt cavern, reformer kept as backup: pommes sizes each option at least cost. Then the EU renewable hydrogen rule: produce in the same month as the renewable electricity bought, or, from 2030, in the same hour.",
     ecole: "A textbook case, not a forecast",
     h_titre1: "1. Electrolyser, storage or reformer?",
-    h_aide1: "No rule: the electrolyser buys grid electricity at the hourly price. Central series of each set; gas and CO₂ from the same scenario. Full cost: annuities (8 %), O&M, energy.",
+    h_aide1: "No rule: the electrolyser buys grid electricity at the hourly price, and its hydrogen is not renewable in the EU sense (not RFNBO). Central series of each set; gas and CO₂ from the same scenario. Full cost: annuities (8 %), O&M, energy. “Capped prices”: every hour above 300 €/MWh is brought down to it.",
     annee: "Year", capex: "Electrolyser cost", capex_a: "TYNDP of the year", capex_b: "low (TYNDP 2050)",
-    part: "Renewable hydrogen required",
+    prix: "Prices", prix_a: "published", prix_b: "capped at 300 €/MWh",
+    part: "Renewable hydrogen required", part_red: "RED III share",
     axe: "hydrogen cost (€/kg)", tableau: "The table",
-    th: ["price set", "configuration", "€/kg", "electrolyser (MWe)", "storage (GWh)", "PV (MW)", "wind (MW)", "electrolytic share", "load factor", "ktCO₂/yr"],
-    r_titre: "2. 2030: what the renewable hydrogen rule costs",
-    r_aide: "The electrolyser's electricity only counts as renewable if a purchase agreement (PV and wind in France) produced as much in the same month, or in the same hour, except in hours when the price is below the low-price clause threshold (20 €/MWh, or 0.36 × the CO₂ allowance price). Delegated Regulation (EU) 2023/1184, art. 6.",
+    th: ["price set", "configuration", "€/kg", "electrolyser (MWe)", "storage (GWh)", "PV (MW)", "wind (MW)", "electrolytic share", "load factor", "ktCO₂/yr (direct)"],
+    r_titre: "2. What the renewable hydrogen rule costs",
+    r_aide: "The electrolyser's electricity only counts as renewable if a purchase agreement (PPA: PV and wind in France) produced as much in the same month, or in the same hour, except in hours when the price is below the low-price clause threshold (20 €/MWh, or 0.36 tCO₂/MWh × the allowance price). Delegated Regulation (EU) 2023/1184, art. 4(2), 6 and 7. The site buys the PPA's whole output and resells what it does not use. “RED III share”: 42 % renewable hydrogen in 2030, 60 % in 2040 (Directive 2023/2413, art. 22a: national targets for 2030 and 2035, applied here to the site); the reformer does the rest.",
+    s_titre: "3. What these numbers depend on",
+    s_aide1: "The PPA cap. The contract volume is capped at 2 times the electricity the electrolyser consumes (available energy: output is imposed). Under the hourly rule the cap binds: extra cost of hourly over monthly (€/kg), 2030, by cap.",
+    s_aide2: "The scarcity hours. Model prices have a scarcity cap (up to 3,000 €/MWh); a storage that avoids those hours draws part of its value from them. The same sites, prices capped at 300 €/MWh: value of storage (electrolyser alone − electrolyser with storage, €/kg).",
+    th_ppa: ["price set", "PPA ≤ 1.5 ×", "≤ 2 × (default)", "≤ 3 ×", "PV + wind at 2 × (MW)"],
+    th_plaf: ["price set", "year", "hours > 300 €/MWh", "cavern: published", "capped", "tanks: published", "capped"],
+    l_titre: "Limits",
     hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     thh: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Costs: TYNDP 2024 (ENTSO-E), via pommes-tyndp. PV and wind profiles: TYNDP 2026 PECD; TYNDP 2024 and fos-sur-mer prices: price weather ≠ load-factor weather. Code (MIT) and notebook: folder D_electrolyseur of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}. Costs: TYNDP 2024 (ENTSO-E), via pommes-tyndp. PV and wind profiles: TYNDP 2026 PECD; TYNDP 2024 and fos-sur-mer prices: price weather ≠ load-factor weather. Code (MIT) and notebook: folder D_electrolyseur of the pommes-case-studies repository.",
   },
 };
 const NOMS = {
   fr: {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES sur le TYNDP 2026", fos_sur_mer: "fos-sur-mer",
        reformeur: "reformeur seul", electrolyseur: "électrolyseur seul (réseau)", electrolyseur_reservoir: "électrolyseur + réservoirs",
-       electrolyseur_cavite: "électrolyseur + cavité saline", hybride: "hybride électrolyseur-reformeur", hybride_reservoir: "hybride + réservoirs",
-       rfnbo_mensuelle: "corrélation mensuelle", rfnbo_horaire: "corrélation horaire", rfnbo_horaire_cavite: "horaire, avec cavité",
-       rfnbo_horaire_sans_clause: "horaire, sans clause de prix bas", rfnbo42_mensuelle: "42 %, mensuelle", rfnbo42_horaire: "42 %, horaire"},
+       electrolyseur_cavite: "électrolyseur + cavité saline (réseau)", hybride: "hybride électrolyseur-reformeur", hybride_reservoir: "hybride + réservoirs",
+       rfnbo_mensuelle: "RFNBO, corrélation mensuelle", rfnbo_horaire: "RFNBO, corrélation horaire", rfnbo_horaire_cavite: "RFNBO horaire, avec cavité",
+       rfnbo_horaire_sans_clause: "RFNBO horaire, sans clause de prix bas", rfnbo_red3_mensuelle: "part RED III, mensuelle", rfnbo_red3_horaire: "part RED III, horaire"},
   en: {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES on TYNDP 2026", fos_sur_mer: "fos-sur-mer",
        reformeur: "reformer only", electrolyseur: "electrolyser only (grid)", electrolyseur_reservoir: "electrolyser + tanks",
-       electrolyseur_cavite: "electrolyser + salt cavern", hybride: "electrolyser-reformer hybrid", hybride_reservoir: "hybrid + tanks",
-       rfnbo_mensuelle: "monthly matching", rfnbo_horaire: "hourly matching", rfnbo_horaire_cavite: "hourly, with cavern",
-       rfnbo_horaire_sans_clause: "hourly, no low-price clause", rfnbo42_mensuelle: "42 %, monthly", rfnbo42_horaire: "42 %, hourly"},
+       electrolyseur_cavite: "electrolyser + salt cavern (grid)", hybride: "electrolyser-reformer hybrid", hybride_reservoir: "hybrid + tanks",
+       rfnbo_mensuelle: "RFNBO, monthly matching", rfnbo_horaire: "RFNBO, hourly matching", rfnbo_horaire_cavite: "RFNBO hourly, with cavern",
+       rfnbo_horaire_sans_clause: "RFNBO hourly, no low-price clause", rfnbo_red3_mensuelle: "RED III share, monthly", rfnbo_red3_horaire: "RED III share, hourly"},
+};
+const LIMITES = {
+  fr: [
+    "Règle RFNBO simplifiée : art. 4(2) du règlement 2023/1184 (zone présumée sous 18 gCO₂e/MJ, comme la France : un PPA et les corrélations temporelle et géographique suffisent, <b>sans l'additionnalité</b> de l'art. 5) ; hydrogène stocké compté comme produit ; corrélation géographique supposée (PPA en France).",
+    "Part de RED III : un objectif <b>national</b> (art. 22 bis de la directive 2023/2413), appliqué ici au site ; l'hydrogène intermédiaire des carburants classiques (raffineries) est hors du calcul : l'archétype est plutôt une usine d'ammoniac ou de méthanol. L'objectif de 2035 (60 %) est gardé en 2040.",
+    "<b>Plafond du PPA</b> : 2 fois la consommation de l'électrolyseur, choix du cas ; il est atteint sous la règle horaire, et le coût de l'horaire en dépend (section 3). Prix du PPA : le plus haut de son coût complet et de la valeur de marché de sa production ; sous la règle mensuelle, la taille du PPA est la plus petite qui respecte la règle (frais de 10 €/MW/an).",
+    "Prix de modèle : <b>plancher à 0 €/MWh</b> (jamais de prix négatif) et <b>plafond de défaillance</b> (jusqu'à 3 000 €/MWh) : une part de la valeur du stockage vient de ces heures (section 3). <b>Prévision parfaite</b> de l'année : le stockage sait quand viendront les heures chères.",
+    "Coût fixe du reformeur gardé : 40 k€/MW/an, statut <b>« mémoire »</b> (ratio d'exploitation de l'AIE appliqué à l'investissement du TYNDP) ; pommes-tyndp donne 144 k€/MW/an, source non retrouvée : {smr} €/kg de plus pour le reformeur, plus que son avance sur l'électrolyseur avec cavité en 2040 sous {jeux_smr}. Une étude à part.",
+    "Sans tarif d'acheminement (TURPE), taxes ni aide à l'hydrogène bas carbone ; sans canalisation jusqu'à la cavité ; prix TYNDP 2024 et fos-sur-mer : météo des prix ≠ météo du PV et de l'éolien.",
+  ],
+  en: [
+    "Simplified RFNBO rule: art. 4(2) of Regulation 2023/1184 (zone presumed below 18 gCO₂e/MJ, as France: a PPA and the temporal and geographic correlations suffice, <b>without the additionality</b> of art. 5); stored hydrogen counted as produced; geographic correlation assumed (PPA in France).",
+    "RED III share: a <b>national</b> target (art. 22a of Directive 2023/2413), applied here to the site; intermediate hydrogen for conventional fuels (refineries) is outside the calculation: the archetype is rather an ammonia or methanol plant. The 2035 target (60 %) is kept in 2040.",
+    "<b>PPA cap</b>: 2 times the electrolyser's consumption, a choice of the case; it binds under the hourly rule, and the cost of hourly matching depends on it (section 3). PPA price: the higher of its full cost and the market value of its output; under the monthly rule the PPA is the smallest that meets the rule (a 10 €/MW/yr fee).",
+    "Model prices: <b>floor at 0 €/MWh</b> (never negative) and <b>scarcity cap</b> (up to 3,000 €/MWh): part of the storage value comes from those hours (section 3). <b>Perfect foresight</b> over the year: the storage knows when the dear hours will come.",
+    "Fixed cost of the kept reformer: 40 k€/MW/yr, status <b>“memory”</b> (IEA operating ratio applied to the TYNDP investment); pommes-tyndp gives 144 k€/MW/yr, source not found: {smr} €/kg more for the reformer, more than its lead over the electrolyser with cavern in 2040 under {jeux_smr}. A separate study.",
+    "No grid tariff, taxes or low-carbon hydrogen support; no pipeline to the cavern; TYNDP 2024 and fos-sur-mer prices: price weather ≠ PV and wind weather.",
+  ],
 };
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
 const SANS = ["reformeur", "electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite", "hybride", "hybride_reservoir"];
 const COUL1 = {electrolyseur: 0, reformeur: 1, electrolyseur_reservoir: 3, electrolyseur_cavite: 2, hybride: 5, hybride_reservoir: 4};
-const R100 = ["electrolyseur", "rfnbo_mensuelle", "rfnbo_horaire", "rfnbo_horaire_cavite", "rfnbo_horaire_sans_clause"];
-const R42 = ["hybride", "rfnbo42_mensuelle", "rfnbo42_horaire"];
-const COUL2 = Object.fromEntries([...R100, ...R42].map((c, k) => [c, k]));
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, capex: "annee", part: "100"};
+const REGLE = {
+  "2030|100": ["electrolyseur", "electrolyseur_cavite", "rfnbo_mensuelle", "rfnbo_horaire", "rfnbo_horaire_cavite", "rfnbo_horaire_sans_clause"],
+  "2030|red": ["reformeur", "hybride", "rfnbo_red3_mensuelle", "rfnbo_red3_horaire"],
+  "2040|100": ["electrolyseur", "electrolyseur_cavite", "rfnbo_horaire", "rfnbo_horaire_cavite"],
+  "2040|red": ["reformeur", "hybride", "rfnbo_red3_horaire"],
+};
+const COUL2 = {electrolyseur: 0, electrolyseur_cavite: 2, rfnbo_mensuelle: 6, rfnbo_horaire: 7, rfnbo_horaire_cavite: 5, rfnbo_horaire_sans_clause: 4,
+               reformeur: 1, hybride: 3, rfnbo_red3_mensuelle: 6, rfnbo_red3_horaire: 7};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, capex: "annee", prix: "central", annee2: 2030, part: "100"};
 const R = D.tables.sites;
+const KG_SMR = (144000 - 40000) / (8760 * D.meta.kg_par_mwh);  // €/kg : coût fixe du reformeur, pommes-tyndp contre le cas
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
 const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -230,41 +285,105 @@ function tableau(id, rows) {
     rows.map(r => `<tr><td>${N[r.jeu]}</td><td>${N[r.config]}</td><td class="num">${fmt(r.cout_kg, 2)}</td><td class="num">${fmt(r.electrolyseur_mw_e)}</td><td class="num">${fmt(sto(r), 2)}</td><td class="num">${fmt(r.pv_mw)}</td><td class="num">${fmt(r.eolien_mw)}</td><td class="num">${fmt(100 * r.part_electrolytique)} %</td><td class="num">${fmt(100 * r.facteur_charge)} %</td><td class="num">${fmt(r.emissions_kt)}</td></tr>`).join("") + "</tbody>";
 }
 
+const get = (groupe, annee, jeu, config) => R.find(r => r.groupe === groupe && r.annee === annee && r.jeu === jeu && r.config === config);
+const pct = (d, base) => `${fmt(d, 2)} €/kg (${fmt(100 * d / base, 1)} %)`;
+
 function section1() {
   const N = NOMS[S.lang];
-  let rows = R.filter(r => r.groupe === "central" && r.annee === S.annee && SANS.includes(r.config));
-  if (S.annee === 2030 && S.capex === "bas") {
+  let rows = R.filter(r => r.groupe === S.prix && r.annee === S.annee && SANS.includes(r.config));
+  if (S.annee === 2030 && S.capex === "bas" && S.prix === "central") {
     const bas = R.filter(r => r.groupe === "capex_bas");
     rows = rows.map(r => bas.find(b => b.jeu === r.jeu && b.config === r.config) || r);
   }
   barres("bars1", rows, SANS, COUL1, "legend1"); tableau("tab1", rows);
   const lignes = JEUX.map(j => {
-    const get = c => rows.find(r => r.jeu === j && r.config === c); if (!get("electrolyseur")) return "";
-    const best = SANS.map(get).reduce((a, b) => (b.cout_kg < a.cout_kg ? b : a));
-    const cav = get("electrolyseur").cout_kg - get("electrolyseur_cavite").cout_kg;
-    const elmin = Math.min(...["electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite"].map(c => get(c).cout_kg));
-    const hyb = elmin - get("hybride").cout_kg;
-    return fr() ? `<b>${N[j]}</b> : le moins cher, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg) ; la cavité fait gagner ${fmt(cav, 2)} €/kg à l'électrolyseur ; se passer du reformeur coûte ${fmt(hyb, 2)} €/kg.`
-      : `<b>${N[j]}</b>: cheapest, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg); the cavern saves the electrolyser ${fmt(cav, 2)} €/kg; doing without the reformer costs ${fmt(hyb, 2)} €/kg.`;
+    const g = c => rows.find(r => r.jeu === j && r.config === c); if (!g("electrolyseur")) return "";
+    const best = SANS.map(g).reduce((a, b) => (b.cout_kg < a.cout_kg ? b : a));
+    const cav = g("electrolyseur").cout_kg - g("electrolyseur_cavite").cout_kg;
+    const elmin = Math.min(...["electrolyseur", "electrolyseur_reservoir", "electrolyseur_cavite"].map(c => g(c).cout_kg));
+    const hyb = elmin - Math.min(g("hybride").cout_kg, g("hybride_reservoir").cout_kg);
+    const rfnbo = best.config.startsWith("electrolyseur") ? (fr() ? " — au réseau : hydrogène non RFNBO" : " — on the grid: not RFNBO hydrogen") : "";
+    const reformeur = hyb > 0.005 ? (fr() ? `se passer du reformeur coûte ${fmt(hyb, 2)} €/kg` : `doing without the reformer costs ${fmt(hyb, 2)} €/kg`)
+      : (fr() ? `l'électrolyseur avec stockage bat l'hybride de ${fmt(-hyb, 2)} €/kg` : `the electrolyser with storage beats the hybrid by ${fmt(-hyb, 2)} €/kg`);
+    return fr() ? `<b>${N[j]}</b> : le moins cher, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg)${rfnbo} ; la cavité fait gagner ${fmt(cav, 2)} €/kg à l'électrolyseur ; ${reformeur}.`
+      : `<b>${N[j]}</b>: cheapest, ${N[best.config]} (${fmt(best.cout_kg, 2)} €/kg)${rfnbo}; the cavern saves the electrolyser ${fmt(cav, 2)} €/kg; ${reformeur}.`;
   }).filter(Boolean);
   document.getElementById("read1").innerHTML = lignes.join("<br>");
 }
 
 function section2() {
-  const N = NOMS[S.lang], configs = S.part === "100" ? R100 : R42;
-  const rows = R.filter(r => r.groupe === "central" && r.annee === 2030 && configs.includes(r.config));
+  const N = NOMS[S.lang], a = S.annee2, configs = REGLE[`${a}|${S.part}`];
+  const rows = R.filter(r => r.groupe === "central" && r.annee === a && configs.includes(r.config));
   barres("bars2", rows, configs, COUL2, "legend2"); tableau("tab2", rows);
-  const [base, mois, heure] = S.part === "100" ? ["electrolyseur", "rfnbo_mensuelle", "rfnbo_horaire"] : ["hybride", "rfnbo42_mensuelle", "rfnbo42_horaire"];
   const lignes = JEUX.map(j => {
-    const get = c => rows.find(r => r.jeu === j && r.config === c); if (!get(heure)) return "";
-    const m = get(mois), h = get(heure), d = h.cout_kg - m.cout_kg;
-    let s = fr() ? `<b>${N[j]}</b> : passer du mensuel à l'horaire coûte <b>${fmt(d, 2)} €/kg</b> (${fmt(100 * d / m.cout_kg)} %) ; ${h.heures_prix_bas} h sous le seuil de ${fmt(h.seuil_prix_bas)} €/MWh`
-      : `<b>${N[j]}</b>: moving from monthly to hourly costs <b>${fmt(d, 2)} €/kg</b> (${fmt(100 * d / m.cout_kg)} %); ${h.heures_prix_bas} h below the ${fmt(h.seuil_prix_bas)} €/MWh threshold`;
-    const sc = get("rfnbo_horaire_sans_clause");
-    if (S.part === "100" && sc) s += fr() ? ` ; sans la clause, ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg de plus` : `; without the clause, ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg more`;
-    return s + ".";
+    const g = c => rows.find(r => r.jeu === j && r.config === c); if (!g(configs[configs.length - 1])) return "";
+    let s;
+    if (a === 2030 && S.part === "100") {
+      const m = g("rfnbo_mensuelle"), h = g("rfnbo_horaire"), hc = g("rfnbo_horaire_cavite"), ec = g("electrolyseur_cavite"), sc = g("rfnbo_horaire_sans_clause");
+      s = fr() ? `<b>${N[j]}</b> : passer du mensuel à l'horaire coûte <b>${pct(h.cout_kg - m.cout_kg, m.cout_kg)}</b> ; avec une cavité, l'horaire coûte ${pct(hc.cout_kg - ec.cout_kg, ec.cout_kg)} de plus que l'électrolyseur avec cavité ; sans la clause de prix bas (${h.heures_prix_bas} h sous ${fmt(h.seuil_prix_bas)} €/MWh), ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg de plus.`
+        : `<b>${N[j]}</b>: moving from monthly to hourly costs <b>${pct(h.cout_kg - m.cout_kg, m.cout_kg)}</b>; with a cavern, hourly costs ${pct(hc.cout_kg - ec.cout_kg, ec.cout_kg)} more than the electrolyser with cavern; without the low-price clause (${h.heures_prix_bas} h below ${fmt(h.seuil_prix_bas)} €/MWh), ${fmt(sc.cout_kg - h.cout_kg, 2)} €/kg more.`;
+    } else if (S.part === "100") {
+      const ec = g("electrolyseur_cavite"), h = g("rfnbo_horaire"), hc = g("rfnbo_horaire_cavite"), smr = get("central", a, j, "reformeur");
+      s = fr() ? `<b>${N[j]}</b> : électrolyseur avec cavité au réseau ${fmt(ec.cout_kg, 2)} €/kg, mais son hydrogène n'est pas RFNBO ; sous la règle horaire, <b>${fmt(h.cout_kg, 2)}</b> (réservoirs) et <b>${fmt(hc.cout_kg, 2)} €/kg</b> (cavité) ; reformeur ${fmt(smr.cout_kg, 2)} €/kg.`
+        : `<b>${N[j]}</b>: electrolyser with cavern on the grid ${fmt(ec.cout_kg, 2)} €/kg, but its hydrogen is not RFNBO; under the hourly rule, <b>${fmt(h.cout_kg, 2)}</b> (tanks) and <b>${fmt(hc.cout_kg, 2)} €/kg</b> (cavern); reformer ${fmt(smr.cout_kg, 2)} €/kg.`;
+    } else {
+      const h = g("rfnbo_red3_horaire"), smr = g("reformeur"), hy = g("hybride"), m = g("rfnbo_red3_mensuelle"), p = fmt(100 * h.part_exigee);
+      const d = h.cout_kg - smr.cout_kg, plus = d >= 0 ? (fr() ? "de plus" : "more") : (fr() ? "de moins" : "less");
+      s = (fr() ? `<b>${N[j]}</b> : ${p} % d'hydrogène renouvelable, en horaire, <b>${fmt(h.cout_kg, 2)} €/kg</b>, soit ${fmt(Math.abs(d), 2)} €/kg ${plus} que le reformeur seul`
+        : `<b>${N[j]}</b>: ${p} % renewable hydrogen, hourly, <b>${fmt(h.cout_kg, 2)} €/kg</b>, ${fmt(Math.abs(d), 2)} €/kg ${plus} than the reformer alone`) +
+        (m ? (fr() ? ` ; l'horaire ajoute ${fmt(h.cout_kg - m.cout_kg, 2)} €/kg au mensuel` : `; hourly adds ${fmt(h.cout_kg - m.cout_kg, 2)} €/kg to monthly`) : "") +
+        (h.cout_kg - hy.cout_kg < 0.005 ? (fr() ? ` ; la règle ne coûte rien de plus que l'hybride sans règle (${h.heures_prix_bas} h sous le seuil de prix bas de ${fmt(h.seuil_prix_bas)} €/MWh)`
+          : `; the rule costs nothing more than the hybrid without rule (${h.heures_prix_bas} h below the ${fmt(h.seuil_prix_bas)} €/MWh low-price threshold)`) : "");
+      s += ".";
+    }
+    return s;
   }).filter(Boolean);
   document.getElementById("read2").innerHTML = lignes.join("<br>");
+}
+
+function section3() {
+  const t = T[S.lang], N = NOMS[S.lang];
+  const ppa = R.filter(r => r.config === "rfnbo_horaire" && r.annee === 2030 && (r.groupe === "central" || r.famille === "ppa_max"));
+  const caps = [...new Set(ppa.map(r => r.ppa_max))].sort((a, b) => a - b);
+  const sur = (j, x) => { const h = ppa.find(r => r.jeu === j && r.ppa_max === x); return h.cout_kg - get("central", 2030, j, "rfnbo_mensuelle").cout_kg; };
+  document.getElementById("tab_ppa").innerHTML = `<thead><tr>${t.th_ppa.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    JEUX.map(j => { const h = get("central", 2030, j, "rfnbo_horaire");
+      return `<tr><td>${N[j]}</td>${caps.map(x => `<td class="num">${fmt(sur(j, x), 2)}</td>`).join("")}<td class="num">${fmt(h.pv_mw)} + ${fmt(h.eolien_mw)}</td></tr>`; }).join("") + "</tbody>";
+  const lo = Math.min(...JEUX.map(j => sur(j, caps[0]))), hi = Math.max(...JEUX.map(j => sur(j, caps[0]))),
+        lo3 = Math.min(...JEUX.map(j => sur(j, caps[caps.length - 1]))), hi3 = Math.max(...JEUX.map(j => sur(j, caps[caps.length - 1])));
+  document.getElementById("read_ppa").innerHTML = fr()
+    ? `Plus le contrat peut être gros, moins l'horaire coûte : ${fmt(lo, 2)} à ${fmt(hi, 2)} €/kg à 1,5 fois la consommation, ${fmt(lo3, 2)} à ${fmt(hi3, 2)} à 3 fois. Le surplus se revend au prix horaire : un grand PPA donne à l'électrolyseur plus d'heures couvertes, au prix d'une revente d'électricité.`
+    : `The larger the contract may be, the less hourly matching costs: ${fmt(lo, 2)} to ${fmt(hi, 2)} €/kg at 1.5 times consumption, ${fmt(lo3, 2)} to ${fmt(hi3, 2)} at 3 times. The surplus is resold at the hourly price: a large PPA gives the electrolyser more covered hours, at the price of reselling electricity.`;
+  const val = (g, a, j, c) => { const e = get(g, a, j, "electrolyseur"), x = get(g, a, j, c); return e && x ? e.cout_kg - x.cout_kg : NaN; };
+  const lignes = [];
+  for (const a of [2030, 2040]) for (const j of JEUX) {
+    const p = get("plafonne", a, j, "electrolyseur"); if (!p) continue;
+    lignes.push(`<tr><td>${N[j]}</td><td>${a}</td><td class="num">${p.heures_plafonnees}</td>` +
+      ["electrolyseur_cavite", "electrolyseur_reservoir"].map(c => `<td class="num">${fmt(val("central", a, j, c), 2)}</td><td class="num">${fmt(val("plafonne", a, j, c), 2)}</td>`).join("") + "</tr>");
+  }
+  document.getElementById("tab_plaf").innerHTML = `<thead><tr>${t.th_plaf.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${lignes.join("")}</tbody>`;
+  const regle = JEUX.map(j => {
+    const m = get("plafonne", 2030, j, "rfnbo_mensuelle"), e = get("plafonne", 2030, j, "electrolyseur"),
+          m0 = get("central", 2030, j, "rfnbo_mensuelle"), e0 = get("central", 2030, j, "electrolyseur");
+    if (!m) return "";
+    return fr() ? `${N[j]} 2030 : RFNBO mensuel (avec réservoirs) ${fmt(m0.cout_kg, 2)} contre électrolyseur au réseau sans stockage ${fmt(e0.cout_kg, 2)} €/kg avec les prix publiés ; ${fmt(m.cout_kg, 2)} contre ${fmt(e.cout_kg, 2)} avec les prix écrêtés.`
+      : `${N[j]} 2030: RFNBO monthly (with tanks) ${fmt(m0.cout_kg, 2)} vs grid electrolyser without storage ${fmt(e0.cout_kg, 2)} €/kg with published prices; ${fmt(m.cout_kg, 2)} vs ${fmt(e.cout_kg, 2)} with capped prices.`;
+  }).filter(Boolean);
+  const cav40 = JEUX.map(j => { const c0 = get("central", 2040, j, "rfnbo_horaire_cavite"), c1 = get("plafonne", 2040, j, "rfnbo_horaire_cavite");
+    return c0 && c1 ? `${N[j]} ${fmt(c0.cout_kg, 2)} → ${fmt(c1.cout_kg, 2)}` : ""; }).filter(Boolean).join(" ; ");
+  document.getElementById("read_plaf").innerHTML = (fr()
+    ? "Écrêter les prix ne change presque pas le coût des solutions avec cavité, qui évitaient déjà ces heures : c'est l'électrolyseur sans stockage qui devient moins cher. Ce que le stockage perd, il le tenait des heures de défaillance du modèle de prix, que rien ne garantit dans la réalité. "
+    : "Capping prices hardly changes the cost of the options with a cavern, which already avoided those hours: it is the electrolyser without storage that gets cheaper. What storage loses, it owed to the scarcity hours of the price model, which nothing guarantees in reality. ") +
+    regle.join(" ") + "<br>" + (fr() ? `2040, horaire avec cavité (€/kg), publiés → écrêtés : ${cav40}.` : `2040, hourly with cavern (€/kg), published → capped: ${cav40}.`);
+}
+
+function limites() {
+  const N = NOMS[S.lang];
+  // jeux où le reformeur bat l'électrolyseur avec cavité en 2040 de moins que l'écart des deux coûts fixes : le verdict en dépend
+  const ecarts = JEUX.map(j => [j, get("central", 2040, j, "electrolyseur_cavite").cout_kg - get("central", 2040, j, "reformeur").cout_kg])
+    .filter(([, d]) => d > 0 && d < KG_SMR);
+  const jeux = ecarts.length ? ecarts.map(([j, d]) => `${N[j]} (${fmt(d, 2)} €/kg)`).join(", ") : "—";
+  document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x.replace("{smr}", fmt(KG_SMR, 2)).replace("{jeux_smr}", jeux)}</li>`).join("");
 }
 
 function hyp() {
@@ -280,13 +399,16 @@ function render() {
   document.getElementById("perimetre").textContent = D.perimetre[S.lang];
   document.getElementById("lang").textContent = t.lang;
   seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
+  seg("prix", "prix", [["central", t.prix_a], ["plafonne", t.prix_b]]);
   seg("capex", "capex", [["annee", t.capex_a], ["bas", t.capex_b]]);
-  document.getElementById("lab_capex").style.display = S.annee === 2030 ? "" : "none";
-  seg("part", "part", [["100", "100 %"], ["42", "42 %"]]);
-  section1(); section2(); hyp();
+  document.getElementById("lab_capex").style.display = S.annee === 2030 && S.prix === "central" ? "" : "none";
+  seg("annee2", "annee2", [[2030, "2030"], [2040, "2040"]]);
+  seg("part", "part", [["100", "100 %"], ["red", `${t.part_red} (${S.annee2 === 2030 ? "42" : "60"} %)`]]);
+  section1(); section2(); section3(); limites(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  const v = D.meta.versions, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)
+    .replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
