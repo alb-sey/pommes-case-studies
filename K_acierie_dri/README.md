@@ -65,7 +65,7 @@ Depuis la racine du dépôt, venv activé (`requirements.txt`), sans réseau :
 ```bash
 python K_acierie_dri/model.py                # un point : TYNDP 2026 2030, dix sites, ≈ 2 min
 python K_acierie_dri/grid.py --rapide        # contrôle d'installation : quatre sites, ≈ 30 s
-python K_acierie_dri/grid.py --workers 4     # la grille : 26 résolutions, ≈ 11 min avec 4 cœurs (40 min de calcul en tout)
+python K_acierie_dri/grid.py --workers 4     # la grille : 26 résolutions, ≈ 10 min avec 4 cœurs (36 min de calcul en tout)
 python K_acierie_dri/build_page.py           # → page.html, à ouvrir dans un navigateur
 python K_acierie_dri/make_notebook.py && jupyter nbconvert --to notebook --execute --inplace K_acierie_dri/notebook.ipynb
 python tests/test_cases.py

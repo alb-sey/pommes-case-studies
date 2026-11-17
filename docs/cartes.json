@@ -797,8 +797,8 @@
   },
   "dossier": "K_acierie_dri",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "K_acierie_dri/page.html",
+   "notebook": "K_acierie_dri/notebook.ipynb"
   }
  }
 ]
