@@ -41,6 +41,7 @@ class _SerieFixe:
     def __init__(self, base, prix):
         self.jeu, self.scenario, self.annee, self.meteo = base.jeu, base.scenario, base.annee, base.meteo
         self.label, self._p = f"fixe|{id(self)}", np.asarray(prix, dtype=float)
+        self.plafond = None  # prix non écrêtés (cas D)
 
     def prix(self):
         return self._p
@@ -145,7 +146,12 @@ def test_hydrogene_reformeur_et_regle():
     smr = (100 * 40_000 + 100 * 8760 * 1.31 * (33.2 + 97.5 * 0.202)) / (100 * 8760 * 30)
     assert abs(r["reformeur"] - smr) < 1e-6, (r["reformeur"], smr)
     assert r["rfnbo_mensuelle"] <= r["rfnbo_horaire"] + 1e-6, r.to_dict()
-    assert (df.part_rfnbo[df.config.str.startswith("rfnbo")] > 1 - 1e-6).all()
+    regle = df[df.config.str.startswith("rfnbo")]
+    assert (regle.part_rfnbo > 1 - 1e-6).all()
+    # PPA imposé (must_run = 1) : le site achète toute l'énergie disponible, et le plafond porte sur elle
+    assert ((regle.ppa_mwh - regle.ppa_dispo_mwh).abs() <= 1e-6 * regle.ppa_dispo_mwh + 1e-3).all(), regle.to_dict()
+    assert (regle.ppa_sur_conso <= M.V("ppa_volume_max") + 1e-6).all(), regle.ppa_sur_conso.tolist()
+    assert M.part_exigee("rfnbo_red3_horaire", 2030) == 0.42 and M.part_exigee("rfnbo_red3_horaire", 2040) == 0.60
 
 
 def test_ve_pilotage_valeur_analytique():

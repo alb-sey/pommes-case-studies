@@ -10,22 +10,25 @@ perimetre:
     sous-sol s'y prête), reformeur gardé en appoint, contrat d'achat d'électricité renouvelable (PPA) : tout est
     dimensionné par pommes au moindre coût annuel. Électricité au prix horaire d'un jeu de prix, sans tarif
     d'acheminement (TURPE), sans taxes ni subvention ; gaz et CO₂ du scénario qui a produit ces prix. Règles de
-    l'hydrogène renouvelable (RFNBO) du règlement délégué (UE) 2023/1184, simplifiées. Prévision parfaite de l'année.
-    Un cas d'école, pas une prévision.
+    l'hydrogène renouvelable (RFNBO) du règlement délégué (UE) 2023/1184, simplifiées. Prix de modèle : plancher à
+    0 €/MWh (pas de prix négatif), plafond de défaillance (jusqu'à 3 000 €/MWh) dont dépend une part de la valeur du
+    stockage (variante à prix écrêtés à 300 €/MWh). Prévision parfaite de l'année. Un cas d'école, pas une prévision.
   en: >-
     An archetype industrial site consuming hydrogen around the clock (refinery, ammonia, methanol), today produced by a
     gas steam reformer. Electrolyser, hydrogen storage (tanks, or a salt cavern where geology allows), the reformer kept
     as backup, a renewable power purchase agreement (PPA): all sized by pommes at least annual cost. Electricity at the
     hourly price of a price set, without grid tariff, taxes or subsidy; gas and CO₂ from the scenario behind those
-    prices. Renewable hydrogen (RFNBO) rules of Delegated Regulation (EU) 2023/1184, simplified. Perfect foresight over
-    the year. A textbook case, not a forecast.
+    prices. Renewable hydrogen (RFNBO) rules of Delegated Regulation (EU) 2023/1184, simplified. Model prices: floor at
+    0 €/MWh (no negative price), scarcity cap (up to 3,000 €/MWh) on which part of the storage value depends (variant
+    with prices capped at 300 €/MWh). Perfect foresight over the year. A textbook case, not a forecast.
 
 site:
   - {id: demande, nom: demande d'hydrogène, valeur: 100, unite: MW_H2 (PCI) en ruban, equivalent: "≈ 26,3 kt/an",
      source: "site archétype", statut: choix du cas,
      remarque: "le modèle est linéaire : le coût par kg ne dépend pas de la taille du site (seuls des plafonds le feraient)"}
-  - {id: kg_par_mwh, nom: hydrogène par MWh (PCI), valeur: 30.0, unite: kg/MWh, formule: "1 000 / 33,33 kWh/kg (PCI de l'H₂)",
-     source: "pouvoir calorifique inférieur de l'hydrogène, 120 MJ/kg", statut: mémoire}
+  - {id: kg_par_mwh, nom: hydrogène par MWh (PCI), valeur: 30.0, unite: kg/MWh, formule: "3 600 MJ/MWh ÷ 120 MJ/kg",
+     source: "directive (UE) 2018/2001, annexe III (« Hydrogen from renewable sources » : 120 MJ/kg, pouvoir calorifique inférieur), annexe remplacée par la directive (UE) 2023/2413, art. 1(3), texte officiel relu le 17/11/2026",
+     statut: vérifié}
 
 electrolyseur:
   - {id: elec_invest_2030, nom: investissement, mise en service 2030, valeur: 3393000, unite: €/MW_H2,
@@ -90,15 +93,20 @@ renouvelable:
   - {id: eol_fixe, nom: éolien terrestre — coût fixe, valeur: 12474, unite: €/MW/an, source: "conversion_op1.csv, wind_onshore", statut: repris}
   - {id: eol_duree, nom: éolien terrestre — durée de vie, valeur: 30, unite: ans, source: "conversion_inv1.csv, wind_onshore", statut: repris}
   - {id: profils, nom: facteurs de charge, valeur: "PV au sol et éolien terrestre de la France", unite: "-",
-     source: "PECD du TYNDP 2026 (data/meteo), au scénario météo de la série de prix ; année par défaut pour TYNDP 2024 et fos-sur-mer (« météo des prix ≠ météo des facteurs de charge »)",
+     source: "lu dans data/meteo (PECD du TYNDP 2026), au scénario météo de la série de prix ; année par défaut pour TYNDP 2024 et fos-sur-mer (« météo des prix ≠ météo des facteurs de charge »)",
      statut: vérifié}
-  - {id: ppa, nom: forme et prix du contrat, valeur: "pay-as-produced : le site achète toute la production et revend au prix horaire ce qu'il n'utilise pas",
+  - {id: ppa, nom: forme et prix du contrat, valeur: "pay-as-produced : le site achète toute la production (imposée, must_run = 1 : rien n'est écrêté) et revend au prix horaire ce qu'il n'utilise pas",
      unite: "-", source: "prix du MWh = le plus haut du coût complet de l'installation (annuité + coût fixe) et de la valeur de marché de sa production dans la série de prix",
      statut: choix du cas,
      remarque: "un producteur ne cède pas son électricité sous sa valeur de marché : sans cette règle, le coût de l'hydrogène inclurait le bénéfice d'un producteur d'électricité"}
   - {id: ppa_volume_max, nom: volume maximal du PPA, valeur: 2.0, unite: "× l'électricité consommée par l'électrolyseur sur l'année",
-     source: "plafond du cas", statut: choix du cas,
-     remarque: "sans plafond, pommes construirait du PV ou de l'éolien sans limite dès que leur valeur de marché dépasse leur coût : une activité de producteur, pas celle du site"}
+     source: "plafond du cas ; il porte sur l'énergie disponible du contrat (production imposée)", statut: choix du cas,
+     remarque: "sans plafond, pommes construirait du PV ou de l'éolien sans limite dès que leur valeur de marché dépasse leur coût : une activité de producteur, pas celle du site ; sous la règle horaire il est atteint, et le coût de la corrélation horaire en dépend (sensibilité ci-dessous)"}
+  - {id: ppa_volume_sensibilite, nom: plafonds du PPA de la sensibilité, valeur: [1.5, 3.0], unite: "× l'électricité consommée par l'électrolyseur",
+     source: "sensibilité du cas : règle horaire, 2030, série centrale de chaque jeu", statut: choix du cas}
+  - {id: ppa_epsilon, nom: frais de contrat du PPA, valeur: 10, unite: €/MW/an,
+     source: "coût ε ajouté au prix du PPA", statut: choix du cas,
+     remarque: "sous la règle mensuelle, un MW de PPA payé à sa valeur de marché coûte net zéro, et toutes les tailles se valent : ε fait choisir le plus petit PPA qui respecte la règle (≈ 10⁻⁴ €/kg)"}
 
 finance:
   - {id: taux, nom: taux d'actualisation, valeur: 0.08, unite: "-", source: "projet industriel, comme le cas E (le TYNDP prend 4 %)",
@@ -112,22 +120,28 @@ regle:
      source: "2023/1184, art. 6, dernier alinéa : la corrélation temporelle est « toujours réputée respectée » dans ces heures",
      statut: vérifié, remarque: "au CO₂ de 97,5 €/t (TYNDP 2026, 2030), le seuil est de 35 €/MWh ; à 297,5 €/t (2040), de 107 €/MWh"}
   - {id: seuil_fixe, nom: seuil fixe de la clause, valeur: 20, unite: €/MWh, source: "2023/1184, art. 6", statut: vérifié}
-  - {id: seuil_quota, nom: facteur du quota dans la clause, valeur: 0.36, unite: "MWh⁻¹ × t", source: "2023/1184, art. 6", statut: vérifié}
+  - {id: seuil_quota, nom: facteur du quota dans la clause, valeur: 0.36, unite: tCO₂/MWh,
+     source: "2023/1184, art. 6 : seuil (€/MWh) = 0,36 × prix du quota (€/tCO₂)", statut: vérifié}
   - {id: quantite_ppa, nom: quantité contractée, valeur: "≥ électricité déclarée renouvelable, sur l'année", unite: MWh,
      source: "2023/1184, art. 4(2) a) et art. 5 ; dans les heures de prix bas, le volume du PPA reste dû (Q&A de la Commission, Q29)",
      statut: repris}
   - {id: geographie, nom: corrélation géographique, valeur: "PPA en France (même zone de dépôt des offres)", unite: "-",
      source: "2023/1184, art. 7, 1 a)", statut: vérifié}
-  - {id: part_rfnbo, nom: part d'hydrogène renouvelable exigée du site, valeur: "100 % (tout RFNBO) ou 42 %", unite: "-",
-     source: "42 % : objectif 2030 de la directive (UE) 2023/2413 (RED III, art. 22 bis) pour l'hydrogène de l'industrie, appliqué ici au site",
-     statut: mémoire}
-  - {id: simplification, nom: ce que le modèle simplifie, valeur: "hydrogène stocké compté comme produit ; pas d'additionnalité ; clause de prix bas appliquée aux deux règles",
+  - {id: part_rfnbo_2030, nom: "part d'hydrogène renouvelable exigée du site, variante RED III, 2030", valeur: 0.42, unite: "-",
+     source: "directive (UE) 2023/2413 (RED III), art. 1(12), art. 22 bis, § 1, 5ᵉ alinéa : les RFNBO font « au moins 42 % de l'hydrogène utilisé à des fins énergétiques finales et non énergétiques dans l'industrie d'ici à 2030, et 60 % d'ici à 2035 » (JO L du 31/10/2023), texte officiel relu le 17/11/2026",
+     statut: vérifié,
+     remarque: "objectif de l'État membre, appliqué ici au site ; le dénominateur exclut l'hydrogène intermédiaire des carburants classiques et des biocarburants (raffineries), celui tiré de gaz résiduaires et l'hydrogène fatal : l'archétype est donc une usine d'ammoniac ou de méthanol plutôt qu'une raffinerie"}
+  - {id: part_rfnbo_2040, nom: "part d'hydrogène renouvelable exigée du site, variante RED III, 2040", valeur: 0.60, unite: "-",
+     source: "idem : objectif de 2035, le dernier que fixe la directive, gardé en 2040", statut: vérifié}
+  - {id: simplification, nom: ce que le modèle simplifie, valeur: "hydrogène stocké compté comme produit ; pas d'additionnalité ; clause de prix bas appliquée aux deux règles ; objectif national de RED III appliqué au site",
      unite: "-", source: "art. 4(2) : en zone de moins de 18 gCO₂e/MJ (cas présumé de la France), le PPA et les corrélations suffisent, sans l'additionnalité de l'art. 5",
      statut: choix du cas}
 
 gaz_et_co2:
   - {id: facteur_co2_gaz, nom: émissions de la combustion du gaz naturel, valeur: 0.202, unite: tCO2/MWh (PCI),
-     formule: "56,1 tCO2/TJ × 3,6 GJ/MWh", source: "GIEC 2006, vol. 2, ch. 2, tableau 2.2", statut: mémoire}
+     formule: "56,1 tCO2/TJ × 3,6 GJ/MWh",
+     source: "Lignes directrices 2006 du GIEC, vol. 2 (Énergie), ch. 2, tableaux 2.2 (industries de l'énergie) et 2.3 (industries manufacturières) : gaz naturel, 56 100 kg CO₂/TJ sur PCI, valeur par défaut ; texte relu le 17/11/2026",
+     statut: vérifié}
   - {id: gaz_tyndp2024_2030, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 22.6, unite: €/MWh (PCI),
      source: "ENTSO-E, « 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx », feuille Matrix 2024 : 6,289 €/GJ", statut: vérifié}
   - {id: gaz_tyndp2024_2040, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2040", valeur: 20.3, unite: €/MWh (PCI), source: "idem : 5,653 €/GJ", statut: vérifié}
@@ -144,5 +158,8 @@ gaz_et_co2:
   - {id: co2_tyndp2026_2040, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 297.5, unite: €/t, source: "idem", statut: vérifié}
 
 prix:
+  - {id: prix_plafond_variante, nom: plafond des prix de la variante « prix écrêtés », valeur: 300, unite: €/MWh,
+     source: "variante du cas : chaque prix horaire au-dessus est ramené à 300 €/MWh", statut: choix du cas,
+     remarque: "les prix de modèle ont un plafond de défaillance (3 000 €/MWh dans TYNDP 2024 et fos-sur-mer ; 2 778 dans la série centrale 2040 du TYNDP 2026) : la variante mesure la part de la valeur du stockage qui vient de ces heures. Heures au-dessus de 300 €/MWh dans les séries centrales : 15 (TYNDP 2024), 1 (TYNDP 2026), 1 (POMMES), 15 (fos-sur-mer) en 2030 ; 110, 274, 100 et 24 en 2040"}
   - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer", unite: €/MWh (8 760 h),
      source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu)", statut: vérifié}

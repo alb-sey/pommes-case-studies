@@ -9,10 +9,12 @@ Deux familles de configurations (:data:`CONFIGS`) :
 
 - **hybridation et stockage, sans règle** : reformeur seul ; électrolyseur seul, avec réservoirs ou avec une cavité
   saline ; électrolyseur et reformeur gardé en appoint, avec ou sans réservoirs. L'électricité est celle du réseau ;
-- **la règle de l'hydrogène renouvelable** (RFNBO, règlement délégué (UE) 2023/1184) : tout (100 %) ou 42 % de
-  l'hydrogène doit être renouvelable. L'électricité ne compte comme renouvelable que si elle est couverte par un PPA
-  (PV au sol et éolien terrestre en France, dimensionnés par pommes) **dans le même mois** (règle jusqu'en 2029) ou
-  **dans la même heure** (dès 2030), sauf aux heures où le prix est sous le seuil de la clause de prix bas.
+- **la règle de l'hydrogène renouvelable** (RFNBO, règlement délégué (UE) 2023/1184) : tout (100 %) l'hydrogène, ou
+  la part de RED III (42 % en 2030, 60 % en 2040), doit être renouvelable. L'électricité ne compte comme renouvelable
+  que si elle est couverte par un PPA (PV au sol et éolien terrestre en France, dimensionnés par pommes) **dans le
+  même mois** (règle jusqu'en 2029) ou **dans la même heure** (dès 2030), sauf aux heures où le prix est sous le
+  seuil de la clause de prix bas. Le site achète toute la production du PPA (``must_run = 1`` : production égale à
+  la disponibilité, rien n'est écrêté) et revend au prix horaire ce qu'il n'utilise pas.
 
 pommes ne sait pas écrire la règle : :func:`crochet_regle` l'ajoute avant le solve (variables d'électricité
 « qualifiée » ``q_t``, contraintes mensuelles ou horaires). Sources et simplifications : ``hypotheses.yaml``.
@@ -47,6 +49,7 @@ PPA = ("pv", "eolien")
 _ELEC, _SMR, _RES, _CAV = "electrolyseur", "reformeur", "reservoir", "cavite"
 
 #: configuration → composants, règle (None, « mensuelle », « horaire », « horaire_sans_clause »), part RFNBO exigée
+#: (1.0 : tout ; « red3 » : la part de RED III de l'année, lue dans hypotheses.yaml par :func:`part_exigee`)
 CONFIGS = {
     "reformeur": ({_SMR}, None, 0.0),
     "electrolyseur": ({_ELEC}, None, 0.0),
@@ -58,8 +61,8 @@ CONFIGS = {
     "rfnbo_horaire": ({_ELEC, _RES, *PPA}, "horaire", 1.0),
     "rfnbo_horaire_sans_clause": ({_ELEC, _RES, *PPA}, "horaire_sans_clause", 1.0),
     "rfnbo_horaire_cavite": ({_ELEC, _CAV, *PPA}, "horaire", 1.0),
-    "rfnbo42_mensuelle": ({_ELEC, _SMR, _RES, *PPA}, "mensuelle", 0.42),
-    "rfnbo42_horaire": ({_ELEC, _SMR, _RES, *PPA}, "horaire", 0.42),
+    "rfnbo_red3_mensuelle": ({_ELEC, _SMR, _RES, *PPA}, "mensuelle", "red3"),
+    "rfnbo_red3_horaire": ({_ELEC, _SMR, _RES, *PPA}, "horaire", "red3"),
 }
 SANS_REGLE = [c for c, (_, r, _) in CONFIGS.items() if r is None]
 AVEC_REGLE = [c for c, (_, r, _) in CONFIGS.items() if r is not None]
@@ -72,19 +75,28 @@ MOIS = np.repeat(np.arange(12), np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31
 
 @dataclass(frozen=True)
 class Serie:
-    """Une série de prix français d'un jeu : ``jeu, scenario, annee, meteo`` (comme ``load_prices``)."""
+    """Une série de prix français d'un jeu : ``jeu, scenario, annee, meteo`` (comme ``load_prices``).
+
+    ``plafond`` (€/MWh) : variante où les prix sont écrêtés à cette valeur (les heures de défaillance du modèle de
+    prix, à 1 000-3 000 €/MWh, ramenées au plafond) ; ``None`` : la série telle que publiée.
+    """
 
     jeu: str
     scenario: str
     annee: int
     meteo: str | None = None
+    plafond: float | None = None
 
     @property
     def label(self) -> str:
-        return f"{self.jeu}|{self.scenario}|{self.annee}|{self.meteo}"
+        return f"{self.jeu}|{self.scenario}|{self.annee}|{self.meteo}|{self.plafond}"
 
     def prix(self) -> np.ndarray:
-        return prices.load_prices(self.jeu, self.scenario, "FR", self.annee, self.meteo)["import_price"].to_numpy()
+        p = prices.load_prices(self.jeu, self.scenario, "FR", self.annee, self.meteo)["import_price"].to_numpy()
+        return p if self.plafond is None else np.minimum(p, self.plafond)
+
+    def plafonnee(self, plafond: float) -> "Serie":
+        return Serie(self.jeu, self.scenario, self.annee, self.meteo, plafond)
 
     def meteo_pecd(self) -> str:
         """Le scénario météo des facteurs de charge : celui des prix, ou le défaut si le jeu n'en a pas (avertit)."""
@@ -114,6 +126,12 @@ def conso(annee: int) -> float:
     return V(f"elec_conso_{annee}")
 
 
+def part_exigee(config: str, annee: int) -> float:
+    """Part d'hydrogène renouvelable exigée du site : 1 (tout), la part de RED III de l'année (art. 22 bis), ou 0."""
+    part = CONFIGS[config][2]
+    return V(f"part_rfnbo_{annee}") if part == "red3" else float(part)
+
+
 # --------------------------------------------------------------------------- modèle
 
 
@@ -125,6 +143,7 @@ class Site:
     config: str
     serie: Serie
     capex: str = "annee"  # « annee » : millésime de l'année cible ; « bas » : millésime 2050 du TYNDP
+    ppa_max: float | None = None  # plafond du PPA (× la consommation de l'électrolyseur) ; None : hypotheses.yaml
     infos: dict = field(default_factory=dict)  # recopié dans la ligne de résultats
 
 
@@ -166,11 +185,14 @@ def _composants(s: Site, profils, p: np.ndarray) -> list:
                 life_span=int(V(f"{k}_duree")), finance_rate=V("taux")))
     for nom, k, col in (("pv", "pv", "pv"), ("eolien", "eol", "eolien_terrestre")):
         if nom in techs:  # le PPA : un coût annuel par MW contracté (prix_ppa), sans investissement
-            cout, complet, marche = prix_ppa(k, profils[col].to_numpy(), p)
-            s.infos.update({f"{nom}_cout_complet": complet, f"{nom}_valeur_marche": marche})
+            cf = profils[col].to_numpy()
+            cout, complet, marche = prix_ppa(k, cf, p)
+            s.infos.update({f"{nom}_cout_complet": complet, f"{nom}_valeur_marche": marche, f"{nom}_cf": float(cf.mean())})
+            # must_run = 1 : production = capacité × disponibilité à chaque heure (pommes écrit une égalité), le site
+            # achète toute la production ; ppa_epsilon départage les tailles à coût net nul (règle mensuelle)
             out.append(ConversionTechnology(
-                name=nom, factor={"electricity": 1.0}, invest_cost=0.0, fixed_cost=cout, life_span=int(V(f"{k}_duree")),
-                availability=availability(profils, col)))
+                name=nom, factor={"electricity": 1.0}, invest_cost=0.0, fixed_cost=cout + V("ppa_epsilon"),
+                life_span=int(V(f"{k}_duree")), must_run=1.0, availability=availability(profils, col)))
     return out
 
 
@@ -190,6 +212,8 @@ def crochet_regle(regles: dict[str, dict]):
     - ``Σ_t q_t / conso ≥ part × demande`` : la part d'hydrogène renouvelable exigée ;
     - ``Σ_t R_t ≤ ppa_max × conso × Σ_t P_t`` : le PPA ne produit pas plus de ``ppa_max`` fois ce que consomme
       l'électrolyseur (sans ce plafond, un PV ou un éolien rentable sur le marché serait construit sans limite).
+      PV et éolien étant imposés (``must_run = 1``), ``R_t`` est l'énergie disponible du contrat : le plafond porte
+      sur tout ce que le site achète.
     """
 
     def hook(lp, params):
@@ -229,14 +253,17 @@ def resoudre(sites: list[Site], quiet: bool = True) -> tuple[pd.DataFrame, dict]
             profils[s.serie.label] = load_meteo("FR", annee, s.serie.meteo_pecd())
         p = cache[s.serie.label]
         gaz, co2 = gaz_et_co2(H, s.serie.jeu, s.serie.scenario, annee)
-        techs, regle, part = CONFIGS[s.config]
+        techs, regle, _ = CONFIGS[s.config]
+        part = part_exigee(s.config, annee)
+        ppa_max = V("ppa_volume_max") if s.ppa_max is None else s.ppa_max
         s.infos.update(gaz=gaz, co2=co2, seuil_prix_bas=seuil_prix_bas(co2), meteo_pecd=s.serie.meteo_pecd(),
-                       regle=regle or "aucune", part_exigee=part)
+                       regle=regle or "aucune", part_exigee=part, prix_plafond=s.serie.plafond,
+                       ppa_max=ppa_max if techs & set(PPA) else None)
         specs[s.nom] = {"electricite": p, "achats": {"methane": gaz + co2 * V("facteur_co2_gaz")},
                         "demande": (H2, d), "revente": bool(techs & set(PPA))}
         if regle:
             bon = (p <= V("seuil_fixe")) | (p < V("seuil_quota") * co2)
-            regles[s.nom] = {"regle": regle, "part": part, "conso": conso(annee), "bon_marche": bon, "ppa_max": V("ppa_volume_max"),
+            regles[s.nom] = {"regle": regle, "part": part, "conso": conso(annee), "bon_marche": bon, "ppa_max": ppa_max,
                              "demande_mwh": float(d.sum())}
             s.infos["heures_prix_bas"] = int(bon.sum())
     durees = tuple(int(V(k)) for k in ("elec_duree", "res_duree", "cav_duree", "pv_duree", "eol_duree"))
@@ -279,6 +306,9 @@ def _lire(lp, sites, d, cache, annee) -> pd.DataFrame:
         p = cache[s.serie.label]
         e_mwh = P * conso(annee)
         q = float(sol[f"rfnbo_q_{avec_regle.index(s.nom)}"].sum()) if s.nom in avec_regle else None
+        # PPA : énergie produite (Σ R_t) et disponible (capacité × Σ disponibilité) ; égales avec must_run = 1
+        ppa = sum(float(prod[n].get(s.nom, 0.0)) for n in PPA)
+        ppa_dispo = sum(float(cap[f"{n}_mw"].get(s.nom, 0.0)) * s.infos.get(f"{n}_cf", 0.0) * N_HOURS for n in PPA)
         rows.append({
             "site": s.nom, "config": s.config, "jeu": s.serie.jeu, "scenario": s.serie.scenario, "annee": annee,
             "meteo": s.serie.meteo, "capex": s.capex, **s.infos,
@@ -292,7 +322,10 @@ def _lire(lp, sites, d, cache, annee) -> pd.DataFrame:
             "facteur_charge": float(P.mean() / P.max()) if P.max() > 0 else 0.0,
             "prix_moyen_paye": float((p * e_mwh).sum() / e_mwh.sum()) if e_mwh.sum() > 0 else None,
             "prix_moyen": float(p.mean()),
-            "emissions_kt": g * V("smr_gaz") * V("facteur_co2_gaz") / 1e3,
+            "emissions_kt": g * V("smr_gaz") * V("facteur_co2_gaz") / 1e3,  # émissions directes du reformeur
+            "ppa_mwh": ppa, "ppa_dispo_mwh": ppa_dispo,
+            "ppa_sur_conso": ppa / e_mwh.sum() if e_mwh.sum() > 0 and ppa > 0 else 0.0,
+            "heures_plafonnees": int((p >= s.serie.plafond).sum()) if s.serie.plafond is not None else 0,
         })
     return pd.DataFrame(rows)
 
