@@ -422,7 +422,7 @@ juge le cas en **révision majeure** (points 1, 2 et 4).
 
 **Suggestion**
 
-- Sensibilités : COP à −10 °C de 1,8 à 2,0 ; rendement de chaudière 0,85 ; tertiaire à 64 TWh ; TAC à ± 30 %.
+- ~~Sensibilités : COP à −10 °C de 1,8 à 2,0 ; rendement de chaudière 0,85 ; tertiaire à 64 TWh ; TAC à ± 30 %.~~ — **fait le 17/11** (grille `ed854ca`, 27 résolutions) : surcoût médian 5,2 à 6,4 Md€/an (cas : 5,9), COP 1,9 la plus forte (pire hiver 12,2).
 
 ## Ce que la session n'a pas pu vérifier
 

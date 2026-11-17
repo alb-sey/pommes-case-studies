@@ -352,11 +352,13 @@ function sensibilites() {
   const r3 = (r, c, f = 1, d = 0) => `${fmt(r[c + "_min"] / f, d)} – ${fmt(r[c + "_max"] / f, d)} (${fmt(r[c + "_med"] / f, d)})`;
   document.getElementById("tab_sens").innerHTML = `<thead><tr>${t.th_s.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     L.map(r => `<tr><td>${t.sv[r.variante]}</td><td class="num">${r3(r, "pac_twh")}</td><td class="num">${r3(r, "pac_pointe_gw")}</td><td class="num">${r3(r, "pointe_manquante_gw")}</td><td class="num">${r3(r, "surcout_systeme_meur", 1000, 1)}</td><td class="num">${r3(r, "systeme_par_mwh_pac")}</td><td class="num">${fmt(r.combustible_evite_meur_med / 1000, 1)}</td></tr>`).join("") + "</tbody>";
-  const b = L.find(r => r.variante === "base"), hi = L.reduce((a, r) => r.surcout_systeme_meur_med > a.surcout_systeme_meur_med ? r : a, b);
-  const lo = L.reduce((a, r) => r.surcout_systeme_meur_med < a.surcout_systeme_meur_med ? r : a, b);
+  const b = L.find(r => r.variante === "base"), m = L.map(r => r.surcout_systeme_meur_med), court = r => t.sv[r.variante].replace(/ \(.*\)$/, "");
+  const hi = L.filter(r => r.surcout_systeme_meur_med >= Math.max(...m) - 50), lo = L.filter(r => r.surcout_systeme_meur_med <= Math.min(...m) + 50);
+  const ou = fr ? " ou " : " or ", noms = a => a.map(court).join(ou);
+  const pire = L.reduce((a, r) => r.surcout_systeme_meur_max > a.surcout_systeme_meur_max ? r : a, b);
   document.getElementById("read_sens").innerHTML = fr
-    ? `Le surcoût médian va de ${fmt(lo.surcout_systeme_meur_med / 1000, 1)} (${t.sv[lo.variante]}) à ${fmt(hi.surcout_systeme_meur_med / 1000, 1)} Md€/an (${t.sv[hi.variante]}), contre ${fmt(b.surcout_systeme_meur_med / 1000, 1)} pour le cas : aucune de ces hypothèses ne change l'ordre de grandeur, ni l'écart d'un hiver à l'autre.`
-    : `The median extra cost ranges from ${fmt(lo.surcout_systeme_meur_med / 1000, 1)} (${t.sv[lo.variante]}) to ${fmt(hi.surcout_systeme_meur_med / 1000, 1)} bn€/yr (${t.sv[hi.variante]}), against ${fmt(b.surcout_systeme_meur_med / 1000, 1)} for the case: none of these assumptions changes the order of magnitude, nor the spread between winters.`;
+    ? `Le surcoût médian va de ${fmt(Math.min(...m) / 1000, 1)} (${noms(lo)}) à ${fmt(Math.max(...m) / 1000, 1)} Md€/an (${noms(hi)}), contre ${fmt(b.surcout_systeme_meur_med / 1000, 1)} pour le cas : aucune de ces hypothèses ne change l'ordre de grandeur, ni l'écart d'un hiver à l'autre. Le pire hiver monte à ${fmt(pire.surcout_systeme_meur_max / 1000, 1)} Md€/an avec ${court(pire)}, à peine au-dessus du combustible évité (${fmt(pire.combustible_evite_meur_med / 1000, 1)}).`
+    : `The median extra cost ranges from ${fmt(Math.min(...m) / 1000, 1)} (${noms(lo)}) to ${fmt(Math.max(...m) / 1000, 1)} bn€/yr (${noms(hi)}), against ${fmt(b.surcout_systeme_meur_med / 1000, 1)} for the case: none of these assumptions changes the order of magnitude, nor the spread between winters. The worst winter reaches ${fmt(pire.surcout_systeme_meur_max / 1000, 1)} bn€/yr with ${court(pire)}, barely above the avoided fuel (${fmt(pire.combustible_evite_meur_med / 1000, 1)}).`;
 }
 
 function limites() { document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x}</li>`).join(""); }

@@ -19,7 +19,7 @@ la défaillance (3 000 €/MWh). Un cas d'école, pas une prévision. Repart du 
 | `card.yaml` | la carte du cas (question, ce qu'on apprend, niveau, pistes de mini-projet) |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
 | `model.py` | `decomposition` (régression de la demande sur la température), `validation_croisee`, `demande`, `cop`, `chaleur`, `pac`, `resoudre` (plusieurs années météo dans une résolution) |
-| `grid.py` → `results.json` | les 18 résolutions (180 années de dispatch) de la page et du notebook, le surcoût pour le système électrique (énergie, puissance), le combustible évité, les contrôles |
+| `grid.py` → `results.json` | les 27 résolutions (270 années de dispatch, dont 9 résolutions de sensibilités) de la page et du notebook, le surcoût pour le système électrique (énergie, puissance), le combustible évité, les contrôles |
 | `figures.py` → `figures/` | `pointe_{fr,en}.png`, `hiver_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties |
@@ -94,7 +94,7 @@ Depuis la racine du dépôt, venv activé (`requirements.txt`), sans réseau :
 
 ```bash
 python C_thermosensibilite/grid.py --rapide     # contrôle d'installation : 2 années météo, 2 résolutions, ≈ 20 s
-python C_thermosensibilite/grid.py              # la grille : 18 résolutions, ≈ 12 min (MacBook Pro M3 Max)
+python C_thermosensibilite/grid.py              # la grille : 27 résolutions, ≈ 15 min (MacBook Pro M3 Max)
 python C_thermosensibilite/figures.py
 python C_thermosensibilite/build_page.py        # → page.html, à ouvrir dans un navigateur
 python C_thermosensibilite/make_notebook.py && jupyter nbconvert --to notebook --execute --inplace C_thermosensibilite/notebook.ipynb
@@ -103,12 +103,12 @@ python tests/test_cases.py
 
 `results.json` est versionné : la page et le notebook n'ont pas besoin de la grille (le notebook refait en direct
 quatre années météo, ≈ 30 s). Temps mesurés (HiGHS, MacBook Pro M3 Max, pommes 0.11.0, 17/11/2026, grille au commit
-`36fbddf` : 12 min 25 en tout) : 10 années météo empilées, 3,5 M variables, ≈ 40 s ; France isolée, 1,8 M variables,
+`ed854ca` : 15 min 14 en tout) : 10 années météo empilées, 3,5 M variables, ≈ 40 s ; France isolée, 1,8 M variables,
 ≈ 20 s ; deux années, 0,7 M variables, ≈ 6 s. Le terme de pointe (`peak_hook`) coûte ≈ 15 % de temps en plus.
 
 ## Ce que dit le cas
 
-Voisins au prix horaire moyen, 30 années météo (`results.json`, grille au commit `36fbddf`). Surcoût pour le système
+Voisins au prix horaire moyen, 30 années météo (`results.json`, grille au commit `ed854ca`). Surcoût pour le système
 électrique par rapport à la même année sans PAC, min. à max. (médiane) :
 
 | part du chauffage fossile en PAC | électricité des PAC (TWh) | pointe des PAC (GW) | puissance manquante en plus (GW) | énergie (Md€/an) | puissance (Md€/an) | surcoût (Md€/an) | €/MWh de PAC | combustible évité (Md€/an) |
@@ -136,6 +136,21 @@ Voisins au prix horaire moyen, 30 années météo (`results.json`, grille au com
   de 5,3 à 14,4 Md€/an. La vérité est entre les deux : les voisins ont souvent froid en même temps.
 - **Le prix du modèle suit le prix publié** pour les mêmes 30 années (corrélation 0,80 avec le jeu POMMES `etage1`), mais
   avec un écart plus étroit (47 à 52 €/MWh contre 30 à 79) : ses voisins ont le même prix toutes les années.
+
+**Sensibilités** (tout le fossile en PAC, voisins moyens, les 30 années météo refaites ; min. à max., médiane) :
+
+| variante | pointe des PAC (GW) | puissance manquante (GW) | surcoût (Md€/an) | €/MWh de PAC |
+|---|---|---|---|---|
+| le cas | 26 à 52 | 0 à 52 (26) | 3,0 à 10,9 (5,9) | 64 à 146 (105) |
+| COP 1,9 à −10 °C au lieu de 2,3 (abaissé linéairement sous 7 °C) | 28 à 62 | 0 à 62 (30) | 3,0 à 12,2 (6,4) | 64 à 154 (111) |
+| chaudières à 0,85 au lieu de 0,93 | 24 à 48 | 0 à 48 (23) | 2,7 à 9,8 (5,2) | 63 à 143 (102) |
+| tertiaire à 64 TWh au lieu de 56 (série SDES 2020, PCS) | 27 à 55 | 0 à 55 (27) | 3,1 à 11,5 (6,2) | 64 à 148 (107) |
+| TAC −30 % / +30 % (sans résolution) | idem | idem | 3,0 à 10,0 (5,4) / 3,0 à 11,7 (6,4) | 64 à 135 (97) / 64 à 158 (112) |
+
+Aucune ne change l'ordre de grandeur ni l'écart d'un hiver à l'autre (du simple au triple et demi, ou au quadruple
+avec le COP abaissé). La plus forte est le COP par grand froid : +19 % sur la pointe des PAC du pire hiver (62 GW),
++8 % sur le surcoût médian ; c'est la seule où le surcoût dépasse le combustible évité, dans un hiver (WS042,
+12,2 contre 12,0 Md€/an). L'énergie reste les trois quarts du surcoût (74 à 76 %).
 
 « L'hiver le plus froid », sur la page et dans les figures, est WS060 : la température moyenne de janvier, février et
 décembre la plus basse des 30 (2,1 °C). WS042 a l'heure la plus froide (−10,6 °C) et le surcoût le plus haut.

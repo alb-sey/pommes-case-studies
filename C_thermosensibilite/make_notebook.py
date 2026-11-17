@@ -171,6 +171,18 @@ sheds load in all 30 winters:"""),
 C("""g = WS.groupby(["voisins", "part"])
 pd.concat([g[["defaillance_gwh", "defaillance_max_gw", "surcout_systeme_meur"]].median().round(0),
            g.apply(lambda x: int((x.defaillance_gwh > 0.01).sum())).rename("winters with shedding")], axis=1)"""),
+M("""### Sensitivities
+
+Four assumptions that the review asked to test, all fossil heating on heat pumps, neighbours at the average price, the
+30 weather years rerun for each (`grid.SENSIBILITES`, block `sensibilites` of `hypotheses.yaml`): a COP of 1.9 instead
+of 2.3 at −10 °C (existing air-to-water heat pumps in cold spells; the COP is lowered linearly below 7 °C); boilers at
+0.85 instead of 0.93 (less heat to supply for the same fuel); office heating at 64 TWh instead of 56 (the 2020 SDES
+series, gas in GCV: an upper bound); and the OCGT annual cost ± 30 % (no new solve: only the capacity part changes).
+Min / median / max over the 30 winters:"""),
+C("""sens = pd.DataFrame(RES["tables"]["sensibilites"]).set_index("variante")
+cols = [f"{c}_{q}" for c in ("pac_pointe_gw", "pointe_manquante_gw", "surcout_systeme_meur", "systeme_par_mwh_pac")
+        for q in ("min", "med", "max")]
+sens[cols].round(0)"""),
 M("""## 5. Checks against published prices
 
 POMMES has been run on the TYNDP 2026 assumptions for the same 30 weather years (price set `etage1_tyndp2026`, context

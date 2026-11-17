@@ -426,6 +426,8 @@ cas.
   - Validation croisée de la régression (R² 0,960-0,973), extrapolation sous −4,1 °C dite ; hypothèses lues (pente des
     échanges, valeur de l'hydrogène, parts, seuils), « hiver » défini, `tac_variable` et combustible évité sourcés ;
     limites sur la page et dans le README ; versions dans `meta` lues par le pied de page ; figures, notebook, carte.
+  - Sensibilités (grille de 27 résolutions sur `ed854ca`) : COP 1,9 à −10 °C, chaudières à 0,85, tertiaire à 64 TWh
+    (30 années météo chacune) et TAC ± 30 % : surcoût médian 5,2 à 6,4 Md€/an (cas 5,9) ; section 4 de la page.
 - 17/11/2026 — Cas K (vague 2, point de départ d'un mini-projet) : [`K_acierie_dri/`](K_acierie_dri/), une aciérie
   DRI-EAF archétype de 2 Mt/an en ruban dont le four de réduction choisit heure par heure entre hydrogène (électrolyseur
   du site, taille fixée ou optimisée, réservoir en option), gaz, et gaz avec captage (consommations reprises de
