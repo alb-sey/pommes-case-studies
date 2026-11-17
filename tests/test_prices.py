@@ -25,6 +25,17 @@ def test_format():
     assert load_prices("tyndp2026", "NT+", "FR", 2030, year_op=2050)["year_op"].unique().to_list() == [2050]
 
 
+def test_jeux_publies_ont_licence():
+    """Chaque jeu de data/prix/ dit sa licence et l'attribution à reproduire ; le jeu du papier TYNDP se lit."""
+    publies = prices.resources(prices.PRICE_DIRS[:1], "prix")
+    assert "papier_tyndp" in publies
+    for nom, res in publies.items():
+        assert res.meta.get("licence") and res.meta.get("attribution"), nom
+    assert publies["papier_tyndp"].meta["licence"] == "CC-BY-4.0"
+    p = load_prices("papier_tyndp", "base_gtyndp-d1000", "FR", 2035)  # WS037 par défaut
+    assert p.height == 8760 and float(p["import_price"].min()) >= 0
+
+
 def test_refuse_fichier_modifie():
     with tempfile.TemporaryDirectory() as tmp:
         dossier = Path(tmp) / "prix"
@@ -71,6 +82,6 @@ def test_net_import():
 
 
 if __name__ == "__main__":
-    for t in (test_format, test_refuse_fichier_modifie, test_net_import):
+    for t in (test_format, test_jeux_publies_ont_licence, test_refuse_fichier_modifie, test_net_import):
         t()
         print(f"{t.__name__} : ok")

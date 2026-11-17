@@ -109,6 +109,47 @@
       "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)"
     },
     {
+      "name": "papier_tyndp",
+      "type": "prix",
+      "path": "papier_tyndp.parquet",
+      "sha256": "5c44692fc202b47c92696505aee26c16a7dff78d0efc54359178bd9adcd7c83c",
+      "rows": 16617720,
+      "construit": "2026-11-17",
+      "script": "hors dépôt : extrait des sorties des calculs de l'article",
+      "titre": "Prix POMMES sur le TYNDP 2026 NT+ (Girard et al. 2026, en préparation) : base sur 30 années météo, leviers d'exploitation, variantes de demande",
+      "source": "Prix duaux d'adéquation de l'électricité du modèle POMMES (pommes 0.7.0, 16 zones européennes) sur les hypothèses du TYNDP 2026 NT+ (version provisoire de juin 2026), calculs de Girard et al. 2026 (article en préparation)",
+      "licence": "CC-BY-4.0",
+      "attribution": "Girard et al. 2026 (article en préparation), prix de l'électricité du modèle POMMES sur le TYNDP 2026 NT+, MINES Paris – PSL, CC BY 4.0",
+      "version": "extraction du 06/11/2026, republiée le 17/11/2026",
+      "central": "base_gtyndp-d1000",
+      "libelle": "Girard et al. 2026 (TYNDP)",
+      "meteo_defaut": {
+        "2030": "WS003",
+        "2035": "WS037",
+        "2040": "WS071"
+      },
+      "poids_meteo": {
+        "2030": {
+          "WS003": 0.63,
+          "WS021": 0.07,
+          "WS029": 0.3
+        },
+        "2035": {
+          "WS032": 0.24,
+          "WS037": 0.43,
+          "WS059": 0.33
+        },
+        "2040": {
+          "WS065": 0.2,
+          "WS071": 0.4,
+          "WS077": 0.4
+        }
+      },
+      "heure_0": "1er janvier 00:00, CET fixe",
+      "traitements": "électricité seule ; Italie et GB : une zone agrégée chacune. Variantes : trois années météo pondérées dans un même modèle, le dual est divisé par le poids de l'année pour revenir en €/MWh.",
+      "artefacts": "prix duaux : paliers des coûts marginaux, plancher à 0 €/MWh, heures de défaillance au coût de l'énergie non servie (3 000 €/MWh)."
+    },
+    {
       "name": "tyndp2024",
       "type": "prix",
       "path": "tyndp2024.parquet",

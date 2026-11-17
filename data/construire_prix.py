@@ -11,6 +11,9 @@ puis met à jour l'entrée du jeu dans ``datapackage.json`` (source, licence, SH
     python data/construire_prix.py fos --source <dépôt fos-sur-mer>
     python data/construire_prix.py historique --source <historique_horaire_fr_voisins_2019_2025.parquet>
 
+Le jeu ``papier_tyndp`` s'extrait hors du dépôt, des sorties des calculs de l'article (Girard et al. 2026) ; il
+passe par ``ecrire_jeu`` comme les autres.
+
 Dépendances en plus de requirements.txt : ``pyxlsb`` et ``openpyxl`` (tyndp2024 seulement), le paquet
 ``tyndp2026`` (https://git.persee.minesparis.psl.eu/energy-alternatives/tyndp2026) pour convertir les
 tableaux horaires du TYNDP 2026 en Parquet.
@@ -75,7 +78,10 @@ def ecrire_jeu(df: pd.DataFrame, jeu: str, dossier: Path, meta: dict, descriptio
 
     dossier.mkdir(parents=True, exist_ok=True)
     path = dossier / f"{jeu}.parquet"
-    df.to_parquet(path, index=False, compression="zstd", compression_level=19)
+    # hour en DELTA_BINARY_PACKED : depuis pyarrow 22, le dictionnaire par défaut de cette colonne pèse la moitié du
+    # fichier (papier_tyndp : 23,7 Mo → 11,1 Mo, valeurs identiques).
+    df.to_parquet(path, index=False, compression="zstd", compression_level=19,
+                  use_dictionary=[c for c in COLUMNS if c != "hour"], column_encoding={"hour": "DELTA_BINARY_PACKED"})
 
     pkg_path = dossier / "datapackage.json"
     pkg = json.loads(pkg_path.read_text(encoding="utf-8")) if pkg_path.exists() else {

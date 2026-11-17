@@ -11,7 +11,7 @@ l'empreinte ne correspond pas.
     NetImport(name="reseau", resource="electricity", **net_import_prices(p))
 
 Deux dossiers sont lus : ``data/prix/`` (publié avec le dépôt) et ``data/prix_locaux/`` (non
-versionné : jeux qu'on ne peut pas encore publier ou redistribuer). Les jeux se construisent avec
+versionné : jeux qu'on ne peut pas redistribuer, comme les prix day-ahead observés). Les jeux se construisent avec
 ``data/construire_prix.py``.
 """
 
@@ -30,7 +30,7 @@ COLUMNS = ["jeu", "scenario", "zone", "annee", "meteo", "hour", "price"]
 N_HOURS = 8760
 
 # Série « centrale » française de chaque jeu publié, par année : (scénario, année météo ; None = celle par défaut
-# du jeu). Elle sert de point de référence aux cas ; un jeu local donne la sienne dans son datapackage (« central »).
+# du jeu). Elle sert de point de référence aux cas ; un autre jeu donne la sienne dans son datapackage (« central »).
 CENTRAL = {
     "tyndp2024": {2030: ("NT", "CY2009"), 2035: ("DE", "CY2009"), 2040: ("NT", "CY2009"), 2050: ("DE", "CY2009")},
     "tyndp2026": ("NT+", None),

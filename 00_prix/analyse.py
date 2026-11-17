@@ -1,11 +1,11 @@
 """Cas 0 — les jeux de prix divergent : indicateurs par jeu, artefacts, figure.
 
-Lit les jeux publiés de ``data/prix/`` (et, avec ``locaux=True``, ceux de ``data/prix_locaux/``),
-calcule pour une zone (la France par défaut) les indicateurs de chaque série (moyenne, écart-type,
-heures < 5 €/MWh, heures au plafond) et trace la figure « les jeux de prix divergent ». La page
+Lit les quatre jeux de référence de ``data/prix/`` (et, avec ``locaux=True``, les autres jeux présents : papier_tyndp,
+ceux de ``data/prix_locaux/``), calcule pour une zone (la France par défaut) les indicateurs de chaque série
+(moyenne, écart-type, heures < 5 €/MWh, heures au plafond) et trace la figure « les jeux de prix divergent ». La page
 « jouer » (``build_page.py``) reprend ces fonctions pour toutes les zones.
 
-    python 00_prix/analyse.py            # figures/divergence_{fr,en}.png, jeux publiés seulement
+    python 00_prix/analyse.py            # figures/divergence_{fr,en}.png, jeux de référence seulement
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ CENTRAL_HORS_FR = {"etage1_tyndp2026": ("tyndp_gtyndp-d1000", None)}
 
 
 def jeux(locaux: bool = False) -> list[str]:
-    """Les jeux à comparer : publiés, plus (``locaux=True``) ceux de data/prix_locaux/ qui ont une série centrale."""
+    """Les jeux à comparer : ceux de PUBLICS, plus (``locaux=True``) les autres jeux présents qui ont une série centrale."""
     presents = prices.price_sets()
     extra = [j for j, s in presents.items() if locaux and j not in PUBLICS and s.meta.get("central")]
     return [j for j in PUBLICS if j in presents] + sorted(extra)

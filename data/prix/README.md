@@ -30,6 +30,7 @@ NetImport(name="reseau", resource="electricity", **net_import_prices(p))
 | `tyndp2024` | ENTSO-E & ENTSOG, TYNDP 2024, sorties du modèle de marché (PLEXOS), feuille *Hourly Market Data*, *Marginal Cost* | NT 2030 et 2040 (CY 2009) ; DE et GA 2035, 2040, 2050 (CY 1995, 2008, 2009) ; 7 zones | CC BY 4.0 — « TYNDP 2024 Scenarios » |
 | `tyndp2026` | ENTSO-E & ENTSOG, TYNDP 2026, version provisoire du 10/06/2026, *NT+ Time Series Dashboard*, séries `<nœud>_Mgl_Cost` | NT+ 2030, 2035, 2040, 2050, 3 scénarios météo pondérés chacun ; 7 zones | CC BY 4.0 — « TYNDP 2026 Scenarios » |
 | `etage1_tyndp2026` | jeu energycommons `etage1-tyndp2026`, version 2026.10.1-draft : modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ | 2030, 2035, 2040 ; FR : 2 jeux d'hypothèses × 17 contextes gaz × demande × 3 météos, et 30 années météo au gaz du TYNDP ; voisins : gaz 15, 30, 65 €/MWh et gaz du TYNDP | CC BY 4.0 — R. Girard, MINES Paris – PSL |
+| `papier_tyndp` | calculs POMMES de Girard et al. 2026 (article en préparation) : modèle POMMES (16 zones) sur les hypothèses du TYNDP 2026 NT+ | 2030, 2035, 2040 ; base sur 30 années météo (gaz du TYNDP, gaz à 30 €/MWh) ; 22 calculs de leviers d'exploitation imposés au rythme du TYNDP (combinaisons et contrôles, décrits dans `scenarios.csv`) ; 9 variantes de demande à 3 années météo pondérées ; 7 zones ; 1 897 séries | CC BY 4.0 — « Girard et al. 2026 » |
 | `fos_sur_mer` | étude POMMES fos-sur-mer (Jodry et al., Energy Policy 2026), `data/import_hourly*.csv` | FR, 2020, 2030, 2040, 2050, 6 variantes | MIT |
 | `historique_stats.csv` | prix day-ahead observés (ENTSO-E Transparency Platform, trous comblés par Energy-Charts) | statistiques annuelles 2019-2025 et monotone en 101 points, FR, DE-LU, BE, ES, IT Nord, CH ; **sans les séries horaires** | statistiques dérivées |
 
@@ -46,6 +47,8 @@ d'équilibre offre-demande (POMMES) :
 - **plafond** : une heure où la demande n'est pas servie prend le coût de l'énergie non servie (3 000 €/MWh dans le
   TYNDP 2024) ;
 - **TYNDP 2024** : 364 jours publiés (8 736 h) ; le 31 décembre recopie le 30 ;
+- **papier_tyndp** : les variantes résolvent trois années météo pondérées dans un même modèle ; leur dual est
+  divisé par le poids de l'année pour revenir en €/MWh ;
 - **fos-sur-mer** : l'année météo et le modèle d'origine ne sont pas documentés par l'étude source.
 
 Le cas [`00_prix`](../../00_prix/) les compte et les imprime pour chaque jeu.
@@ -65,10 +68,15 @@ python data/construire_prix.py fos --source <clone de fos-sur-mer>
 python data/construire_prix.py historique --source <historique horaire nettoyé>
 ```
 
+`papier_tyndp` s'extrait hors du dépôt, des sorties des calculs de l'article, et passe par la même fonction
+d'écriture (`ecrire_jeu`). Attribution à reproduire : « Girard et al. 2026 », article en préparation ; sa référence
+remplacera cette mention une fois l'article publié.
+
 Sources : TYNDP 2024 https://2024.entsos-tyndp-scenarios.eu/download/ ; TYNDP 2026
 https://2026.entsos-tyndp-scenarios.eu/download/ ; jeu POMMES
 https://www.energy-alternatives.eu/cas/etage1-tyndp2026.html.
 
-`data/prix_locaux/` (ignoré par git) reçoit les jeux qu'on ne publie pas : les séries horaires observées
-(conditions de réutilisation d'ENTSO-E et des bourses non vérifiées) et des jeux de travail non encore publiés.
+`data/prix_locaux/` (ignoré par git) reçoit les jeux qu'on ne redistribue pas : les séries horaires observées.
+Les prix day-ahead ne sont pas dans la liste des données d'ENTSO-E réutilisables librement, et les bourses (EPEX SPOT,
+GME) en réservent la diffusion ; seules les statistiques dérivées (`historique_stats.csv`) sont publiées.
 Le lecteur les lit s'ils sont présents ; le cas 0 publié ne les montre pas.

@@ -25,6 +25,6 @@ jupyter nbconvert --to notebook --execute --inplace 00_prix/notebook.ipynb
 python tests/test_prices.py      # format, refus d'un fichier modifié, passage dans NetImport
 ```
 
-Le notebook ne lit que les jeux publiés. `analyse.jeux(locaux=True)` ajoute ceux de `data/prix_locaux/` qui
-déclarent une série centrale ; `python 00_prix/analyse.py --locaux` écrit alors ses figures dans un dossier ignoré
+Le notebook ne compare que les quatre jeux de référence (`PUBLICS`). `analyse.jeux(locaux=True)` ajoute les autres
+jeux présents qui déclarent une série centrale (`papier_tyndp`, ceux de `data/prix_locaux/`) ; `python 00_prix/analyse.py --locaux` écrit alors ses figures dans un dossier ignoré
 par git, jamais dans `figures/`.
