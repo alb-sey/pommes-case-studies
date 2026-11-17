@@ -18,7 +18,7 @@ centrales, ni réserves, ni aléas ; prévision parfaite. Un cas d'école, pas u
 | `card.yaml` | la carte du cas (question, ce qu'on apprend, niveau, pistes de mini-projet) |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
 | `model.py` | `decomposition` (régression de la demande sur la température), `demande`, `cop`, `pac`, `resoudre` (plusieurs années météo dans une résolution) |
-| `grid.py` → `results.json` | les 18 résolutions (120 années de dispatch) de la page et du notebook, le coût de la pointe, les contrôles |
+| `grid.py` → `results.json` | les 18 résolutions (180 années de dispatch) de la page et du notebook, le coût de la pointe, les contrôles |
 | `figures.py` → `figures/` | `pointe_{fr,en}.png`, `hiver_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties |
@@ -44,7 +44,7 @@ thermosensible recalculée sur sa température. Reconstruite, la demande des 3 W
 0,4 TWh près et leur pointe à 1,6 GW près.
 
 **Le levier.** 25, 50 ou 100 % du chauffage au gaz, au fioul et au GPL de 2023 (113,6 TWh dans les logements, SDES
-d'après le Ceren ; 56 TWh dans le tertiaire) passe aux PAC : 157 TWh de chaleur (rendement des chaudières 0,93), au
+d'après le Ceren ; 56 TWh dans le tertiaire) passe aux PAC : 158 TWh de chaleur (rendement des chaudières 0,93), au
 profil horaire de la part chauffage, divisés par le COP horaire du TYNDP 2026 (2,3 à −10 °C, 3,3 à 15 °C). Pour une
 année moyenne, tout le fossile en PAC fait ≈ 54 TWh d'électricité ; de 44 à 81 TWh selon l'hiver.
 
@@ -96,7 +96,7 @@ Voisins au prix horaire moyen, 30 années météo (`results.json`) :
 
 **L'erreur du notebook de 2025.** Son texte annonçait 68 TWh de PAC pour 169 TWh de chauffage fossile, son code 56 TWh.
 169 / 3 = 56 : le code avait raison pour un COP de 3 (68 = 169 / 2,5). Mais les deux divisaient du *combustible* par un
-COP : la chaleur vaut 0,93 × 169 ≈ 157 TWh, et le COP tombe à 2,3 par −10 °C. Ce cas donne 44 à 81 TWh selon l'hiver,
+COP : la chaleur vaut 0,93 × 169 ≈ 158 TWh, et le COP tombe à 2,3 par −10 °C. Ce cas donne 44 à 81 TWh selon l'hiver,
 54 dans l'hiver médian, et surtout une pointe de 28 à 63 GW.
 
 ## Limites

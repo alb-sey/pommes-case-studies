@@ -378,6 +378,24 @@ cas.
     liste des données d'ENTSO-E réutilisables librement et les bourses en réservent la diffusion ; seules les
     statistiques dérivées sont publiées (`historique_stats.csv`).
   - `ecrire_jeu` encode la colonne `hour` en `DELTA_BINARY_PACKED` (le Parquet du papier : 23,7 → 11,1 Mo).
+- 17/11/2026 — Relecture critique des cas 0, A, B, C, D, E, F (S8). Rapport : [`docs/S8_relecture.md`](docs/S8_relecture.md),
+  classé bloquant / à corriger / suggestion, avec l'ordre de reprise proposé.
+  - **Vérifié** : depuis un clone neuf, installation 35 s, tests 24/24, grilles rapides de A à F (16 s à 5 min), gabarit
+    tel quel ; les chiffres des pages, README et notebooks sont ceux de `results.json` ; rien d'interne dans l'arbre.
+  - **Corrigé** (textes, statuts, légendes, un compteur, un défaut) : `price_stats.h_au_max` compte les heures à 1 €/MWh
+    du maximum (il sous-comptait) ; plafonds et planchers réels de chaque jeu dans `data/prix/` (le TYNDP 2026 n'a pas
+    de plafond fixe ; CH à −0,01 €/MWh) ; cas 0 (attribution causale du notebook, carte), A (le point NREL est un
+    investissement NREL annualisé aux paramètres du TYNDP ; France seule 0,3-0,6 en médiane ; `year_dec` lu dans
+    `duree_vie`), B et C (capacités d'échange 22,0 / 27,6 GW, celles que lit le modèle ; B : la recharge « naturelle »
+    est le profil Fixed du TYNDP, pic à 13 h), E (1,25 MW ; 346 sites ; l'ETS2 est un seuil de déclenchement ;
+    l'hybride gagne par construction ; accises et HTA dans les limites), F (83 séries par frontière ; rente au premier
+    ordre ; « à 15 % près » ; figure des rentes non tronquée). Pages, figures et notebooks touchés reconstruits.
+  - **Non corrigé, à reprendre** (grilles à relancer) : D (PV et éolien du PPA sans `must_run`, valeur du stockage
+    portée par les heures à 3 000 €/MWh, 2040 non RFNBO), C (puissance manquante non unique, COP compté deux fois,
+    « coût de la pointe » surtout de l'énergie), F (annualisation et combustibles non testés), A (n-ième GW avec les
+    heures au plafond), B (recharge naturelle d'une autre flotte, primes d'échange hors du gain), 0 (section
+    « Pourquoi »). Les six `results.json` ont été calculés sur un arbre modifié : à relancer sur un commit propre, avec
+    les versions dans `meta` et dans les pieds de page.
 
 ## Licence
 

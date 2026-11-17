@@ -59,7 +59,7 @@ pompes_a_chaleur:
   - {id: rendement_chaudiere, nom: rendement des chaudières remplacées, valeur: 0.93, unite: MWh chaleur / MWh combustible,
      source: "TYNDP 2026, Heat/HHP_CH4_BOILERS.xlsx : 1,075 GJ de gaz par GJ de chaleur",
      statut: vérifié, remarque: "chaudière à condensation récente ; un parc existant fait plutôt 0,8 à 0,9 : moins de chaleur à fournir"}
-  - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 157, unite: TWh_th,
+  - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 158, unite: TWh_th,
      formule: "(113,6 + 56) × 0,93", source: model.chaleur_fossile_twh, statut: calculé}
   - {id: cop, nom: COP horaire des PAC, valeur: "2,3 à −10 °C ; 2,6 à 0 °C ; 3,3 à 15 °C", unite: "-",
      source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,01) : data/systeme/fr_parc.parquet",
@@ -67,7 +67,7 @@ pompes_a_chaleur:
   - {id: erreur_2025, nom: PAC du notebook de 2025 (texte 68 TWh, code 56 TWh), valeur: "56 = 169 / 3 ; 68 = 169 / 2,5",
      unite: TWh, source: "notebook « thermosensitive_load » de l'édition 2025 : le texte annonce un COP de 3 mais 68 TWh",
      statut: calculé,
-     remarque: "le code avait raison pour un COP de 3, mais les deux oublient le rendement des chaudières et la baisse du COP par grand froid ; ce cas compte la chaleur (157 TWh) et un COP horaire : ≈ 54 TWh"}
+     remarque: "le code avait raison pour un COP de 3, mais les deux oublient le rendement des chaudières et la baisse du COP par grand froid ; ce cas compte la chaleur (158 TWh) et un COP horaire : ≈ 54 TWh"}
   - {id: parts, nom: part du chauffage fossile de 2023 passée aux PAC, valeur: "0, 25 %, 50 %, 100 %", unite: "-",
      source: "balayée ; le TYNDP 2026 NT+ compte déjà ses propres PAC dans la demande de 2035 : ce levier s'y ajoute", statut: choix du cas}
 
