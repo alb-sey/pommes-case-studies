@@ -142,6 +142,34 @@ def test_vapeur_valeur_analytique():
     assert r["hybride"] <= min(gaz, elec) + 1e-6  # l'hybride ne peut pas faire pire que la meilleure des deux
 
 
+def test_vapeur_reseau_et_taxes_analytique():
+    """Cas E, variante « réseau et taxes », électricité à 50 €/MWh : la facture refaite à la main.
+
+    Électricité : prix + taxes hors TVA + part énergie du TURPE de la plage de chaque heure ; part puissance b₁ sur la
+    puissance électrique de la chaudière (1,25 MW de vapeur / 0,99) ; gaz : (réseau + taxes Eurostat, au PCS) × 1,11.
+    """
+    M = _modele("E_vapeur")
+    H = M.H
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.full(8760, 50.0))
+    df, _ = M.resoudre([M.Site(f"{c}|{o}", c, s, co2=45.0, reseau=o) for c in ("gaz", "electrique") for o in ("CU", "LU")])
+    d = M.demande()
+    a = 0.08 / (1 - 1.08 ** -25)
+    pl = M.plages_turpe(2030)
+    assert np.bincount(pl, minlength=5).tolist()[0] == 4 * sum(  # 4 h de pointe par jour de décembre à février, sauf dimanche
+        1 for j in range(365) if M.date.fromordinal(M.date(2030, 1, 1).toordinal() + j).month in (12, 1, 2)
+        and M.date.fromordinal(M.date(2030, 1, 1).toordinal() + j).weekday() != 6)
+    r = df.set_index("site")
+    for o in ("CU", "LU"):
+        c = np.asarray(H.value(f"turpe_energie_{o.lower()}"))[pl]
+        b = H.value(f"turpe_puissance_{o.lower()}") * 1000 / 0.99
+        elec = (d.max() * (a * 220_000 + 1375 + b) + d @ (50 + 13.8 + c) / 0.99 + d.sum() * 0.642) / d.sum()
+        gaz = (d.max() * (a * 90_000 + 2000) + d.sum() * ((33.2 + 45 * 0.202 + (9.7 + 11.5) * 1.11) / 0.94 + 1.23)) / d.sum()
+        assert abs(r.loc[f"electrique|{o}", "cout_vapeur"] - elec) < 1e-3, (o, r.loc[f"electrique|{o}", "cout_vapeur"], elec)
+        assert abs(r.loc[f"gaz|{o}", "cout_vapeur"] - gaz) < 1e-3, (o, r.loc[f"gaz|{o}", "cout_vapeur"], gaz)
+        tot = r.loc[f"electrique|{o}", "reseau_taxes_keur"] * 1e3
+        assert abs(tot - (d @ (13.8 + c) / 0.99 + d.max() * b)) < 1.0
+
+
 def test_hydrogene_reformeur_et_regle():
     """Cas D : coût du reformeur gardé, calculé à la main ; et une règle plus stricte ne coûte jamais moins.
 

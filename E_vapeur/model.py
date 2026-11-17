@@ -12,15 +12,18 @@ remplacer, chacune dimensionnée par pommes au moindre coût annuel (annuités +
 ========================  =============================================================
 
 L'électricité s'achète au prix horaire d'une série française d'un jeu de prix (``data/prix/``) ; le gaz au prix du
-scénario qui a produit cette série, plus le CO₂ (:func:`pommes_cases.combustibles.gaz_et_co2`). Chaque configuration
-est un site pommes indépendant (:func:`pommes_cases.blocks.site_model`) : une résolution en contient plusieurs.
-Périmètre et sources : ``hypotheses.yaml``.
+scénario qui a produit cette série, plus le CO₂ (:func:`pommes_cases.combustibles.gaz_et_co2`). En variante « réseau et
+taxes » (``Site.reseau`` = ``"CU"`` ou ``"LU"``), le site paie en plus le TURPE 7 HTA (part énergie par plage horaire,
+part puissance sur la puissance de la chaudière électrique), le réseau du gaz et les taxes hors TVA des deux énergies.
+Chaque configuration est un site pommes indépendant (:func:`pommes_cases.blocks.site_model`) : une résolution en
+contient plusieurs. Périmètre et sources : ``hypotheses.yaml``.
 """
 
 from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -46,6 +49,7 @@ CONFIGS = {
     "hybride": ("chaudiere_gaz", "chaudiere_elec"),
     "hybride_stockage": ("chaudiere_gaz", "chaudiere_elec", "stockage"),
 }
+PLAGES = ("P", "HPH", "HCH", "HPE", "HCE")  # plages du TURPE 7 HTA, dans l'ordre des coefficients
 
 
 # --------------------------------------------------------------------------- données
@@ -57,6 +61,41 @@ def demande() -> np.ndarray:
     debut, duree = int(V("debut_poste")), int(V("duree_postes"))
     actif = (h >= debut) & (h < debut + duree)
     return np.where(actif, V("demande_annuelle") / actif.sum(), 0.0)
+
+
+def plages_turpe(annee: int) -> np.ndarray:
+    """La plage du TURPE 7 HTA à pointe fixe de chaque heure de l'année ``annee`` (indice dans ``PLAGES``).
+
+    Saison haute de novembre à mars ; pointe de décembre à février, 9 h-11 h et 18 h-20 h, sauf le dimanche ;
+    heures creuses 22 h-6 h (``turpe_plages`` : les heures exactes sont un choix du cas). Jours fériés ignorés ;
+    365 jours (le 31 décembre d'une année bissextile n'est pas compté).
+    """
+    jours = np.arange(N_HOURS) // 24
+    h = np.arange(N_HOURS) % 24
+    d0 = date(annee, 1, 1).toordinal()
+    mois = np.array([date.fromordinal(d0 + int(j)).month for j in range(365)])[jours]
+    dimanche = np.array([date.fromordinal(d0 + int(j)).weekday() == 6 for j in range(365)])[jours]
+    haute = (mois >= 11) | (mois <= 3)
+    creuse = (h >= 22) | (h < 6)
+    pointe = np.isin(mois, (12, 1, 2)) & ~dimanche & (((h >= 9) & (h < 11)) | ((h >= 18) & (h < 20)))
+    return np.where(pointe, 0, np.where(haute, np.where(creuse, 2, 1), np.where(creuse, 4, 3)))
+
+
+def reseau_electricite(annee: int, option: str) -> np.ndarray:
+    """Ce que coûte un MWh soutiré heure par heure en plus du prix de gros (€/MWh) : taxes hors TVA et part énergie
+    du TURPE 7 HTA de l'option ``option`` (``"CU"`` ou ``"LU"``)."""
+    c = np.asarray(H.value(f"turpe_energie_{option.lower()}"), dtype=float)
+    return V("taxes_elec") + c[plages_turpe(annee)]
+
+
+def reseau_gaz() -> float:
+    """Réseau et taxes hors TVA du gaz, en €/MWh PCI (Eurostat donne des €/MWh PCS)."""
+    return (V("reseau_gaz") + V("taxes_gaz")) * V("pcs_pci")
+
+
+def puissance_turpe(option: str) -> float:
+    """Part puissance du TURPE ramenée au MW de vapeur de la chaudière électrique (€/MW_th/an)."""
+    return V(f"turpe_puissance_{option.lower()}") * 1000 / V("elec_rendement")
 
 
 @dataclass(frozen=True)
@@ -99,11 +138,13 @@ class Site:
     serie: Serie
     co2: float | None = None  # €/t ; None : celui du scénario de la série
     stockage: str = "central"  # « central » (PEPS5) ou « bas » (SINTEF)
+    reseau: str | None = None  # None : prix de gros seuls ; « CU » ou « LU » : réseau et taxes, option du TURPE
     infos: dict = field(default_factory=dict)  # recopié dans la ligne de résultats
 
 
-def _composants(config: str, stockage: str) -> list:
-    """Les composants d'une configuration ; ceux qu'elle n'a pas sont absents (aucune variable)."""
+def _composants(config: str, stockage: str, reseau: str | None = None) -> list:
+    """Les composants d'une configuration ; ceux qu'elle n'a pas sont absents (aucune variable). Avec ``reseau``, la
+    chaudière électrique paie en plus la part puissance du TURPE sur sa puissance."""
     out = []
     if "chaudiere_gaz" in CONFIGS[config]:
         out.append(ConversionTechnology(
@@ -113,15 +154,16 @@ def _composants(config: str, stockage: str) -> list:
     if "chaudiere_elec" in CONFIGS[config]:
         out.append(ConversionTechnology(
             name="chaudiere_elec", factor={VAPEUR: 1.0, "electricity": -1 / V("elec_rendement")},
-            invest_cost=V("elec_invest"), fixed_cost=V("elec_fixe"), variable_cost=V("elec_variable"),
+            invest_cost=V("elec_invest"), fixed_cost=V("elec_fixe") + (puissance_turpe(reseau) if reseau else 0.0),
+            variable_cost=V("elec_variable"),
             life_span=int(V("elec_duree")), finance_rate=V("taux")))
     if "stockage" in CONFIGS[config]:
         inv = V("sto_invest") if stockage == "central" else V("sto_invest_bas")
         out.append(StorageTechnology(
             name="stockage", factor_in={VAPEUR: -1 / V("sto_rendement")}, factor_out={VAPEUR: 1.0},
-            factor_keep={VAPEUR: 0.0}, invest_cost_energy=inv, invest_cost_power=0.0,
-            fixed_cost_energy=inv * V("sto_fixe") / V("sto_invest"), dissipation=0.0, life_span=int(V("sto_duree")),
-            finance_rate=V("taux")))
+            factor_keep={VAPEUR: V("sto_pertes")}, invest_cost_energy=inv, invest_cost_power=0.0,
+            energy_to_power_ratio=V("sto_heures"), fixed_cost_energy=inv * V("sto_fixe") / V("sto_invest"),
+            dissipation=V("sto_pertes"), life_span=int(V("sto_duree")), finance_rate=V("taux")))
     return out
 
 
@@ -143,15 +185,17 @@ def resoudre(sites: list[Site], quiet: bool = True) -> tuple[pd.DataFrame, dict]
             cache[s.serie.label] = s.serie.prix()
         gaz, co2 = gaz_et_co2(H, s.serie.jeu, s.serie.scenario, s.serie.annee)
         co2 = co2 if s.co2 is None else s.co2
-        s.infos.update(gaz=gaz, co2=co2)
-        # Le CO₂ est payé avec le gaz : prix effectif = gaz + CO₂ × facteur d'émission.
-        specs[s.nom] = {"electricite": cache[s.serie.label], "achats": {"methane": gaz + co2 * V("facteur_co2_gaz")},
-                        "demande": (VAPEUR, d)}
+        s.infos.update(gaz=gaz, co2=co2, reseau=s.reseau or "")
+        # Le CO₂ est payé avec le gaz : prix effectif = gaz + CO₂ × facteur d'émission (+ réseau et taxes en variante).
+        elec, methane = cache[s.serie.label], gaz + co2 * V("facteur_co2_gaz")
+        if s.reseau:
+            elec, methane = elec + reseau_electricite(annee, s.reseau), methane + reseau_gaz()
+        specs[s.nom] = {"electricite": elec, "achats": {"methane": methane}, "demande": (VAPEUR, d)}
     durees = (int(V("gaz_duree")), int(V("elec_duree")), int(V("sto_duree")))
     model, areas = site_model("cas_E", specs, resources=["electricity", "methane", VAPEUR], year=annee, life_spans=durees)
     with model.context():
         for s in sites:
-            for c in _composants(s.config, s.stockage):
+            for c in _composants(s.config, s.stockage, s.reseau):
                 areas[s.nom].add_component(c)
     lp = solve_with_extra_constraints(model, quiet=quiet)
     return _lire(lp, sites, d), {**model.solve_times, "variables": int(lp.nvars), "contraintes": int(lp.ncons)}
@@ -173,6 +217,7 @@ def _lire(lp, sites: list[Site], d: np.ndarray) -> pd.DataFrame:
         "elec_mw": ("planning_conversion_power_capacity", "conversion_tech", "chaudiere_elec"),
         "stockage_mwh": ("planning_storage_energy_capacity", "storage_tech", "stockage")}.items()}
     prod = {n: _cap(sol, "operation_conversion_power", "conversion_tech", n) for n in ("chaudiere_gaz", "chaudiere_elec")}
+    horaire = _horaire(sol, "chaudiere_elec") if any(s.reseau for s in sites) else None
     rows = []
     for s in sites:
         c = couts.loc[s.nom]
@@ -189,8 +234,25 @@ def _lire(lp, sites: list[Site], d: np.ndarray) -> pd.DataFrame:
             "part_electrique": e / (e + g) if e + g > 0 else 0.0,  # vapeur produite (stockage compris) à l'électricité
             "electricite_mwh": e / V("elec_rendement"), "gaz_mwh": gaz_mwh,
             "emissions_t": gaz_mwh * V("facteur_co2_gaz"),
+            "reseau_taxes_keur": _reseau_taxes(s, horaire, float(cap["elec_mw"].get(s.nom, 0.0)), gaz_mwh) / 1e3,
         })
     return pd.DataFrame(rows)
+
+
+def _horaire(sol, nom: str) -> pd.DataFrame:
+    """Production horaire (MW) d'un composant de conversion, une colonne par site."""
+    da = sol["operation_conversion_power"].sel(conversion_tech=nom)
+    da = da.sum([x for x in da.dims if x not in ("area", "hour")])
+    return da.transpose("hour", "area").to_pandas()
+
+
+def _reseau_taxes(s: Site, horaire: pd.DataFrame | None, elec_mw: float, gaz_mwh: float) -> float:
+    """Ce que le site paie en réseau et taxes (€/an) : électricité heure par heure, part puissance, gaz."""
+    if not s.reseau:
+        return 0.0
+    e = horaire[s.nom].to_numpy() / V("elec_rendement") if s.nom in horaire else np.zeros(N_HOURS)
+    return float(e @ reseau_electricite(s.serie.annee, s.reseau) + elec_mw * puissance_turpe(s.reseau)
+                 + gaz_mwh * reseau_gaz())
 
 
 def sites_configs(serie: Serie, prefixe: str = "", configs=tuple(CONFIGS), famille: str | None = None, **kw) -> list[Site]:

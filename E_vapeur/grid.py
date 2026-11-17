@@ -1,6 +1,6 @@
 """Cas E — la grille : toutes les résolutions dont la page et le notebook ont besoin → ``results.json``.
 
-Deux familles, 30 résolutions au plus (25 sites au plus par résolution) :
+Trois familles, 30 résolutions au plus (25 sites au plus par résolution) :
 
 1. **Le verdict sous chaque jeu de prix**, 2030 et 2040. Série centrale de chaque jeu : les cinq configurations au
    CO₂ de l'ETS2 (le défaut du cas), au CO₂ du scénario (site au SEQE) et sans CO₂, et les deux configurations à
@@ -8,9 +8,12 @@ Deux familles, 30 résolutions au plus (25 sites au plus par résolution) :
    POMMES) : les cinq configurations au CO₂ de l'ETS2.
 2. **Le prix du gaz** : jeu POMMES sur le TYNDP 2026, contextes « hypothèses du TYNDP, gaz XX €/MWh, demande 100 % »
    (XX de 15 à 65), année météo par défaut, 2030 et 2040, CO₂ de l'ETS2. Le gaz de la chaudière est celui du contexte :
-   celui qui a produit les prix de l'électricité.
+   celui qui a produit les prix de l'électricité. Une sensibilité, pas des futurs.
+3. **Réseau et taxes** : série centrale de chaque jeu, 2030 et 2040, CO₂ de l'ETS2 ; le site paie en plus le TURPE 7
+   HTA (part énergie par plage, part puissance), le réseau du gaz et les taxes hors TVA (Eurostat 2025). Les
+   configurations électriques sont calculées sous les deux options du TURPE (courte et longue utilisation).
 
-    python E_vapeur/grid.py            # ≈ 10 min sur un portable récent (HiGHS)
+    python E_vapeur/grid.py            # ≈ 12 min sur un portable récent (HiGHS)
     python E_vapeur/grid.py --rapide   # séries centrales 2030, une résolution, ≈ 30 s : contrôle d'installation
 """
 
@@ -21,6 +24,7 @@ import hashlib
 import logging
 import sys
 import time
+from importlib.metadata import version
 
 import pandas as pd
 
@@ -63,6 +67,18 @@ def sites_gaz(annee: int) -> list[M.Site]:
         famille="gaz")]
 
 
+def sites_reseau(annee: int) -> list[M.Site]:
+    """Série centrale de chaque jeu, CO₂ de l'ETS2, réseau et taxes : le gaz seul une fois (il n'a pas d'option
+    du TURPE), les configurations électriques sous les deux options."""
+    sites = []
+    for jeu in JEUX:
+        c = M.central(jeu, annee)
+        for opt in ("CU", "LU"):
+            configs = tuple(k for k in M.CONFIGS if opt == "CU" or k != "gaz")
+            sites += M.sites_configs(c, "reseau|", configs, co2=M.V("co2_ets2"), famille="reseau", reseau=opt)
+    return sites
+
+
 def par_paquets(sites: list[M.Site]) -> list[list[M.Site]]:
     n = -(-len(sites) // MAX_SITES)
     k = -(-len(sites) // n)
@@ -84,11 +100,14 @@ def main(rapide: bool = False) -> None:
         for annee in ANNEES:
             for i, p in enumerate(par_paquets(sites_gaz(annee)), start=1):
                 lots.append((f"gaz_{annee}_{i}", p))
+        for annee in ANNEES:
+            for i, p in enumerate(par_paquets(sites_reseau(annee)), start=1):
+                lots.append((f"reseau_{annee}_{i}", p))
     rows, solves = [], []
     for k, (ident, sites) in enumerate(lots, start=1):
         for s in sites:  # l'étiquette du site, sans la configuration : le groupe de comparaison
             s.infos["groupe"] = s.nom.rsplit("|", 1)[0]
-            s.nom = f"{k:02d}|{s.nom}|{s.config}|{s.serie.scenario}|{s.serie.meteo}"
+            s.nom = f"{k:02d}|{s.nom}|{s.config}|{s.reseau or '-'}|{s.serie.scenario}|{s.serie.meteo}"
         df, t = M.resoudre(sites)
         rows.append(df)
         solves.append({"id": ident, "sites": len(sites), **t})
@@ -102,6 +121,8 @@ def main(rapide: bool = False) -> None:
                   jeux={j: {"titre": jeux[j].meta.get("titre"), "licence": jeux[j].meta.get("licence"),
                             "attribution": jeux[j].meta.get("attribution"), "sha256": jeux[j].sha256[:12]} for j in JEUX},
                   demande_mwh=float(M.demande().sum()),
+                  versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
+                            "linopy": version("linopy"), "highspy": version("highspy")},
                   empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
                               for f in ("model.py", "grid.py", "hypotheses.yaml")})
     print(f"{out.name} : {len(solves)} résolutions, {len(res)} sites, {time.perf_counter() - t0:.0f} s")
