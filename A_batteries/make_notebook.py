@@ -67,7 +67,7 @@ for j in SETS:
 ax.set_ylim(0, 300); ax.set_xticks(range(0, 169, 24)); ax.set_xlabel("hour of the week"); ax.set_ylabel("€/MWh (cut at 300)")
 ax.set_title("Central 2030 series, one February week", loc="left"); ax.legend(frameon=False, fontsize=8, ncol=2); plt.show()"""),
 M("""Model prices are not market prices: they move in **steps** (the variable cost of the marginal technology),
-never go below **0 €/MWh** (curtailment) and jump to a **scarcity cap** (here 3,000 €/MWh) when demand is not
+never go below **0 €/MWh** (curtailment) and jump to a **scarcity cap** (3,000 €/MWh in TYNDP 2024, POMMES and fos-sur-mer; 1,000 to 2,864 €/MWh in the draft TYNDP 2026) when demand is not
 served. A handful of capped hours can pay a large share of a battery's revenue — we will count it.
 
 ## 2. A battery in `pommes_craft`
@@ -123,7 +123,7 @@ Three variants, each scaled onto the power/energy split of the TYNDP (same lifet
   system in Europe and 73 $/kWh in China (factor 0.72 and 0.30). The survey itself is paywalled: these numbers are
   quoted by Energy-Storage.News (status *repris* in `hypotheses.yaml`)."""),
 C("""pd.DataFrame({v: {f"{d} h": M.cout_annuel(d, v) for d in (1, 2, 4)} for v in M.COUTS}).rename(
-    columns={"tyndp2024": "TYNDP 2024, 2030 vintage", "nrel_2030": "NREL 2030 (open source)", "bnef_europe": "Europe 2025 (BNEF)",
+    columns={"tyndp2024": "TYNDP 2024, 2030 vintage", "nrel_2030": "NREL 2030 investment, TYNDP finance", "bnef_europe": "Europe 2025 (BNEF)",
              "bnef_chine": "China 2025 (BNEF)"}).style.format("{:.1f} €/kW/yr")"""),
 M("""## 4. The verdict under every price series
 
@@ -208,7 +208,7 @@ print(f"France alone, 30 weather years of 2035: median {cal[cal.modele == 'franc
 M("""What the calibration says:
 
 - **$s$ ≈ 1.8 €/MWh per GW** with the neighbours modelled (1.3 to 2.7 depending on the year, the weather and the
-  size), **0.3 to 0.8** if the neighbours keep their price: the depth of the French market is mostly the depth of its
+  size), **0.3 to 0.6** in median (up to 1.2) if the neighbours keep their price: the depth of the French market is mostly the depth of its
   neighbours. The France-alone model of cases B and C, calibrated on price levels, is far too deep for this question.
 - **Not quite linear.** $s$ falls as the fleet grows (2.5 at 2 GW, 1.4 at 20 GW in 2035): the first GW cost the most
   per GW. A single $s$ is a fair summary between 5 and 20 GW (± 20 %).

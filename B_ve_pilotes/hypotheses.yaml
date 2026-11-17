@@ -5,14 +5,14 @@
 
 perimetre:
   fr: >-
-    Des voitures électriques en France, recharge naturelle (chacun branche en rentrant) ou pilotée (aux heures les moins
+    Des voitures électriques en France, recharge non pilotée (le profil « Fixed » du TYNDP 2026, qui culmine à 13 h) ou pilotée (aux heures les moins
     chères, tant que la voiture est branchée et que sa batterie couvre les trajets). Recharge simple (V1G) : aucune
     voiture ne réinjecte. Coût de l'énergie seul : ni tarif d'acheminement, ni contrainte du réseau de distribution, ni
     usure des batteries. D'abord face aux prix horaires des jeux publiés (la flotte ne fait pas bouger le prix), puis dans
     le dispatch de la France de 2035, parc fixé, voisins au prix horaire du TYNDP 2026 (la flotte fait le prix). Prévision
     parfaite de l'année. Un cas d'école, pas une prévision.
   en: >-
-    Electric cars in France, natural charging (everyone plugs in when getting home) or smart charging (in the cheapest
+    Electric cars in France, unmanaged charging (the TYNDP 2026 “Fixed” profile, which peaks at 1 pm) or smart charging (in the cheapest
     hours, as long as the car is plugged in and its battery covers the trips). Unidirectional (V1G): no car feeds back.
     Energy cost only: no network tariff, no distribution-grid constraint, no battery wear. First facing the hourly
     prices of the published sets (the fleet does not move the price), then inside the dispatch of France in 2035, fixed
@@ -51,7 +51,7 @@ systeme:
      source: "TYNDP 2026 NT+ 2035, demande native des 3 WS publiés", statut: vérifié}
   - {id: voisins, nom: prix des voisins, valeur: "prix horaire des 6 voisins, pondéré par les capacités d'échange", unite: €/MWh,
      source: "jeu tyndp2026 (data/prix), même année météo ; pommes_cases.systeme_fr.prix_voisins", statut: choix du cas}
-  - {id: echanges, nom: capacités d'échange, valeur: "22,0 en import, 28,3 en export", unite: GW,
+  - {id: echanges, nom: capacités d'échange, valeur: "22,0 en import, 27,6 en export", unite: GW,
      source: "flux extrêmes de la France dans les sorties horaires du TYNDP 2026 NT+ 2035, hors Irlande", statut: calculé}
   - {id: pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
      source: "calée sur le TYNDP 2026 NT+ 2035 : prix français corrélé à 0,95 heure par heure avec celui du TYNDP, moyenne 49,6 contre 51,5 €/MWh, électrolyse 34,7 contre 33,7 TWh, solde exportateur 41 contre 28 TWh",

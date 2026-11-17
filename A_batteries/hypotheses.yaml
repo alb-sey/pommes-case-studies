@@ -37,14 +37,14 @@ couts_variantes:
      statut: repris, remarque: "moyenne mondiale 110 $/kWh, États-Unis 219 $/kWh"}
   - {id: bnef_chine_usd, nom: système 4 h clés en main, Chine, 2025, valeur: 73, unite: $/kWh,
      source: "BloombergNEF, Energy Storage System Cost Survey 2025, cité par Energy-Storage.News", statut: repris}
-  - {id: change, nom: taux de change, valeur: 1.13, unite: $/€, source: "ordre de grandeur de la moyenne 2025",
-     statut: choix du cas}
+  - {id: change, nom: taux de change, valeur: 1.13, unite: $/€, source: "BCE, taux de référence, ordre de grandeur de la moyenne 2025",
+     statut: repris}
   - {id: facteur_bnef_europe, nom: facteur d'échelle Europe 2025 / TYNDP 2030, valeur: 0.715, unite: "-",
      formule: "177 × 4 / 1,13 = 627 €/kW, rapporté aux 192 + 4 × 171 = 876 €/kW du TYNDP pour 4 h",
      source: "appliqué aux deux composantes (puissance, énergie) du TYNDP", statut: calculé}
   - {id: facteur_bnef_chine, nom: facteur d'échelle Chine 2025 / TYNDP 2030, valeur: 0.295, unite: "-",
      formule: "73 × 4 / 1,13 = 258 €/kW, rapporté à 876 €/kW", source: "comme ci-dessus", statut: calculé}
-  - {id: nrel_2030_usd, nom: "système 4 h, États-Unis, 2030 (projection moyenne), source ouverte", valeur: 279, unite: $2024/kWh,
+  - {id: nrel_2030_usd, nom: "système 4 h, États-Unis, 2030 (projection moyenne), source ouverte ; annualisé ici aux paramètres du TYNDP", valeur: 279, unite: $2024/kWh,
      source: "NREL, Cole, Ramasamy et Turan, Cost Projections for Utility-Scale Battery Storage: 2025 Update, NREL/TP-6A40-93281, juin 2025, tableau 2 (https://www.nrel.gov/docs/fy25osti/93281.pdf)",
      statut: vérifié,
      remarque: "coût complet d'un système 4 h (overnight) ; 334 $2024/kWh en 2024 (point de départ), 207 et 354 en 2030 en projections basse et haute ; NREL retient 15 ans, 85 % de rendement et un coût fixe de 4 %/an"}
@@ -69,10 +69,10 @@ marche:
      formule: "médiane de s_rev sur les 33 points du modèle multi-nœuds (2030, 2035, 2040 ; 3 WS publiés ; 2 à 20 GW de batteries de 2 h ajoutées)",
      source: "A_batteries/calibration.py → calibration.json : x GW de batteries ajoutés à la France du TYNDP 2026 NT+ modélisée avec ses six voisins (pommes_cases.europe, cas F) ; s_rev = la pente qui, dans le modèle du cas A, rend le revenu par kW que la flotte touche dans le système",
      statut: calculé,
-     remarque: "fourchette 1,3 à 2,7 (année, météo, taille de la flotte : 2,5 à 2 GW, 1,4 à 20 GW en 2035) ; 0,3 à 0,8 dans le modèle France seule (pommes_cases.systeme_fr), dont les voisins à prix fixé absorbent la flotte : borne basse. La page garde le curseur, de 0 à 4"}
+     remarque: "fourchette 1,3 à 2,7 (année, météo, taille de la flotte : 2,5 à 2 GW, 1,4 à 20 GW en 2035) ; 0,3 à 0,6 en médiane (jusqu'à 1,2 sur les 3 WS) dans le modèle France seule (pommes_cases.systeme_fr), dont les voisins à prix fixé absorbent la flotte : borne basse. La page garde le curseur, de 0 à 4"}
   - {id: profondeur_fourchette, nom: fourchette de s (multi-nœuds), valeur: "1,3 – 2,7", unite: €/MWh par GW,
      source: "calibration.json, synthese.par_modele_annee (multi|2030, multi|2035, multi|2040)", statut: calculé}
-  - {id: profondeur_france_seule, nom: s dans le modèle France seule, valeur: "0,3 – 0,8", unite: €/MWh par GW,
+  - {id: profondeur_france_seule, nom: s dans le modèle France seule, valeur: "0,30 / 0,34 / 0,57 en médiane (2030 / 2035 / 2040) ; 0,25 – 1,2 sur les 3 WS", unite: €/MWh par GW,
      source: "calibration.json (france|2030, 2035, 2040 ; 3 WS publiés ; médiane 0,47 sur les 30 WS de 2035)",
      statut: calculé, remarque: "voisins au prix horaire du TYNDP, pente des échanges calée à 0,25 €/MWh par GW : ils absorbent l'essentiel de la flotte"}
   - {id: paliers, nom: paliers de l'offre résiduelle, valeur: 10, unite: "-",

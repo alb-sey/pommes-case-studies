@@ -21,23 +21,23 @@ resume:
     Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz,
     chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz du
     scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien). Cinq
-    configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride gagne
-    partout ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.
+    configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride, qui contient les deux chaudières, gagne
+    partout par construction ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.
   en: >-
     A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric
     boiler, heat storage; electricity at the hourly price of the four published sets, gas from the scenario
     behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none). Five configurations sized by
-    pommes and compared by steam cost, in 2030 and 2040. The hybrid wins everywhere; "all-electric" versus "gas"
+    pommes and compared by steam cost, in 2030 and 2040. The hybrid, which holds both boilers, wins everywhere by construction; "all-electric" versus "gas"
     depends on the price set, the series and the CO₂ price paid.
 on_apprend:
   fr:
     - "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution"
-    - "pourquoi l'hybride gaz-électricité est le moins cher, et le prix d'électricité qui fait basculer d'une chaudière à l'autre"
+    - "pourquoi l'hybride gaz-électricité ne peut pas perdre ici, de combien il gagne, et le prix d'électricité qui fait basculer d'une chaudière à l'autre"
     - "prendre le gaz du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi"
     - "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE) sur un choix d'investissement"
   en:
     - "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve"
-    - "why the gas-electric hybrid is the cheapest, and the electricity price that switches from one boiler to the other"
+    - "why the gas-electric hybrid cannot lose here, by how much it wins, and the electricity price that switches from one boiler to the other"
     - "take gas from the same scenario as the electricity prices: when gas goes up, electricity goes up too"
     - "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS) on an investment choice"
 prerequis:

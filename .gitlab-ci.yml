@@ -1,7 +1,7 @@
 # Pas de pipeline pour ce dépôt, pour l'instant.
 #
 # Sans ce fichier, le groupe energy-alternatives (Auto DevOps activé) impose ses jobs build, test et
-# code_quality. Aucun runner ne les prend : le seul runner de groupe en ligne (calcul-planeterr) n'accepte
+# code_quality. Aucun runner ne les prend : le seul runner de groupe en ligne (une machine de calcul réservée à d'autres travaux) n'accepte
 # que les jobs étiquetés shared/docker, et cette machine est exclue pour les cas POMMES (05/11/2026). Les
 # jobs restaient en attente une heure puis échouaient (pipeline #2287, stuck_pending_no_matching_runners).
 #

@@ -136,7 +136,7 @@ const T = {
     n_titre: "2. Le n-ième GW",
     n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. La pente s est calibrée dans un modèle de la France et de ses six voisins : on y ajoute de 2 à 20 GW de batteries et on cherche la pente qui donne le même revenu. Batterie de 2 h, séries centrales 2030. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté.",
     lab_s: "Profondeur du marché : s = {s} €/MWh par GW déchargé",
-    cal_note: "Valeur calibrée : {s} €/MWh par GW (de {lo} à {hi} selon l'année, la météo et la taille de la flotte ; de 0,3 à 0,8 si les voisins gardent leur prix).",
+    cal_note: "Valeur calibrée : {s} €/MWh par GW (de {lo} à {hi} selon l'année, la météo et la taille de la flotte ; de 0,3 à 0,6 en médiane, jusqu'à 1,2, si les voisins gardent leur prix).",
     recal: "revenir à la valeur calibrée",
     cal_titre: "D'où vient s : la calibration",
     cal_aide: "On ajoute x GW de batteries de 2 h à la France du TYNDP 2026 NT+ (2030, 2035, 2040, années météo publiées), puis on cherche la pente s qui, dans le modèle de ce cas, donne à la flotte le revenu qu'elle touche dans le système. Avec les voisins modélisés, leurs prix bougent aussi ; dans le modèle « France seule », les voisins achètent et vendent à prix presque fixé et absorbent la flotte : c'est une borne basse. s baisse un peu quand la flotte grandit : la relation n'est pas tout à fait linéaire.",
@@ -146,7 +146,7 @@ const T = {
     hors: "au-delà de la grille calculée",
     h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh ; 1 000 à 2 864 dans le TYNDP 2026) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case A", lang: "Français",
@@ -163,7 +163,7 @@ const T = {
     n_titre: "2. The n-th GW",
     n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. The slope s is calibrated in a model of France and its six neighbours: 2 to 20 GW of batteries are added to it, and s is the slope that gives the same revenue. 2-hour battery, central 2030 series. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings.",
     lab_s: "Market depth: s = {s} €/MWh per GW discharged",
-    cal_note: "Calibrated value: {s} €/MWh per GW ({lo} to {hi} depending on the year, the weather and the fleet size; 0.3 to 0.8 if the neighbours keep their price).",
+    cal_note: "Calibrated value: {s} €/MWh per GW ({lo} to {hi} depending on the year, the weather and the fleet size; 0.3 to 0.6 in median, up to 1.2, if the neighbours keep their price).",
     recal: "back to the calibrated value",
     cal_titre: "Where s comes from: the calibration",
     cal_aide: "x GW of 2-hour batteries are added to the France of the TYNDP 2026 NT+ (2030, 2035, 2040, published weather years); s is the slope that, in this case's model, gives the fleet the revenue it earns in the system. With modelled neighbours, their prices move too; in the “France alone” model, the neighbours buy and sell at an almost fixed price and absorb the fleet: a lower bound. s falls a little as the fleet grows: the relation is not quite linear.",
@@ -173,7 +173,7 @@ const T = {
     hors: "beyond the computed grid",
     h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh; 1,000 to 2,864 in TYNDP 2026); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
   },
 };
 const NOMS = {

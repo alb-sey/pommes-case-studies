@@ -1,7 +1,7 @@
 """Cas E — les deux figures, en français et en anglais, depuis ``results.json`` → ``figures/``.
 
 1. ``verdict_{fr,en}.png`` : coût de la vapeur des cinq configurations sous la série centrale de chaque jeu de prix,
-   2030 et 2040, au CO₂ du scénario ;
+   2030 et 2040, au CO₂ de l'ETS2 ;
 2. ``gaz_{fr,en}.png`` : coût de la vapeur selon le prix du gaz, jeu POMMES (le gaz de la chaudière est celui qui a
    produit les prix de l'électricité).
 

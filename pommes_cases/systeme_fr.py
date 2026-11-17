@@ -268,8 +268,8 @@ class Echanges:
 
     prix: float | dict = 60.0
     pente: float = 4.0
-    ntc_import_gw: float = 22.7
-    ntc_export_gw: float = 28.3
+    ntc_import_gw: float = 22.0   # 2035 ; Echanges.tyndp les lit dans le parc
+    ntc_export_gw: float = 27.6
     paliers: int = 10
 
     @classmethod

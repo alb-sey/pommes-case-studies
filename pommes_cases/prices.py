@@ -10,7 +10,7 @@ l'empreinte ne correspond pas.
     p = load_prices("tyndp2024", "NT", "FR", 2030)
     NetImport(name="reseau", resource="electricity", **net_import_prices(p))
 
-Deux dossiers sont lus : ``data/prix/`` (publié avec le dépôt) et ``data/prix_locaux/`` (non
+Deux dossiers sont lus : ``data/prix/`` (publié avec le dépôt ; le Parquet du jeu ``papier_tyndp`` y est téléchargé au premier appel) et ``data/prix_locaux/`` (non
 versionné : jeux qu'on ne peut pas redistribuer, comme les prix day-ahead observés). Les jeux se construisent avec
 ``data/construire_prix.py``.
 """

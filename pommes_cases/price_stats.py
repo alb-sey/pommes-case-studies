@@ -39,7 +39,8 @@ def artefacts(price: np.ndarray, top: int = 5) -> dict:
     - ``paliers`` : ces prix, avec leur nombre d'heures ;
     - ``h_zero`` : heures entre -0,5 et 0,5 €/MWh (plancher d'écrêtement : 0 €/MWh, ou quelques centimes
       selon le modèle) ;
-    - ``h_au_max`` : heures au prix maximal de l'année (plafond, s'il est atteint plusieurs fois).
+    - ``h_au_max`` : heures à 1 €/MWh ou moins du prix maximal de l'année (plafond, s'il est atteint plusieurs fois ;
+      les plafonds des jeux valent 2 999,3 à 3 000 €/MWh).
     """
     p = np.round(np.asarray(price, dtype=float), 2)
     counts = pd.Series(p).value_counts()
@@ -49,7 +50,7 @@ def artefacts(price: np.ndarray, top: int = 5) -> dict:
         "part_top": float(tops.sum() / p.size),
         "paliers": {float(k): int(v) for k, v in tops.items()},
         "h_zero": int((np.abs(p) <= FLOOR_TOL).sum()),
-        "h_au_max": int((p == p.max()).sum()),
+        "h_au_max": int((p >= p.max() - 1).sum()),
         "max": float(p.max()),
     }
 

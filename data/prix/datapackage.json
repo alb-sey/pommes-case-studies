@@ -93,7 +93,7 @@
       "meteo_defaut": "inconnue",
       "heure_0": "heure 1 du fichier source",
       "traitements": "électricité seule ; l'étude source fixe le prix d'export à 0, ici export = import (le lecteur renvoie le même prix aux deux).",
-      "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (15 à 24 h par an) ; année météo et modèle d'origine des prix non documentés dans l'étude source ; la série 2020 est identique dans les 6 variantes."
+      "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (14 à 17 h par an au plafond ; 15 à 24 h à 1 000 €/MWh ou plus) ; année météo et modèle d'origine des prix non documentés dans l'étude source ; la série 2020 est identique dans les 6 variantes."
     },
     {
       "name": "historique_stats",
@@ -175,7 +175,7 @@
       },
       "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées)",
       "traitements": "364 jours publiés : le 31 décembre recopie le 30. Italie = zone Nord (ITN1) ; GB = UK00.",
-      "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030, 42 h en NT 2040, aucune en DE et GA)."
+      "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030 ; 42 h à 1 000 €/MWh ou plus en NT 2040, dont 17 à 3 000 et 25 à ≈ 2 130 ; aucune en DE et GA)."
     },
     {
       "name": "tyndp2026",
@@ -230,7 +230,7 @@
       },
       "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00)",
       "traitements": "Italie = zone Nord (ITN1) en 2030-2040, nœud unique IT en 2050 ; GB = UK00. Poids des années météo : tableau 36 du rapport de méthodologie.",
-      "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR)."
+      "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR, CH, ES)."
     }
   ]
 }

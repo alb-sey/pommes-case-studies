@@ -30,7 +30,7 @@ cadre:
   - {id: voisins, nom: prix des voisins, valeur: "moyenne horaire des 3 WS publiés, pondérée par les capacités d'échange",
      unite: €/MWh, source: "prix TYNDP 2026 NT+ de BE, CH, DE, ES, IT, GB (data/prix) ; pommes_cases.systeme_fr.prix_voisins_moyen",
      statut: choix du cas, remarque: "les voisins n'ont pas la météo du WS français : leur prix n'augmente pas quand la France a froid. La France isolée donne la borne opposée"}
-  - {id: echanges_ntc, nom: capacités d'échange, valeur: "22,7 en import, 28,3 en export", unite: GW,
+  - {id: echanges_ntc, nom: capacités d'échange, valeur: "22,0 en import, 27,6 en export", unite: GW,
      source: "flux extrêmes de la France dans les sorties horaires du TYNDP 2026 NT+ 2035 (hors Irlande)", statut: calculé}
   - {id: echanges_pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
      source: "calée avec la valeur de l'hydrogène sur le TYNDP 2026 NT+ 2035 (3 WS publiés, prix horaire des voisins) : prix français corrélé à 0,95 heure par heure avec celui du TYNDP, moyenne 49,6 contre 51,5 €/MWh, électrolyse 34,7 contre 33,7 TWh, solde exportateur 41 contre 28 TWh ; pommes_cases.systeme_fr.PENTE_CALEE",

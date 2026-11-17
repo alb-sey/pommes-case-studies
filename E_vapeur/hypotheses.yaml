@@ -105,5 +105,5 @@ gaz_et_co2:
 prix:
   - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer", unite: €/MWh (8 760 h),
      source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu)", statut: vérifié}
-  - {id: annees, nom: années cibles, valeur: "2030 et 2040", unite: "-", source: "séries centrales de chaque jeu ; contextes gaz du jeu POMMES en 2030",
+  - {id: annees, nom: années cibles, valeur: "2030 et 2040", unite: "-", source: "séries centrales de chaque jeu, 2030 et 2040 ; contextes gaz du jeu POMMES, 2030 et 2040",
      statut: choix du cas}

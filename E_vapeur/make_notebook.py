@@ -27,7 +27,7 @@ electricity prices are not independent.**
 
 **Scope, said once.** An archetype plant (no real site): 7,300 MWh of steam a year, two 8-hour shifts every day
 (1.25 MW). Electricity at the wholesale hourly price, *without* grid tariff, taxes or subscribed capacity; gas at the
-wholesale price of the scenario that produced the electricity prices, plus CO₂ at the ETS2 price (45 €/t: a 1.3 MW
+wholesale price of the scenario that produced the electricity prices, plus CO₂ at the ETS2 price (45 €/t: a 1.25 MW
 boiler is not in the EU ETS but in ETS2, the carbon market for buildings, transport and small industrial sites).
 Perfect foresight over one year. No
 heat pump, no heat recovery, no solar panels — they are mini-project leads. **A textbook case, not a forecast.**
@@ -36,7 +36,7 @@ heat pump, no heat recovery, no solar panels — they are mini-project leads. **
 run; (4) the five options under one price series; (5) the verdict under every price set; (6) gas and electricity move
 together; (7) which carbon price?
 
-The heavy computations (306 sites, 17 solves) are done by `grid.py` and stored in `results.json`; this notebook
+The heavy computations (346 sites, 19 solves) are done by `grid.py` and stored in `results.json`; this notebook
 re-solves a few points live (≈ 15 s) and reads the rest. Everything runs offline from a clone of the repository."""),
 C("""import logging, sys
 from pathlib import Path
@@ -154,7 +154,9 @@ print(f"{res['meta']['n_resolutions']} solves, {len(d)} sites, {res['meta']['tem
 c = d[d.groupe == "central"]
 c.pivot_table(index=["annee", "jeu"], columns="config", values="cout_vapeur").rename(index=NAMES)[F.CONFIGS]"""),
 C("""fig = F.figure_verdict(d, "en"); plt.show()"""),
-M("""* **The hybrid is the cheapest everywhere**, with 0 to 67 % of the steam from electricity (under the TYNDP 2024
+M("""* **The hybrid is the cheapest everywhere** — by construction: it holds both boilers at the same costs, with no extra
+  connection cost, so it cannot lose; the question is by how much it beats gas alone (0 to 141 k€/yr, i.e. 9 to 113 €/kW/yr
+  of electric boiler) — with 0 to 67 % of the steam from electricity (under the TYNDP 2024
   in 2030 it is not worth building the electric boiler at all).
 * **At the ETS2 price, gas beats all-electric in 2030 under every set**; in 2040 electric wins under the POMMES set
   and gas under the three others.
@@ -180,10 +182,11 @@ all-electric boiler only catches up with gas at about 60 €/MWh of gas.
 
 ## 7. Which carbon price?
 
-A 1.3 MW boiler is not in the EU ETS, which covers combustion installations above 20 MW of thermal input (Directive
+A 1.25 MW boiler is not in the EU ETS, which covers combustion installations above 20 MW of thermal input (Directive
 2003/87/EC, Annex I). From 2027 it falls under **ETS2**, the carbon market for buildings, road transport and small
 industrial combustion (Annex III, IPCC category 1A2, added by Directive (EU) 2023/959), whose price-stability mechanism
-targets 45 € (of 2020) per tonne in its first years (art. 30h). The case takes 45 €/t as its default; the grid also
+releases 20 million allowances when the price exceeds 45 € (of 2020) for two consecutive months (art. 30h): a trigger,
+not a cap nor a forecast. The case takes 45 €/t as its default; the grid also
 solves the central series at the scenario's EU ETS price and at zero CO₂:"""),
 C("""k = {"central": "ETS2 (45 €/t)", "central_co2_scenario": "EU ETS (scenario)", "central_co2_0": "no CO₂"}
 z = d[d.groupe.isin(k)].assign(co2_case=lambda x: x.groupe.map(k)).pivot_table(

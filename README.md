@@ -53,8 +53,10 @@ cours ; vague 2 (G à J) : annoncés, à construire en mini-projet.
 ## Les prix horaires
 
 Les cas lisent leurs prix dans [`data/prix/`](data/prix/) : sorties officielles du TYNDP 2024 et du TYNDP 2026
-NT+ (ENTSO-E, CC BY 4.0), prix POMMES sur le TYNDP 2026 (17 contextes gaz × demande, 3 météos, CC BY 4.0), prix
-de l'étude fos-sur-mer (MIT), statistiques des prix observés 2019-2025. FR et voisins (DE, BE, ES, IT, CH, GB).
+NT+ (ENTSO-E & ENTSOG, version provisoire de juin 2026, CC BY 4.0), prix POMMES sur le TYNDP 2026 (2 jeux
+d'hypothèses × 17 contextes gaz × demande, 3 météos, 30 pour la France, CC BY 4.0), prix de l'étude fos-sur-mer
+(MIT), statistiques des prix observés 2019-2025, et le jeu du papier TYNDP (Girard et al. 2026, CC BY 4.0 ; Parquet
+téléchargé au premier appel). FR et voisins (DE, BE, ES, IT, CH, GB).
 
 ```python
 from pommes_cases.prices import load_prices, net_import_prices
@@ -82,7 +84,8 @@ m = load_meteo("FR", 2035)                   # WS037, comme load_prices("tyndp20
 availability(m, "eolien_terrestre")          # hour, year_op, availability
 ```
 
-Le lecteur refuse un fichier modifié. Rien n'est téléchargé à l'exécution et aucun jeton n'est demandé.
+Le lecteur refuse un fichier modifié. Les profils météo sont tous dans le dépôt : rien n'est téléchargé à
+l'exécution et aucun jeton n'est demandé (seul le jeu de prix `papier_tyndp` se télécharge, au premier appel).
 - Sources, licences et artefacts : [`data/meteo/README.md`](data/meteo/README.md).
 - Choix et mesures : [`docs/socle_meteo.md`](docs/socle_meteo.md).
 
@@ -198,7 +201,7 @@ cas.
 ## Tranché
 
 - 09/11/2026 — Pas de CI pour ce dépôt : module CI/CD désactivé dans les réglages du projet GitLab. Les tests
-  se lancent en local ; le site se publie par la CI Pages du dépôt pommes (VISION.md, § 2). `.gitlab-ci.yml`
+  se lancent en local ; le site se publie par la CI Pages du dépôt pommes. `.gitlab-ci.yml`
   reste en garde-fou, au cas où le module serait rallumé (l'Auto DevOps du groupe reviendrait sans lui).
 - 11/11/2026 — Cas E : le site paie le CO₂ au prix de l'ETS2 (45 €/t) ; celui du SEQE et un CO₂ nul restent des
   variantes.
@@ -215,7 +218,7 @@ cas.
 - 11/11/2026 — Cas J : renewables.ninja abandonné ; ERA5 point horaire téléchargé une fois par le script de
   préparation (CDS), 2015-2024 pour les 4 sites, 2015 par défaut ; PV par pvlib, éolien par une courbe de puissance
   publique.
-- 11/11/2026 — S4, S5 et S6 attendent le socle météo (tâche 8f962190).
+- 11/11/2026 — Les cas D, E (S4), B, C (S5) et F (S6) attendent le socle météo.
 - 12/11/2026 — Cas B : le mix N03 corrigé reste sur la page, présenté comme un ordre de grandeur (disponibilité du
   nucléaire et demande de 2050 non calées sur RTE).
 - 12/11/2026 — Cas B et C : calage des échanges de `pommes_cases.systeme_fr` accepté (pente 0,25 €/MWh par GW, valeur de
@@ -259,8 +262,8 @@ cas.
   `prix`. `docs/cartes.json` régénéré (11 cartes).
 - 09/11/2026 — Pipeline GitLab coupé. Faute de `.gitlab-ci.yml`, l'Auto DevOps du groupe lançait build, test et
   code_quality, qu'aucun runner ne prenait (pipeline #2287 en échec, `stuck_pending_no_matching_runners`).
-  `.gitlab-ci.yml` n'en crée plus aucun et garde un job `test` prêt, éteint : le seul runner du groupe est sur
-  calcul-planeterr, exclue pour ces cas. Les tests passent en local (8, venv neuf sur `requirements.txt`).
+  `.gitlab-ci.yml` n'en crée plus aucun et garde un job `test` prêt, éteint : le seul runner du groupe est une
+  machine de calcul réservée à d'autres travaux. Les tests passent en local (8, venv neuf sur `requirements.txt`).
 - 11/11/2026 — Socle météo. Rapport : [`docs/socle_meteo.md`](docs/socle_meteo.md).
   - **`data/meteo/pecd2026.parquet`** (7,8 Mo, 165 séries). Facteurs de charge du PECD du TYNDP 2026 et
     température du PECD v4.2, aux WS des prix. Contrôlé contre les CSV de l'ENTSO-E, à l'arrondi de 1e-3 près.
@@ -337,8 +340,8 @@ cas.
     ils taisent eux aussi les avertissements de linopy, et `run_notebooks.py` remet le journal HiGHS sur la sortie du
     noyau pour son relevé.
   - **Pièges revérifiés en 0.11** : délestage gratuit sans `LoadShedding` ; import gratuit d'une ressource sans
-    `NetImport` ; `NetImport` unique ; pas de `before_solve=`. Le message à l'équipe pommes est rédigé dans
-    `PLAN_POMMES_2026.md`, non envoyé.
+    `NetImport` ; `NetImport` unique ; pas de `before_solve=`. Un message à l'équipe pommes est rédigé, hors
+    dépôt ; il n'est pas envoyé.
   - **Tests** : 19/19.
 
 - 17/11/2026 — Cas F (interconnexions) et la brique multi-nœuds.

@@ -1,7 +1,8 @@
 # Jeux de prix horaires de l'électricité
 
 Prix horaires (€/MWh, 8 760 heures) pour la France et ses voisins utiles aux cas (DE, BE, ES, IT, CH, GB),
-gelés pour que chaque cas tourne hors ligne. Un fichier Parquet par jeu, au format long :
+gelés pour que chaque cas tourne hors ligne (le Parquet du jeu `papier_tyndp` est téléchargé une fois, au premier
+appel ; ensuite tout marche hors ligne). Un fichier Parquet par jeu, au format long :
 
 | colonne | contenu |
 |---|---|
@@ -43,9 +44,11 @@ Un prix de modèle n'est pas un prix de marché. Ces jeux sont des coûts margin
 d'équilibre offre-demande (POMMES) :
 
 - **paliers** : le prix prend peu de valeurs, les coûts variables des filières marginales ;
-- **plancher à 0 €/MWh** : quand une énergie fatale est écrêtée, le prix tombe à 0 ; jamais de prix négatif ;
+- **plancher à 0 €/MWh** : quand une énergie fatale est écrêtée, le prix tombe à 0 ; jamais de prix négatif (à un
+  artefact numérique près : −0,01 €/MWh en Suisse dans le TYNDP 2026) ;
 - **plafond** : une heure où la demande n'est pas servie prend le coût de l'énergie non servie (3 000 €/MWh dans le
-  TYNDP 2024) ;
+  TYNDP 2024, le jeu POMMES et fos-sur-mer ; le TYNDP 2026 n'a pas de plafond fixe : ses heures de défaillance vont
+  de 1 000 à 2 864 €/MWh, et le TYNDP 2024 NT 2040 en a 25 à ≈ 2 130 et 17 à 3 000) ;
 - **TYNDP 2024** : 364 jours publiés (8 736 h) ; le 31 décembre recopie le 30 ;
 - **papier_tyndp** : les variantes résolvent trois années météo pondérées dans un même modèle ; leur dual est
   divisé par le poids de l'année pour revenir en €/MWh ;

@@ -31,8 +31,8 @@ TYNDP), PV 72 GW, éolien 37,6 + 10,8 GW aux facteurs de charge de chaque WS (`d
 productions du TYNDP, lacs (énergie hebdomadaire du TYNDP), STEP 4,2 GW, gaz et fioul 8,5 GW au gaz et au CO₂ du TYNDP
 2035, effacements 6,6 GW à 350 €/MWh, électrolyseurs 8 GW qui consomment sous la valeur de l'hydrogène, recharge des
 VE du TYNDP, délestage à 3 000 €/MWh. Les échanges : le prix horaire des six voisins (jeu `tyndp2026`), moyenné sur les
-3 WS publiés, et une pente de 0,25 €/MWh par GW échangé, dans la limite des capacités d'échange (22 GW en import,
-28 GW en export). La pente et la valeur de l'hydrogène (60 €/MWh) sont calées sur le TYNDP : avec ses propres voisins,
+3 WS publiés, et une pente de 0,25 €/MWh par GW échangé, dans la limite des capacités d'échange (22,0 GW en import,
+27,6 GW en export). La pente et la valeur de l'hydrogène (60 €/MWh) sont calées sur le TYNDP : avec ses propres voisins,
 le prix français du modèle suit celui du TYNDP heure par heure (corrélation 0,95, moyenne 49,6 contre 51,5 €/MWh),
 l'électrolyse aussi (34,7 contre 33,7 TWh) ; le solde exportateur est plus fort (41 contre 28 TWh).
 
@@ -44,7 +44,7 @@ thermosensible recalculée sur sa température. Reconstruite, la demande des 3 W
 0,4 TWh près et leur pointe à 1,6 GW près.
 
 **Le levier.** 25, 50 ou 100 % du chauffage au gaz, au fioul et au GPL de 2023 (113,6 TWh dans les logements, SDES
-d'après le Ceren ; 56 TWh dans le tertiaire) passe aux PAC : 158 TWh de chaleur (rendement des chaudières 0,93), au
+d'après le Ceren ; 56 TWh dans le tertiaire) passe aux PAC : 157 TWh de chaleur (rendement des chaudières 0,93), au
 profil horaire de la part chauffage, divisés par le COP horaire du TYNDP 2026 (2,3 à −10 °C, 3,3 à 15 °C). Pour une
 année moyenne, tout le fossile en PAC fait ≈ 54 TWh d'électricité ; de 44 à 81 TWh selon l'hiver.
 
@@ -96,7 +96,7 @@ Voisins au prix horaire moyen, 30 années météo (`results.json`) :
 
 **L'erreur du notebook de 2025.** Son texte annonçait 68 TWh de PAC pour 169 TWh de chauffage fossile, son code 56 TWh.
 169 / 3 = 56 : le code avait raison pour un COP de 3 (68 = 169 / 2,5). Mais les deux divisaient du *combustible* par un
-COP : la chaleur vaut 0,93 × 169 ≈ 158 TWh, et le COP tombe à 2,3 par −10 °C. Ce cas donne 44 à 81 TWh selon l'hiver,
+COP : la chaleur vaut 0,93 × 169 ≈ 157 TWh, et le COP tombe à 2,3 par −10 °C. Ce cas donne 44 à 81 TWh selon l'hiver,
 54 dans l'hiver médian, et surtout une pointe de 28 à 63 GW.
 
 ## Limites

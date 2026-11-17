@@ -182,7 +182,7 @@ def optimal_fleet(prix: np.ndarray, s_par_gw: float, duree_h: float = 2.0, cout:
     Les paliers ont une largeur fixe (``palier_gw``) : la flotte n'est pas connue d'avance. La taille trouvée
     est celle où le revenu du dernier kW, au prix d'équilibre, égale son coût annuel.
     """
-    model, area = price_zone_model("cas_A_invest", {2030: np.asarray(prix, dtype=float)}, year_dec=2030 + 25)
+    model, area = price_zone_model("cas_A_invest", {2030: np.asarray(prix, dtype=float)}, year_dec=2030 + int(H.value("duree_vie")))
     with model.context():
         area.add_component(_batterie("batterie", duree_h, None, cout=cout, puissance_max_mw=max_gw * 1000))
     n = int(np.ceil(max_gw / palier_gw)) + 1

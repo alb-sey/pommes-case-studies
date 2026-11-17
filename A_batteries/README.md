@@ -89,10 +89,12 @@ Central : TYNDP 2024, millésime 2030 (192 €/kW + 171 €/kWh, 25 ans, 4 %, 65
 - **source ouverte** : NREL, *Cost Projections for Utility-Scale Battery Storage: 2025 Update* (Cole, Ramasamy et
   Turan, juin 2025, NREL/TP-6A40-93281, tableau 2, <https://www.nrel.gov/docs/fy25osti/93281.pdf>) : système 4 h
   complet, **279 $₂₀₂₄/kWh en 2030** (projection moyenne ; 334 en 2024), soit 1 031 €/kW au change moyen de 2024
-  (1,0824 $/€), facteur 1,18 : 28,0 / 40,9 / 66,6 €/kW/an. Coûts américains ;
+  (1,0824 $/€), facteur 1,18 : 28,0 / 40,9 / 66,6 €/kW/an, **annualisés aux paramètres du TYNDP** (25 ans, 4 %, coût
+  fixe 0,65 €/kW/an) ; aux paramètres de finance du NREL (15 ans, coût fixe en part de l'investissement), la même
+  batterie de 2 h coûterait ≈ 70 à 80 €/kW/an. Coûts américains ;
 - **prix observés en 2025** par BloombergNEF pour un système 4 h clés en main (177 $/kWh en Europe, 73 $/kWh en
   Chine), facteurs 0,72 et 0,30. Statut « repris » : le rapport est payant, les chiffres sont lus dans
-  Energy-Storage.News (décision du 17/11/2026 : gardés, à côté de la source ouverte).
+  Energy-Storage.News (gardés, à côté de la source ouverte).
 
 Sources et statuts : `hypotheses.yaml`.
 
@@ -116,7 +118,7 @@ refait en direct quelques résolutions, ≈ 1 min en tout).
 ## Ce que dit le cas
 
 Batterie de 2 h, preneuse de prix, prix français de 2030 ; revenu d'arbitrage en €/kW/an (`results.json`,
-tableaux du notebook). Coût annuel : 34,8 €/kW/an (TYNDP, millésime 2030), 40,9 (NREL 2030, source ouverte), 25,1 (prix Europe 2025).
+tableaux du notebook). Coût annuel : 34,8 €/kW/an (TYNDP, millésime 2030), 40,9 (investissement NREL 2030, finance TYNDP), 25,1 (prix Europe 2025).
 
 | jeu de prix | séries 2030 | série centrale | dont heures au plafond | sans elles | étendue du jeu | séries ≥ 34,8 | séries ≥ 25,1 |
 |---|---|---|---|---|---|---|---|

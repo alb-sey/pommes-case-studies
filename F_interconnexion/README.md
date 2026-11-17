@@ -2,7 +2,7 @@
 
 Ajouter un gigawatt de ligne entre la France et un voisin : combien le système européen y gagne-t-il ? On peut le
 calculer avec un modèle qui contient les deux pays, ou avec la France seule face au prix de son voisin. Les deux
-réponses coïncident pour le premier gigawatt, puis s'écartent : **le prix exogène ne voit pas que la ligne fait bouger
+réponses sont proches pour le premier gigawatt, puis s'écartent : **le prix exogène ne voit pas que la ligne fait bouger
 le prix du voisin**. Le cas mesure quand cela compte.
 
 **Périmètre.** La France et ses six voisins (Belgique, Suisse, Allemagne, Espagne, Italie du Nord, Grande-Bretagne) en
@@ -19,7 +19,7 @@ ligne France-Espagne passait par erreur à 3,6 TW, `docs/S1_rapport.md`).
 | `card.yaml` | la carte du cas |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
 | `model.py` | `resoudre` (une résolution de l'un des quatre modèles, avec ou sans capacité ajoutée), `rentes_jeux` (la formule sur les prix publiés), `cout_annuel_mw` |
-| `grid.py` → `results.json` | les 30 résolutions de la page et du notebook, et la formule sur 166 séries × 2 frontières |
+| `grid.py` → `results.json` | les 30 résolutions de la page et du notebook, et la formule sur 83 séries × 2 frontières (166 en tout) |
 | `calage.py` → `calage.json` | le multi-nœuds face aux prix publiés du TYNDP 2026 NT+ (2030, 2035, 2040) |
 | `figures.py` → `figures/` | `rentes_{fr,en}.png`, `gains_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
@@ -27,10 +27,11 @@ ligne France-Espagne passait par erreur à 3,6 TW, `docs/S1_rapport.md`).
 
 ## Les trois façons de compter
 
-**1. La formule, sur les prix publiés** (aucune résolution, `model.rentes_jeux`). La rente de congestion de
-l'analyse coûts-bénéfices du TYNDP (ENTSO-E), `Σ_t (p_X − p_FR)⁺ C_FR→X + (p_FR − p_X)⁺ C_X→FR` ; par MW de ligne dans chaque sens, `Σ_t |p_X − p_FR|`. Sous
+**1. La formule, sur les prix publiés** (aucune résolution, `model.rentes_jeux`). La rente de congestion au premier
+ordre (prix inchangés, ligne saturée dès que les prix diffèrent, sans pertes ; c'est l'un des termes de l'analyse
+coûts-bénéfices de l'ENTSO-E, qui mesure, elle, le gain de bien-être avec et sans projet), `Σ_t (p_X − p_FR)⁺ C_FR→X + (p_FR − p_X)⁺ C_X→FR` ; par MW de ligne dans chaque sens, `Σ_t |p_X − p_FR|`. Sous
 chaque série qui a la France et le voisin au même scénario et à la même année météo : TYNDP 2024, TYNDP 2026 NT+,
-POMMES sur le TYNDP 2026 (2030, 2035, 2040 ; 166 séries par frontière).
+POMMES sur le TYNDP 2026 (2030, 2035, 2040 ; 83 séries par frontière, 166 en tout).
 
 **2. Le multi-nœuds** (`"europe"`). La brique commune `pommes_cases.europe` (voir plus bas) : les sept zones
 modélisées. On ajoute −2,2 (la frontière sans le golfe de Gascogne), +1, +3 et +6 GW dans les deux sens sur FR-ES puis
@@ -154,10 +155,11 @@ Valeurs de 2035, trois années météo pondérées ; gains en M€/an (baisse du
 | FR-DE +3 GW | 412 (0,83) | 483 (0,97) | 381 (0,94) | 445 (0,87) |
 | FR-DE +6 GW | 683 (0,68) | 927 (0,93) | 718 (0,89) | |
 
-- **Le premier gigawatt** : toutes les méthodes s'accordent à 10 % près, et le premier ordre (rente par MW × 1 GW, 183
+- **Le premier gigawatt** : toutes les méthodes s'accordent à 15 % près (FR-DE aux prix publiés du TYNDP : 132 contre 156 M€/an), et le premier ordre (rente par MW × 1 GW, 183
   M€/an sur FR-ES) suffit. La France seule au prix du multi-nœuds retrouve exactement le prix français de départ (écart
   < 1e-6 €/MWh) : tout l'écart qui suit est l'**effet en retour**.
-- **Les gigawatts suivants** : le prix exogène les surestime de plus en plus. Avec +6 GW sur FR-ES, le prix espagnol
+- **Les gigawatts suivants** : au prix de départ du multi-nœuds, le prix exogène les surestime de plus en plus (aux
+  prix publiés du TYNDP, l'écart mêle l'effet en retour et le jeu de prix : FR-DE y est sous-estimé). Avec +6 GW sur FR-ES, le prix espagnol
   moyen passe de 52,0 à 45,0 €/MWh dans le multi-nœuds ; vu de la France seule, il ne bouge pas, et le gain est 1,65
   fois trop fort. Les trois derniers gigawatts rapportent 75 M€/an chacun dans le multi-nœuds, sous leur coût
   (85) ; la France seule leur en prête 166. Sur FR-DE l'effet est plus faible (l'Allemagne est plus profonde) : 90 M€/an
@@ -175,7 +177,7 @@ jeu de prix, pas de la méthode : comparer « France seule, prix du TYNDP » et 
 
 **Les voisins du jeu POMMES (étage 1)** n'ont que trois contextes de gaz (15, 30, 65 €/MWh) et le point TYNDP, contre
 17 pour la France : la rente suit le gaz de façon régulière entre ces points, les autres contextes s'interpoleraient.
-Le verdict du cas n'en dépend pas ; le dépôt garde les 3 contextes (décision de S6, 17/11/2026).
+Le verdict du cas n'en dépend pas ; le dépôt garde les 3 contextes (17/11/2026).
 
 ## Limites
 

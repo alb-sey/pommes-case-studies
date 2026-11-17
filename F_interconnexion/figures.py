@@ -28,7 +28,7 @@ TXT = {
            "ES": "France-Espagne", "DE": "France-Allemagne",
            "note_r": "Σ |p_voisin − p_France| sur l'année, chaque point une série (scénario, année météo). Coût : golfe de "
                      "Gascogne, 3,1 Md€ pour 2,2 GW, 4 %, 40 ans. Cas d'école, pas une prévision.",
-           "titre_g": "Ajouter des gigawatts en 2035 : le prix exogène surestime le gain",
+           "titre_g": "Ajouter des gigawatts en 2035 : au prix du voisin inchangé, le prix exogène surestime le gain",
            "x_g": "capacité ajoutée (GW, chaque sens)", "y_g": "gain du système (M€/an)",
            "europe": "multi-nœuds (7 zones)", "france_miroir": "France seule, voisins au prix du multi-nœuds",
            "france_tyndp": "France seule, voisins aux prix du TYNDP", "po": "premier ordre", "cl": "coût de la ligne",
@@ -38,7 +38,7 @@ TXT = {
            "ES": "France-Spain", "DE": "France-Germany",
            "note_r": "Σ |p_neighbour − p_France| over the year, each dot a series (scenario, weather year). Cost: Bay of "
                      "Biscay, €3.1bn for 2.2 GW, 4 %, 40 years. A textbook case, not a forecast.",
-           "titre_g": "Adding gigawatts in 2035: the exogenous price overstates the gain",
+           "titre_g": "Adding gigawatts in 2035: with the neighbour's price unchanged, the exogenous price overstates the gain",
            "x_g": "added capacity (GW, each direction)", "y_g": "system gain (M€/yr)",
            "europe": "multi-node (7 zones)", "france_miroir": "France alone, neighbours at the multi-node price",
            "france_tyndp": "France alone, neighbours at TYNDP prices", "po": "first order", "cl": "line cost",
@@ -64,8 +64,8 @@ def figure_rentes(res: dict, lang: str) -> plt.Figure:
         ax.set_yticks(range(len(annees)), [str(a) for a in annees])
         ax.set_title(t[x], fontsize=11)
         ax.set_xlabel(t["x_r"], fontsize=9)
-        ax.set_xlim(left=0)
         ax.grid(axis="x", color="#e5e4de")
+    axs[0].set_xlim(0, 1.05 * d.rente_mw.max() / 1e3)  # limite partagée, posée après les deux panneaux
     axs[0].legend(frameon=False, fontsize=7.5, loc="lower right")
     fig.suptitle(t["titre_r"], fontsize=12, x=0.01, ha="left")
     fig.text(0.01, 0.005, t["note_r"], fontsize=7, color="#5f5e5a")

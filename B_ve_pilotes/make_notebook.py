@@ -18,7 +18,7 @@ millions of cars aim at the same hours, do those hours stay cheap?**
 **How.** A fleet of electric cars described with the TYNDP 2026 data (driving and connection profiles, chargers,
 energy per car), with two charging modes and the *same energy*:
 
-* **natural** charging: everyone plugs in when getting home (the TYNDP 2026 non-flexible charging profile);
+* **natural** charging: the TYNDP 2026 non-flexible charging profile (it peaks at 1 pm and puts 42 % of its energy between 10 am and 4 pm: tariff off-peak hours rather than “everyone plugs in when getting home”);
 * **smart** charging (V1G): charging is placed in the cheapest hours, as long as the car is plugged in and its battery
   (here 16 kWh of it, ≈ two days of driving) covers the trips. No car feeds back to the grid.
 

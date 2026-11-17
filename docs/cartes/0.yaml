@@ -29,22 +29,22 @@ resume:
     prices, floor at 0, scarcity cap). The case that opens the week: it teaches how to read what the other cases use.
 on_apprend:
   fr:
-    - "lire un jeu de prix horaires : monotone, dispersion, heures à prix nul, heures au plafond"
+    - "lire un jeu de prix horaires : monotone, dispersion, heures à prix presque nul (sous 5 €/MWh), heures à 1 000 €/MWh ou plus"
     - "pourquoi un prix de modèle n'est pas un prix observé : paliers, plancher, plafond, météo d'une seule année"
     - "ce qui fait diverger deux scénarios : prix du gaz et du CO₂, parc, demande, année météo"
   en:
-    - "read an hourly price set: duration curve, spread, zero-price hours, scarcity hours"
+    - "read an hourly price set: duration curve, spread, near-zero-price hours (below 5 €/MWh), hours at 1,000 €/MWh or more"
     - "why a model price is not an observed price: steps, floor, cap, a single weather year"
     - "what makes two scenarios diverge: gas and CO₂ prices, fleet, demand, weather year"
 prerequis:
   fr: "Python et pandas (ou polars) de base."
   en: "Basic Python and pandas (or polars)."
 perimetre:
-  fr: "France, prix day-ahead modélisés 2030 et 2040, comparés aux statistiques des prix observés 2019-2025 ; aucune prévision."
-  en: "France, modelled day-ahead prices for 2030 and 2040, compared with statistics of observed 2019-2025 prices; no forecast."
+  fr: "France (et six voisins sur la page), prix day-ahead modélisés 2030 et 2040 (2020 à 2050 sur la page), comparés aux statistiques des prix observés 2019-2025 ; aucune prévision."
+  en: "France (and six neighbours on the page), modelled day-ahead prices for 2030 and 2040 (2020 to 2050 on the page), compared with statistics of observed 2019-2025 prices; no forecast."
 prix:
-  fr: "Tous les jeux du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025."
-  en: "Every set in the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
+  fr: "Les quatre jeux de référence du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, version provisoire de juin 2026, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025."
+  en: "The four reference sets of the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, draft of June 2026, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
 point_de_depart:
   fr: "Les extraits Parquet de data/prix/ et le lecteur load_prices du dépôt."
   en: "The Parquet extracts in data/prix/ and the repository's load_prices reader."

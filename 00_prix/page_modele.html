@@ -153,7 +153,7 @@ const T = {
     i_aide: "Chaque point est une série horaire (scénario × année météo) ; le losange, la série centrale du jeu. La dernière ligne place les années observées 2019-2025.",
     indicateur: "Indicateur",
     a_titre: "3. Les artefacts de chaque jeu",
-    a_aide: "Un prix de modèle est un coût marginal : il prend peu de valeurs (les coûts des filières), s'arrête à 0 €/MWh quand on écrête des renouvelables (jamais de prix négatif) et monte au coût de défaillance quand la demande n'est pas servie. Série centrale de chaque jeu, pour la zone et l'année choisies ; « part des 5 paliers » : la part des heures passées sur ses cinq prix les plus fréquents.",
+    a_aide: "Un prix de modèle est un coût marginal : il prend peu de valeurs (les coûts des filières), s'arrête à 0 €/MWh quand on écrête des renouvelables (jamais de prix négatif, à un artefact de −0,01 €/MWh près) et monte au coût de défaillance quand la demande n'est pas servie. Série centrale de chaque jeu, pour la zone et l'année choisies ; « part des 5 paliers » : la part des heures passées sur ses cinq prix les plus fréquents.",
     th_art: ["jeu", "prix distincts", "part des 5 paliers", "h à 0 €/MWh (±0,5)", "max. (€/MWh)"], paliers: "paliers les plus fréquents",
     c_titre: "4. Ce que ça change pour les autres cas",
     consequences: [
@@ -181,7 +181,7 @@ const T = {
     i_aide: "Each dot is an hourly series (scenario × weather year); the diamond is the central series of the set. The last row places the observed years 2019-2025.",
     indicateur: "Indicator",
     a_titre: "3. The artefacts of each set",
-    a_aide: "A model price is a marginal cost: it takes few values (the costs of the technologies), stops at 0 €/MWh when renewables are curtailed (never negative) and jumps to the cost of lost load when demand is not served. Central series of each set, for the chosen zone and year; “share of the 5 steps”: the share of hours spent on its five most frequent prices.",
+    a_aide: "A model price is a marginal cost: it takes few values (the costs of the technologies), stops at 0 €/MWh when renewables are curtailed (never negative, bar a −0.01 €/MWh numerical artefact) and jumps to the cost of lost load when demand is not served. Central series of each set, for the chosen zone and year; “share of the 5 steps”: the share of hours spent on its five most frequent prices.",
     th_art: ["set", "distinct prices", "share of the 5 steps", "h at 0 €/MWh (±0.5)", "max. (€/MWh)"], paliers: "most frequent steps",
     c_titre: "4. What it means for the other cases",
     consequences: [
@@ -289,8 +289,8 @@ function monotone() {
   else {
     const lo = k => fmt(Math.min(...rs.map(r => r[k]))), hi = k => fmt(Math.max(...rs.map(r => r[k])));
     const tete = c ? (fr
-      ? `${Z}, ${S.annee}, série centrale de ${nomCourt(S.jeu)} (${c.scenario}, météo ${c.meteo}) : prix moyen <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h sous ${fmt(D.meta.bas)} €/MWh</b> (le trait sous l'axe), ${fmt(c.h_plafond)} h au plafond, maximum ${fmt(c.max)} €/MWh.`
-      : `${Z}, ${S.annee}, central series of ${nomCourt(S.jeu)} (${c.scenario}, weather ${c.meteo}): mean price <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h below ${fmt(D.meta.bas)} €/MWh</b> (the bar under the axis), ${fmt(c.h_plafond)} h at the cap, maximum ${fmt(c.max)} €/MWh.`)
+      ? `${Z}, ${S.annee}, série centrale de ${nomCourt(S.jeu)} (${c.scenario}, météo ${c.meteo}) : prix moyen <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h sous ${fmt(D.meta.bas)} €/MWh</b> (le trait sous l'axe), ${fmt(c.h_plafond)} h à 1 000 €/MWh ou plus, maximum ${fmt(c.max)} €/MWh.`
+      : `${Z}, ${S.annee}, central series of ${nomCourt(S.jeu)} (${c.scenario}, weather ${c.meteo}): mean price <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h below ${fmt(D.meta.bas)} €/MWh</b> (the bar under the axis), ${fmt(c.h_plafond)} h at 1,000 €/MWh or more, maximum ${fmt(c.max)} €/MWh.`)
       : (fr ? `${Z}, ${S.annee} : ${nomCourt(S.jeu)} n'a pas de série centrale ici (le scénario central n'est publié que pour la France cette année-là).`
             : `${Z}, ${S.annee}: ${nomCourt(S.jeu)} has no central series here (the central scenario is published for France only that year).`);
     const plage = rs.length > 1 ? (fr

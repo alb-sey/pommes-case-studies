@@ -4,7 +4,8 @@ Une voiture électrique peut recharger quand l'électricité est bon marché. Qu
 an ? Et quand des millions de voitures visent les mêmes heures, restent-elles bon marché, ou la flotte crée-t-elle sa
 propre pointe ?
 
-**Périmètre.** Des voitures électriques en France, recharge naturelle (chacun branche en rentrant) ou pilotée (aux
+**Périmètre.** Des voitures électriques en France, recharge « naturelle », non pilotée (le profil « Fixed » du TYNDP 2026, qui culmine à 13 h et met 42 % de
+son énergie entre 10 h et 16 h : plutôt des heures creuses tarifaires que « chacun branche en rentrant ») ou pilotée (aux
 heures les moins chères, tant que la voiture est branchée et que sa batterie couvre les trajets). Recharge simple
 (V1G) : aucune voiture ne réinjecte. Coût de l'énergie seul : ni tarif d'acheminement, ni contrainte du réseau de
 distribution, ni usure des batteries ; prévision parfaite de l'année. Un cas d'école, pas une prévision. Repart du

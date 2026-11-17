@@ -128,7 +128,7 @@ const T = {
     chapo: "La chaudière à gaz d'une usine arrive en fin de vie. Par quoi la remplacer : une chaudière électrique, une chaudière électrique et un stockage de chaleur, ou les deux chaudières côte à côte, chacune aux heures où elle est la moins chère ? pommes dimensionne chaque solution au moindre coût, sous plusieurs futurs des prix.",
     ecole: "Cas d'école, pas une prévision",
     v_titre: "1. Le coût de la vapeur, solution par solution",
-    v_aide: "Série centrale de chaque jeu de prix. Le gaz vient du scénario qui a produit ces prix. Une chaudière de 1,3 MW relève de l'ETS2, le marché du carbone du bâtiment, du transport et des petits sites industriels : son CO₂ vaut 45 €/t par défaut. Coût complet : annuités, exploitation, énergie.",
+    v_aide: "Série centrale de chaque jeu de prix. Le gaz vient du scénario qui a produit ces prix. Une chaudière de 1,25 MW relève de l'ETS2, le marché du carbone du bâtiment, du transport et des petits sites industriels : son CO₂ vaut 45 €/t par défaut. Coût complet : annuités, exploitation, énergie.",
     annee: "Année", co2: "Prix du CO₂ payé par le site", sto: "Coût du stockage de chaleur",
     co2_ets2: "ETS2 (45 €/t)", co2_jeu: "SEQE : celui du scénario", co2_0: "aucun", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
     axe: "coût de la vapeur (€/MWh)", tableau: "Le tableau",
@@ -149,7 +149,7 @@ const T = {
     chapo: "A plant's gas boiler reaches the end of its life. What should replace it: an electric boiler, an electric boiler with heat storage, or both boilers side by side, each running in the hours when it is cheaper? pommes sizes each option at least cost, under several price futures.",
     ecole: "A textbook case, not a forecast",
     v_titre: "1. The steam cost, option by option",
-    v_aide: "Central series of each price set. Gas comes from the scenario that produced these prices. A 1.3 MW boiler falls under ETS2, the carbon market for buildings, transport and small industrial sites: its CO₂ costs 45 €/t by default. Full cost: annuities, O&M, energy.",
+    v_aide: "Central series of each price set. Gas comes from the scenario that produced these prices. A 1.25 MW boiler falls under ETS2, the carbon market for buildings, transport and small industrial sites: its CO₂ costs 45 €/t by default. Full cost: annuities, O&M, energy.",
     annee: "Year", co2: "CO₂ price paid by the site", sto: "Heat storage cost",
     co2_ets2: "ETS2 (45 €/t)", co2_jeu: "EU ETS: the scenario's", co2_0: "none", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
     axe: "steam cost (€/MWh)", tableau: "The table",
@@ -250,7 +250,7 @@ function bars() {
     rows.map(r => `<tr><td>${N[r.jeu]}</td><td>${N[r.config]}</td><td class="num">${fmt(r.cout_vapeur, 1)}</td><td class="num">${fmt(r.gaz_mw, 2)}</td><td class="num">${fmt(r.elec_mw, 2)}</td><td class="num">${fmt(r.stockage_mwh, 1)}</td><td class="num">${fmt(100 * r.part_electrique)} %</td><td class="num">${fmt(r.emissions_t)}</td></tr>`).join("") + "</tbody>";
 }
 
-// Une valeur par série : meilleure solution tout électrique − gaz seul (CO₂ du scénario).
+// Une valeur par série : meilleure solution tout électrique − gaz seul (CO₂ de l'ETS2 par défaut).
 function duels(annee) {
   const rows = R.filter(r => r.annee === annee && !r.groupe.startsWith("central_"));
   const key = r => `${r.jeu}|${r.scenario}|${r.meteo}|${r.groupe}`, m = new Map();

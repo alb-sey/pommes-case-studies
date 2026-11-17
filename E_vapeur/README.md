@@ -42,9 +42,10 @@ annuel (annuités au taux de 8 % + exploitation + énergie) :
 **Le gaz va avec les prix** (`pommes_cases.combustibles.gaz_et_co2`) : hypothèses du TYNDP 2024 pour les jeux
 TYNDP 2024 et fos-sur-mer (22,6 €/MWh en 2030), du TYNDP 2026 NT+ pour les jeux TYNDP 2026 et POMMES (33,2 €/MWh),
 et le gaz du contexte pour les contextes « gXX » du jeu POMMES. **Le CO₂ est celui de l'ETS2** (décision du
-11/11/2026) : une chaudière de 1,3 MW n'est pas au SEQE (plus de 20 MW thermiques, annexe I de la directive
+11/11/2026) : une chaudière de 1,25 MW n'est pas au SEQE (plus de 20 MW thermiques, annexe I de la directive
 2003/87/CE) mais relève, à partir de 2027, de l'ETS2 (annexe III, combustion dans l'industrie manufacturière, ajoutée
-par la directive (UE) 2023/959), dont le mécanisme de stabilité vise 45 € (de 2020) la tonne (art. 30 nonies). En
+par la directive (UE) 2023/959), dont le mécanisme de stabilité libère 20 millions de quotas quand le prix dépasse 45 € (de 2020) deux mois de suite
+(art. 30 nonies) : un seuil de déclenchement, ni un plafond ni une prévision. En
 variante : le CO₂ du scénario, comme si le site était au SEQE (TYNDP 2024 : 113,4 €/t en 2030 ; TYNDP 2026 : 97,5 et
 297,5 €/t en 2030 et 2040), ou rien. Coûts des chaudières : Danish Energy Agency, *Technology Data for Industrial Process Heat* (datasheet
 de janvier 2026) ; stockage : ATEE/ADEME 2023 (PEPS5), variante basse SINTEF/AIT 2019. Sources et statuts :
@@ -82,14 +83,18 @@ Coût de la vapeur (€/MWh), série centrale de chaque jeu, CO₂ de l'ETS2 (`r
 | POMMES sur le TYNDP 2026 | 2040 | 52,4 | 46,6 | 46,6 | **33,1** | 67 % |
 | fos-sur-mer | 2040 | 34,3 | 58,0 | 50,3 | **24,2** | 46 % |
 
-- **L'hybride est le moins cher partout** (24 à 43 €/MWh), avec 0 à 67 % de la vapeur produite à l'électricité ;
+- **L'hybride est le moins cher partout** (24 à 43 €/MWh), avec 0 à 67 % de la vapeur produite à l'électricité. C'est
+  vrai par construction : il contient les deux chaudières aux mêmes coûts, sans surcoût de raccordement, et ne peut pas
+  perdre ; la question est de combien il gagne sur le gaz seul : 0 à 141 k€/an, soit 9 à 113 €/kW/an de chaudière
+  électrique (30 à 40 en 2030), le seuil que la part puissance du tarif de réseau et le raccordement devraient dépasser
+  pour l'effacer ;
   sous le TYNDP 2024 en 2030, la chaudière électrique ne vaut même pas d'être construite. Le stockage ne lui ajoute
   rien : la chaudière à gaz couvre les heures chères pour moins cher que la chaleur stockée.
 - **Au CO₂ de l'ETS2, le gaz bat le tout électrique en 2030 sous les quatre jeux** ; en 2040, l'électrique gagne sous
   le jeu POMMES et perd sous les trois autres. Sur toutes les séries de chaque jeu, l'électrique gagne dans 2 séries
   sur 22 en 2030 et dans 13 sur 28 en 2040 : le verdict s'inverse d'une série à l'autre.
 - **Le prix du CO₂ payé par le site décide d'abord.** Au CO₂ du scénario (site supposé au SEQE), le tout électrique
-  fait jeu égal avec le gaz en 2030 sous le TYNDP 2026 et le jeu POMMES, et coûte 40 à 55 % de moins en 2040 (le gaz
+  fait jeu égal avec le gaz en 2030 sous le TYNDP 2026 et le jeu POMMES, et coûte 38 à 56 % de moins en 2040 (le gaz
   y paie 297,5 €/t). Sans CO₂, le gaz gagne partout.
 - **Le gaz et l'électricité bougent ensemble.** Dans le jeu POMMES, chaque €/MWh de gaz renchérit la vapeur au gaz de
   1,06 €/MWh et la vapeur électrique de 0,8 €/MWh en 2030 (0,4 en 2040) : en 2030, l'électrique ne rattrape le gaz
@@ -99,6 +104,10 @@ Coût de la vapeur (€/MWh), série centrale de chaque jeu, CO₂ de l'ETS2 (`r
 ## Limites
 
 Sans tarif d'acheminement : une chaudière électrique surdimensionnée paierait une puissance souscrite, qui pèse sur
-l'électrique + stockage et sur l'hybride. Les prix de modèle n'ont ni prix négatifs ni volatilité infra-horaire. Les
+l'électrique + stockage et sur l'hybride. Sans accises ni tarifs de réseau du gaz et de l'électricité : en France, les
+prélèvements hors TVA pèsent environ 10 €/MWh de plus sur l'électricité que sur le gaz pour un client de cette taille
+(Eurostat 2025), un écart qui dépasse les « jeu égal » de 2030 et une partie des victoires de l'électrique en 2040 ;
+un raccordement de 1,25 MW se fait en HTA (poste de livraison), alors que la fiche DEA 5.1a décrit une chaudière en
+basse tension. Les prix de modèle n'ont ni prix négatifs ni volatilité infra-horaire. Les
 prix fos-sur-mer et TYNDP 2024 n'ont pas la météo du TYNDP 2026 (sans effet ici : le cas n'utilise aucun profil
 météo). Un seul archétype de demande (deux postes, 7 jours sur 7).

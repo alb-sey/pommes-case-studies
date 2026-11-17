@@ -20,12 +20,12 @@
   },
   "on_apprend": {
    "fr": [
-    "lire un jeu de prix horaires : monotone, dispersion, heures à prix nul, heures au plafond",
+    "lire un jeu de prix horaires : monotone, dispersion, heures à prix presque nul (sous 5 €/MWh), heures à 1 000 €/MWh ou plus",
     "pourquoi un prix de modèle n'est pas un prix observé : paliers, plancher, plafond, météo d'une seule année",
     "ce qui fait diverger deux scénarios : prix du gaz et du CO₂, parc, demande, année météo"
    ],
    "en": [
-    "read an hourly price set: duration curve, spread, zero-price hours, scarcity hours",
+    "read an hourly price set: duration curve, spread, near-zero-price hours (below 5 €/MWh), hours at 1,000 €/MWh or more",
     "why a model price is not an observed price: steps, floor, cap, a single weather year",
     "what makes two scenarios diverge: gas and CO₂ prices, fleet, demand, weather year"
    ]
@@ -35,12 +35,12 @@
    "en": "Basic Python and pandas (or polars)."
   },
   "perimetre": {
-   "fr": "France, prix day-ahead modélisés 2030 et 2040, comparés aux statistiques des prix observés 2019-2025 ; aucune prévision.",
-   "en": "France, modelled day-ahead prices for 2030 and 2040, compared with statistics of observed 2019-2025 prices; no forecast."
+   "fr": "France (et six voisins sur la page), prix day-ahead modélisés 2030 et 2040 (2020 à 2050 sur la page), comparés aux statistiques des prix observés 2019-2025 ; aucune prévision.",
+   "en": "France (and six neighbours on the page), modelled day-ahead prices for 2030 and 2040 (2020 to 2050 on the page), compared with statistics of observed 2019-2025 prices; no forecast."
   },
   "prix": {
-   "fr": "Tous les jeux du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025.",
-   "en": "Every set in the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
+   "fr": "Les quatre jeux de référence du dépôt : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E, version provisoire de juin 2026, CC BY 4.0), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer (2020-2050) ; statistiques des prix observés 2019-2025.",
+   "en": "The four reference sets of the repository: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E, draft of June 2026, CC BY 4.0), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer (2020-2050); statistics of observed 2019-2025 prices."
   },
   "point_de_depart": {
    "fr": "Les extraits Parquet de data/prix/ et le lecteur load_prices du dépôt.",
@@ -354,19 +354,19 @@
    "en": "A plant's gas boiler reaches the end of its life. Should it be replaced by an electric boiler, add heat storage to buy electricity in off-peak hours, or install both boilers and choose hour by hour? And does the verdict hold from one price future to another?"
   },
   "resume": {
-   "fr": "Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz, chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz du scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien). Cinq configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride gagne partout ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.",
-   "en": "A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric boiler, heat storage; electricity at the hourly price of the four published sets, gas from the scenario behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none). Five configurations sized by pommes and compared by steam cost, in 2030 and 2040. The hybrid wins everywhere; \"all-electric\" versus \"gas\" depends on the price set, the series and the CO₂ price paid."
+   "fr": "Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz, chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz du scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien). Cinq configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride, qui contient les deux chaudières, gagne partout par construction ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.",
+   "en": "A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric boiler, heat storage; electricity at the hourly price of the four published sets, gas from the scenario behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none). Five configurations sized by pommes and compared by steam cost, in 2030 and 2040. The hybrid, which holds both boilers, wins everywhere by construction; \"all-electric\" versus \"gas\" depends on the price set, the series and the CO₂ price paid."
   },
   "on_apprend": {
    "fr": [
     "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution",
-    "pourquoi l'hybride gaz-électricité est le moins cher, et le prix d'électricité qui fait basculer d'une chaudière à l'autre",
+    "pourquoi l'hybride gaz-électricité ne peut pas perdre ici, de combien il gagne, et le prix d'électricité qui fait basculer d'une chaudière à l'autre",
     "prendre le gaz du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi",
     "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE) sur un choix d'investissement"
    ],
    "en": [
     "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve",
-    "why the gas-electric hybrid is the cheapest, and the electricity price that switches from one boiler to the other",
+    "why the gas-electric hybrid cannot lose here, by how much it wins, and the electricity price that switches from one boiler to the other",
     "take gas from the same scenario as the electricity prices: when gas goes up, electricity goes up too",
     "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS) on an investment choice"
    ]
