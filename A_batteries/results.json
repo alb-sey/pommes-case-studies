@@ -1,10 +1,10 @@
 {
 "meta": {
 "date": "2026-11-17",
-"commit": "e66df6a + modifs",
+"commit": "a137157",
 "machine": "macOS-26.6.2-arm64-arm-64bit",
 "n_resolutions": 30,
-"temps_total_s": 790.5,
+"temps_total_s": 910.4,
 "solveur": "HiGHS",
 "rapide": false,
 "jeux": {
@@ -37,252 +37,258 @@
 "paliers": 10,
 "plafond": 1000.0,
 "pente_calibree": 1.8,
+"versions": {
+"pommes": "0.11.0",
+"pommes_craft": "0.6.0",
+"linopy": "0.10.1",
+"highspy": "1.15.1"
+},
 "empreintes": {
-"model.py": "14bd62c217d2",
-"grid.py": "822d74d4d639",
-"hypotheses.yaml": "6f8c90fd1cb5"
+"model.py": "22a4e7f8ab9a",
+"grid.py": "70b06bb4e8ef",
+"hypotheses.yaml": "8e0bfd69feb4"
 }
 },
 "resolutions": [
 {
 "id": "verdict_01",
 "series": 25,
-"construction_s": 1.0666,
-"resolution_s": 55.6979,
+"construction_s": 1.3934,
+"resolution_s": 63.2107,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_02",
 "series": 25,
-"construction_s": 0.8815,
-"resolution_s": 60.7275,
+"construction_s": 0.9995,
+"resolution_s": 68.6496,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_03",
 "series": 25,
-"construction_s": 0.8217,
-"resolution_s": 58.6463,
+"construction_s": 0.9634,
+"resolution_s": 65.6087,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_04",
 "series": 25,
-"construction_s": 0.8068,
-"resolution_s": 59.8318,
+"construction_s": 1.0088,
+"resolution_s": 66.5581,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_05",
 "series": 25,
-"construction_s": 0.8135,
-"resolution_s": 57.5275,
+"construction_s": 0.9939,
+"resolution_s": 65.9608,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_06",
 "series": 25,
-"construction_s": 1.195,
-"resolution_s": 57.646,
+"construction_s": 1.0695,
+"resolution_s": 68.7573,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_07",
 "series": 25,
-"construction_s": 0.8101,
-"resolution_s": 53.6233,
+"construction_s": 0.9957,
+"resolution_s": 63.063,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_08",
 "series": 25,
-"construction_s": 0.7909,
-"resolution_s": 51.4956,
+"construction_s": 0.9849,
+"resolution_s": 58.8199,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_09",
 "series": 25,
-"construction_s": 0.8134,
-"resolution_s": 51.331,
+"construction_s": 1.0148,
+"resolution_s": 58.3325,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_10",
 "series": 25,
-"construction_s": 1.2018,
-"resolution_s": 50.4153,
+"construction_s": 1.4962,
+"resolution_s": 56.4603,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_11",
 "series": 25,
-"construction_s": 0.8033,
-"resolution_s": 51.2744,
+"construction_s": 1.0571,
+"resolution_s": 58.5716,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_12",
 "series": 25,
-"construction_s": 0.8101,
-"resolution_s": 50.9611,
+"construction_s": 0.9814,
+"resolution_s": 57.3566,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_13",
 "series": 25,
-"construction_s": 0.8065,
-"resolution_s": 50.7022,
+"construction_s": 1.0081,
+"resolution_s": 57.3819,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "verdict_14",
 "series": 25,
-"construction_s": 1.2043,
-"resolution_s": 47.6026,
+"construction_s": 1.6413,
+"resolution_s": 54.2857,
 "variables": 2409406,
 "contraintes": 2847406
 },
 {
 "id": "nieme_tyndp2024_5",
-"series": 1,
-"construction_s": 0.621,
-"resolution_s": 0.6265,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.7181,
+"resolution_s": 1.6868,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_tyndp2024_15",
-"series": 1,
-"construction_s": 0.6271,
-"resolution_s": 0.6377,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.7124,
+"resolution_s": 1.644,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_tyndp2024_30",
-"series": 1,
-"construction_s": 0.6209,
-"resolution_s": 0.6576,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.7017,
+"resolution_s": 1.5718,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_tyndp2024_60",
-"series": 1,
-"construction_s": 0.6164,
-"resolution_s": 0.6565,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.9484,
+"resolution_s": 1.8075,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_tyndp2026_5",
 "series": 1,
-"construction_s": 0.6183,
-"resolution_s": 0.6026,
+"construction_s": 0.6954,
+"resolution_s": 0.7608,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_tyndp2026_15",
 "series": 1,
-"construction_s": 0.619,
-"resolution_s": 0.6247,
+"construction_s": 0.6937,
+"resolution_s": 0.7919,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_tyndp2026_30",
 "series": 1,
-"construction_s": 0.631,
-"resolution_s": 0.6283,
+"construction_s": 0.7798,
+"resolution_s": 0.804,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_tyndp2026_60",
 "series": 1,
-"construction_s": 0.6283,
-"resolution_s": 0.6429,
+"construction_s": 0.7066,
+"resolution_s": 0.7643,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_etage1_tyndp2026_5",
 "series": 1,
-"construction_s": 0.6212,
-"resolution_s": 0.6245,
+"construction_s": 0.7024,
+"resolution_s": 0.7617,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_etage1_tyndp2026_15",
 "series": 1,
-"construction_s": 0.6256,
-"resolution_s": 0.6342,
+"construction_s": 0.675,
+"resolution_s": 0.7406,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_etage1_tyndp2026_30",
 "series": 1,
-"construction_s": 0.6295,
-"resolution_s": 0.6501,
+"construction_s": 0.7961,
+"resolution_s": 0.8244,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_etage1_tyndp2026_60",
 "series": 1,
-"construction_s": 0.619,
-"resolution_s": 0.6573,
+"construction_s": 0.6993,
+"resolution_s": 0.8445,
 "variables": 219010,
 "contraintes": 61330
 },
 {
 "id": "nieme_fos_sur_mer_5",
-"series": 1,
-"construction_s": 0.6236,
-"resolution_s": 0.6304,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.722,
+"resolution_s": 1.7664,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_fos_sur_mer_15",
-"series": 1,
-"construction_s": 0.6201,
-"resolution_s": 0.6699,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.6841,
+"resolution_s": 1.6687,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_fos_sur_mer_30",
-"series": 1,
-"construction_s": 0.6166,
-"resolution_s": 0.6516,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.7251,
+"resolution_s": 1.9165,
+"variables": 438018,
+"contraintes": 122658
 },
 {
 "id": "nieme_fos_sur_mer_60",
-"series": 1,
-"construction_s": 0.624,
-"resolution_s": 0.6513,
-"variables": 219010,
-"contraintes": 61330
+"series": 2,
+"construction_s": 0.7206,
+"resolution_s": 1.7723,
+"variables": 438018,
+"contraintes": 122658
 }
 ],
 "tables": {
@@ -11988,7 +11994,7 @@
 "duree_h": 2.0,
 "revenu": 15.5373,
 "revenu_heures_plafond": 0.0,
-"cycles": 336.0,
+"cycles": 336.5,
 "h_plafond": 0
 },
 {
@@ -12002,7 +12008,7 @@
 "duree_h": 4.0,
 "revenu": 30.1859,
 "revenu_heures_plafond": 0.0,
-"cycles": 320.25,
+"cycles": 320.0,
 "h_plafond": 0
 },
 {
@@ -14592,7 +14598,7 @@
 "duree_h": 2.0,
 "revenu": 42.3895,
 "revenu_heures_plafond": 18.3219,
-"cycles": 377.5,
+"cycles": 377.0,
 "h_plafond": 24
 },
 {
@@ -14996,9 +15002,26 @@
 "meteo": "CY2009",
 "sigma": 5.0,
 "duree_h": 2,
-"revenu": 30.1559,
+"sans_plafond": false,
+"revenu": 30.1558,
 "revenu_prix_jeu": 33.4033,
-"cycles": 356.189
+"revenu_heures_plafond": 5.4517,
+"cycles": 356.189,
+"h_plafond": 2
+},
+{
+"jeu": "tyndp2024",
+"scenario": "NT",
+"annee": 2030,
+"meteo": "CY2009",
+"sigma": 5.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 25.3361,
+"revenu_prix_jeu": 28.5798,
+"revenu_heures_plafond": 0.0,
+"cycles": 356.189,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2024",
@@ -15007,9 +15030,26 @@
 "meteo": "CY2009",
 "sigma": 15.0,
 "duree_h": 2,
-"revenu": 24.9004,
+"sans_plafond": false,
+"revenu": 24.9005,
 "revenu_prix_jeu": 32.8087,
-"cycles": 327.4159
+"revenu_heures_plafond": 5.4351,
+"cycles": 327.4159,
+"h_plafond": 2
+},
+{
+"jeu": "tyndp2024",
+"scenario": "NT",
+"annee": 2030,
+"meteo": "CY2009",
+"sigma": 15.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 20.0862,
+"revenu_prix_jeu": 27.9853,
+"revenu_heures_plafond": 0.0,
+"cycles": 327.4159,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2024",
@@ -15018,9 +15058,26 @@
 "meteo": "CY2009",
 "sigma": 30.0,
 "duree_h": 2,
-"revenu": 19.5764,
-"revenu_prix_jeu": 31.3481,
-"cycles": 294.028
+"sans_plafond": false,
+"revenu": 19.5765,
+"revenu_prix_jeu": 31.3478,
+"revenu_heures_plafond": 5.4103,
+"cycles": 294.028,
+"h_plafond": 2
+},
+{
+"jeu": "tyndp2024",
+"scenario": "NT",
+"annee": 2030,
+"meteo": "CY2009",
+"sigma": 30.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 14.7691,
+"revenu_prix_jeu": 26.526,
+"revenu_heures_plafond": 0.0,
+"cycles": 294.028,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2024",
@@ -15029,9 +15086,26 @@
 "meteo": "CY2009",
 "sigma": 60.0,
 "duree_h": 2,
-"revenu": 13.7221,
-"revenu_prix_jeu": 28.0378,
-"cycles": 247.5604
+"sans_plafond": false,
+"revenu": 13.7217,
+"revenu_prix_jeu": 28.0384,
+"revenu_heures_plafond": 5.3606,
+"cycles": 247.5604,
+"h_plafond": 2
+},
+{
+"jeu": "tyndp2024",
+"scenario": "NT",
+"annee": 2030,
+"meteo": "CY2009",
+"sigma": 60.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 8.9322,
+"revenu_prix_jeu": 23.2148,
+"revenu_heures_plafond": 0.0,
+"cycles": 247.5604,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2026",
@@ -15040,9 +15114,12 @@
 "meteo": "WS003",
 "sigma": 5.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 22.4549,
 "revenu_prix_jeu": 25.5061,
-"cycles": 357.6154
+"revenu_heures_plafond": 0.0,
+"cycles": 357.6154,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2026",
@@ -15051,9 +15128,12 @@
 "meteo": "WS003",
 "sigma": 15.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 17.7561,
 "revenu_prix_jeu": 24.8558,
-"cycles": 324.4731
+"revenu_heures_plafond": 0.0,
+"cycles": 324.4731,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2026",
@@ -15062,9 +15142,12 @@
 "meteo": "WS003",
 "sigma": 30.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 13.3702,
 "revenu_prix_jeu": 23.3446,
-"cycles": 293.483
+"revenu_heures_plafond": 0.0,
+"cycles": 293.483,
+"h_plafond": 0
 },
 {
 "jeu": "tyndp2026",
@@ -15073,9 +15156,12 @@
 "meteo": "WS003",
 "sigma": 60.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 7.6965,
 "revenu_prix_jeu": 20.9618,
-"cycles": 249.5802
+"revenu_heures_plafond": 0.0,
+"cycles": 249.5802,
+"h_plafond": 0
 },
 {
 "jeu": "etage1_tyndp2026",
@@ -15084,9 +15170,12 @@
 "meteo": "WS003",
 "sigma": 5.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 16.2626,
 "revenu_prix_jeu": 18.6199,
-"cycles": 334.9104
+"revenu_heures_plafond": 0.0,
+"cycles": 334.9104,
+"h_plafond": 0
 },
 {
 "jeu": "etage1_tyndp2026",
@@ -15095,9 +15184,12 @@
 "meteo": "WS003",
 "sigma": 15.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 12.7588,
 "revenu_prix_jeu": 18.0884,
-"cycles": 304.739
+"revenu_heures_plafond": 0.0,
+"cycles": 304.739,
+"h_plafond": 0
 },
 {
 "jeu": "etage1_tyndp2026",
@@ -15106,9 +15198,12 @@
 "meteo": "WS003",
 "sigma": 30.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 9.0948,
 "revenu_prix_jeu": 17.1379,
-"cycles": 273.5505
+"revenu_heures_plafond": 0.0,
+"cycles": 273.5505,
+"h_plafond": 0
 },
 {
 "jeu": "etage1_tyndp2026",
@@ -15117,9 +15212,12 @@
 "meteo": "WS003",
 "sigma": 60.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 4.3671,
 "revenu_prix_jeu": 15.264,
-"cycles": 225.7286
+"revenu_heures_plafond": 0.0,
+"cycles": 225.7286,
+"h_plafond": 0
 },
 {
 "jeu": "fos_sur_mer",
@@ -15128,9 +15226,26 @@
 "meteo": "inconnue",
 "sigma": 5.0,
 "duree_h": 2,
-"revenu": 52.0967,
-"revenu_prix_jeu": 54.7491,
-"cycles": 377.1538
+"sans_plafond": false,
+"revenu": 52.0965,
+"revenu_prix_jeu": 54.7493,
+"revenu_heures_plafond": 20.9083,
+"cycles": 377.1538,
+"h_plafond": 15
+},
+{
+"jeu": "fos_sur_mer",
+"scenario": "reference",
+"annee": 2030,
+"meteo": "inconnue",
+"sigma": 5.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 32.1073,
+"revenu_prix_jeu": 34.7582,
+"revenu_heures_plafond": 0.0,
+"cycles": 377.1538,
+"h_plafond": 0
 },
 {
 "jeu": "fos_sur_mer",
@@ -15139,9 +15254,26 @@
 "meteo": "inconnue",
 "sigma": 15.0,
 "duree_h": 2,
+"sans_plafond": false,
 "revenu": 48.0898,
 "revenu_prix_jeu": 54.1424,
-"cycles": 342.4467
+"revenu_heures_plafond": 20.8668,
+"cycles": 342.4467,
+"h_plafond": 15
+},
+{
+"jeu": "fos_sur_mer",
+"scenario": "reference",
+"annee": 2030,
+"meteo": "inconnue",
+"sigma": 15.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 28.1044,
+"revenu_prix_jeu": 34.1495,
+"revenu_heures_plafond": 0.0,
+"cycles": 342.4467,
+"h_plafond": 0
 },
 {
 "jeu": "fos_sur_mer",
@@ -15150,9 +15282,26 @@
 "meteo": "inconnue",
 "sigma": 30.0,
 "duree_h": 2,
-"revenu": 43.7121,
+"sans_plafond": false,
+"revenu": 43.712,
 "revenu_prix_jeu": 53.1793,
-"cycles": 307.4126
+"revenu_heures_plafond": 20.8045,
+"cycles": 307.4126,
+"h_plafond": 15
+},
+{
+"jeu": "fos_sur_mer",
+"scenario": "reference",
+"annee": 2030,
+"meteo": "inconnue",
+"sigma": 30.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 23.7548,
+"revenu_prix_jeu": 33.1704,
+"revenu_heures_plafond": 0.0,
+"cycles": 307.1819,
+"h_plafond": 0
 },
 {
 "jeu": "fos_sur_mer",
@@ -15161,9 +15310,26 @@
 "meteo": "inconnue",
 "sigma": 60.0,
 "duree_h": 2,
-"revenu": 36.9418,
-"revenu_prix_jeu": 51.6429,
-"cycles": 268.6148
+"sans_plafond": false,
+"revenu": 36.9423,
+"revenu_prix_jeu": 51.6427,
+"revenu_heures_plafond": 20.6801,
+"cycles": 268.6148,
+"h_plafond": 15
+},
+{
+"jeu": "fos_sur_mer",
+"scenario": "reference",
+"annee": 2030,
+"meteo": "inconnue",
+"sigma": 60.0,
+"duree_h": 2,
+"sans_plafond": true,
+"revenu": 17.1218,
+"revenu_prix_jeu": 31.5838,
+"revenu_heures_plafond": 0.0,
+"cycles": 267.3995,
+"h_plafond": 0
 }
 ],
 "couts": [
@@ -15185,47 +15351,92 @@
 {
 "variante": "nrel_2030",
 "duree_h": 1,
-"cout": 27.9992
+"cout": 27.9989
 },
 {
 "variante": "nrel_2030",
 "duree_h": 2,
-"cout": 40.8827
+"cout": 40.8823
 },
 {
 "variante": "nrel_2030",
 "duree_h": 4,
-"cout": 66.6497
+"cout": 66.649
 },
 {
 "variante": "bnef_europe",
 "duree_h": 1,
-"cout": 17.264
+"cout": 17.2695
 },
 {
 "variante": "bnef_europe",
 "duree_h": 2,
-"cout": 25.0904
+"cout": 25.0986
 },
 {
 "variante": "bnef_europe",
 "duree_h": 4,
-"cout": 40.7433
+"cout": 40.7566
 },
 {
 "variante": "bnef_chine",
 "duree_h": 1,
-"cout": 7.5047
+"cout": 7.5044
 },
 {
 "variante": "bnef_chine",
 "duree_h": 2,
-"cout": 10.7338
+"cout": 10.7333
 },
 {
 "variante": "bnef_chine",
 "duree_h": 4,
-"cout": 17.192
+"cout": 17.1911
+},
+{
+"variante": "tyndp2024_doc",
+"duree_h": 1,
+"cout": 24.5921
+},
+{
+"variante": "tyndp2024_doc",
+"duree_h": 2,
+"cout": 36.1767
+},
+{
+"variante": "tyndp2024_doc",
+"duree_h": 4,
+"cout": 59.3461
+},
+{
+"variante": "tyndp2024_taux7",
+"duree_h": 1,
+"cout": 31.7992
+},
+{
+"variante": "tyndp2024_taux7",
+"duree_h": 2,
+"cout": 46.4728
+},
+{
+"variante": "tyndp2024_taux7",
+"duree_h": 4,
+"cout": 75.82
+},
+{
+"variante": "tyndp2024_15ans",
+"duree_h": 1,
+"cout": 33.2986
+},
+{
+"variante": "tyndp2024_15ans",
+"duree_h": 2,
+"cout": 48.6785
+},
+{
+"variante": "tyndp2024_15ans",
+"duree_h": 4,
+"cout": 79.4384
 }
 ]
 }
