@@ -1,8 +1,9 @@
 """Cas 0 — les jeux de prix divergent : indicateurs par jeu, artefacts, figure.
 
 Lit les jeux publiés de ``data/prix/`` (et, avec ``locaux=True``, ceux de ``data/prix_locaux/``),
-calcule pour la France les indicateurs de chaque série (moyenne, écart-type, heures < 5 €/MWh,
-heures au plafond) et trace la figure « les jeux de prix divergent ».
+calcule pour une zone (la France par défaut) les indicateurs de chaque série (moyenne, écart-type,
+heures < 5 €/MWh, heures au plafond) et trace la figure « les jeux de prix divergent ». La page
+« jouer » (``build_page.py``) reprend ces fonctions pour toutes les zones.
 
     python 00_prix/analyse.py            # figures/divergence_{fr,en}.png, jeux publiés seulement
 """
@@ -10,6 +11,7 @@ heures au plafond) et trace la figure « les jeux de prix divergent ».
 from __future__ import annotations
 
 import sys
+from functools import cache
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -56,6 +58,9 @@ COLORS = {"tyndp2024": "#2a78d6", "tyndp2026": "#eb6834", "etage1_tyndp2026": "#
 MARKERS = {"tyndp2024": "o", "tyndp2026": "s", "etage1_tyndp2026": "D", "fos_sur_mer": "^"}
 COLOR_LOCAL, MARKER_LOCAL = "#e87ba4", "v"  # un seul jeu local à la fois sur la figure
 INDICS = ["moyenne", "ecart_type", "h_bas", "h_plafond"]
+# Hors de France, la série centrale POMMES (30 années météo, France seule) n'existe pas : on prend le même scénario
+# (gaz du TYNDP, demande 100 %) calculé sur les 16 zones, publié pour 2035 et 2040 seulement.
+CENTRAL_HORS_FR = {"etage1_tyndp2026": ("tyndp_gtyndp-d1000", None)}
 
 
 def jeux(locaux: bool = False) -> list[str]:
@@ -70,25 +75,37 @@ def label(jeu: str, lang: str) -> str:
     return LABELS[lang].get(jeu) or meta.get("libelle") or meta.get("titre", jeu)
 
 
-def central(jeu: str, annee: int) -> tuple[str, str] | None:
+@cache
+def _catalogue() -> pd.DataFrame:
+    return prices.catalogue()
+
+
+def central(jeu: str, annee: int, zone: str = ZONE) -> tuple[str, str] | None:
+    """(scénario, météo) de la série centrale du jeu pour cette année et cette zone ; None si elle n'est pas publiée."""
     c = CENTRAL.get(jeu) or (prices.price_sets()[jeu].meta["central"], None)
     c = c.get(annee) if isinstance(c, dict) else c
     if c is None:
         return None
+    if zone != ZONE and jeu in CENTRAL_HORS_FR:
+        c = CENTRAL_HORS_FR[jeu]
     sc, meteo = c
+    cat = _catalogue()
+    row = cat[(cat.jeu == jeu) & (cat.scenario == sc)]
+    if not row.empty and (zone not in row.zones.iloc[0].split() or str(annee) not in row.annees.iloc[0].split()):
+        return None
     return sc, meteo or prices.price_sets()[jeu].default_meteo(annee) or "inconnue"
 
 
-def indicateurs(liste: list[str]) -> pd.DataFrame:
-    """Indicateurs de chaque série française : une ligne par (jeu, scénario, année, météo)."""
+def indicateurs(liste: list[str], zone: str = ZONE) -> pd.DataFrame:
+    """Indicateurs de chaque série de la zone : une ligne par (jeu, scénario, année, météo)."""
     rows = []
     for jeu in liste:
         df = prices.read_set(jeu)
-        df = df[df.zone == ZONE]
+        df = df[df.zone == zone]
         for (sc, a, m), g in df.groupby(["scenario", "annee", "meteo"], sort=True):
             v = g.sort_values("hour").price.to_numpy(float)
             rows.append({"jeu": jeu, "scenario": sc, "annee": int(a), "meteo": m, **indicators(v),
-                         "central": central(jeu, int(a)) == (sc, m)})
+                         "central": central(jeu, int(a), zone) == (sc, m)})
     return pd.DataFrame(rows)
 
 
@@ -105,25 +122,25 @@ def resume(ind: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def historique_stats() -> pd.DataFrame:
+def historique_stats(zone: str = ZONE) -> pd.DataFrame:
     """Statistiques publiées des prix observés (sans les séries horaires)."""
     st = pd.read_csv(prices.PRICE_DIRS[0] / "historique_stats.csv")
-    return st[st.zone == ZONE]
+    return st[st.zone == zone]
 
 
-def table_artefacts(liste: list[str]) -> pd.DataFrame:
-    """Les artefacts de la série centrale française de chaque jeu, pour chaque année."""
+def table_artefacts(liste: list[str], zone: str = ZONE) -> pd.DataFrame:
+    """Les artefacts de la série centrale de chaque jeu dans la zone, pour chaque année."""
     rows = []
     for jeu in liste:
         df = prices.read_set(jeu)
-        for a in sorted(df[df.zone == ZONE].annee.unique()):
-            c = central(jeu, int(a))
+        for a in sorted(df[df.zone == zone].annee.unique()):
+            c = central(jeu, int(a), zone)
             if c is None:
                 continue
-            v = prices.load_prices(jeu, c[0], ZONE, int(a), c[1])["import_price"].to_numpy()
+            v = prices.load_prices(jeu, c[0], zone, int(a), c[1])["import_price"].to_numpy()
             art = artefacts(v)
             rows.append({"jeu": jeu, "annee": int(a), "scenario": c[0], "meteo": c[1], **{
-                k: art[k] for k in ("valeurs_distinctes", "part_top", "h_zero", "h_au_max", "max")},
+                k: art[k] for k in ("valeurs_distinctes", "part_top", "paliers", "h_zero", "h_au_max", "max")},
                 "artefacts": describe_artefacts(art)})
     return pd.DataFrame(rows)
 

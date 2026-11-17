@@ -11,6 +11,8 @@ prévision.
 | `notebook.ipynb` | le récit, exécuté avec ses sorties (en anglais) |
 | `analyse.py` | indicateurs, artefacts et figure ; `python 00_prix/analyse.py` refait `figures/` |
 | `figures/divergence_{fr,en}.png` | la figure « les jeux de prix divergent » |
+| `page.html` | la page « jouer » : monotones, heures sous 5 €/MWh et artefacts par zone, année et jeu (FR/EN par `?lang=en`, autonome, hors ligne) |
+| `build_page.py`, `page_modele.html` | construisent `page.html` avec les fonctions d'`analyse.py`, pour les sept zones des jeux publiés |
 
 ## Reproduire
 
@@ -18,6 +20,7 @@ Depuis la racine du dépôt, venv activé (`requirements.txt`), sans réseau :
 
 ```bash
 python 00_prix/analyse.py
+python 00_prix/build_page.py     # page.html (≈ 10 s), à refaire après un commit pour que le pied cite ce commit
 jupyter nbconvert --to notebook --execute --inplace 00_prix/notebook.ipynb
 python tests/test_prices.py      # format, refus d'un fichier modifié, passage dans NetImport
 ```

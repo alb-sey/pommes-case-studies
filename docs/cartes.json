@@ -61,7 +61,7 @@
    ]
   },
   "fichiers": {
-   "page": null,
+   "page": "00_prix/page.html",
    "notebook": "00_prix/notebook.ipynb"
   }
  },
@@ -469,8 +469,8 @@
   },
   "dossier": "F_interconnexion",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "F_interconnexion/page.html",
+   "notebook": "F_interconnexion/notebook.ipynb"
   }
  },
  {

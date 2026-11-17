@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les jeux de prix divergent</title>
+<meta name="description" content="Cas d'étude POMMES : monotones et heures à bas prix des jeux de prix horaires publiés, par jeu, année et zone.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --obs: #3d3d3a; --low: #15803d;
+  --c-tyndp2024: #2a78d6; --c-tyndp2026: #eb6834; --c-etage1_tyndp2026: #1baf7a; --c-fos_sur_mer: #b88400;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+    --obs: #d6d5cf; --low: #4ade80;
+    --c-tyndp2024: #6aa8f0; --c-tyndp2026: #f59160; --c-etage1_tyndp2026: #3fd39b; --c-fos_sur_mer: #e8b730;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+  --obs: #d6d5cf; --low: #4ade80;
+  --c-tyndp2024: #6aa8f0; --c-tyndp2026: #f59160; --c-etage1_tyndp2026: #3fd39b; --c-fos_sur_mer: #e8b730;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; }
+.seg { max-width: 100%; display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button.absent { color: var(--muted); text-decoration: line-through; }
+#choix { position: sticky; top: 0; z-index: 2; margin-top: 0; box-shadow: 0 2px 6px rgb(0 0 0 / 6%); }
+#choix .controls { margin: 0; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend i.l { width: 18px; height: 0; border-radius: 0; border-top: 3px solid; vertical-align: 3px; }
+.legend i.d { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--obs); vertical-align: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; } td.n { white-space: nowrap; }
+td small { color: var(--muted); }
+tr.pal td { padding-top: 0; font-size: 12.5px; color: var(--muted); }
+tr.art td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+ul { margin: 0 0 10px; padding-left: 20px; }
+li { margin-bottom: 6px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } .seg button { padding: 5px 8px; } table { font-size: 12.5px; } th, td { padding: 5px 3px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card" id="choix">
+  <div class="controls">
+    <label><span data-t="zone"></span><span class="seg" data-ctl="zone"></span></label>
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu"></span></label>
+  </div>
+</section>
+
+<section class="card" id="mono">
+  <h2 data-t="m_titre"></h2>
+  <p class="note" data-t="m_aide"></p>
+  <div class="controls">
+    <label><span data-t="obs"></span><span class="seg" data-ctl="obs"></span></label>
+    <label><span data-t="echelle"></span><span class="seg" data-ctl="echelle"></span></label>
+  </div>
+  <svg id="g_mono" viewBox="0 0 640 300" role="img"></svg>
+  <div class="legend" id="legend_m"></div>
+  <div class="readout" id="read_m"></div>
+</section>
+
+<section class="card" id="indic">
+  <h2 data-t="i_titre"></h2>
+  <p class="note" data-t="i_aide"></p>
+  <div class="controls">
+    <label><span data-t="indicateur"></span><span class="seg" data-ctl="indic"></span></label>
+  </div>
+  <svg id="g_strip" viewBox="0 0 640 300" role="img"></svg>
+  <div class="legend" id="legend_i"></div>
+  <div class="readout" id="read_i"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="a_titre"></h2>
+  <p class="note" data-t="a_aide"></p>
+  <div class="tablewrap"><table id="t_art"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="c_titre"></h2>
+  <ul id="consequences"></ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="t_titre"></summary>
+    <p class="note" data-t="t_aide"></p>
+    <div class="tablewrap"><table id="t_tout"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas 0", lang: "English",
+    titre: "Les scénarios de prix : pourquoi divergent-ils ?",
+    chapo: "Les autres cas placent une batterie, un électrolyseur ou une chaudière face à un prix horaire de l'électricité. Ce prix n'est pas connu : il sort d'un autre modèle, sous d'autres hypothèses. Mettez les jeux publiés côte à côte et regardez où ils s'accordent, et où ils divergent.",
+    ecole: "Cas d'école, pas une prévision",
+    zone: "Zone", annee: "Année", jeu: "Jeu mis en avant",
+    m_titre: "1. La monotone des prix",
+    m_aide: "Les 8 760 heures de l'année, classées du prix le plus haut au plus bas. Trait plein : la série centrale de chaque jeu ; bande : l'étendue de toutes les séries du jeu mis en avant (scénarios × années météo) ; tirets : une année observée. La queue de droite, sous la ligne des 5 €/MWh, ce sont les heures quasi gratuites.",
+    obs: "Année observée", echelle: "Échelle", e300: "jusqu'à 300 €/MWh", etout: "toute", aucune: "aucune",
+    x_mono: "heures de l'année, du prix le plus haut au plus bas", y_mono: "€/MWh",
+    i_titre: "2. Heures sous 5 €/MWh, et les autres indicateurs",
+    i_aide: "Chaque point est une série horaire (scénario × année météo) ; le losange, la série centrale du jeu. La dernière ligne place les années observées 2019-2025.",
+    indicateur: "Indicateur",
+    a_titre: "3. Les artefacts de chaque jeu",
+    a_aide: "Un prix de modèle est un coût marginal : il prend peu de valeurs (les coûts des filières), s'arrête à 0 €/MWh quand on écrête des renouvelables (jamais de prix négatif) et monte au coût de défaillance quand la demande n'est pas servie. Série centrale de chaque jeu, pour la zone et l'année choisies ; « part des 5 paliers » : la part des heures passées sur ses cinq prix les plus fréquents.",
+    th_art: ["jeu", "prix distincts", "part des 5 paliers", "h à 0 €/MWh (±0,5)", "max. (€/MWh)"], paliers: "paliers les plus fréquents",
+    c_titre: "4. Ce que ça change pour les autres cas",
+    consequences: [
+      "Chaque cas donne son verdict <b>sous plusieurs jeux de prix</b>. Un verdict qui bascule d'un jeu à l'autre est le message, pas un défaut.",
+      "Un revenu calculé sur un prix de modèle doit dire combien il doit aux <b>heures au plafond</b> : quelques heures à 3 000 €/MWh pèsent autant que des mois de prix modérés. Donnez-le avec et sans elles.",
+      "Une valeur de flexibilité calculée sur un prix <b>arrêté à 0 €/MWh</b> ignore les heures négatives du marché réel ; calculée sur des prix observés, elle ignore le futur. Dites lequel vous utilisez.",
+    ],
+    t_titre: "Tous les chiffres de la zone et de l'année",
+    t_aide: "Série centrale, puis [minimum – maximum] sur toutes les séries du jeu. Ce sont les chiffres d'analyse.py, calculés à la construction de la page.",
+    th_tout: ["jeu", "séries", "prix moyen (€/MWh)", "écart-type (€/MWh)", "heures < 5 €/MWh", "heures ≥ 1 000 €/MWh"],
+    pas_centrale: "pas de série centrale",
+    pied: "Prix : {jeux}. Prix observés : statistiques annuelles et monotones en 101 points ({hist}), sans les séries horaires. Calcul : 00_prix/analyse.py, sans optimisation ; commit {commit}, {date}. Les heures « au plafond » sont celles à {plafond} €/MWh ou plus. Code (MIT) et notebook : dossier 00_prix du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case 0", lang: "Français",
+    titre: "Price scenarios: why do they diverge?",
+    chapo: "The other cases put a battery, an electrolyser or a boiler in front of an hourly electricity price. That price is not known: it comes out of another model, under other assumptions. Put the published sets side by side and see where they agree, and where they diverge.",
+    ecole: "A textbook case, not a forecast",
+    zone: "Zone", annee: "Year", jeu: "Highlighted set",
+    m_titre: "1. The price duration curve",
+    m_aide: "The 8,760 hours of the year, sorted from the highest price to the lowest. Solid line: the central series of each set; band: the range of all series of the highlighted set (scenarios × weather years); dashes: an observed year. The right-hand tail, below the 5 €/MWh line, is the near-free hours.",
+    obs: "Observed year", echelle: "Scale", e300: "up to 300 €/MWh", etout: "full", aucune: "none",
+    x_mono: "hours of the year, from the highest price to the lowest", y_mono: "€/MWh",
+    i_titre: "2. Hours below 5 €/MWh, and the other indicators",
+    i_aide: "Each dot is an hourly series (scenario × weather year); the diamond is the central series of the set. The last row places the observed years 2019-2025.",
+    indicateur: "Indicator",
+    a_titre: "3. The artefacts of each set",
+    a_aide: "A model price is a marginal cost: it takes few values (the costs of the technologies), stops at 0 €/MWh when renewables are curtailed (never negative) and jumps to the cost of lost load when demand is not served. Central series of each set, for the chosen zone and year; “share of the 5 steps”: the share of hours spent on its five most frequent prices.",
+    th_art: ["set", "distinct prices", "share of the 5 steps", "h at 0 €/MWh (±0.5)", "max. (€/MWh)"], paliers: "most frequent steps",
+    c_titre: "4. What it means for the other cases",
+    consequences: [
+      "Every case gives its verdict <b>under several price sets</b>. A verdict that flips from one set to another is the message, not a defect.",
+      "A revenue computed on a model price must say how much of it comes from <b>hours at the cap</b>: a few hours at 3,000 €/MWh weigh as much as months of moderate prices. Give it with and without them.",
+      "A value of flexibility computed on a price <b>floored at 0 €/MWh</b> misses the negative hours of the real market; computed on observed prices, it misses the future. Say which one you use.",
+    ],
+    t_titre: "All the numbers for the zone and year",
+    t_aide: "Central series, then [minimum – maximum] over all series of the set. These are the numbers of analyse.py, computed when the page is built.",
+    th_tout: ["set", "series", "mean price (€/MWh)", "standard deviation (€/MWh)", "hours < 5 €/MWh", "hours ≥ 1,000 €/MWh"],
+    pas_centrale: "no central series",
+    pied: "Prices: {jeux}. Observed prices: yearly statistics and 101-point duration curves ({hist}), without the hourly series. Computation: 00_prix/analyse.py, no optimisation; commit {commit}, {date}. “Scarcity hours” are those at {plafond} €/MWh or more. Code (MIT) and notebook: folder 00_prix of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {
+  fr: {tyndp2024: "TYNDP 2024 (ENTSO-E)", tyndp2026: "TYNDP 2026 NT+ (ENTSO-E, provisoire)", etage1_tyndp2026: "POMMES sur le TYNDP 2026", fos_sur_mer: "fos-sur-mer (Jodry et al. 2026)"},
+  en: {tyndp2024: "TYNDP 2024 (ENTSO-E)", tyndp2026: "TYNDP 2026 NT+ (ENTSO-E, draft)", etage1_tyndp2026: "POMMES on TYNDP 2026", fos_sur_mer: "fos-sur-mer (Jodry et al. 2026)"},
+};
+const COURT = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026", etage1_tyndp2026: "POMMES", fos_sur_mer: "fos-sur-mer"};
+const ZONES = {
+  fr: {FR: "France", BE: "Belgique", CH: "Suisse", DE: "Allemagne", ES: "Espagne", GB: "Grande-Bretagne", IT: "Italie"},
+  en: {FR: "France", BE: "Belgium", CH: "Switzerland", DE: "Germany", ES: "Spain", GB: "Great Britain", IT: "Italy"},
+};
+const INDIC = {
+  fr: {h_bas: ["h < 5 €", "heures sous 5 €/MWh"], moyenne: ["moyenne", "prix moyen (€/MWh)"], ecart_type: ["écart-type", "écart-type (€/MWh)"], h_plafond: ["h ≥ 1 000 €", "heures à 1 000 €/MWh ou plus"]},
+  en: {h_bas: ["h < 5 €", "hours below 5 €/MWh"], moyenne: ["mean", "mean price (€/MWh)"], ecart_type: ["std dev", "standard deviation (€/MWh)"], h_plafond: ["h ≥ 1,000 €", "hours at 1,000 €/MWh or more"]},
+};
+const JEUX = Object.keys(D.meta.jeux), N8760 = 8760;
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
+           zone: "FR", annee: 2030, jeu: "tyndp2026", obs: 2024, echelle: "300", indic: "h_bas"};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = j => css("--c-" + j);
+const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const width = svg => Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640);
+const nomCourt = j => NOMS[S.lang][j].split(" (")[0];
+
+function seg(ctl, key, options, absent = () => false) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    if (absent(v)) b.classList.add("absent");
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+
+const series = (jeu, zone, annee) => D.series.filter(r => r.jeu === jeu && r.zone === zone && r.annee === annee);
+const centrale = (jeu, zone, annee) => D.series.find(r => r.jeu === jeu && r.zone === zone && r.annee === annee && r.central);
+const histo = (zone, annee) => D.historique.find(h => h.zone === zone && h.annee === annee);
+const annees = zone => [...new Set(D.series.filter(r => r.zone === zone).map(r => r.annee))].sort();
+const obsAnnees = zone => D.historique.filter(h => h.zone === zone).map(h => h.annee).sort();
+
+// 1. Monotones
+function monotone() {
+  const t = T[S.lang], svg = document.getElementById("g_mono"); svg.innerHTML = "";
+  const W = width(svg), H = W < 480 ? 270 : 320, L = 44, R = 12, top = 12, B = 40;
+  const courbes = JEUX.map(j => [j, D.monotones[`${j}|${S.zone}|${S.annee}`]]).filter(([, m]) => m);
+  const h = S.obs ? histo(S.zone, S.obs) : null;
+  const sel = D.monotones[`${S.jeu}|${S.zone}|${S.annee}`];
+  const vals = [...courbes.flatMap(([j, m]) => j === S.jeu ? [...m.hi, ...m.lo, ...(m.c || [])] : (m.c || [])), ...(h ? h.m : [])];
+  const vmin = Math.min(0, ...vals), vmax = Math.max(...vals);
+  const ymin = S.echelle === "300" ? Math.max(vmin, -60) : vmin;
+  const ymax = S.echelle === "300" ? 300 : vmax * 1.04;
+  const ymin2 = ymin < 0 ? Math.floor(ymin / 20) * 20 : 0;
+  const x = i => L + (W - L - R) * i, y = v => top + (H - top - B) * (1 - (Math.min(Math.max(v, ymin2), ymax) - ymin2) / (ymax - ymin2));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  for (let hr = 0; hr <= N8760; hr += W < 480 ? 4000 : 2000) {
+    svg.appendChild(el("line", {x1: x(hr / N8760), x2: x(hr / N8760), y1: top, y2: H - B, class: "grid"}));
+    svg.appendChild(el("text", {x: x(hr / N8760), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, fmt(hr)));
+  }
+  const span = ymax - ymin2, ystep = span > 2000 ? 1000 : span > 800 ? 200 : span > 250 ? 50 : 20;
+  for (let v = Math.ceil(ymin2 / ystep) * ystep; v <= ymax; v += ystep) {
+    svg.appendChild(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - R, y: H - 4, "text-anchor": "end", class: "lbl"}, t.x_mono));
+  svg.appendChild(el("text", {x: 12, y: top + (H - top - B) / 2, class: "lbl", transform: `rotate(-90 12 ${top + (H - top - B) / 2})`, "text-anchor": "middle"}, t.y_mono));
+  const path = arr => arr.map((v, i) => (i ? "L" : "M") + x(i / (arr.length - 1)).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
+  if (sel) {
+    const band = path(sel.hi) + " " + sel.lo.map((v, i) => [i, v]).reverse().map(([i, v]) => "L" + x(i / (sel.lo.length - 1)).toFixed(1) + "," + y(v).toFixed(1)).join(" ") + " Z";
+    svg.appendChild(el("path", {d: band, fill: col(S.jeu), "fill-opacity": 0.16, stroke: "none"}));
+  }
+  // Ligne des 5 €/MWh
+  svg.appendChild(el("line", {x1: L, x2: W - R, y1: y(D.meta.bas), y2: y(D.meta.bas), stroke: css("--low"), "stroke-width": 1.2, "stroke-dasharray": "2 3"}));
+  svg.appendChild(el("text", {x: L + 4, y: y(D.meta.bas) - 4, style: `fill:${css("--low")}`}, `${fmt(D.meta.bas)} €/MWh`));
+  if (h) svg.appendChild(el("path", {d: path(h.m), fill: "none", stroke: css("--obs"), "stroke-width": 1.6, "stroke-dasharray": "6 4"}));
+  for (const [j, m] of courbes) if (j !== S.jeu && m.c)
+    svg.appendChild(el("path", {d: path(m.c), fill: "none", stroke: col(j), "stroke-width": 1.6, "stroke-opacity": 0.75}));
+  if (sel && sel.c) svg.appendChild(el("path", {d: path(sel.c), fill: "none", stroke: col(S.jeu), "stroke-width": 3}));
+  // Les heures sous 5 €/MWh de la série centrale mise en avant : un trait sous l'axe
+  const c = centrale(S.jeu, S.zone, S.annee);
+  if (c && c.h_bas > 0) {
+    const x0 = x(1 - c.h_bas / N8760);
+    svg.appendChild(el("line", {x1: x0, x2: x(1), y1: H - B + 3, y2: H - B + 3, stroke: col(S.jeu), "stroke-width": 4}));
+  }
+  document.getElementById("legend_m").innerHTML = courbes.map(([j, m]) =>
+    `<span><i class="l" style="border-color:${col(j)}"></i>${NOMS[S.lang][j]}${j === S.jeu ? ` · ${m.n} ${S.lang === "fr" ? "séries" : "series"}` : ""}</span>`).join("") +
+    (h ? `<span><i class="d"></i>${S.lang === "fr" ? "observé" : "observed"} ${S.obs}</span>` : "");
+  // Lecture
+  const fr = S.lang === "fr", rs = series(S.jeu, S.zone, S.annee), Z = ZONES[S.lang][S.zone];
+  let txt;
+  if (!rs.length) txt = fr ? `Le jeu ${NOMS.fr[S.jeu]} n'a pas de série pour ${Z} en ${S.annee}.` : `The set ${NOMS.en[S.jeu]} has no series for ${Z} in ${S.annee}.`;
+  else {
+    const lo = k => fmt(Math.min(...rs.map(r => r[k]))), hi = k => fmt(Math.max(...rs.map(r => r[k])));
+    const tete = c ? (fr
+      ? `${Z}, ${S.annee}, série centrale de ${nomCourt(S.jeu)} (${c.scenario}, météo ${c.meteo}) : prix moyen <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h sous ${fmt(D.meta.bas)} €/MWh</b> (le trait sous l'axe), ${fmt(c.h_plafond)} h au plafond, maximum ${fmt(c.max)} €/MWh.`
+      : `${Z}, ${S.annee}, central series of ${nomCourt(S.jeu)} (${c.scenario}, weather ${c.meteo}): mean price <b>${fmt(c.moyenne)} €/MWh</b>, <b>${fmt(c.h_bas)} h below ${fmt(D.meta.bas)} €/MWh</b> (the bar under the axis), ${fmt(c.h_plafond)} h at the cap, maximum ${fmt(c.max)} €/MWh.`)
+      : (fr ? `${Z}, ${S.annee} : ${nomCourt(S.jeu)} n'a pas de série centrale ici (le scénario central n'est publié que pour la France cette année-là).`
+            : `${Z}, ${S.annee}: ${nomCourt(S.jeu)} has no central series here (the central scenario is published for France only that year).`);
+    const plage = rs.length > 1 ? (fr
+      ? ` Ses ${rs.length} séries vont de ${lo("moyenne")} à ${hi("moyenne")} €/MWh en moyenne et de ${lo("h_bas")} à ${hi("h_bas")} h sous ${fmt(D.meta.bas)} €/MWh.`
+      : ` Its ${rs.length} series range from ${lo("moyenne")} to ${hi("moyenne")} €/MWh on average and from ${lo("h_bas")} to ${hi("h_bas")} h below ${fmt(D.meta.bas)} €/MWh.`) : "";
+    txt = tete + plage;
+  }
+  if (h) txt += fr
+    ? ` Observé ${S.obs} : ${fmt(h.moyenne)} €/MWh en moyenne, ${fmt(h.h_bas)} h sous ${fmt(D.meta.bas)} €/MWh, dont ${fmt(h.h_negatif)} h à prix négatif — ce qu'un prix de modèle arrêté à 0 ne montre pas.`
+    : ` Observed ${S.obs}: ${fmt(h.moyenne)} €/MWh on average, ${fmt(h.h_bas)} h below ${fmt(D.meta.bas)} €/MWh, ${fmt(h.h_negatif)} of them negative — which a model price floored at 0 cannot show.`;
+  if (S.echelle === "300" && vmax > 300) txt += fr ? ` Axe coupé à 300 €/MWh : passez l'échelle sur « toute » pour voir le plafond.` : ` Axis cut at 300 €/MWh: switch the scale to “full” to see the cap.`;
+  document.getElementById("read_m").innerHTML = txt;
+}
+
+// 2. Indicateurs, série par série
+function strip() {
+  const t = T[S.lang], svg = document.getElementById("g_strip"); svg.innerHTML = "";
+  const k = S.indic, fr = S.lang === "fr", Z = ZONES[S.lang][S.zone];
+  const lignes = JEUX.filter(j => series(j, S.zone, S.annee).length);
+  const obs = D.historique.filter(h => h.zone === S.zone);
+  const W = width(svg), L = 4, R = 14, top = 14, rowH = 46, nrows = lignes.length + (obs.length ? 1 : 0), H = top + rowH * nrows + 34;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const all = [...lignes.flatMap(j => series(j, S.zone, S.annee).map(r => r[k])), ...obs.map(h => h[k])];
+  const xmax = Math.max(1, ...all) * 1.06;
+  const x = v => L + (W - L - R) * v / xmax;
+  const nice = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+  const step = nice.find(s => xmax / s <= (W < 480 ? 4 : 7)) || 10000;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - R, y: H - 2, "text-anchor": "end", class: "lbl"}, INDIC[S.lang][k][1]));
+  lignes.forEach((j, i) => {
+    const y0 = top + i * rowH, yc = y0 + 28, rs = series(j, S.zone, S.annee);
+    svg.appendChild(el("text", {x: L, y: y0 + 11, class: "lbl", style: j === S.jeu ? "font-weight:700" : ""}, NOMS[S.lang][j]));
+    rs.forEach((r, n) => { if (r.central) return;
+      const jitter = ((n * 7919) % 13 - 6) * 1.1;
+      svg.appendChild(el("circle", {cx: x(r[k]), cy: yc + jitter, r: j === S.jeu ? 3.6 : 3, fill: col(j), "fill-opacity": j === S.jeu ? 0.6 : 0.35})); });
+    rs.filter(r => r.central).forEach(r => { const cx = x(r[k]), s = 7;
+      svg.appendChild(el("path", {d: `M${cx},${yc - s} L${cx + s},${yc} L${cx},${yc + s} L${cx - s},${yc} Z`, fill: col(j), stroke: css("--surface"), "stroke-width": 1.5})); });
+  });
+  if (obs.length) {
+    const y0 = top + lignes.length * rowH, yc = y0 + 28;
+    svg.appendChild(el("text", {x: L, y: y0 + 11, class: "lbl"}, fr ? "observé 2019-2025" : "observed 2019-2025"));
+    obs.forEach((h, n) => {
+      svg.appendChild(el("rect", {x: x(h[k]) - 1.5, y: yc - 7, width: 3, height: 14, fill: css("--obs"), "fill-opacity": h.annee === S.obs ? 1 : 0.5}));
+      if (h.annee === S.obs || W >= 480) svg.appendChild(el("text", {x: x(h[k]), y: yc + (n % 2 && h.annee !== S.obs ? -10 : 19), "text-anchor": "middle", class: "lbl", style: "font-size:10px"}, String(h.annee).slice(2)));
+    });
+  }
+  document.getElementById("legend_i").innerHTML = lignes.map(j => `<span><i style="background:${col(j)}"></i>${COURT[j]} · ${series(j, S.zone, S.annee).length}</span>`).join("");
+  // Lecture
+  const cents = lignes.map(j => [j, centrale(j, S.zone, S.annee)]).filter(([, c]) => c).sort((a, b) => a[1][k] - b[1][k]);
+  const u = k === "moyenne" || k === "ecart_type" ? " €/MWh" : " h", d = 0;
+  let txt = "";
+  if (!lignes.length) txt = fr ? `Aucune série pour ${Z} en ${S.annee}.` : `No series for ${Z} in ${S.annee}.`;
+  else {
+    const a = cents[0], b = cents[cents.length - 1];
+    const lo = Math.min(...lignes.flatMap(j => series(j, S.zone, S.annee).map(r => r[k]))), hi = Math.max(...lignes.flatMap(j => series(j, S.zone, S.annee).map(r => r[k])));
+    if (cents.length > 1) txt += fr
+      ? `${Z}, ${S.annee} : les séries centrales vont de <b>${fmt(a[1][k], d)}${u}</b> (${COURT[a[0]]}) à <b>${fmt(b[1][k], d)}${u}</b> (${COURT[b[0]]}) ; toutes séries confondues, de ${fmt(lo, d)} à ${fmt(hi, d)}${u}.`
+      : `${Z}, ${S.annee}: the central series range from <b>${fmt(a[1][k], d)}${u}</b> (${COURT[a[0]]}) to <b>${fmt(b[1][k], d)}${u}</b> (${COURT[b[0]]}); over all series, from ${fmt(lo, d)} to ${fmt(hi, d)}${u}.`;
+    else txt += fr ? `${Z}, ${S.annee} : toutes séries confondues, de ${fmt(lo, d)} à ${fmt(hi, d)}${u}.` : `${Z}, ${S.annee}: over all series, from ${fmt(lo, d)} to ${fmt(hi, d)}${u}.`;
+  }
+  if (obs.length) { const o = obs.map(h => h[k]);
+    txt += fr ? ` Observé 2019-2025 : de ${fmt(Math.min(...o), d)} à ${fmt(Math.max(...o), d)}${u}.` : ` Observed 2019-2025: from ${fmt(Math.min(...o), d)} to ${fmt(Math.max(...o), d)}${u}.`; }
+  const morale = {
+    h_bas: [" Ces heures quasi gratuites nourrissent la demande flexible : électrolyseurs, recharge des véhicules, stockage de chaleur.", " These near-free hours feed flexible demand: electrolysers, EV charging, heat storage."],
+    moyenne: [" Deux jeux de même moyenne peuvent avoir des queues très différentes : comparez leurs monotones.", " Two sets with the same mean can have very different tails: compare their duration curves."],
+    ecart_type: [" L'écart-type paie le stockage et la flexibilité : il dépend beaucoup des quelques heures les plus chères.", " The standard deviation is what pays storage and flexibility: it hinges on the few most expensive hours."],
+    h_plafond: [" Les heures de défaillance d'un modèle sont un artefact de sa conception (plafond, parc fixé) autant qu'un signal.", " A model's scarcity hours are as much an artefact of its design (cap, fixed fleet) as a signal."],
+  };
+  txt += morale[k][fr ? 0 : 1];
+  document.getElementById("read_i").innerHTML = txt;
+}
+
+function artefacts() {
+  const t = T[S.lang];
+  const rows = JEUX.map(j => D.artefacts.find(a => a.jeu === j && a.zone === S.zone && a.annee === S.annee)).filter(Boolean);
+  const head = `<thead><tr>${t.th_art.map((h, i) => `<th class="${i ? "n" : ""}">${h}</th>`).join("")}</tr></thead>`;
+  const body = rows.map(a => {
+    const cap = a.max >= D.meta.plafond ? (S.lang === "fr" ? `plafond : ${fmt(a.h_au_max)} h à ${fmt(a.max)} €/MWh · ` : `cap: ${fmt(a.h_au_max)} h at ${fmt(a.max)} €/MWh · `) : "";
+    const pal = a.paliers.map(([p, n]) => `${fmt(p, p % 1 ? 2 : 0)} €/MWh <small>(${fmt(n)} h)</small>`).join(", ");
+    const serie = a.meteo === "inconnue" ? a.scenario : `${a.scenario}, ${a.meteo}`;
+    return `<tr class="art"><td>${COURT[a.jeu]}<br><small>${serie}</small></td><td class="n">${fmt(a.valeurs_distinctes)}</td>` +
+      `<td class="n">${fmt(100 * a.part_top)} %</td><td class="n">${fmt(a.h_zero)}</td><td class="n">${fmt(a.max)}</td></tr>` +
+      `<tr class="pal"><td colspan="5">${cap}${t.paliers}${S.lang === "fr" ? " :" : ":"} ${pal}</td></tr>`;
+  }).join("");
+  document.getElementById("t_art").innerHTML = head + "<tbody>" + (body || `<tr><td colspan="5">${S.lang === "fr" ? "Aucune série centrale ici." : "No central series here."}</td></tr>`) + "</tbody>";
+}
+
+function tout() {
+  const t = T[S.lang];
+  const cell = (rs, c, k, dd = 0) => `${c ? `<b>${fmt(c[k], dd)}</b>` : "–"}<br><small>[${fmt(Math.min(...rs.map(r => r[k])), dd)} – ${fmt(Math.max(...rs.map(r => r[k])), dd)}]</small>`;
+  const rows = JEUX.filter(j => series(j, S.zone, S.annee).length).map(j => {
+    const rs = series(j, S.zone, S.annee), c = centrale(j, S.zone, S.annee);
+    return `<tr><td>${COURT[j]}${c ? "" : ` <small>(${t.pas_centrale})</small>`}</td><td class="n">${rs.length}</td>` +
+      ["moyenne", "ecart_type", "h_bas", "h_plafond"].map(k => `<td class="n">${cell(rs, c, k)}</td>`).join("") + "</tr>";
+  });
+  const h = S.obs ? histo(S.zone, S.obs) : null;
+  if (h) rows.push(`<tr><td>${S.lang === "fr" ? "observé" : "observed"} ${S.obs}</td><td class="n">1</td>` +
+    ["moyenne", "ecart_type", "h_bas", "h_plafond"].map(k => `<td class="n">${fmt(h[k])}</td>`).join("") + "</tr>");
+  document.getElementById("t_tout").innerHTML = `<thead><tr>${t.th_tout.map((x, i) => `<th class="${i ? "n" : ""}">${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("lang").textContent = t.lang;
+  document.getElementById("perimetre").textContent = D.carte.perimetre[S.lang];
+  const ans = annees(S.zone);
+  if (!ans.includes(S.annee)) S.annee = ans.reduce((a, b) => Math.abs(b - S.annee) < Math.abs(a - S.annee) ? b : a);
+  const obsA = obsAnnees(S.zone);
+  if (S.obs && !obsA.includes(S.obs)) S.obs = obsA.length ? obsA[obsA.length - 1] : 0;
+  seg("zone", "zone", D.meta.zones.map(z => [z, z]));
+  document.querySelectorAll('[data-ctl="zone"] button').forEach(b => { b.title = ZONES[S.lang][b.textContent]; });
+  seg("annee", "annee", ans.map(a => [a, String(a)]));
+  seg("jeu", "jeu", JEUX.map(j => [j, COURT[j]]), j => !series(j, S.zone, S.annee).length);
+  seg("obs", "obs", [...obsA.map(a => [a, String(a)]), [0, t.aucune]]);
+  seg("echelle", "echelle", [["300", t.e300], ["tout", t.etout]]);
+  seg("indic", "indic", Object.entries(INDIC[S.lang]).map(([k, v]) => [k, v[0]]));
+  document.getElementById("consequences").innerHTML = t.consequences.map(c => `<li>${c}</li>`).join("");
+  monotone(); strip(); artefacts(); tout();
+  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution} (${D.meta.jeux[j].licence})`).join(" ; ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{hist}", D.meta.historique)
+    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date).replace("{plafond}", fmt(D.meta.plafond))}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { monotone(); strip(); }, 150); });
+render();
+</script>
+</body>
+</html>
