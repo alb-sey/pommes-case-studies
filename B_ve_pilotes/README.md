@@ -4,12 +4,12 @@ Une voiture électrique peut recharger quand l'électricité est bon marché. Qu
 an ? Et quand des millions de voitures visent les mêmes heures, restent-elles bon marché, ou la flotte crée-t-elle sa
 propre pointe ?
 
-**Périmètre.** Des voitures électriques en France, recharge « naturelle », non pilotée (le profil « Fixed » du TYNDP 2026, qui culmine à 13 h et met 42 % de
-son énergie entre 10 h et 16 h : plutôt des heures creuses tarifaires que « chacun branche en rentrant ») ou pilotée (aux
-heures les moins chères, tant que la voiture est branchée et que sa batterie couvre les trajets). Recharge simple
-(V1G) : aucune voiture ne réinjecte. Coût de l'énergie seul : ni tarif d'acheminement, ni contrainte du réseau de
-distribution, ni usure des batteries ; prévision parfaite de l'année. Un cas d'école, pas une prévision. Repart du
-notebook `electric_vehicle_flexibility` de tp-pommes (2025), sur l'année 2021 et un « N03 » faux (voir plus bas).
+**Périmètre.** Des voitures électriques en France, recharge **pilotée** (aux heures les moins chères, tant que la voiture
+est branchée et que sa batterie couvre les trajets) comparée à **deux recharges non pilotées** de même énergie, qui ne
+représentent pas la même chose (voir « Les deux références »). Recharge simple (V1G) : aucune voiture ne réinjecte ;
+pas de recharge au travail. Coût de l'énergie seul : ni tarif d'acheminement, ni contrainte du réseau de distribution,
+ni usure des batteries ; prévision parfaite de l'année. Un cas d'école, pas une prévision. Repart du notebook
+`electric_vehicle_flexibility` de tp-pommes (2025), sur l'année 2021 et un « N03 » faux (voir plus bas).
 
 ## Ce qu'on y trouve
 
@@ -18,7 +18,7 @@ notebook `electric_vehicle_flexibility` de tp-pommes (2025), sur l'année 2021 e
 | `card.yaml` | la carte du cas (question, ce qu'on apprend, niveau, pistes de mini-projet) |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
 | `model.py` | `preneur_de_prix` (une voiture face aux prix publiés), `france` (0 à 33 millions de voitures dans la France de 2035), `n03` (le mix N03 de RTE en 2050), `capacites_n03` |
-| `grid.py` → `results.json` | les 28 résolutions de la page et du notebook |
+| `grid.py` → `results.json` | les 28 résolutions de la page et du notebook (dont les deux références non pilotées) |
 | `figures.py` → `figures/` | `gain_{fr,en}.png`, `heures_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties |
@@ -28,21 +28,53 @@ notebook `electric_vehicle_flexibility` de tp-pommes (2025), sur l'année 2021 e
 **La flotte** (`pommes_cases.systeme_fr.Flotte`, données du TYNDP 2026 dans `data/systeme/`) : 16,6 millions de
 voitures en 2035, 2 911 kWh par voiture et par an à la borne, 7,4 kW à domicile (70 %) ou 16 kW en voirie (30 %, une
 borne pour deux voitures), rendement de charge 94 %, profils horaires de conduite et de connexion du TYNDP (semaine,
-week-end). En pommes, une flotte pilotée est trois composants sur une ressource « énergie des VE » : une recharge
-(électricité → énergie des VE) bornée heure par heure par les voitures branchées, une batterie (16 kWh par voiture que
-le pilotage peut décaler, ≈ deux jours de trajets), la conduite (demande). La recharge naturelle est une demande fixe,
-au profil de recharge non pilotée du TYNDP. Même énergie dans les deux cas.
+week-end). Ce que compte le TYNDP (`EV_ETM_DATA.xlsx`) : les voitures particulières seulement, 16 900 km par voiture
+et par an à 17,2 kWh/100 km, plus qu'une voiture française moyenne (≈ 12 000 km, statut mémoire) ; les gains sont
+donc aussi donnés en €/MWh. En pommes, une flotte pilotée est trois composants sur une ressource « énergie des VE » :
+une recharge (électricité → énergie des VE) bornée heure par heure par les voitures branchées, une batterie (16 kWh
+par voiture que le pilotage peut décaler, ≈ deux jours de trajets), la conduite (demande). Toute la flotte est
+pilotée, ou aucune ; le TYNDP n'en pilote que 15 % en 2035.
+
+**Les deux références** (même énergie que la flotte pilotée ; `systeme_fr.recharge_naturelle`, profil `arrivee` ou
+`tyndp`) :
+
+- **la recharge à l'arrivée** (`systeme_fr.recharge_arrivee`) : les mêmes voitures, mêmes profils de conduite et de
+  branchement, mêmes bornes ; chacune charge dès qu'elle se branche, à pleine puissance, jusqu'à avoir rendu
+  l'énergie de ses trajets. Quatre groupes (domicile ou voirie, navetteurs ou non) ; les arrivées sont les hausses de
+  la part branchée d'une heure à l'autre ; l'énergie de conduite d'une journée (5 h → 5 h) est partagée entre ses
+  arrivées. Pic à 17 h, 71 % de l'énergie entre 17 h et 23 h, 39 GW au plus pour 16,6 millions de voitures. C'est une
+  solution admissible de la flotte pilotée (0 heure hors de l'enveloppe des voitures branchées, état de charge dans une
+  amplitude de 106 GWh pour une fenêtre de 265) : le gain contre elle est ce que le pilotage seul rapporte. Une borne
+  haute de la recharge spontanée : toutes les voitures ne se branchent pas chaque soir ;
+- **le profil « Fixed » du TYNDP 2026** : la recharge non pilotée du scénario, pic à 13 h, 42 % de l'énergie entre
+  10 h et 16 h, des heures creuses tarifaires plutôt que « chacun branche en rentrant ». Ce n'est pas la même flotte :
+  il sort 372 h (1,1 TWh) de l'enveloppe des voitures branchées de la flotte pilotée et demande à leurs batteries une
+  amplitude de 792 GWh, contre une fenêtre de 265 GWh. C'était la seule référence avant la relecture de novembre 2026.
+
+Les deux références tiennent dans une même résolution (six années d'exploitation : trois années météo × deux profils).
+
+**Le coût du système** est l'objectif complet du solveur : le coût annualisé de pommes (`annualised_totex`) plus les
+primes des paliers d'échange que le crochet `exchange_hook` ajoute à l'objectif (`systeme_fr.primes_echange`,
+`cout_objectif_meur` de `bilan`) ; la grille vérifie que leur somme redonne la valeur de l'objectif. Le coût
+annualisé seul oubliait ces primes (sur WS032, 62,7 € par voiture au lieu de 59,5).
+
+**La pointe de la recharge pilotée** n'est pas unique : à coût égal, la flotte peut charger plus ou moins fort aux mêmes
+heures. Le crochet `systeme_fr.recharge_peak_hook` ajoute 1 € par MW de pointe à l'objectif : parmi les solutions de
+coût minimal, le solveur prend celle dont la pointe est la plus basse (le coût ne peut bouger de plus de 1 € × la
+pointe, < 0,1 M€).
 
 **1. Preneur de prix.** Une voiture face aux 293 séries françaises de 2030 et 2040 des quatre jeux publiés (comme le
-cas A), empilées par paquets de 25 dans une résolution. Gain = coût de la recharge naturelle − coût de la recharge
+cas A), empilées par paquets de 25 dans une résolution. Gain = coût de la recharge de référence − coût de la recharge
 pilotée.
 
 **2. La France de 2035.** La brique commune `pommes_cases.systeme_fr` (voir le cas C) : parc du TYNDP 2026 NT+ fixé,
-trois années météo publiées (WS032, WS037, WS059), électrolyseurs qui consomment sous la valeur de l'hydrogène, voisins
-au prix horaire du TYNDP (même année météo) avec une pente de 0,25 €/MWh par GW échangé, calée : le prix français du
-modèle suit celui du TYNDP heure par heure (corrélation 0,95). De 0 à 33 millions de voitures, naturelles ou pilotées.
-Gain par voiture = (coût du système en recharge naturelle − coût en recharge pilotée) / nombre de voitures. Variante :
-voisins quatre fois moins profonds (1 €/MWh par GW).
+trois années météo publiées (WS032, WS037, WS059), électrolyseurs qui consomment sous la valeur de l'hydrogène (60 €/MWh),
+voisins au prix horaire du TYNDP (même année météo) avec une pente de 0,25 €/MWh par GW échangé, calée : le prix français
+du modèle suit celui du TYNDP heure par heure (corrélation 0,95). De 0 à 33 millions de voitures (`tailles`), pilotées
+ou non. Deux grandeurs par voiture : la **valeur pour le système** (coût du système avec la référence − coût avec la
+flotte pilotée, divisé par le nombre de voitures, avec la part de **défaillance évitée**, comptée à 3 000 €/MWh) et
+l'**économie sur la facture** ((prix payé avec la référence − prix payé pilotée) × électricité de la voiture). Variante :
+voisins quatre fois moins profonds (`pente_forte`, 1 €/MWh par GW).
 
 **3. N03 de RTE en 2050**, corrigé (Futurs énergétiques 2050, rapport complet, février 2022, ch. 5, p. 204) : 51 GW de
 nucléaire (24 historique + 27 nouveau), 70 GW de solaire, 43 GW d'éolien terrestre et 22 GW en mer, 13 GW de
@@ -68,50 +100,66 @@ python B_ve_pilotes/make_notebook.py && jupyter nbconvert --to notebook --execut
 python tests/test_cases.py
 ```
 
-`results.json` est versionné : la page et le notebook n'ont pas besoin de la grille. Temps mesurés (HiGHS, pommes 0.11.0,
-17/11/2026) : 25 séries de prix empilées, 1,75 M variables, 16 s ; la France de 2035, trois années météo, 1,2 M
-variables, 7 à 10 s.
+`results.json` est versionné : la page et le notebook n'ont pas besoin de la grille. Temps mesurés (HiGHS, pommes
+0.11.0, 17/11/2026, grille de 28 résolutions en 7 min, 9,5 Go de mémoire au plus) : 23 à 26 séries de prix empilées,
+1,6 à 1,8 M variables, 12 à 13 s ; la France de 2035, trois années météo, 1,1 M variables, 6 à 10 s ; les deux références
+ensemble (six années d'exploitation), 2,1 M variables, 15 à 17 s.
 
 ## Ce que dit le cas
 
-**Une voiture face aux prix publiés** (preneuse de prix) :
+**Une voiture face aux prix publiés** (preneuse de prix) : gain du pilotage par voiture et par an, contre le profil
+Fixed du TYNDP (contre la recharge à l'arrivée entre parenthèses) :
 
 | jeu de prix | 2030, série centrale | 2040, série centrale | toutes les séries 2030 et 2040 |
 |---|---|---|---|
-| TYNDP 2024 | 59 € (56 → 36 €/MWh) | 97 € (65 → 31 €/MWh) | 25 à 98 € |
-| TYNDP 2026 NT+ | 57 € (53 → 34 €/MWh) | 79 € (60 → 32 €/MWh) | 57 à 84 € |
-| POMMES sur le TYNDP 2026 | 47 € (52 → 36 €/MWh) | 44 € (41 → 25 €/MWh) | 10 à 176 € |
-| fos-sur-mer | 88 € (53 → 24 €/MWh) | 82 € (51 → 22 €/MWh) | 81 à 101 € |
+| TYNDP 2024 | 59 € (97 €) | 97 € (135 €) | 25 à 97 € (42 à 135 €) |
+| TYNDP 2026 NT+ | 57 € (92 €) | 79 € (113 €) | 57 à 83 € (91 à 134 €) |
+| POMMES sur le TYNDP 2026 | 47 € (75 €) | 44 € (64 €) | 10 à 176 € (18 à 273 €) |
+| fos-sur-mer | 88 € (139 €) | 82 € (127 €) | 81 à 101 € (125 à 159 €) |
 
-(gain du pilotage par voiture et par an ; entre parenthèses, le prix moyen payé, naturel → piloté)
+- Le pilotage économise **des dizaines d'euros par voiture et par an** : 35 % de la facture d'énergie au prix de gros en
+  médiane contre le profil du TYNDP, 45 % contre la recharge à l'arrivée (le prix payé passe de ≈ 53, ou ≈ 65 à
+  l'arrivée, à ≈ 35 €/MWh pour les séries centrales de 2030).
+- **Le gain en euros suit surtout le niveau des prix** : sur les 293 séries, il est corrélé à 0,86 avec le prix moyen
+  et à 0,04 seulement avec le nombre d'heures sous 10 €/MWh. La **part** de la facture économisée suit la forme des prix
+  (corrélation 0,77 avec leur coefficient de variation horaire). fos-sur-mer donne les gains les plus forts parmi les
+  séries centrales ; le jeu POMMES va de 10 € (gaz à 15 €/MWh) à 176 € (gaz à 65 €/MWh) : le niveau, encore.
 
-- Le pilotage économise **des dizaines d'euros par voiture et par an**, ≈ 40 % de la facture d'énergie au prix de
-  gros. Le gain tient à la forme des prix (la profondeur et la fréquence des heures bon marché) plus qu'à leur niveau :
-  fos-sur-mer, avec beaucoup d'heures au plancher, donne les gains les plus forts.
+**Des millions de voitures dans la France de 2035** (moyenne des trois années météo ; gains contre le profil Fixed du
+TYNDP) :
 
-**Des millions de voitures dans la France de 2035** (moyenne des trois années météo) :
+| voitures | recharge | heures sous 10 €/MWh | prix payé par les VE (€/MWh) | pointe de la recharge (GW) | valeur pour le système (€/voiture/an) | économie sur la facture (€/voiture/an) |
+|---|---|---|---|---|---|---|
+| 0 | – | 591 | – | – | – | – |
+| 8 millions | Fixed / pilotée | 536 / 452 | 44,5 / 27,7 | 12 / 30 | 51 (17,5 €/MWh) | 49 |
+| 16,6 millions (TYNDP) | Fixed / pilotée | 452 / 301 | 45,6 / 30,4 | 25 / 48 | 49 (16,8 €/MWh) | 44 |
+| 25 millions | Fixed / pilotée | 376 / 169 | 46,6 / 33,2 | 38 / 65 | 46 (15,9 €/MWh) | 39 |
+| 33 millions | Fixed / pilotée | 286 / 93 | 47,9 / 35,5 | 51 / 73 | 44 (15,2 €/MWh) | 36 |
 
-| voitures | recharge | heures sous 10 €/MWh | prix payé par les VE (€/MWh) | pointe de la recharge (GW) | gain par voiture (€/an) |
-|---|---|---|---|---|---|
-| 0 | – | 591 | – | – | – |
-| 8 millions | naturelle / pilotée | 536 / 452 | 44,5 / 27,7 | 12 / 32 | 54 |
-| 16,6 millions (TYNDP) | naturelle / pilotée | 452 / 301 | 45,6 / 30,4 | 25 / 51 | 52 |
-| 25 millions | naturelle / pilotée | 376 / 169 | 46,6 / 33,2 | 38 / 68 | 49 |
-| 33 millions | naturelle / pilotée | 286 / 93 | 47,9 / 35,5 | 51 / 76 | 47 |
+- **Les heures bon marché fondent** : ≈ 590 heures sous 10 €/MWh sans VE, ≈ 300 avec les 16,6 millions de voitures du
+  TYNDP pilotées, 70 à 140 avec 33 millions. Le prix payé par la flotte pilotée monte de 28 à 36 €/MWh.
+- **La valeur pour le système baisse de 13 %** de 8 à 33 millions de voitures (51 → 44 €, 37 à 62 € selon l'année
+  météo), **l'économie sur la facture de 26 %** (49 → 36 €) : le pilotage reste utile au système, mais le conducteur en
+  voit de moins en moins, parce que la flotte relève elle-même le prix des heures où elle charge.
+- **Les voitures prennent la place des exports et appellent des imports** : de 0 à 33 millions de voitures pilotées, les
+  exports passent de 95 à 63 TWh, les imports de 15 à 48 TWh ; l'électrolyse ne cède presque rien (36,4 → 33,8 TWh).
+  Avec des voisins quatre fois moins profonds, il ne reste que 12 heures sous 10 €/MWh à 33 millions de voitures
+  pilotées, et la valeur tombe à 39 €.
+- **Contre la recharge à l'arrivée, le pilotage vaut bien plus**, parce que le parc de 2035 ne sert pas une recharge du
+  soir de cette taille : 86 € par voiture à 8 millions (sans délestage), 131 € à 16,6 millions dont 40 € de défaillance
+  évitée (0,2 TWh délestés par an avec la recharge à l'arrivée), 855 € à 33 millions dont 746 € (8,2 TWh délestés, une
+  pointe de recharge de 78 GW à 17 h). Hors défaillance évitée, 86 à 109 €. L'économie sur la facture contre cette
+  référence (89 à 3 191 €) n'a pas de sens au-delà de 8 millions : elle compte des heures payées au plafond.
+- **La flotte pilotée crée sa propre pointe** : 48 GW de recharge simultanée au moins pour 16,6 millions de voitures
+  (la plus basse des solutions de coût minimal ; une autre solution de même coût peut charger plus fort), deux fois le
+  profil du TYNDP, aux heures bon marché. Le système l'absorbe ; le réseau de distribution, que le cas ne voit pas,
+  beaucoup moins.
 
-- **Les heures bon marché fondent** : ≈ 600 heures sous 10 €/MWh sans VE, ≈ 300 avec les 16,6 millions de voitures
-  pilotées du TYNDP, 70 à 140 avec 33 millions. Le prix payé par la flotte pilotée monte de 28 à 36 €/MWh.
-- **La valeur du pilotage baisse peu** : de 54 à 47 € par voiture et par an (37 à 65 € selon l'année météo). Les
-  voitures prennent la place des exports et des électrolyseurs, qui voulaient aussi ces heures, et le prix des voisins
-  fait encore le prix français la plupart du temps. Avec des voisins quatre fois moins profonds, il ne reste que 12
-  heures sous 10 €/MWh à 33 millions de voitures pilotées, et le gain tombe à 43 €.
-- **La flotte pilotée crée sa propre pointe** : ≈ 50 GW de recharge simultanée pour 16,6 millions de voitures, deux fois
-  la recharge naturelle, aux heures bon marché. Le système l'absorbe ; le réseau de distribution, que le cas ne voit
-  pas, beaucoup moins.
-
-**N03 corrigé** : le pilotage y vaut 63 à 84 € par voiture et par an, et les heures sous 10 €/MWh passent de ≈ 340 à
-≈ 140. Ordre de grandeur seulement : ce N03 importe 130 à 160 TWh par an et déleste certaines années (jusqu'à 0,3 TWh),
-parce que sa disponibilité du nucléaire (l'enveloppe de production du TYNDP 2040) et sa demande de 2050 ne
+**N03 corrigé** : contre le profil du TYNDP, le pilotage y vaut 62 à 83 € par voiture et par an, dont 0 à 20 € de
+défaillance évitée (WS065 : 0,24 TWh délestés en moins), et les heures sous 10 €/MWh passent de ≈ 340 à ≈ 140. Contre la
+recharge à l'arrivée, ce N03 déleste 12 à 13 TWh par an : le gain (1 090 à 1 240 €, dont 960 à 1 130 € de défaillance
+évitée) ne dit que cela. Ordre de grandeur seulement : ce N03 importe 130 à 160 TWh par an et déleste certaines années
+même piloté, parce que sa disponibilité du nucléaire (l'enveloppe de production du TYNDP 2040) et sa demande de 2050 ne
 sont pas calées sur celles de RTE.
 
 **Variante multi-nœuds** (`multi_noeuds.py` → `multi_noeuds.json`, ajoutée le 17/11/2026 avec le cas F ; hors de la
@@ -127,7 +175,7 @@ cinq résolutions de ≈ 2 min. Moyenne des trois années météo :
 
 Les voisins modélisés réagissent : la flotte française relève leurs prix (l'Espagne de 50 à 53 €/MWh avec 16,6 millions
 de voitures pilotées), et les heures bon marché fondent plus vite qu'avec des voisins au prix exogène (115 contre 301
-avec la flotte du TYNDP pilotée) ; le gain du pilotage par voiture est ≈ 15 % plus bas (43 contre 52 €). Le multi-nœuds
+avec la flotte du TYNDP pilotée) ; le gain du pilotage par voiture est ≈ 15 % plus bas (43 contre 52 €, l'un et l'autre mesurés comme avant la relecture de novembre 2026 : contre le profil Fixed du TYNDP, sur le coût annualisé de pommes ; la grille compte désormais 49 € avec les primes d'échange, et la variante n'a pas été refaite avec la recharge à l'arrivée). Le multi-nœuds
 part aussi de moins d'heures sous 10 €/MWh (401 contre 591 sans VE). Les deux modèles en ont moins que le TYNDP lui-même
 (786 en moyenne des trois années météo, avec sa flotte de 16,6 millions de voitures, contre 115 à 452 ici) : ils
 sous-estiment les heures à prix nul. Le message — la flotte remplit les heures bon marché, le gain par voiture résiste
@@ -135,8 +183,15 @@ sous-estiment les heures à prix nul. Le message — la flotte remplit les heure
 
 ## Limites
 
-Prévision parfaite : la flotte sait à l'avance le prix et ses trajets de l'année. Une fenêtre de 16 kWh par voiture (choix
-du cas ; le TYNDP laisse aux voitures pilotées l'essentiel de leurs 81 kWh). Pas de V2G ni de tarif d'acheminement ; le
-calendrier (le 1er janvier est un vendredi) et la répartition navetteurs / non-navetteurs ne sont pas publiés par le
-TYNDP. Dans le système de 2035, les voisins sont résumés par un prix horaire et une pente ; leur parc ne réagit pas
-autrement à la flotte française. N03 : voir ci-dessus.
+- Prévision parfaite : la flotte sait à l'avance le prix et ses trajets de l'année.
+- Pas de recharge au travail : en semaine, de 6 h à 15 h, 10 % des voitures seulement sont branchées (profils du TYNDP).
+- Toute la flotte pilotée ou aucune (le TYNDP en pilote 15 % en 2035) ; une fenêtre de 16 kWh par voiture (choix du cas ;
+  le TYNDP laisse aux voitures pilotées l'essentiel de leurs 81 kWh) ; 16 900 km par voiture et par an (TYNDP).
+- Les prix du modèle ne descendent jamais sous 0 €/MWh (écrêtement gratuit) et plafonnent à 3 000 €/MWh (défaillance) :
+  la défaillance évitée est comptée à ce prix.
+- La demande hors VE est fixe ; les voisins sont résumés par un prix horaire et une pente : leur parc ne réagit pas
+  autrement à la flotte française (la variante multi-nœuds, ci-dessus, le montre : le gain y est ≈ 15 % plus bas).
+- Le modèle a moins d'heures à prix bas que le TYNDP lui-même (452 heures sous 10 €/MWh avec la flotte du TYNDP au profil
+  Fixed, contre 786 dans les prix du TYNDP 2026 de 2035) : il sous-estime la valeur des heures à prix nul.
+- Pas de V2G ni de tarif d'acheminement ; le calendrier (le 1er janvier est un vendredi) et la répartition navetteurs /
+  non-navetteurs ne sont pas publiés par le TYNDP. N03 : voir ci-dessus.

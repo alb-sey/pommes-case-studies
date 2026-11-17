@@ -72,7 +72,12 @@ footer p { margin: 0 0 6px; }
   <p><span class="badge" data-t="ecole"></span></p>
   <p class="note" id="perimetre"></p>
 </header>
-
+<section class="card">
+  <h2 data-t="r_titre"></h2>
+  <p class="note" data-t="r_aide"></p>
+  <ul class="note" id="refs"></ul>
+  <div class="controls"><label><span data-t="reference"></span><span class="seg" data-ctl="ref"></span></label></div>
+</section>
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <p class="note" data-t="p_aide"></p>
@@ -81,7 +86,6 @@ footer p { margin: 0 0 6px; }
   <div class="legend" id="legend_p"></div>
   <div class="readout" id="read_p"></div>
 </section>
-
 <section class="card">
   <h2 data-t="f_titre"></h2>
   <p class="note" data-t="f_aide"></p>
@@ -89,16 +93,18 @@ footer p { margin: 0 0 6px; }
   <svg id="lines" role="img"></svg>
   <div class="legend" id="legend_f"></div>
   <div class="readout" id="read_f"></div>
-  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_f"></table></div></details>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_f"></table></div><p class="note" data-t="tableau_note"></p></details>
 </section>
-
 <section class="card">
   <h2 data-t="n_titre"></h2>
   <p class="note" data-t="n_aide"></p>
   <div class="tablewrap"><table id="tab_c"></table></div>
   <div class="readout" id="read_n"></div>
 </section>
-
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <ul class="note" id="lim"></ul>
+</section>
 <section class="card">
   <details>
     <summary data-t="hy_titre"></summary>
@@ -106,7 +112,6 @@ footer p { margin: 0 0 6px; }
     <div class="tablewrap"><table id="hyp"></table></div>
   </details>
 </section>
-
 <footer id="pied"></footer>
 <div class="tip" id="tip"></div>
 </main>
@@ -118,53 +123,89 @@ const T = {
     titre: "VE pilotés : que deviennent les heures à prix bas ?",
     chapo: "Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par voiture et par an ? Et quand des millions de voitures visent les mêmes heures, restent-elles bon marché ?",
     ecole: "Cas d'école, pas une prévision",
+    r_titre: "Piloter, par rapport à quoi ?",
+    r_aide: "Le gain du pilotage se mesure contre une recharge non pilotée de même énergie. Le cas en donne deux, qui ne représentent pas la même chose :",
+    refs: [
+      "<b>Recharge à l'arrivée</b> : les mêmes voitures que la flotte pilotée, mêmes trajets, mêmes heures de branchement, mêmes bornes ; chacune charge dès qu'elle se branche, à pleine puissance, jusqu'à avoir rendu l'énergie de ses trajets. Pic à {a_pic} h, {a_soir} % de l'énergie entre 17 h et 23 h, {a_pointe} GW au plus avec 16,6 millions de voitures. C'est une solution possible pour la flotte pilotée : le gain contre elle est ce que le pilotage seul rapporte. Une borne haute de la recharge spontanée : toutes les voitures ne se branchent pas chaque soir.",
+      "<b>Profil « Fixed » du TYNDP 2026</b> : la recharge non pilotée du scénario, pic à {t_pic} h, {t_jour} % de l'énergie entre 10 h et 16 h, plutôt des heures creuses tarifaires que « chacun branche en rentrant ». Ce n'est pas la même flotte : ce profil sort {t_hors} heures de l'enveloppe des voitures branchées de la flotte pilotée et demande à leurs batteries une amplitude de {t_soc} GWh, contre une fenêtre de {fen} GWh.",
+    ],
+    reference: "Référence non pilotée", ref_arrivee: "recharge à l'arrivée", ref_tyndp: "profil Fixed du TYNDP",
     p_titre: "1. Une voiture face aux prix publiés",
-    p_aide: "Chaque point est une série de prix (année météo, variante). Gain = coût de la recharge naturelle (profil non piloté du TYNDP, qui culmine à 13 h) moins coût de la recharge pilotée, même énergie (≈ 2 900 kWh/an). La voiture ne fait pas bouger le prix. Gros points : série centrale de chaque jeu.",
+    p_aide: "Chaque point est une série de prix (année météo, variante). Gain = coût de la recharge de référence moins coût de la recharge pilotée, même énergie ({kwh} kWh/an, soit {km} km à la consommation du TYNDP). La voiture ne fait pas bouger le prix. Gros points : série centrale de chaque jeu.",
     annee: "Année", axe_p: "gain du pilotage (€ par voiture et par an)",
     f_titre: "2. Des millions de voitures dans le système de 2035",
-    f_aide: "Le parc français du TYNDP 2026 (2035), ses trois années météo publiées, les voisins au prix horaire du TYNDP. De 0 à 33 millions de voitures (le TYNDP en compte 16,6 millions en 2035). Cette fois, la flotte fait le prix.",
+    f_aide: "Le parc français du TYNDP 2026 (2035), ses trois années météo publiées, les voisins au prix horaire du TYNDP. De 0 à 33 millions de voitures (16,6 millions en 2035 dans le TYNDP). Cette fois, la flotte fait le prix. Deux grandeurs : la valeur pour le système (ce que le pilotage fait baisser le coût du système, primes d'échange comprises, par voiture) et l'économie sur la facture (l'électricité de la voiture payée au prix horaire, référence moins pilotée).",
     pente: "Échanges avec les voisins", p_calee: "calés sur le TYNDP (0,25 €/MWh par GW)", p_forte: "moins profonds (1 €/MWh par GW)",
     axe_f: "heures sous 10 €/MWh", axe_fx: "voitures électriques (millions)",
-    naturelle: "recharge naturelle", pilotee: "recharge pilotée",
+    arrivee: "à l'arrivée", tyndp: "profil Fixed du TYNDP", pilotee: "pilotée", aucune: "–",
     tableau: "Le tableau (moyenne des 3 années météo)",
-    th_f: ["millions", "recharge", "heures < 10 €/MWh", "prix moyen (€/MWh)", "prix payé par les VE (€/MWh)", "pointe de la recharge (GW)", "gain par voiture (€/an)"],
+    th_f: ["millions", "recharge", "heures < 10 €/MWh", "prix moyen (€/MWh)", "prix payé par les VE (€/MWh)", "pointe de la recharge (GW)", "valeur pour le système (€/voiture/an)", "dont défaillance évitée", "économie sur la facture (€/voiture/an)"],
+    tableau_note: "Gains contre la référence choisie plus haut. Pointe de la recharge pilotée : la plus basse parmi les solutions de coût minimal ; une autre solution de même coût peut charger plus fort aux mêmes heures.",
     n_titre: "3. Le mix N03 de RTE, corrigé",
     n_aide: "Le notebook de 2025 appelait « N03 » un mix à 39 GW de nucléaire et 88 GW d'éolien terrestre. Le rapport de RTE (Futurs énergétiques 2050, p. 204) dit autre chose :",
     th_c: ["", "notebook de 2025", "RTE, N03"],
+    l_titre: "4. Ce que le cas ne compte pas",
+    lim: [
+      "Pas de recharge au travail : en semaine, de 6 h à 15 h, {jour} % des voitures seulement sont branchées (à domicile ou en voirie).",
+      "Toute la flotte est pilotée, ou aucune ; le TYNDP 2026 n'en pilote que {part} % en 2035. Et ses voitures roulent {km} km par an (17,2 kWh/100 km), plus qu'une voiture française moyenne (≈ 12 000 km).",
+      "Le prix du modèle ne descend jamais sous 0 €/MWh (écrêtement gratuit) et plafonne à {def} €/MWh (défaillance) : une partie du gain contre la recharge à l'arrivée est de la défaillance évitée, comptée à ce prix.",
+      "La demande hors VE est fixe ; les voisins sont un prix horaire et une pente : leur parc ne réagit pas à la flotte française (la variante multi-nœuds du README le montre : le gain y est ≈ 15 % plus bas).",
+      "Le modèle a moins d'heures à prix bas que le TYNDP lui-même : {h_mod} heures sous 10 €/MWh avec la flotte du TYNDP non pilotée, {h_tyndp} dans les prix du TYNDP 2026 en 2035.",
+      "Prévision parfaite (la flotte connaît d'avance ses trajets et les prix de l'année), réseau de distribution, tarif d'acheminement et usure des batteries absents ; pas de réinjection (V1G).",
+    ],
     hy_titre: "Hypothèses : valeur, unité, source, statut", hy_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Système, VE : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; météo : PECD (TYNDP 2026, C3S). Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Code (MIT) et notebook : dossier B_ve_pilotes du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Système, VE : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0 ; météo : PECD (TYNDP 2026, C3S). Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date}. Code (MIT) et notebook : dossier B_ve_pilotes du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case B", lang: "Français",
     titre: "Smart-charged EVs: what becomes of the low-price hours?",
     chapo: "An electric car can charge when electricity is cheap. What does smart charging earn, per car and per year? And when millions of cars aim at the same hours, do they stay cheap?",
     ecole: "A textbook case, not a forecast",
+    r_titre: "Smart charging, compared with what?",
+    r_aide: "The gain of smart charging is measured against unmanaged charging of the same energy. The case gives two, which do not stand for the same thing:",
+    refs: [
+      "<b>Charging on arrival</b>: the same cars as the smart fleet, same trips, same plug-in hours, same chargers; each charges as soon as it is plugged in, at full power, until it has put back the energy of its trips. Peak at {a_pic}:00, {a_soir} % of the energy between 5 and 11 pm, {a_pointe} GW at most with 16.6 million cars. It is a feasible solution for the smart fleet: the gain against it is what smart charging alone brings. An upper bound of spontaneous charging: not every car plugs in every evening.",
+      "<b>The TYNDP 2026 “Fixed” profile</b>: the scenario's unmanaged charging, peak at {t_pic}:00, {t_jour} % of the energy between 10 am and 4 pm, off-peak tariff hours rather than “everyone plugs in when getting home”. It is not the same fleet: this profile leaves the envelope of the smart fleet's plugged-in cars for {t_hors} hours and asks their batteries for a swing of {t_soc} GWh, against a window of {fen} GWh.",
+    ],
+    reference: "Unmanaged reference", ref_arrivee: "charging on arrival", ref_tyndp: "TYNDP Fixed profile",
     p_titre: "1. One car facing the published prices",
-    p_aide: "Each dot is a price series (weather year, variant). Gain = cost of natural charging (the TYNDP unmanaged profile, which peaks at 1 pm) minus cost of smart charging, same energy (≈ 2,900 kWh/yr). The car does not move the price. Large dots: central series of each set.",
+    p_aide: "Each dot is a price series (weather year, variant). Gain = cost of the reference charging minus cost of smart charging, same energy ({kwh} kWh/yr, i.e. {km} km at the TYNDP consumption). The car does not move the price. Large dots: central series of each set.",
     annee: "Year", axe_p: "smart-charging gain (€ per car per year)",
     f_titre: "2. Millions of cars in the 2035 system",
-    f_aide: "The TYNDP 2026 French fleet (2035), its three published weather years, neighbours at the TYNDP hourly price. From 0 to 33 million cars (TYNDP counts 16.6 million in 2035). This time, the fleet sets the price.",
+    f_aide: "The TYNDP 2026 French fleet (2035), its three published weather years, neighbours at the TYNDP hourly price. From 0 to 33 million cars (16.6 million in 2035 in the TYNDP). This time, the fleet sets the price. Two quantities: the value for the system (how much smart charging lowers the system cost, exchange premiums included, per car) and the bill saving (the car's electricity paid at the hourly price, reference minus smart).",
     pente: "Exchanges with neighbours", p_calee: "calibrated on TYNDP (0.25 €/MWh per GW)", p_forte: "shallower (1 €/MWh per GW)",
     axe_f: "hours below 10 €/MWh", axe_fx: "electric cars (millions)",
-    naturelle: "natural charging", pilotee: "smart charging",
+    arrivee: "on arrival", tyndp: "TYNDP Fixed profile", pilotee: "smart", aucune: "–",
     tableau: "The table (mean of the 3 weather years)",
-    th_f: ["million", "charging", "hours < 10 €/MWh", "average price (€/MWh)", "price paid by EVs (€/MWh)", "charging peak (GW)", "gain per car (€/yr)"],
+    th_f: ["million", "charging", "hours < 10 €/MWh", "average price (€/MWh)", "price paid by EVs (€/MWh)", "charging peak (GW)", "value for the system (€/car/yr)", "of which avoided load shedding", "bill saving (€/car/yr)"],
+    tableau_note: "Gains against the reference chosen above. Smart charging peak: the lowest among the least-cost solutions; another solution of the same cost may charge harder in the same hours.",
     n_titre: "3. RTE's N03 mix, corrected",
     n_aide: "The 2025 notebook called “N03” a mix with 39 GW of nuclear and 88 GW of onshore wind. RTE's report (Futurs énergétiques 2050, p. 204) says otherwise:",
     th_c: ["", "2025 notebook", "RTE, N03"],
+    l_titre: "4. What the case leaves out",
+    lim: [
+      "No charging at work: on weekdays, from 6 am to 3 pm, only {jour} % of the cars are plugged in (at home or on the street).",
+      "The whole fleet is smart-charged, or none of it; the TYNDP 2026 smart-charges only {part} % in 2035. And its cars drive {km} km a year (17.2 kWh/100 km), more than an average French car (≈ 12,000 km).",
+      "The model price never goes below 0 €/MWh (free curtailment) and is capped at {def} €/MWh (load shedding): part of the gain against charging on arrival is avoided load shedding, counted at that price.",
+      "Demand other than EVs is fixed; the neighbours are an hourly price and a slope: their fleet does not react to the French one (the multi-node variant in the README shows it: the gain is ≈ 15 % lower there).",
+      "The model has fewer low-price hours than the TYNDP itself: {h_mod} hours below 10 €/MWh with the TYNDP fleet unmanaged, {h_tyndp} in the TYNDP 2026 prices for 2035.",
+      "Perfect foresight (the fleet knows its trips and the year's prices in advance); no distribution grid, network tariff or battery wear; no feeding back (V1G).",
+    ],
     hy_titre: "Assumptions: value, unit, source, status", hy_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. System, EVs: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0; weather: PECD (TYNDP 2026, C3S). Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Code (MIT) and notebook: folder B_ve_pilotes of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. System, EVs: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0; weather: PECD (TYNDP 2026, C3S). Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}. Code (MIT) and notebook: folder B_ve_pilotes of the pommes-case-studies repository.",
   },
 };
 const NOMS = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: "POMMES / TYNDP 2026", fos_sur_mer: "fos-sur-mer"};
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"], COUL = {tyndp2024: "--c1", tyndp2026: "--c2", etage1_tyndp2026: "--c3", fos_sur_mer: "--c4"};
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, pente: D.meta.pente};
+const RCOUL = {arrivee: "--c5", tyndp: "--c2", pilotee: "--c1"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, pente: D.meta.pente, ref: "tyndp"};
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt = (x, d = 0) => x === null || x === undefined ? "–" : x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const fmt = (x, d = 0) => x === null || x === undefined || Number.isNaN(x) ? "–" : x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
 const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 const tip = document.getElementById("tip");
 function hover(node, html) {
   node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
@@ -181,65 +222,110 @@ function seg(ctl, key, options) {
 }
 function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
 const moy = a => a.reduce((s, v) => s + v, 0) / a.length;
+const pct = x => fmt(100 * x);
+
+function refs() {
+  const t = T[S.lang], R = D.meta.references, a = R.arrivee, y = R.tyndp;
+  const v = {a_pic: a.heure_pic, a_soir: pct(a.part_17_23h), a_pointe: fmt(a.pointe_gw), t_pic: y.heure_pic, t_jour: pct(y.part_10_16h),
+             t_hors: fmt(y.heures_hors_enveloppe), t_soc: fmt(y.amplitude_soc_gwh), fen: fmt(R.fenetre_gwh)};
+  const P = D.tables.france.filter(r => r.pente === D.meta.pente && Math.abs(r.millions - 16.6) < 1e-9 && r.recharge === "pilotee");
+  const m = k => moy(P.map(r => r[k])), fr = S.lang === "fr";
+  const bilan = fr
+    ? `À 16,6 millions de voitures dans le système de 2035 (moyenne des années météo), le pilotage vaut <b>${fmt(m("gain_tyndp"))} €</b> par voiture et par an pour le système contre le profil du TYNDP, <b>${fmt(m("gain_arrivee"))} €</b> contre la recharge à l'arrivée, dont ${fmt(m("defaillance_evitee_arrivee"))} € de défaillance évitée.`
+    : `With 16.6 million cars in the 2035 system (mean of the weather years), smart charging is worth <b>${fmt(m("gain_tyndp"))} €</b> per car per year to the system against the TYNDP profile, <b>${fmt(m("gain_arrivee"))} €</b> against charging on arrival, of which ${fmt(m("defaillance_evitee_arrivee"))} € of avoided load shedding.`;
+  document.getElementById("refs").innerHTML = t.refs.map(x => `<li>${fill(x, v)}</li>`).join("") + `<li>${bilan}</li>`;
+}
 
 function strip() {
   const t = T[S.lang], svg = document.getElementById("strip"); svg.innerHTML = "";
+  const g = "gain_" + S.ref, pp = "prix_paye_" + S.ref;
   const rows = D.tables.prix.filter(r => r.annee === S.annee), W = width(svg), L = 6, R2 = 10, top = 8, rowH = 44, H = top + rowH * JEUX.length + 38;
-  const xmax = Math.max(...D.tables.prix.map(r => r.gain)) * 1.05, x = v => L + (W - L - R2) * v / xmax;
+  const xmax = Math.max(...D.tables.prix.map(r => r[g])) * 1.05, x = v => L + (W - L - R2) * v / xmax;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
-  for (let v = 0; v <= xmax; v += 25) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
+  const step = xmax > 200 ? 50 : 25;
+  for (let v = 0; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
     svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, v)); }
   svg.appendChild(el("text", {x: W - R2, y: H - 2, "text-anchor": "end", class: "lbl"}, t.axe_p));
   JEUX.forEach((j, i) => {
     const yc = top + 22 + i * rowH;
     svg.appendChild(el("text", {x: L, y: yc - 10, class: "lbl"}, NOMS[j]));
     rows.filter(r => r.jeu === j).forEach((r, k) => {
-      const c = el("circle", {cx: x(r.gain), cy: yc + 6 + ((k * 7) % 5 - 2) * 2.2, r: r.central ? 6.5 : 4, fill: css(COUL[j]), "fill-opacity": r.central ? 1 : 0.55, stroke: css("--surface"), "stroke-width": 1.2});
+      const c = el("circle", {cx: x(r[g]), cy: yc + 6 + ((k * 7) % 5 - 2) * 2.2, r: r.central ? 6.5 : 4, fill: css(COUL[j]), "fill-opacity": r.central ? 1 : 0.55, stroke: css("--surface"), "stroke-width": 1.2});
       svg.appendChild(c);
-      hover(c, `<b>${NOMS[j]}</b> · ${r.scenario} · ${r.meteo}<br>${S.lang === "fr" ? "prix moyen" : "average price"} ${fmt(r.prix_moyen, 1)} €/MWh<br>${S.lang === "fr" ? "prix payé" : "price paid"} : ${fmt(r.prix_paye_naturelle, 1)} → ${fmt(r.prix_paye_pilotee, 1)} €/MWh<br><b>${fmt(r.gain)} €/an</b>`);
+      hover(c, `<b>${NOMS[j]}</b> · ${r.scenario} · ${r.meteo}<br>${S.lang === "fr" ? "prix moyen" : "average price"} ${fmt(r.prix_moyen, 1)} €/MWh<br>${S.lang === "fr" ? "prix payé" : "price paid"} : ${fmt(r[pp], 1)} → ${fmt(r.prix_paye_pilotee, 1)} €/MWh<br><b>${fmt(r[g])} €/an</b>`);
     });
   });
   document.getElementById("legend_p").innerHTML = JEUX.map(j => `<span><i style="background:${css(COUL[j])};border-radius:50%"></i>${NOMS[j]} · ${rows.filter(r => r.jeu === j).length}</span>`).join("");
-  const c = rows.filter(r => r.central), fr = S.lang === "fr";
+  const c = rows.filter(r => r.central), fr = S.lang === "fr", st = D.stats[S.ref];
+  const lo = Math.min(...rows.map(r => r[g])), hi = Math.max(...rows.map(r => r[g]));
   document.getElementById("read_p").innerHTML = (fr ? `En ${S.annee}, séries centrales : ` : `In ${S.annee}, central series: `) +
-    c.map(r => `${NOMS[r.jeu]} <b>${fmt(r.gain)} €</b> (${fmt(r.prix_paye_naturelle)} → ${fmt(r.prix_paye_pilotee)} €/MWh)`).join(" · ") +
-    (fr ? `. Sur toutes les séries : ${fmt(Math.min(...rows.map(r => r.gain)))} à ${fmt(Math.max(...rows.map(r => r.gain)))} € par voiture et par an. Le gain tient à la forme des prix (l'écart entre heures chères et bon marché), plus qu'à leur niveau.`
-        : `. Over all series: ${fmt(Math.min(...rows.map(r => r.gain)))} to ${fmt(Math.max(...rows.map(r => r.gain)))} € per car per year. The gain comes from the shape of prices (the gap between dear and cheap hours) more than from their level.`);
+    c.map(r => `${NOMS[r.jeu]} <b>${fmt(r[g])} €</b> (${fmt(r[pp])} → ${fmt(r.prix_paye_pilotee)} €/MWh)`).join(" · ") +
+    (fr ? `. Sur toutes les séries de ${S.annee} : ${fmt(lo)} à ${fmt(hi)} € par voiture et par an. Sur les ${D.tables.prix.length} séries de 2030 et 2040, le gain en euros suit surtout le <b>niveau</b> des prix (corrélation ${fmt(st.corr_gain_prix_moyen, 2)} avec le prix moyen, ${fmt(st.corr_gain_heures_bas, 2)} avec le nombre d'heures sous 10 €/MWh) ; la <b>part</b> de la facture économisée (${pct(st.part_mediane)} % en médiane) suit la forme des prix (corrélation ${fmt(st.corr_part_cv, 2)} avec leur variabilité horaire).`
+        : `. Over all ${S.annee} series: ${fmt(lo)} to ${fmt(hi)} € per car per year. Over the ${D.tables.prix.length} series of 2030 and 2040, the gain in euros follows mostly the <b>level</b> of prices (correlation ${fmt(st.corr_gain_prix_moyen, 2)} with the average price, ${fmt(st.corr_gain_heures_bas, 2)} with the number of hours below 10 €/MWh); the <b>share</b> of the bill saved (${pct(st.part_mediane)} % in median) follows the shape of prices (correlation ${fmt(st.corr_part_cv, 2)} with their hourly variability).`);
 }
 
+// Moyenne des 3 années météo, par (millions, recharge)
 function agrege(rows) {
   const m = new Map();
-  for (const r of rows) { const k = `${r.millions}|${r.pilotee}`; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
-  return [...m.values()].map(g => { const o = {millions: g[0].millions, pilotee: g[0].pilotee};
-    for (const c of ["heures_prix_bas", "prix_moyen", "prix_paye_ve", "recharge_pointe_gw", "gain_vehicule", "prix_1000h_moins_cheres"])
-      o[c] = g[0][c] === null ? null : moy(g.map(r => r[c])); return o; }).sort((a, b) => a.millions - b.millions);
+  for (const r of rows) { const k = `${r.millions}|${r.recharge}`; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return [...m.values()].map(g => { const o = {millions: g[0].millions, recharge: g[0].recharge};
+    for (const c of Object.keys(g[0])) if (typeof g[0][c] === "number" && c !== "millions") o[c] = moy(g.map(r => r[c]));
+    for (const c of Object.keys(g[0])) if (g[0][c] === null) o[c] = null;
+    o.min = k => Math.min(...g.map(r => r[k])); o.max = k => Math.max(...g.map(r => r[k]));
+    return o; }).sort((a, b) => a.millions - b.millions);
 }
+const ORDRE = ["aucune", "arrivee", "tyndp", "pilotee"];
 
 function lines() {
   const t = T[S.lang], svg = document.getElementById("lines"); svg.innerHTML = "";
-  const A = agrege(D.tables.france.filter(r => r.pente === S.pente));
+  const A = agrege(D.tables.france.filter(r => r.pente === S.pente)), G = "gain_" + S.ref, E = "economie_facture_" + S.ref, DV = "defaillance_evitee_" + S.ref;
   const W = width(svg), L = 44, R2 = 12, top = 10, B = 40, H = W < 480 ? 240 : 270;
   const ymax = Math.max(...D.tables.france.map(r => r.heures_prix_bas)) * 1.08, x = v => L + (W - L - R2) * v / 34, y = v => top + (H - top - B) * (1 - v / ymax);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   for (let v = 0; v <= ymax; v += 100) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(v), y2: y(v), class: "grid"}));
     svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, v)); }
-  for (const v of [0, 8, 16.6, 25, 33]) svg.appendChild(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, fmt(v, v % 1 ? 1 : 0)));
+  const tailles = [...new Set(A.map(a => a.millions))];
+  for (const v of tailles) svg.appendChild(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, fmt(v, v % 1 ? 1 : 0)));
   svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_fx));
   svg.appendChild(el("text", {x: L + 4, y: top + 10, class: "lbl"}, t.axe_f));
   const zero = A.find(a => a.millions === 0);
-  for (const [pil, c] of [[false, "--c2"], [true, "--c1"]]) {
-    const s = [zero, ...A.filter(a => a.millions > 0 && a.pilotee === pil)];
+  for (const r of ["arrivee", "tyndp", "pilotee"]) {
+    const s = [zero, ...A.filter(a => a.millions > 0 && a.recharge === r)], c = RCOUL[r];
     svg.appendChild(el("path", {d: s.map((a, k) => `${k ? "L" : "M"}${x(a.millions).toFixed(1)},${y(a.heures_prix_bas).toFixed(1)}`).join(" "), fill: "none", stroke: css(c), "stroke-width": 2.2}));
     s.forEach(a => { const p = el("circle", {cx: x(a.millions), cy: y(a.heures_prix_bas), r: 4.5, fill: css(c), stroke: css("--surface"), "stroke-width": 1.5});
-      svg.appendChild(p); hover(p, `<b>${fmt(a.millions, 1)} M · ${a.millions ? t[pil ? "pilotee" : "naturelle"] : "–"}</b><br>${fmt(a.heures_prix_bas)} h < 10 €/MWh<br>${t.th_f[4]} : ${fmt(a.prix_paye_ve, 1)}<br>${t.th_f[6]} : ${fmt(a.gain_vehicule)}`); });
+      svg.appendChild(p); hover(p, `<b>${fmt(a.millions, 1)} M · ${a.millions ? t[r] : "–"}</b><br>${fmt(a.heures_prix_bas)} h < 10 €/MWh<br>${t.th_f[4]} : ${fmt(a.prix_paye_ve, 1)}` +
+        (r === "pilotee" && a.millions ? `<br>${t.th_f[6]} : ${fmt(a[G])}<br>${t.th_f[8]} : ${fmt(a[E])}` : "")); });
   }
-  document.getElementById("legend_f").innerHTML = `<span><i style="background:${css("--c2")}"></i>${t.naturelle}</span><span><i style="background:${css("--c1")}"></i>${t.pilotee}</span>`;
-  const p166 = A.find(a => a.millions === 16.6 && a.pilotee), p33 = A.find(a => a.millions === 33 && a.pilotee), n166 = A.find(a => a.millions === 16.6 && !a.pilotee), fr = S.lang === "fr";
-  document.getElementById("read_f").innerHTML = fr
-    ? `Sans VE, la France a ${fmt(zero.heures_prix_bas)} heures sous 10 €/MWh. Les 16,6 millions de voitures du TYNDP en laissent ${fmt(n166.heures_prix_bas)} si elles rechargent en rentrant, <b>${fmt(p166.heures_prix_bas)}</b> si elles sont pilotées ; 33 millions de voitures pilotées n'en laissent que <b>${fmt(p33.heures_prix_bas)}</b>. Le gain du pilotage, lui, baisse peu : <b>${fmt(p166.gain_vehicule)} €</b> par voiture et par an à 16,6 millions, ${fmt(p33.gain_vehicule)} € à 33 millions — les voitures prennent la place des exports et des électrolyseurs. Mais la flotte pilotée crée sa propre pointe de recharge : ${fmt(p166.recharge_pointe_gw)} GW à 16,6 millions, contre ${fmt(n166.recharge_pointe_gw)} GW en recharge naturelle.`
-    : `Without EVs, France has ${fmt(zero.heures_prix_bas)} hours below 10 €/MWh. TYNDP's 16.6 million cars leave ${fmt(n166.heures_prix_bas)} if they charge when getting home, <b>${fmt(p166.heures_prix_bas)}</b> if smart-charged; 33 million smart cars leave only <b>${fmt(p33.heures_prix_bas)}</b>. The smart-charging gain drops little: <b>${fmt(p166.gain_vehicule)} €</b> per car per year at 16.6 million, ${fmt(p33.gain_vehicule)} € at 33 million — cars take the place of exports and electrolysers. But the smart fleet creates its own charging peak: ${fmt(p166.recharge_pointe_gw)} GW at 16.6 million, against ${fmt(n166.recharge_pointe_gw)} GW with natural charging.`;
+  document.getElementById("legend_f").innerHTML = ["arrivee", "tyndp", "pilotee"].map(r => `<span><i style="background:${css(RCOUL[r])}"></i>${t[r]}</span>`).join("");
+  const P = m => A.find(a => a.millions === m && a.recharge === "pilotee"), Rf = m => A.find(a => a.millions === m && a.recharge === S.ref);
+  const tl = tailles.filter(m => m > 0), m1 = tl[0], m2 = tl[tl.length - 1], fr = S.lang === "fr";
+  const p1 = P(m1), p2 = P(m2), p166 = P(16.6), r166 = Rf(16.6);
+  const baisse = (a, b) => fmt(100 * (1 - b / a));
+  const echange = fr
+    ? `De 0 à ${fmt(m2)} millions de voitures pilotées, la France exporte ${fmt(zero.export_twh)} → ${fmt(p2.export_twh)} TWh et importe ${fmt(zero.import_twh)} → ${fmt(p2.import_twh)} TWh ; l'électrolyse ne cède presque rien (${fmt(zero.electrolyse_twh, 1)} → ${fmt(p2.electrolyse_twh, 1)} TWh) : les voitures prennent la place des exports et appellent des imports.`
+    : `From 0 to ${fmt(m2)} million smart cars, France exports ${fmt(zero.export_twh)} → ${fmt(p2.export_twh)} TWh and imports ${fmt(zero.import_twh)} → ${fmt(p2.import_twh)} TWh; electrolysis gives up almost nothing (${fmt(zero.electrolyse_twh, 1)} → ${fmt(p2.electrolyse_twh, 1)} TWh): the cars take the place of exports and call in imports.`;
+  const evol = (a, b) => b <= a ? (fr ? `−${baisse(a, b)} %` : `−${baisse(a, b)} %`) : `+${fmt(100 * (b / a - 1))} %`;
+  const tete = fr
+    ? `Sans VE, la France a ${fmt(zero.heures_prix_bas)} heures sous 10 €/MWh. Les 16,6 millions de voitures du TYNDP en laissent ${fmt(r166.heures_prix_bas)} avec la référence (${t["ref_" + S.ref]}), <b>${fmt(p166.heures_prix_bas)}</b> si elles sont pilotées ; ${fmt(m2)} millions de voitures pilotées n'en laissent que <b>${fmt(p2.heures_prix_bas)}</b>. `
+    : `Without EVs, France has ${fmt(zero.heures_prix_bas)} hours below 10 €/MWh. TYNDP's 16.6 million cars leave ${fmt(r166.heures_prix_bas)} with the reference (${t["ref_" + S.ref]}), <b>${fmt(p166.heures_prix_bas)}</b> if smart-charged; ${fmt(m2)} million smart cars leave only <b>${fmt(p2.heures_prix_bas)}</b>. `;
+  let valeur;
+  if (S.ref === "tyndp") {
+    valeur = fr
+      ? `De ${fmt(m1)} à ${fmt(m2)} millions de voitures, la <b>valeur pour le système</b> passe de ${fmt(p1[G])} à ${fmt(p2[G])} € par voiture et par an (${evol(p1[G], p2[G])}), l'<b>économie sur la facture</b> de ${fmt(p1[E])} à ${fmt(p2[E])} € (${evol(p1[E], p2[E])}) : la valeur pour le système résiste mieux que la facture, parce que le prix payé par la flotte pilotée monte (${fmt(p1.prix_paye_ve, 1)} → ${fmt(p2.prix_paye_ve, 1)} €/MWh). `
+      : `From ${fmt(m1)} to ${fmt(m2)} million cars, the <b>value for the system</b> goes from ${fmt(p1[G])} to ${fmt(p2[G])} € per car per year (${evol(p1[G], p2[G])}), the <b>bill saving</b> from ${fmt(p1[E])} to ${fmt(p2[E])} € (${evol(p1[E], p2[E])}): the value for the system holds better than the bill, because the price paid by the smart fleet rises (${fmt(p1.prix_paye_ve, 1)} → ${fmt(p2.prix_paye_ve, 1)} €/MWh). `;
+  } else {
+    const r2 = Rf(m2);
+    valeur = fr
+      ? `Contre la recharge à l'arrivée, la <b>valeur pour le système</b> croît avec la flotte, de ${fmt(p1[G])} à ${fmt(p2[G])} € par voiture et par an : le parc de 2035 ne sert plus une recharge de ${fmt(r2.recharge_pointe_gw)} GW à 17 h, il déleste ${fmt(r2.defaillance_gwh / 1000, 1)} TWh par an à ${fmt(m2)} millions de voitures. Hors défaillance évitée (comptée à ${fmt(D.flotte.defaillance)} €/MWh), le gain reste de ${fmt(p1[G] - p1[DV])} à ${fmt(p2[G] - p2[DV])} €. L'économie sur la facture (${fmt(p1[E])} à ${fmt(p2[E])} €) n'a plus de sens ici : elle compte des heures payées au plafond. `
+      : `Against charging on arrival, the <b>value for the system</b> grows with the fleet, from ${fmt(p1[G])} to ${fmt(p2[G])} € per car per year: the 2035 fleet of plants can no longer serve ${fmt(r2.recharge_pointe_gw)} GW of charging at 5 pm, it sheds ${fmt(r2.defaillance_gwh / 1000, 1)} TWh a year at ${fmt(m2)} million cars. Without the avoided load shedding (counted at ${fmt(D.flotte.defaillance)} €/MWh), the gain is still ${fmt(p1[G] - p1[DV])} to ${fmt(p2[G] - p2[DV])} €. The bill saving (${fmt(p1[E])} to ${fmt(p2[E])} €) means little here: it counts hours paid at the cap. `;
+  }
+  const pointe = fr
+    ? ` La flotte pilotée crée sa propre pointe de recharge : <b>${fmt(p166.recharge_pointe_gw)} GW</b> au moins à 16,6 millions (moyenne des années météo), contre ${fmt(r166.recharge_pointe_gw)} GW avec la référence.`
+    : ` The smart fleet creates its own charging peak: <b>${fmt(p166.recharge_pointe_gw)} GW</b> at least at 16.6 million (mean of the weather years), against ${fmt(r166.recharge_pointe_gw)} GW with the reference.`;
+  document.getElementById("read_f").innerHTML = tete + valeur + echange + pointe;
+  const lignes = A.filter(a => a.millions === 0 || a.recharge === S.ref || a.recharge === "pilotee");
   document.getElementById("tab_f").innerHTML = `<thead><tr>${t.th_f.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    A.map(a => `<tr><td class="num">${fmt(a.millions, 1)}</td><td>${a.millions ? t[a.pilotee ? "pilotee" : "naturelle"] : "–"}</td><td class="num">${fmt(a.heures_prix_bas)}</td><td class="num">${fmt(a.prix_moyen, 1)}</td><td class="num">${fmt(a.prix_paye_ve, 1)}</td><td class="num">${fmt(a.recharge_pointe_gw)}</td><td class="num">${fmt(a.gain_vehicule)}</td></tr>`).join("") + "</tbody>";
+    lignes.sort((a, b) => a.millions - b.millions || ORDRE.indexOf(a.recharge) - ORDRE.indexOf(b.recharge)).map(a => `<tr><td class="num">${fmt(a.millions, 1)}</td><td>${t[a.recharge]}</td><td class="num">${fmt(a.heures_prix_bas)}</td><td class="num">${fmt(a.prix_moyen, 1)}</td><td class="num">${fmt(a.prix_paye_ve, 1)}</td><td class="num">${fmt(a.recharge_pointe_gw)}</td><td class="num">${fmt(a[G])}</td><td class="num">${fmt(a[DV])}</td><td class="num">${fmt(a[E])}</td></tr>`).join("") + "</tbody>";
 }
 
 function n03() {
@@ -248,10 +334,21 @@ function n03() {
     : [["nuclear", "39 GW", "51 GW (24 existing + 27 new)"], ["onshore wind", "88 GW", "43 GW"], ["offshore wind", "–", "22 GW"], ["solar", "70 GW", "70 GW"], ["bioenergy", "7 GW", "≈ 2 GW"], ["demand flexibility", "–", "13 GW"], ["batteries", "sized by the model", "1 GW"], ["pumped hydro", "–", "8 GW"]];
   document.getElementById("tab_c").innerHTML = `<thead><tr>${t.th_c.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + L.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
   const R = D.tables.n03; if (!R.length) { document.getElementById("read_n").textContent = ""; return; }
-  const nat = R.filter(r => !r.pilotee), pil = R.filter(r => r.pilotee);
+  const G = "gain_" + S.ref, DV = "defaillance_evitee_" + S.ref;
+  const ref = R.filter(r => r.recharge === S.ref), pil = R.filter(r => r.recharge === "pilotee");
+  const lo = Math.min(...pil.map(r => r[G])), hi = Math.max(...pil.map(r => r[G]));
+  const dlo = Math.min(...pil.map(r => r[DV])), dhi = Math.max(...pil.map(r => r[DV]));
   document.getElementById("read_n").innerHTML = fr
-    ? `88 GW, c'est l'éolien total de N2 (52 terrestre + 36 en mer). Dans N03 corrigé, placé dans les années météo du TYNDP 2040 avec la consommation de RTE (645 TWh) et ses 35,9 millions de VE, le pilotage fait gagner <b>${fmt(Math.min(...pil.map(r => r.gain_vehicule)))} à ${fmt(Math.max(...pil.map(r => r.gain_vehicule)))} €</b> par voiture et par an, et les heures sous 10 €/MWh passent de ${fmt(moy(nat.map(r => r.heures_prix_bas)))} à ${fmt(moy(pil.map(r => r.heures_prix_bas)))}. Ordre de grandeur seulement : ce N03 importe ${fmt(moy(nat.map(r => r.import_twh)))} TWh par an, faute d'une disponibilité du nucléaire et d'une demande de 2050 calées (piste de mini-projet).`
-    : `88 GW is N2's total wind (52 onshore + 36 offshore). In the corrected N03, placed in the TYNDP 2040 weather years with RTE's consumption (645 TWh) and 35.9 million EVs, smart charging saves <b>${fmt(Math.min(...pil.map(r => r.gain_vehicule)))} to ${fmt(Math.max(...pil.map(r => r.gain_vehicule)))} €</b> per car per year, and the hours below 10 €/MWh go from ${fmt(moy(nat.map(r => r.heures_prix_bas)))} to ${fmt(moy(pil.map(r => r.heures_prix_bas)))}. Order of magnitude only: this N03 imports ${fmt(moy(nat.map(r => r.import_twh)))} TWh a year, lacking a calibrated 2050 nuclear availability and demand (mini-project lead).`;
+    ? `88 GW, c'est l'éolien total de N2 (52 terrestre + 36 en mer). Dans N03 corrigé, placé dans les années météo du TYNDP 2040 avec la consommation de RTE (645 TWh) et ses 35,9 millions de VE, le pilotage vaut <b>${fmt(lo)} à ${fmt(hi)} €</b> par voiture et par an pour le système contre la référence (${t["ref_" + S.ref]}), dont ${fmt(dlo)} à ${fmt(dhi)} € de défaillance évitée (comptée à ${fmt(D.flotte.defaillance)} €/MWh) ; les heures sous 10 €/MWh passent de ${fmt(moy(ref.map(r => r.heures_prix_bas)))} à ${fmt(moy(pil.map(r => r.heures_prix_bas)))}. Ordre de grandeur seulement : ce N03 importe ${fmt(moy(ref.map(r => r.import_twh)))} TWh par an et déleste certaines années, faute d'une disponibilité du nucléaire et d'une demande de 2050 calées (piste de mini-projet).`
+    : `88 GW is N2's total wind (52 onshore + 36 offshore). In the corrected N03, placed in the TYNDP 2040 weather years with RTE's consumption (645 TWh) and 35.9 million EVs, smart charging is worth <b>${fmt(lo)} to ${fmt(hi)} €</b> per car per year to the system against the reference (${t["ref_" + S.ref]}), of which ${fmt(dlo)} to ${fmt(dhi)} € of avoided load shedding (counted at ${fmt(D.flotte.defaillance)} €/MWh); the hours below 10 €/MWh go from ${fmt(moy(ref.map(r => r.heures_prix_bas)))} to ${fmt(moy(pil.map(r => r.heures_prix_bas)))}. Order of magnitude only: this N03 imports ${fmt(moy(ref.map(r => r.import_twh)))} TWh a year and sheds load in some years, lacking a calibrated 2050 nuclear availability and demand (mini-project lead).`;
+}
+
+function lim() {
+  const t = T[S.lang], st = D.stats, F = D.flotte;
+  const nat = D.tables.france.filter(r => r.pente === D.meta.pente && Math.abs(r.millions - 16.6) < 1e-9 && r.recharge === "tyndp");
+  const v = {jour: pct(st.branchees_journee), part: pct(F.part_pilotee_tyndp), km: fmt(Math.round(F.km / 100) * 100), def: fmt(F.defaillance),
+             h_mod: fmt(moy(nat.map(r => r.heures_prix_bas))), h_tyndp: fmt(st.heures_bas_tyndp)};
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${fill(x, v)}</li>`).join("");
 }
 
 function hyp() {
@@ -264,15 +361,18 @@ function render() {
   const t = T[S.lang];
   document.documentElement.lang = S.lang;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.querySelector('[data-t="p_aide"]').textContent = fill(t.p_aide, {kwh: fmt(D.flotte.kwh), km: fmt(Math.round(D.flotte.km / 100) * 100)});
   document.getElementById("perimetre").textContent = D.perimetre[S.lang];
   document.getElementById("lang").textContent = t.lang;
+  seg("ref", "ref", [["tyndp", t.ref_tyndp], ["arrivee", t.ref_arrivee]]);
   seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
   const pentes = [...new Set(D.tables.france.map(r => r.pente))].sort();
   seg("pente", "pente", pentes.map(p => [p, p === D.meta.pente ? t.p_calee : t.p_forte]));
-  strip(); lines(); n03(); hyp();
+  refs(); strip(); lines(); n03(); lim(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[j]} (${D.meta.jeux[j].licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  const v = D.meta.versions || {}, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)
+    .replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
