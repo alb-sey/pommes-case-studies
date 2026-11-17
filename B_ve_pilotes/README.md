@@ -67,8 +67,9 @@ python B_ve_pilotes/make_notebook.py && jupyter nbconvert --to notebook --execut
 python tests/test_cases.py
 ```
 
-`results.json` est versionné : la page et le notebook n'ont pas besoin de la grille. Temps mesurés (HiGHS) : 25 séries
-de prix empilées, 3,3 M variables, 14 à 17 s ; la France de 2035, trois années météo, 6 à 10 s.
+`results.json` est versionné : la page et le notebook n'ont pas besoin de la grille. Temps mesurés (HiGHS, pommes 0.11.0,
+17/11/2026) : 25 séries de prix empilées, 1,75 M variables, 16 s ; la France de 2035, trois années météo, 1,2 M
+variables, 7 à 10 s.
 
 ## Ce que dit le cas
 

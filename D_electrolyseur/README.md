@@ -69,8 +69,10 @@ python tests/test_cases.py                  # dont un test du cas D, ≈ 3 min
 ```
 
 `results.json` est versionné : le notebook et la page n'ont pas besoin de la grille pour tourner. Les sites sans
-règle se résolvent en quelques secondes ; un site à règle horaire demande 30 à 90 s de HiGHS (0,22 M variables), et
-trois dans une même résolution 6 à 10 min : le simplexe ralentit plus vite que la taille du programme.
+règle se résolvent en quelques secondes (six configurations ensemble : 0,74 M variables, 49 s) ; un site à règle
+horaire demande 70 à 105 s de HiGHS (0,11 M variables), et trois dans une même résolution ≈ 6 min : le simplexe
+ralentit plus vite que la taille du programme. Mesures en pommes 0.11.0 (17/11/2026) : les sites à règle y sont
+≈ 1,7 fois plus lents qu'en 0.9.0 (grille rapide : 278 s contre 161 s, même machine), pour les mêmes résultats.
 
 ## Ce que dit le cas
 

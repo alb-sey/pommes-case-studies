@@ -66,8 +66,9 @@ python tests/test_cases.py
 ```
 
 `results.json` est versionné : la page et le notebook n'ont pas besoin de la grille (le notebook refait en direct
-quatre années météo, ≈ 30 s). Temps mesurés (HiGHS, MacBook Pro M3 Max) : 10 années météo empilées, 5 M variables,
-27 à 33 s ; France isolée, 3,2 M variables, 16 s ; une année seule, ≈ 2 s.
+quatre années météo, ≈ 30 s). Temps mesurés (HiGHS, MacBook Pro M3 Max, pommes 0.11.0, 17/11/2026) : 10 années
+météo empilées, 3,5 M variables, 30 s ; France isolée, 1,8 M variables, 12 s ; une année seule, 0,35 M variables,
+≈ 2 s.
 
 ## Ce que dit le cas
 

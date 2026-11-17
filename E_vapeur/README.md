@@ -64,8 +64,8 @@ python tests/test_cases.py
 ```
 
 `results.json` est versionné : le notebook et la page n'ont pas besoin de la grille pour tourner (le notebook refait
-en direct deux résolutions, ≈ 15 s). Temps mesurés : 5 sites ≈ 5 s de résolution HiGHS (0,9 M variables), 20 à 25
-sites ≈ 20 à 40 s.
+en direct deux résolutions, ≈ 15 s). Temps mesurés (pommes 0.11.0, 17/11/2026) : 5 sites ≈ 5 s de résolution HiGHS
+(0,48 M variables), 20 sites ≈ 20 à 30 s (1,9 M variables).
 
 ## Ce que dit le cas
 

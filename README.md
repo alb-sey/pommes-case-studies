@@ -107,13 +107,13 @@ l'hydrogène, délestage au coût de la défaillance ; voisins résumés par leu
 échangé), dans la limite des capacités d'échange. Calage sur le TYNDP 2026 NT+ 2035 (3 années météo) : le prix
 français du modèle suit celui du TYNDP heure par heure (corrélation 0,95 ; moyenne 49,6 contre 51,5 €/MWh),
 l'électrolyse aussi (34,7 contre 33,7 TWh) ; le solde exportateur est plus fort (41 contre 28 TWh). Deux pièges de
-pommes 0.9.0 y sont contournés : dès qu'un `NetImport` existe, toute ressource sans `NetImport` à elle s'importe
-gratuitement ; une contrainte écrite sur un `groupby` de linopy prend une dimension `group` qui se croise avec les
+pommes (relevés en 0.9.0, toujours là en 0.11.0) y sont contournés : dès qu'un `NetImport` existe, toute ressource
+sans `NetImport` à elle s'importe gratuitement ; une contrainte écrite sur un `groupby` de linopy prend une dimension `group` qui se croise avec les
 autres si la clé n'est pas nommée.
 
 ## Installer
 
-Python 3.11 à 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
+Python 3.12 ou 3.13, pip et venv suffisent ; pas besoin de conda ni de solveur commercial (HiGHS est installé par
 `highspy`).
 
 ```bash
@@ -121,39 +121,49 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` épingle pommes 0.9.0, pommes_craft 0.5.1, linopy 0.9.1, highspy 1.15.1, supplyforge 0.1.5,
-demandforge 0.2.3 et les briques dont l'API bouge (pandas 3, polars 2) ; `requirements-lock.txt` est le relevé
-complet du venv de test (macOS arm64, Python 3.12). Sous macOS avec le Python de python.org, lancer une fois
+`requirements.txt` épingle pommes 0.11.0, pommes_craft 0.6.0, linopy 0.10.1, highspy 1.15.1, pommes-assistant 0.4.0
+(avec ses options `[all]` : un seul environnement pour le cours), supplyforge 0.1.5, demandforge 0.2.3 et les briques
+dont l'API bouge (pandas 3, polars 2) ; `requirements-lock.txt` est le relevé complet du venv de test (macOS arm64,
+Python 3.12, 17/11/2026). Installation à froid (sans cache pip) : 43 s. Les grilles complètes versionnées
+(`results.json`) ont été calculées en pommes 0.9.0 ; rejouées en 0.11.0, les grilles rapides redonnent les mêmes
+résultats (voir le Journal du 17/11/2026). Sous macOS avec le Python de python.org, lancer une fois
 `Install Certificates.command`, sinon les téléchargements de données échouent (`CERTIFICATE_VERIFY_FAILED`).
 
 ## Temps de calcul mesurés
 
-Sur un MacBook Pro M3 Max (14 cœurs), HiGHS 1.15.1 par défaut, 8 760 h ; un portable plus modeste ira 2 à 3 fois
-moins vite. Détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
+Sur un MacBook Pro M3 Max (14 cœurs), HiGHS 1.15.1 par défaut, 8 760 h, pommes 0.11.0 (mesures du 17/11/2026, la
+machine faisant aussi d'autres calculs) ; un portable plus modeste ira 2 à 3 fois moins vite. Tailles : celles que
+HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rapport.md`](docs/S1_rapport.md).
 
 | modèle | taille du LP | résolution HiGHS |
 |---|---|---|
-| un pays (France), dispatch d'une année | 2,6 à 2,9 M lignes | 7 à 15 s (+ 20 à 30 s de construction) |
-| idem, avec un stockage à dimensionner | 2,9 M lignes | 40 à 63 s |
-| quatre pays interconnectés, parc actuel | 2,2 M lignes | 10 à 12 s |
-| quatre pays, 2050 renouvelable, stockage | 1,9 M lignes | 271 s |
-| un site (électrolyseur, chaleur), 2030-2050 | 0,4 à 0,8 M lignes | 0,5 à 165 s (lent dès qu'il y a un stockage d'hydrogène) |
-| une zone au prix exogène, batteries (cas A), une série | 0,07 à 0,14 M lignes | 0,6 à 1,5 s (+ 1 s de construction) |
-| idem, 25 séries empilées dans une résolution | 3,5 M colonnes | 70 à 90 s |
-| un site de vapeur (cas E), cinq configurations | 0,9 M colonnes | 5 s |
-| un site d'hydrogène sans règle (cas D), six configurations | 1 M colonnes | 90 à 170 s |
-| un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,22 / 0,66 M colonnes | 30 à 90 s / 6 à 13 min |
-| la France de 2035, parc fixé, une année météo (cas B, C) | 0,5 M colonnes | ≈ 2 s |
-| idem, 10 années météo empilées (cas C) | 5 M colonnes | 27 à 33 s |
-| une voiture face à 25 séries de prix empilées (cas B) | 3,3 M colonnes | 14 à 17 s |
+| un pays (France), dispatch d'une année | 2,1 M lignes | 6 à 9 s |
+| idem, avec un stockage à dimensionner | 1,4 à 2,4 M lignes | 12 à 52 s |
+| quatre pays interconnectés, parc actuel | 1,4 M lignes | 7 à 9 s |
+| quatre pays, 2050 renouvelable, stockage | 1,0 à 1,1 M lignes | 165 à 340 s |
+| un site (électrolyseur, chaleur), 2030-2050 | 0,1 à 0,4 M lignes | 0,2 à 158 s (lent dès qu'il y a un stockage d'hydrogène) |
+| une zone au prix exogène, batteries (cas A), une série | 0,04 à 0,22 M colonnes | 0,4 à 0,8 s (+ 1 s de construction) |
+| idem, 25 séries empilées dans une résolution | 2,4 M colonnes | 61 s |
+| un site de vapeur (cas E), cinq configurations | 0,48 M colonnes | 4 à 5 s |
+| un site d'hydrogène sans règle (cas D), six configurations | 0,74 M colonnes | 49 s |
+| un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 70 à 105 s / ≈ 6 min |
+| la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
+| idem, 10 années météo empilées (cas C) | 3,5 M colonnes | 30 s |
+| une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
+
+Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
+sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
+161 s, même machine, l'une après l'autre). Le modèle 100 % renouvelable à quatre pays reste du même ordre (165 et
+311 s contre 190 et 274 s, mesurés de même).
 
 ## Archive 2025
 
 [`legacy_tp2025/`](legacy_tp2025/) reprend les neuf notebooks de
 [tp-pommes](https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/tp-pommes) (édition 2025 du
-cours), remis en marche avec l'environnement ci-dessus : les neuf tournent (le neuvième, cas J, sans jeton depuis le
-socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs erreurs connues sont listées dans
-`docs/S1_rapport.md` et corrigées dans les cas.
+cours), remis en marche avec l'environnement ci-dessus : les neuf tournent, en pommes 0.11.0 depuis le 17/11/2026,
+avec les mêmes sorties qu'en 0.9.0 (le neuvième, cas J, sans jeton depuis le socle météo du 11/11/2026). Ce sont des
+points de départ, pas des cas : leurs erreurs connues sont listées dans `docs/S1_rapport.md` et corrigées dans les
+cas.
 
 ## Tranché
 
@@ -275,6 +285,31 @@ socle météo du 11/11/2026). Ce sont des points de départ, pas des cas : leurs
   - **Cartes** B et C déplacées dans leur dossier et mises à jour ; `docs/cartes.json` régénéré.
   - **Tests** : à prix constant, piloter ne rapporte rien ; la demande reconstruite retrouve celle du TYNDP ; les lacs
     respectent leur énergie hebdomadaire.
+
+- 17/11/2026 — Montée en pommes 0.11.0, pommes_craft 0.6.0 et linopy 0.10.1, avec pommes-assistant 0.4.0 dans le même
+  venv (décision du 17/11/2026, `CONCEPTION_PARCOURS.md`).
+  - **Environnement** : `requirements.txt` et `requirements-lock.txt` refaits dans un venv neuf (43 s à froid, `pip
+    check` propre) ; Python 3.12 au moins ; highspy reste en 1.15.1.
+  - **Code** : `solve.py` suit `run()` de craft 0.6.0 (`build_pommes_parameters`, puis `pommes.solve_model` : plus de
+    bannière HiGHS, journal dans un fichier). Les productions nettes et les émissions sont devenues des expressions :
+    elles ne sont plus dans `lp.variables`, mais `lp.solution` les recalcule sous les mêmes noms, et aucune lecture
+    de résultat ne change. `pommes_cases` tait les `LinopySemanticsWarning` de linopy 0.10. Le crochet RFNBO du cas D
+    sélectionne avec `drop=True`.
+  - **Grilles rapides de A à E**, rejouées et comparées, sur le même code, à pommes 0.9.0 et aux `results.json` :
+    mêmes résultats (écart relatif ≤ 1,5e-5 ; D et E identiques à 1e-6). Seules bougent des grandeurs de dispatch
+    non uniques, qui varient déjà entre deux calculs 0.9.0 : l'écrêtement, la pointe de recharge de la flotte
+    pilotée (B, 52 à 54 GW selon le calcul), la pointe horaire délestée d'un hiver (C, 72,4 contre 75,6 GW pour
+    WS060, à coût et énergie délestée identiques). Le coût de la pointe du cas C en dépend de ± 2,6 % : à revoir en
+    S8. `results.json`, pages et cartes ne sont pas recalculés.
+  - **Taille et temps** : le même LP a 14 à 73 % de lignes en moins. Il se résout aussi vite ou plus vite, sauf les
+    sites sous règle RFNBO du cas D (≈ 1,7 fois plus lents). Tableau des temps remesuré.
+  - **Notebooks** des cas 0, A à E et du gabarit réexécutés. Les neuf notebooks 2025 tournent avec les mêmes sorties ;
+    ils taisent eux aussi les avertissements de linopy, et `run_notebooks.py` remet le journal HiGHS sur la sortie du
+    noyau pour son relevé.
+  - **Pièges revérifiés en 0.11** : délestage gratuit sans `LoadShedding` ; import gratuit d'une ressource sans
+    `NetImport` ; `NetImport` unique ; pas de `before_solve=`. Le message à l'équipe pommes est rédigé dans
+    `PLAN_POMMES_2026.md`, non envoyé.
+  - **Tests** : 19/19.
 
 ## Licence
 

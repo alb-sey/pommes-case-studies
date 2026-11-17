@@ -48,6 +48,13 @@ RE_LP = re.compile(r"has (\d+) rows; (\d+) cols; (\d+) nonzeros")
 RE_RUNTIME = re.compile(r"HiGHS run time\s*:\s*([\d.]+)")
 RE_STATUS = re.compile(r"Model status\s*:\s*(.+)")
 
+# Depuis pommes_craft 0.6.0, run() passe par pommes.solve_model, qui envoie le journal du solveur dans un fichier :
+# une première cellule, ajoutée à l'exécution (le notebook source ne change pas), le remet sur la sortie du noyau.
+CELLULE_RELEVE = """# Relevé de run_notebooks.py : journal HiGHS sur la sortie du noyau (pommes_craft >= 0.6 l'envoie dans un fichier)
+import pommes_craft.core.model as _craft
+from pommes.solver.monolith import solve_model as _solve_model
+_craft.solve_model = lambda m, solver_name="highs", **kw: _solve_model(m, solver_name, **{"log_to_console": True, **kw})"""
+
 
 def parse_highs_log(text: str) -> list[dict]:
     """Une entrée par résolution HiGHS : taille du LP, statut, temps."""
@@ -71,6 +78,7 @@ def parse_highs_log(text: str) -> list[dict]:
 def run(name: str, timeout: int) -> dict:
     src = NB_DIR / f"{name}.ipynb"
     nb = nbformat.read(src, as_version=4)
+    nb.cells.insert(0, nbformat.v4.new_code_cell(CELLULE_RELEVE))
     client = NotebookClient(
         nb,
         timeout=timeout,
