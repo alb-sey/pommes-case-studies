@@ -181,9 +181,9 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
 | idem, 10 années météo empilées (cas C, avec le terme de pointe) | 3,5 M colonnes | ≈ 40 s |
 | une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
-| la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 s |
-| idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 115 s |
-| la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 11 s |
+| la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 à 35 s (≈ 5 Go de mémoire) |
+| idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 190 s (≈ 12 Go de mémoire) |
+| la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 27 s |
 
 Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
 sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
@@ -428,6 +428,26 @@ cas.
     limites sur la page et dans le README ; versions dans `meta` lues par le pied de page ; figures, notebook, carte.
   - Sensibilités (grille de 27 résolutions sur `ed854ca`) : COP 1,9 à −10 °C, chaudières à 0,85, tertiaire à 64 TWh
     (30 années météo chacune) et TAC ± 30 % : surcoût médian 5,2 à 6,4 Md€/an (cas 5,9) ; section 4 de la page.
+- 17/11/2026 — Reprise du cas F après la relecture S8 (code `7086dda` ; grille, calage et gaz calculés sur arbre propre,
+  `e2ddb96`, `cca3bcd`, `a84c680`) :
+  - **Annualisation sourcée et testée** : 4 % réel (ENTSO-E, *4th CBA Guideline*, 2024, p. 26), 40 ans (l'ENTSO-E
+    évalue sur 25 ans ; durée réelle « plutôt vers 40 ans »), exploitation 1 % (fourchette 0,7-2,2 % du TYNDP 2024) ;
+    curseurs taux 3-8 % et durée 25-50 ans sur la page : de 69 à 146 k€/MW/an, les séries FR-DE 2035 qui paient la ligne
+    passent de 28 à 4 sur 30 (24 au défaut). « Le gain d'une seule année, 2035, comparé à une annuité » dit partout.
+  - **Trois prix du gaz** (`combustibles.py`, +1 et +6 GW FR-ES au gaz 15, 30,3, 65 sur WS037) : le gain va de 0,84 à
+    1,21 fois celui du gaz du TYNDP ; le rapport multi-nœuds / France seule reste 0,61-0,63 à +6 GW. Le verdict « la
+    ligne paie » dépend du gaz et de l'annualisation ; le message du cas (le prix exogène surestime les gigawatts
+    suivants) tient.
+  - **Rente ≠ gain** : gain = Δrente + consommateurs + producteurs (`grid.partage`). FR-ES +6 GW : gain 626 M€/an, rente
+    sur la frontière −296, consommateurs +3 873, producteurs −3 093 ; FR-DE +6 GW : le prix français monte, ses
+    consommateurs paient 1,0 Md€/an de plus. Carte reformulée, figure `partage`.
+  - **Calage** sur les trois années météo de 2030, 2035 et 2040, avec bilan d'énergie : 2035 FR-ES −2 %, FR-DE +32 %
+    (≈ 5 TWh d'export français de trop), thermique DE 19,7 contre 40,8 TWh et ES 1,7 contre 11,7 ; 2040 non reproduit.
+  - Hypothèses lues (gaz, CO₂, capacités FR-ES et FR-DE, rendements STEP et batterie, `hurdle`, retrait lu dans
+    `gascogne_mw` ; `europe.modele` prend rendements et `hurdle` en paramètres, défauts inchangés) ou étiquetées « lu
+    dans data/europe » et contrôlées par un test ; versions de pommes et pommes_craft dans `meta`, lues par le pied de
+    page ; limites (sécurité d'approvisionnement, réserves, renforcements internes, pertes, flux non uniques, mémoire)
+    sur la page, dans le README et le notebook. Gains de la grille inchangés.
 - 17/11/2026 — Cas K (vague 2, point de départ d'un mini-projet) : [`K_acierie_dri/`](K_acierie_dri/), une aciérie
   DRI-EAF archétype de 2 Mt/an en ruban dont le four de réduction choisit heure par heure entre hydrogène (électrolyseur
   du site, taille fixée ou optimisée, réservoir en option), gaz, et gaz avec captage (consommations reprises de

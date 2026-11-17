@@ -422,25 +422,29 @@
    "en": "What is a France-Spain or France-Germany interconnector worth?"
   },
   "question": {
-   "fr": "Ajouter un gigawatt d'interconnexion entre la France et un voisin : combien cela fait-il gagner au système européen, qui empoche la rente de congestion, et la réponse change-t-elle selon qu'on modélise les voisins en détail ou qu'on les résume par leur prix ?",
-   "en": "Adding one gigawatt of interconnection between France and a neighbour: how much does the European system gain, who pockets the congestion rent, and does the answer change depending on whether neighbours are modelled in detail or summarised by their price?"
+   "fr": "Ajouter un gigawatt d'interconnexion entre la France et un voisin : combien cela fait-il gagner au système européen, comment ce gain se partage-t-il entre consommateurs, producteurs et rente de congestion (un transfert, pas un gain), et la réponse change-t-elle selon qu'on modélise les voisins en détail ou qu'on les résume par leur prix ?",
+   "en": "Adding one gigawatt of interconnection between France and a neighbour: how much does the European system gain, how is that gain shared between consumers, producers and the congestion rent (a transfer, not a gain), and does the answer change depending on whether neighbours are modelled in detail or summarised by their price?"
   },
   "resume": {
-   "fr": "Trois façons de faire le même calcul, sur la France de 2035 et ses six voisins (parc du TYNDP 2026) : la rente de congestion lue sur les prix publiés, sans modèle ; un modèle pommes multi-nœuds à sept zones où l'on ajoute de -2,2 à +6 GW sur une frontière ; la France seule face aux prix de ses voisins. On compare le gain, le premier ordre et l'effet sur les prix, et l'on confronte la ligne au coût du golfe de Gascogne.",
-   "en": "Three ways to do the same calculation, on France in 2035 and its six neighbours (TYNDP 2026 fleet): the congestion rent read on published prices, with no model; a seven-zone multi-node pommes model where -2.2 to +6 GW are added on a border; France alone facing its neighbours' prices. The gain, the first-order value and the effect on prices are compared, and the line is set against the cost of the Bay of Biscay project."
+   "fr": "Trois façons de faire le même calcul, sur la France de 2035 et ses six voisins (parc du TYNDP 2026) : la rente de congestion lue sur les prix publiés, sans modèle ; un modèle pommes multi-nœuds à sept zones où l'on ajoute de -2,2 à +6 GW sur une frontière ; la France seule face aux prix de ses voisins. On compare le gain, le premier ordre et l'effet sur les prix, on sépare la rente du gain, on refait le calcul sous trois prix du gaz, et l'on confronte le gain d'une année au coût annualisé du golfe de Gascogne (taux et durée réglables).",
+   "en": "Three ways to do the same calculation, on France in 2035 and its six neighbours (TYNDP 2026 fleet): the congestion rent read on published prices, with no model; a seven-zone multi-node pommes model where -2.2 to +6 GW are added on a border; France alone facing its neighbours' prices. The gain, the first-order value and the effect on prices are compared, the rent is separated from the gain, the calculation is redone under three gas prices, and one year's gain is set against the annualised cost of the Bay of Biscay project (adjustable rate and lifetime)."
   },
   "on_apprend": {
    "fr": [
     "construire un modèle multi-nœuds dans pommes_craft et lire les flux et les prix nodaux",
     "ce que mesure la valeur duale d'une capacité d'échange, et ce qu'est une rente de congestion",
     "les limites d'un prix exogène : ce que le modèle « France seule » ne voit pas, et quand il suffit",
-    "convexité du coût en la capacité : pourquoi le premier ordre majore le gain d'un ajout"
+    "convexité du coût en la capacité : pourquoi le premier ordre majore le gain d'un ajout",
+    "rente ≠ gain : une rente de congestion est un transfert ; le gain se partage entre consommateurs et producteurs",
+    "annualiser un investissement (taux, durée, exploitation) et voir le verdict en dépendre"
    ],
    "en": [
     "build a multi-node model in pommes_craft and read flows and nodal prices",
     "what the dual value of an exchange capacity measures, and what a congestion rent is",
     "the limits of an exogenous price: what the “France alone” model cannot see, and when it is enough",
-    "convexity of cost in capacity: why the first-order value overstates the gain of an addition"
+    "convexity of cost in capacity: why the first-order value overstates the gain of an addition",
+    "rent ≠ gain: a congestion rent is a transfer; the gain is shared between consumers and producers",
+    "annualising an investment (rate, lifetime, O&M) and seeing the verdict depend on it"
    ]
   },
   "prerequis": {
@@ -462,13 +466,13 @@
   "pistes_mini_projet": {
    "fr": [
     "Le projet du golfe de Gascogne : la nouvelle ligne France-Espagne se rembourse-t-elle, selon le jeu de prix ?",
-    "Partage de la rente : qui gagne, qui perd, entre consommateurs et producteurs de chaque côté ?",
+    "Partage du gain : qui gagne, qui perd, entre consommateurs et producteurs de chaque côté, et ce partage est-il ferme quand les prix ne sont pas uniques ?",
     "Plusieurs années météo : la valeur d'une interconnexion est-elle surtout faite de quelques semaines ?",
     "La frontière du modèle : remplacer les flux imposés vers le reste de l'Europe par des prix exogènes — la profondeur de l'Allemagne en dépend-elle ?"
    ],
    "en": [
     "The Bay of Biscay project: does the new France-Spain line pay back, depending on the price set?",
-    "Sharing the rent: who wins, who loses, between consumers and producers on each side?",
+    "Sharing the gain: who wins, who loses, between consumers and producers on each side, and is the split firm when prices are not unique?",
     "Several weather years: is an interconnector's value mostly made of a few weeks?",
     "The model's boundary: replace the imposed flows to the rest of Europe by exogenous prices — does Germany's depth depend on it?"
    ]

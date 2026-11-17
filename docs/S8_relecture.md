@@ -329,10 +329,16 @@ rente réalisée = C × Σ|Δp| (914 M€). Le relecteur juge le cas en **révis
   « coïncident ») : aux prix publiés du TYNDP, FR-DE +1 GW donne 132 contre 156 (−15 %) et FR-ES 186 contre 164
   (+13 %) ; la majoration n'est démontrée qu'à prix de départ égaux (`france_miroir`). **Reformulé** (README, titre
   de figure, chapo : « à 15 % près », « au prix du voisin inchangé », « sont proches »). Le notebook (« within about
-  ten per cent ») reste à reprendre.
+  ten per cent ») : **repris** (« within about 15 per cent », reprise du 17/11).
 - ~~Figure des rentes tronquée~~ (`set_xlim(left=0)` sur le premier axe figeait la limite partagée à 457 : les
   points FR-DE 2040 à 792, 632 et 470 k€/MW/an disparaissaient) : **corrigé**, figure régénérée.
-- **Le verdict « la ligne paie » n'est pas testé.** 4 % est un « ordre de grandeur », 40 ans et 1 % d'exploitation
+- ~~**Le verdict « la ligne paie » n'est pas testé.**~~ **Fait (reprise du 17/11)** : taux 4 % (ENTSO-E, 4th CBA
+  Guideline, p. 26), durée 40 ans (25 ans d'évaluation, durée réelle « rather towards 40 years », note 18), exploitation
+  1 % (fourchette 0,7-2,2 %, TYNDP 2024 IG § 7.2) sourcés ; curseurs taux 3-8 % et durée 25-50 ans sur la page
+  (coût, séries qui paient, verdicts) ; gaz et CO₂ dans `hypotheses.yaml` et lus ; `combustibles.py` (+1 et +6 GW
+  FR-ES au gaz 15, 30,3, 65 sur WS037, 18 résolutions) : le gain va de 0,84 à 1,21 fois celui du gaz du TYNDP, le
+  rapport multi-nœuds / France seule reste 0,61-0,63 à +6 GW ; « une seule année comparée à une annuité » dit partout.
+  Constat initial : 4 % est un « ordre de grandeur », 40 ans et 1 % d'exploitation
   ont `source: "-"`. À 25 ans : 104 k€/MW/an, 17 séries FR-DE 2035 sur 30 paient la ligne au lieu de 24, et les trois
   derniers GW FR-DE (90) passent sous leur coût ; à 7 % sur 40 ans : 120 k€, 9 séries sur 30. Et le multi-nœuds ne
   tourne que sous un jeu de combustibles (gaz 30,3 €/MWh, CO₂ 197,5 €/t, absents de `hypotheses.yaml`) alors que la
@@ -342,28 +348,37 @@ rente réalisée = C × Σ|Δp| (914 M€). Le relecteur juge le cas en **révis
 
 **À corriger**
 
-- **Rente et gain confondus** : la carte promet de dire « qui empoche la rente », le cas ne donne qu'un total. La
+- ~~**Rente et gain confondus**~~ **fait** (gain = Δrente + consommateurs + producteurs, section 3 de la page, figure
+  `partage`, notebook, carte reformulée ; FR-ES +6 GW : consommateurs +3 873, producteurs −3 093 M€/an) : la carte promet de dire « qui empoche la rente », le cas ne donne qu'un total. La
   rente est un transfert : à +6 GW FR-ES, ΔW = +626, Δrente = −296, donc +922 M€/an vont aux consommateurs et aux
   producteurs. Reformuler la carte.
-- Le coût de câble sous-marin appliqué à FR-DE n'est pas sur la page (`H.table()` n'affiche pas `remarque`) ; la page
+- ~~Le coût de câble sous-marin appliqué à FR-DE n'est pas sur la page~~ **fait** (phrase sous les curseurs, remarques
+  des hypothèses affichées, retrait conditionné à FR-ES) : (`H.table()` n'affiche pas `remarque`) ; la page
   imprime « Retirer 2,2 GW… test sans le projet » aussi pour FR-DE, où ce projet n'existe pas (conditionner à
   `S.x === "ES"`).
-- Calage jugé trop favorablement (« correctement 2035 ») : FR-DE, rente 175 contre 117 (+50 % sur WS037, +32 %
+- ~~Calage jugé trop favorablement~~ **fait** (calage sur les trois WS de chaque année, bilan d'énergie, texte franc
+  sur la page et dans le README : FR-DE 2035 +32 % pondéré, ≈ 5 TWh d'export de trop, thermique DE 19,7 contre 40,8 et
+  ES 1,7 contre 11,7 TWh, 2040 non reproduit) — constat : « correctement 2035 » : FR-DE, rente 175 contre 117 (+50 % sur WS037, +32 %
   pondéré), flux France → Allemagne 5,5 contre 0,8 TWh ; la page ne dit rien de 2040 (0,46 en DE) ; le calage porte sur
   un WS alors que la grille en utilise trois ; ajouter un bilan d'énergie (thermique DE 15,3 TWh contre 39,8 au TYNDP,
   ES 1,0 contre 10,0).
-- Hypothèses absentes ou non lues (voir Transversal) ; « seuils 10 à 100 » faux (l'Espagne a une tranche à 3 000
+- ~~Hypothèses absentes ou non lues~~ **fait** (capacités FR-ES et FR-DE, gaz, CO₂, rendements, `hurdle` lus ; nucléaire
+  15,63 et capacités « lu dans data/europe », contrôlés par test ; seuils 10 à 80 et tranche à 3 000 en ES et CH ;
+  euros courants de 2023 ; « coût annuel (annuité et exploitation) » ; retrait lu dans `gascogne_mw`) : « seuils 10 à 100 » faux (l'Espagne a une tranche à 3 000
   €/MWh) ; année des euros des 3,1 Md€ ; « annuité 188 » inclut l'exploitation ; −2,2 écrit en dur (page, notebook).
 - ~~« 166 séries par frontière »~~ → 83 (166 en tout) : **corrigé** ; « 83, 115, 190 » du README (moyenne ppe_ et
-  tyndp_) diffère de la page (94, 123, 196, tyndp_ seul) ; ~~formule attribuée à l'ACB de l'ENTSO-E~~ : **reformulée**
+  tyndp_) diffère de la page (94, 123, 196, tyndp_ seul) — **aligné** (93, 123, 196, `tyndp_` seul, README et notebook) ; ~~formule attribuée à l'ACB de l'ENTSO-E~~ : **reformulée**
   (premier ordre, sans pertes ; avec 2-3 % de pertes HVDC la rente baisse de 4 à 7 % : « N séries paient la ligne »
   est une borne haute).
-- Notebook : « Germany meshed with ten countries » n'est pas ce que fait le modèle (liens vers NL, PL, AT… imposés ;
+- ~~Notebook : « Germany meshed with ten countries »~~ **retiré** (profondeur par le parc allemand, liens imposés dits) : (liens vers NL, PL, AT… imposés ;
   la profondeur allemande vient de son parc : 26 GW d'électrolyseurs, 40 GW de batteries) ; ~~« (décision de S6) »~~
   retiré du README.
 
 **Suggestion**
 
+- Faits (reprise du 17/11) : flux non uniques dits, ce qui n'est pas compté listé (page, README), mémoire vive (≈ 12 Go
+  à trois WS, ≈ 5 Go à un). Restent en piste : décomposer le gain de la France seule par poste, comparer les ratios du
+  modèle à trois zones.
 - Décomposer le gain (France seule, WS037, +1 GW FR-ES : 143 M€, dont 126 échanges, 15 nucléaire, 2 thermique) ;
   comparer les ratios du modèle à trois zones plutôt que les gains (prix de départ différents) ; dire que les flux ne
   sont pas uniques (FR→ES −1,23 TWh dans le miroir contre +0,84 dans le multi-nœuds à prix identiques) ; lister ce
