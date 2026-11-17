@@ -23,7 +23,7 @@ commit suivant. Tout le reste est classé ci-dessous : **bloquant** (à faire av
   d'unités ont été refaites à la main.
 - **Rien d'interne.** Arbre courant : aucun chemin local, aucune mention d'étude commanditée, d'article non publié
   (au-delà de « Girard et al. 2026, en préparation ») ni de nom de personne non créditée volontairement. Historique :
-  le commit `2fffb88` (cas Fos, accepté par la décision du 07/11), le crédit « T. Knibiehly (thèse, PERSEE) » dans
+  le commit `2fffb88` (cas Fos, accepté par la décision du 07/11), un crédit nominatif (prix d'une thèse) dans
   d'anciens README (déjà poussés) et des chemins `/Users/…` dans des sorties de notebooks (`c879dc2`, poussé, retirés
   depuis). `interne/` et `VISION.md` ne sont pas suivis. Restaient trois traces de travail dans le README racine
   (nom d'un fichier de plan, identifiant de tâche, nom d'une machine) : retirées.
