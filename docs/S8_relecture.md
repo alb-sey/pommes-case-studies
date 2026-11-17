@@ -270,43 +270,43 @@ majeure** (points 1, 2 et 5).
 
 **Bloquant**
 
-- **Le PPA peut être écrêté, et le plafond de 2 × « fuit ».** PV et éolien n'ont pas `must_run` (`model.py:171-173`,
+- ~~**Le PPA peut être écrêté, et le plafond de 2 × « fuit ».**~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : `must_run=1.0`, plafond 1,5 / 2 / 3 × ; PV et éolien n'ont pas `must_run` (`model.py:171-173`,
   vérifié) : pommes traite la disponibilité comme une borne supérieure, et le plafond porte sur l'énergie injectée.
   L'énergie disponible du PPA vaut 2,03 à 2,37 fois la consommation de l'électrolyseur en horaire 2030 (2,73 pour fos
   2040) : le modèle écrête, d'abord aux heures à 0 €/MWh (499 h pour fos 2030), et le jeu qui fuit le plus donne le
   surcoût horaire le plus bas (0,16 €/kg). Contredit l'hypothèse « le site achète toute la production ». Correction :
   `must_run = 1` sur `pv` et `eolien`, relancer les 12 lots à règle, ajouter une sensibilité du plafond (1,5 × et 3 ×,
   2 à 4 résolutions ; 22 sur 30 aujourd'hui).
-- **La valeur du stockage vient en partie des heures de défaillance à 3 000 €/MWh**, dites nulle part sur la page.
+- ~~**La valeur du stockage vient en partie des heures de défaillance à 3 000 €/MWh**, dites nulle part sur la page.~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : variante à prix écrêtés, section 3 de la page ;
   Prix plafonnés à 300 €/MWh : fos 2030, aucun stockage construit, la cavité tombe de 0,25 à 0 €/kg ; TYNDP 2024
   2040, la cavité tombe de 1,44 à 0,84 €/kg et les réservoirs de 0,75 à 0,15. Touche « 0,1 à 0,25 », « 0,9 à 1,8 »
   et « le mensuel bat le réseau pour fos (4,70 contre 4,91) ». Écrire la limite, montrer une variante à prix plafonnés.
-- **2040 : l'électrolyseur « le moins cher » est au réseau, son hydrogène n'est pas RFNBO** ; les 4 résolutions 2040 à
+- ~~**2040 : l'électrolyseur « le moins cher » est au réseau, son hydrogène n'est pas RFNBO**~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) ; les 4 résolutions 2040 à
   règle ne sont montrées nulle part (sous TYNDP 2026, l'horaire avec réservoirs coûte 4,05 €/kg, sous les 4,41 du
   reformeur). Ajouter `rfnbo_horaire_cavite` aux lots 2040 et le dire.
 
 **À corriger**
 
-- **42 %** : codé en dur, statut « mémoire » ; RED III art. 22 bis fixe 42 % en 2030 et **60 % en 2035**, objectif
+- ~~**42 %** : codé en dur, statut « mémoire »~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : 42 % / 60 % lus, art. 22 bis relu, « vérifié » ; RED III art. 22 bis fixe 42 % en 2030 et **60 % en 2035**, objectif
   de l'État membre, hors hydrogène des raffineries pour carburants classiques (le périmètre cite les raffineries) ;
   les lots 2040 tournent à 42 %. Texte proposé pour la page : « 42 % de l'hydrogène consommé par le site compté RFNBO
   (objectif national 2030 de RED III, art. 22 bis, appliqué ici au site ; 60 % en 2035) ».
-- La page ne cite que l'art. 6 : ajouter l'art. 4(2) (zone présumée sous 18 gCO₂e/MJ, pas d'additionnalité), le
+- ~~La page ne cite que l'art. 6~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : ajouter l'art. 4(2) (zone présumée sous 18 gCO₂e/MJ, pas d'additionnalité), le
   plafond du PPA, et le statut « mémoire » du coût fixe du reformeur gardé avec sa remarque (pommes-tyndp : 144
   k€/MW/an) : l'écart reformeur–cavité pour fos 2040 n'est que de 0,07 €/kg, quand 40 → 144 k€/MW/an vaut 0,40 €/kg.
   Un bloc « Limites » repris du README.
-- Le surcoût horaire **avec cavité** est mesuré contre le mensuel avec réservoirs (« −0,09 à +0,05 », « halves ») : le
+- ~~Le surcoût horaire **avec cavité** est mesuré contre le mensuel avec réservoirs~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) (« −0,09 à +0,05 », « halves ») : le
   bon écart (horaire avec cavité − électrolyseur avec cavité) vaut +0,05 à +0,15 €/kg ; la cavité réduit le surcoût de
   36 à 66 %.
-- Arrondis : TYNDP 2026 horaire − mensuel = 0,238 → « 0,24 » (README dit 0,23 ; la table du notebook 0,24) ; « 3 à
+- ~~Arrondis~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : TYNDP 2026 horaire − mensuel = 0,238 → « 0,24 » (README dit 0,23 ; la table du notebook 0,24) ; « 3 à
   6,5 % » → « 3,5 à 6,6 % » (la page affiche 7 %) ; cavité 2030 « 0,08 à 0,25 » ; « 14 solves » → 22 ; « 200 to
   280 MWe » → 195 à 280 ; « PV worth more than they cost » faux pour le PV (33,7 / 28,8 / 31,5 €/MWh sous son coût
   complet de 33,9) ; « les réservoirs ne servent presque pas » vrai en 2030, faux en 2040.
-- Tailles de PPA arbitraires sous la règle mensuelle (coût net nul : 1 715 MW de PV sous TYNDP 2024 contre 0 sous
+- ~~Tailles de PPA arbitraires sous la règle mensuelle~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) (frais ε de 10 €/MW/an) (coût net nul : 1 715 MW de PV sous TYNDP 2024 contre 0 sous
   TYNDP 2026, sommets du simplexe affichés sur la page) : un coût ε par MW, ou une note.
-- La fourchette « 0,16-0,30 » mêle des séries à météo cohérente (0,24-0,30) et deux à météo différente (TYNDP 2024 et
+- ~~La fourchette « 0,16-0,30 » mêle~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : des séries à météo cohérente (0,24-0,30) et deux à météo différente (TYNDP 2024 et
   fos, 0,16-0,23) : le dire.
-- Carte : « Reprend le cas Fos-sur-Mer du dépôt » → « du premier cas Fos-sur-Mer, retiré du dépôt » ; « dans l'année
+- ~~Carte, unité de `seuil_quota`, colonne « ktCO₂/an », temps~~ — **fait le 17/11** (reprise de D, grille `2d297e3`) : « Reprend le cas Fos-sur-Mer du dépôt » → « du premier cas Fos-sur-Mer, retiré du dépôt » ; « dans l'année
   météo des prix » faux pour TYNDP 2024 et fos. Unité de `seuil_quota` : tCO₂/MWh ; colonne « ktCO₂/an » : émissions
   directes seulement. Temps contradictoires (30 min / 4 cœurs, 40 min / 6, « 117 min » de CPU dans le notebook).
 
