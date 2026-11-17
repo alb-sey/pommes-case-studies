@@ -1,0 +1,157 @@
+{
+  "name": "pommes-case-studies-europe",
+  "description": "La France et ses six voisins (BE, CH, DE, ES, IT Nord, GB) du TYNDP 2026 NT+ : séries horaires, flux, parc, pour un modèle multi-nœuds (cas F). Lecteur : pommes_cases/europe.py.",
+  "resources": [
+    {
+      "name": "eu_horaire",
+      "type": "europe",
+      "path": "eu_horaire.parquet",
+      "sha256": "c08be0978b0f7438d42dc65dd349332ffd46ef8088deac4a335855ffe26288dc",
+      "rows": 551880,
+      "titre": "Séries horaires des sept zones, modèle de marché du TYNDP 2026 NT+ (MW ; prix en €/MWh)",
+      "colonnes": {
+        "demande": [
+          "Native Demand",
+          "Fixed Demand"
+        ],
+        "ve": [
+          "EV charge",
+          "-EV discharge"
+        ],
+        "pac": [
+          "CH4 Heat Pump (load)",
+          "H2 Heat Pump (load)"
+        ],
+        "fixe": [
+          "Run-of-River",
+          "Pondage",
+          "Others renewable",
+          "Others non-renewable",
+          "Solar CSP",
+          "Gas biofuel",
+          "Hard Coal biofuel",
+          "SRES Onshore Wind",
+          "SRES Solar PV",
+          "SRES Offshore Wind",
+          "Adequacy Units",
+          "Elec Adequacy Units"
+        ],
+        "electrolyse": [
+          "Electrolyzers to H2"
+        ],
+        "thermique": [
+          "Gas CCGT",
+          "Gas OCGT",
+          "Gas conventional",
+          "Hard coal",
+          "Lignite",
+          "Light oil",
+          "Heavy oil",
+          "Hydrogen CCGT",
+          "Hydrogen OCGT",
+          "Hydrogen Fuel cell"
+        ],
+        "defaillance": [
+          "Energy Not Served"
+        ],
+        "ecretement": [
+          "RES curtailment"
+        ],
+        "export_ext": "solde des échanges avec les nœuds hors des sept zones (> 0 : export)"
+      },
+      "zones": {
+        "FR": [
+          "FR00",
+          "FR00RETE"
+        ],
+        "BE": [
+          "BE00",
+          "BE00RETE"
+        ],
+        "CH": [
+          "CH00",
+          "CH00RETE"
+        ],
+        "DE": [
+          "DE00",
+          "DE00RETE"
+        ],
+        "ES": [
+          "ES00",
+          "ES00RETE"
+        ],
+        "IT": [
+          "ITN1",
+          "ITN1RETE"
+        ],
+        "GB": [
+          "UK00"
+        ]
+      },
+      "meteo": {
+        "2030": [
+          "WS003",
+          "WS021",
+          "WS029"
+        ],
+        "2035": [
+          "WS032",
+          "WS037",
+          "WS059"
+        ],
+        "2040": [
+          "WS065",
+          "WS071",
+          "WS077"
+        ]
+      },
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, National Trends + (version provisoire du 10/06/2026)",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
+      "construit": "2026-11-17",
+      "script": "data/construire_europe.py"
+    },
+    {
+      "name": "eu_hebdo",
+      "type": "europe",
+      "path": "eu_hebdo.parquet",
+      "sha256": "d93a00d936d2954b27b2af379c92a40f1eafb63c0adeced443313210dd638522",
+      "rows": 3339,
+      "titre": "Production nucléaire maximale (MW) et énergie des lacs (MWh) de chaque semaine de 168 h, par zone et WS",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, National Trends + (version provisoire du 10/06/2026)",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
+      "construit": "2026-11-17",
+      "script": "data/construire_europe.py"
+    },
+    {
+      "name": "eu_flux",
+      "type": "europe",
+      "path": "eu_flux.parquet",
+      "sha256": "5d886ecffe5d5d0805390085f5e5df615904d2745c288e97b51fb8c3f674ab37",
+      "rows": 78840,
+      "titre": "Flux horaires entre les sept zones (MW, > 0 de A vers B)",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, National Trends + (version provisoire du 10/06/2026)",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
+      "construit": "2026-11-17",
+      "script": "data/construire_europe.py"
+    },
+    {
+      "name": "eu_parc",
+      "type": "europe",
+      "path": "eu_parc.parquet",
+      "sha256": "5069c3f22188d62eb677e37e0a5aedf0db0c074027f266ce24025b7dae4354ea",
+      "titre": "Parc des sept zones (capacités, centrales, STEP, batteries, effacements, électrolyseurs), prix des combustibles et du CO₂, capacités d'échange, TYNDP 2026 NT+",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, National Trends + (version provisoire du 10/06/2026)",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
+      "construit": "2026-11-17",
+      "script": "data/construire_europe.py"
+    }
+  ]
+}
