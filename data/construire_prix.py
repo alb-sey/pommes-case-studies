@@ -10,6 +10,7 @@ puis met à jour l'entrée du jeu dans ``datapackage.json`` (source, licence, SH
     python data/construire_prix.py etage1 --source <etage1-tyndp2026/2026.10.1-draft>
     python data/construire_prix.py fos --source <dépôt fos-sur-mer>
     python data/construire_prix.py historique --source <historique_horaire_fr_voisins_2019_2025.parquet>
+    python data/telecharger_historique.py                             # le même jeu local, avec son jeton ENTSO-E
 
 Le jeu ``papier_tyndp`` s'extrait hors du dépôt, des sorties des calculs de l'article (Girard et al. 2026) ; il
 passe par ``ecrire_jeu`` comme les autres.
@@ -388,6 +389,25 @@ def construire_fos(args) -> None:
 HIST_COLS = {"FR": "prix_FR", "DE": "prix_DE_LU", "BE": "prix_BE", "ES": "prix_ES", "IT": "prix_IT_Nord",
              "CH": "prix_CH"}
 QUANTILES = np.linspace(0, 1, 101)
+HIST_DESC = {"day-ahead": "prix day-ahead observés, une année météo = l'année elle-même"}
+HIST_LICENCE = ("non redistribuable : les prix day-ahead (12.1.D) ne sont pas dans la liste des données d'ENTSO-E "
+                "réutilisables librement, et les bourses (EPEX SPOT, GME) en réservent la diffusion (vérifié le "
+                "17/11/2026)")
+
+
+def historique_long(h: pd.DataFrame, annees=range(2019, 2026), zones=tuple(HIST_COLS)) -> pd.DataFrame:
+    """Table horaire large (index heure de Paris, colonnes de HIST_COLS) → format long des jeux, 29 février retiré."""
+    frames = []
+    for z in zones:
+        col = HIST_COLS[z]
+        s = h[col]
+        for y in annees:
+            v = sans_29_fevrier(s[s.index.year == y])
+            if len(v) != N_HOURS or v.isna().any():
+                raise ValueError(f"historique {z} {y} : {len(v)} heures, {v.isna().sum()} manquantes")
+            frames.append(pd.DataFrame({"scenario": "day-ahead", "zone": z, "annee": y, "meteo": str(y),
+                                        "hour": np.arange(N_HOURS), "price": v.to_numpy(float)}))
+    return pd.concat(frames)
 
 
 def construire_historique(args) -> None:
@@ -396,34 +416,26 @@ def construire_historique(args) -> None:
     sys.path.insert(0, str(ICI.parent))
     from pommes_cases.price_stats import indicators
 
-    h = pd.read_parquet(args.source)
-    frames, stats = [], []
-    for z, col in HIST_COLS.items():
-        s = h[col]
-        for y in range(2019, 2026):
-            v = sans_29_fevrier(s[s.index.year == y])
-            if len(v) != N_HOURS or v.isna().any():
-                raise ValueError(f"historique {z} {y} : {len(v)} heures, {v.isna().sum()} manquantes")
-            v = v.to_numpy(float)
-            frames.append(pd.DataFrame({"scenario": "day-ahead", "zone": z, "annee": y, "meteo": str(y),
-                                        "hour": np.arange(N_HOURS), "price": v}))
-            q = np.quantile(v, 1 - QUANTILES)  # monotone : du plus cher au moins cher
-            stats.append({"zone": z, "annee": y, **{k: round(float(x), 3) for k, x in indicators(v).items()},
-                          **{f"m{int(round(p * 100)):03d}": round(float(x), 2) for p, x in zip(QUANTILES, q)}})
+    long = historique_long(pd.read_parquet(args.source))
+    stats = []
+    for (z, y), g in long.groupby(["zone", "annee"], sort=False):
+        v = g.price.to_numpy(float)
+        q = np.quantile(v, 1 - QUANTILES)  # monotone : du plus cher au moins cher
+        stats.append({"zone": z, "annee": y, **{k: round(float(x), 3) for k, x in indicators(v).items()},
+                      **{f"m{int(round(p * 100)):03d}": round(float(x), 2) for p, x in zip(QUANTILES, q)}})
     meta = {
         "titre": "Prix day-ahead observés FR et voisins, 2019-2025 (usage local, non redistribué)",
         "source": "ENTSO-E Transparency Platform (prix day-ahead, A44), dédoublonné ; heures manquantes complétées "
                   "par Energy-Charts (Fraunhofer ISE, CC BY 4.0)",
         "url": "https://transparency.entsoe.eu/",
-        "licence": "non redistribué : conditions d'ENTSO-E et des bourses (EPEX SPOT) à vérifier",
+        "licence": HIST_LICENCE,
         "meteo_defaut": None,
         "heure_0": "1er janvier 00:00, heure de Paris",
         "traitements": "année civile en heure de Paris, 29 février retiré ; DE = DE-LU, IT = Italie Nord ; pas de GB.",
         "artefacts": "prix de marché : négatifs possibles (plancher -500 €/MWh), plafond d'harmonisation "
                      "européen (+4 000 puis +5 000 €/MWh) jamais atteint ici.",
     }
-    ecrire_jeu(pd.concat(frames), "historique", LOCAL, meta,
-               {"day-ahead": "prix day-ahead observés, une année météo = l'année elle-même"})
+    ecrire_jeu(long, "historique", LOCAL, meta, HIST_DESC)
     # Les statistiques annuelles et la monotone en 101 points sont publiées (données dérivées).
     st = pd.DataFrame(stats)
     out = PUBLIC / "historique_stats.csv"

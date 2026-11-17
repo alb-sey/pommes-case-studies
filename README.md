@@ -376,7 +376,8 @@ cas.
     (`telechargement` dans le datapackage) et contrôle sa SHA-256.
   - **Prix day-ahead observés** : les séries horaires restent hors du dépôt. Les prix day-ahead ne sont pas dans la
     liste des données d'ENTSO-E réutilisables librement et les bourses en réservent la diffusion ; seules les
-    statistiques dérivées sont publiées (`historique_stats.csv`).
+    statistiques dérivées sont publiées (`historique_stats.csv`). `data/telecharger_historique.py` les télécharge
+    avec le jeton ENTSO-E de chacun, pour son usage, dans `data/prix_locaux/` (ignoré par git).
   - `ecrire_jeu` encode la colonne `hour` en `DELTA_BINARY_PACKED` (le Parquet du papier : 23,7 → 11,1 Mo).
 - 17/11/2026 — Relecture critique des cas 0, A, B, C, D, E, F (S8). Rapport : [`docs/S8_relecture.md`](docs/S8_relecture.md),
   classé bloquant / à corriger / suggestion, avec l'ordre de reprise proposé.

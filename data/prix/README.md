@@ -94,3 +94,21 @@ https://www.energy-alternatives.eu/cas/etage1-tyndp2026.html.
 Les prix day-ahead ne sont pas dans la liste des données d'ENTSO-E réutilisables librement, et les bourses (EPEX SPOT,
 GME) en réservent la diffusion ; seules les statistiques dérivées (`historique_stats.csv`) sont publiées.
 Le lecteur les lit s'ils sont présents ; le cas 0 publié ne les montre pas.
+
+**Avoir les séries horaires observées chez soi.** Chacun les télécharge avec son propre jeton de l'API ENTSO-E, pour
+son usage, sans les republier :
+
+```bash
+export ENTSOE_API_KEY=<votre jeton>
+python data/telecharger_historique.py                 # FR, DE-LU, BE, ES, IT Nord, CH, 2019-2025
+```
+
+```python
+load_prices("historique", "day-ahead", "FR", 2024)   # heure de Paris, 29 février retiré
+```
+
+Le jeton : créer un compte sur la [plateforme de transparence](https://transparency.entsoe.eu/), demander l'accès à
+l'API (courriel à transparency@entsoe.eu, objet « Restful API access »), puis générer le jeton dans les réglages du
+compte. Le script garde les réponses de l'API dans `data/brut/entsoe/` (ignoré par git) et ne retélécharge que ce
+qui manque ; il ramène le pas de 15 min (depuis le 1er octobre 2025) à l'heure par moyenne et comble par
+interpolation les trous de 6 h au plus, qu'il compte dans le datapackage.

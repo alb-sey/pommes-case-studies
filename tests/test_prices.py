@@ -106,8 +106,59 @@ def test_net_import():
     assert np.isclose(cout, attendu, rtol=1e-6), (cout, attendu)
 
 
+def test_telecharger_historique_hors_reseau():
+    """Le script des prix observés : doublons retirés, quarts d'heure moyennés, petit trou comblé, grand trou refusé."""
+    import importlib
+
+    import pandas as pd
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
+    T = importlib.import_module("telecharger_historique")
+
+    class FauxClient:  # imite EntsoePandasClient.query_day_ahead_prices
+        def query_day_ahead_prices(self, zone, start, end):
+            h = pd.date_range(start, end, freq="1h", inclusive="left")
+            s = pd.Series(range(len(h)), index=h, dtype=float)
+            if start.year == 2025:  # pas de 15 min à partir du 1er octobre : 4 quarts d'heure = h, h, h+1, h+1
+                q = pd.date_range(pd.Timestamp("2025-10-01", tz=T.TZ), end, freq="15min", inclusive="left")
+                quarts = pd.Series([float(i // 4) + (0.5 if i % 4 >= 2 else -0.5) for i in range(len(q))], index=q)
+                s = pd.concat([s[s.index < q[0]], quarts])
+            s = s.drop(s.index[100:103])  # trou de 3 h
+            return pd.concat([s, s.iloc[:10]])  # doublons
+
+    with tempfile.TemporaryDirectory() as tmp:
+        anciens = T.BRUT
+        T.BRUT = Path(tmp) / "brut"
+        try:
+            T.construire(FauxClient(), [2024, 2025], ["FR", "ES"], Path(tmp) / "prix_locaux")
+            d = pd.read_parquet(Path(tmp) / "prix_locaux" / "historique.parquet")
+            assert len(d) == 2 * 2 * 8760 and set(d.zone) == {"FR", "ES"}
+            fr24 = d[(d.zone == "FR") & (d.annee == 2024)].sort_values("hour").price.to_numpy()
+            assert fr24[100] == 100 and fr24[102] == 102  # trou comblé par interpolation
+            assert (fr24[1416:1440] == range(1440, 1464)).all()  # 29 février retiré
+            fr25 = d[(d.zone == "FR") & (d.annee == 2025)].sort_values("hour").price.to_numpy()
+            assert (fr25[6551:6599] == range(48)).all()  # 1er octobre 2025 (heure 6 551 : 23 h le jour du passage à l'heure d'été)
+            assert not pd.isna(fr25).any()
+            assert (T.BRUT / "day_ahead_FR_2024.parquet").exists()
+
+            class GrandTrou(FauxClient):
+                def query_day_ahead_prices(self, zone, start, end):
+                    s = super().query_day_ahead_prices(zone, start, end)
+                    return s.drop(s.index[200:210])
+
+            T.BRUT = Path(tmp) / "brut2"
+            try:
+                T.construire(GrandTrou(), [2024], ["FR"], Path(tmp) / "autre")
+            except ValueError as e:
+                assert "trou de" in str(e)
+            else:
+                raise AssertionError("un trou de 10 h a été comblé")
+        finally:
+            T.BRUT = anciens
+
+
 if __name__ == "__main__":
     for t in (test_format, test_jeux_publies_ont_licence, test_telechargement_au_premier_appel,
-              test_refuse_fichier_modifie, test_net_import):
+              test_telecharger_historique_hors_reseau, test_refuse_fichier_modifie, test_net_import):
         t()
         print(f"{t.__name__} : ok")
