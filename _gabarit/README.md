@@ -32,6 +32,6 @@ d'interne (le dépôt est public).
 - `solve.py` — `solve_with_extra_constraints(model, add_fn)` : le crochet avant le solve ;
 - `hypotheses.py`, `card.py`, `results.py`, `page.py` — lecture et contrôle des fichiers ci-dessus.
 
-**Pièges de pommes 0.9.0 rencontrés** : sans composant `LoadShedding`, le modèle a un délestage gratuit et
+**Pièges de pommes rencontrés** (en 0.9.0, toujours là en 0.11.0) : sans composant `LoadShedding`, le modèle a un délestage gratuit et
 illimité (`price_zone_model` le pose à zéro) ; une capacité n'existe que si `year_dec − year_inv` égale la durée de
 vie du composant ; `NetImport` est unique par zone et par ressource.

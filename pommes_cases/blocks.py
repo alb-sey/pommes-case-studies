@@ -4,7 +4,7 @@
 (l'électricité) où tout s'achète et se vend au prix horaire donné, par un ``NetImport``. Plusieurs séries de
 prix peuvent tenir dans une seule résolution : chacune devient une « année d'exploitation » (``year_op``)
 indépendante, avec les mêmes capacités. Le délestage et l'écrêtement sont posés explicitement à zéro :
-sans composant ``LoadShedding``, pommes 0.9.0 ajoute un délestage **gratuit et illimité**, et un modèle qui
+sans composant ``LoadShedding``, pommes (0.9.0 comme 0.11.0) ajoute un délestage **gratuit et illimité**, et un modèle qui
 vend au prix du marché devient non borné.
 
 **Profondeur du marché** (:func:`price_depth_hook`). Face à un prix exogène, une installation est preneuse
@@ -142,7 +142,7 @@ def site_model(
 
     ``sites`` : ``{nom: {"electricite": 8 760 prix (€/MWh), "achats": {ressource: prix fixe en €/MWh},
     "demande": (ressource, 8 760 valeurs en MW)}}``. Pour chaque ressource et chaque site, délestage et écrêtement
-    sont posés à zéro (sans ``LoadShedding``, pommes 0.9.0 délesterait gratuitement) ; aucune ressource ne se revend,
+    sont posés à zéro (sans ``LoadShedding``, pommes délesterait gratuitement) ; aucune ressource ne se revend,
     sauf l'électricité si le site donne ``"revente": True`` (au prix d'achat). Les investissements se font en
     ``year`` ; ``life_spans`` : les durées de vie des composants qu'on ajoutera (pommes n'ouvre une capacité que si
     ``year_dec − year_inv`` égale sa durée de vie). Taux d'actualisation nul : l'objectif est le coût d'une année,

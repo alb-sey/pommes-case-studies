@@ -18,7 +18,7 @@ Ce que le modèle ne voit pas (à dire sur la page de chaque cas) : réseau int�
 centrales (rampes, arrêts, minimum technique), réserves, aléas de disponibilité ; les voisins sont résumés par un prix
 horaire et une pente ; prévision parfaite.
 
-Piège de pommes 0.9.0 : dès qu'un ``NetImport`` existe, toute ressource sans ``NetImport`` à elle s'importe
+Piège de pommes (0.9.0, toujours là en 0.11.0) : dès qu'un ``NetImport`` existe, toute ressource sans ``NetImport`` à elle s'importe
 gratuitement ; chaque ressource ajoutée (``ve``, ``hydrogene``) a donc son ``NetImport`` borné à zéro.
 """
 

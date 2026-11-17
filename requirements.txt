@@ -1,4 +1,4 @@
-# Environnement des cas d'étude POMMES — Python 3.11 à 3.13 (testé en 3.12, macOS arm64).
+# Environnement des cas d'étude POMMES — Python 3.12 ou 3.13 (testé en 3.12, macOS arm64).
 #
 #   python3.12 -m venv .venv && source .venv/bin/activate
 #   pip install -r requirements.txt
@@ -8,12 +8,15 @@
 # du venv de test est dans requirements-lock.txt (pour reproduire à l'identique).
 
 # Le modèle et son interface objet
-pommes==0.9.0
-pommes-craft==0.5.1
-linopy==0.9.1
+pommes==0.11.0
+pommes-craft==0.6.0
+linopy==0.10.1
 highspy==1.15.1
 hdf5plugin==7.1.0
 h5netcdf==1.8.2
+
+# L'assistant en langage naturel (Python >= 3.12) : un seul environnement pour le cours
+pommes-assistant[all]==0.4.0
 
 # Données d'offre et de demande (ENTSO-E, ERAA, profils de charge)
 supplyforge==0.1.5

@@ -79,7 +79,7 @@ M("""## 2. One site in `pommes_craft`
 
 `pommes_cases.blocks.site_model` builds a `pommes` model where **each configuration is an independent site** (an
 `Area`): one solve gives all five options. Each site has a steam demand, buys electricity at the hourly price and
-gas at a fixed price, and cannot shed load or spill energy (without an explicit `LoadShedding`, pommes 0.9.0 would
+gas at a fixed price, and cannot shed load or spill energy (without an explicit `LoadShedding`, pommes (0.11.0) would
 allow *free* load shedding). We then add the components of each option — here, by hand, the hybrid one:"""),
 C("""from pommes_cases.blocks import site_model
 from pommes_cases.solve import solve_with_extra_constraints

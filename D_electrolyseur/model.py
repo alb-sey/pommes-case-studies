@@ -195,8 +195,9 @@ def crochet_regle(regles: dict[str, dict]):
     def hook(lp, params):
         pw = lp.variables["operation_conversion_power"]
         for i, (site, r) in enumerate(regles.items()):
-            P = pw.sel(area=site, conversion_tech=_ELEC)
-            R = pw.sel(area=site, conversion_tech="pv") + pw.sel(area=site, conversion_tech="eolien")
+            # drop=True : sans quoi chaque terme garde sa coordonnée conversion_tech, que linopy 0.10 voit en conflit
+            P = pw.sel(area=site, conversion_tech=_ELEC, drop=True)
+            R = pw.sel(area=site, conversion_tech="pv", drop=True) + pw.sel(area=site, conversion_tech="eolien", drop=True)
             q = lp.add_variables(lower=xr.zeros_like(P.lower, dtype=float), name=f"rfnbo_q_{i}")
             lp.add_constraints(q - r["conso"] * P <= 0, name=f"rfnbo_conso_{i}")
             lp.add_constraints(q.sum() - R.sum() <= 0, name=f"rfnbo_volume_{i}")

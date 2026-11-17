@@ -2,14 +2,22 @@
 
 ``EnergyModel.run()`` construit et résout en un seul appel : on ne peut rien ajouter au programme linéaire
 entre les deux. :func:`solve_with_extra_constraints` refait les mêmes étapes que ``run()`` (méthode
-monolithique de pommes_craft 0.5.1) et appelle ``add_fn(lp, params)`` sur le modèle linopy construit, avant
-la résolution : variables, contraintes ou termes d'objectif en plus (paliers de prix, corrélation horaire,
-quota…). Les résultats sont ensuite rangés dans le modèle comme après ``run()``.
+monolithique de pommes_craft 0.6.0 : ``build_pommes_parameters``, ``build_model``) et appelle
+``add_fn(lp, params)`` sur le modèle linopy construit, avant la résolution : variables, contraintes ou termes
+d'objectif en plus (paliers de prix, corrélation horaire, quota…). Les résultats sont ensuite rangés dans le
+modèle comme après ``run()``.
+
+Depuis pommes 0.10, les productions nettes (``operation_*_net_generation``) et les émissions ne sont plus des
+variables du programme linéaire mais des expressions écrites dans l'équilibre : ``lp.variables`` ne les a plus,
+un crochet ne peut pas s'y accrocher. ``lp.solution`` (un ``PommesModel``) recalcule leurs valeurs après la
+résolution, sous les mêmes noms (``pommes.model.derived.derive_solution``) : les lectures de résultats ne
+changent pas. Les avertissements de sémantique de linopy 0.10 sont tus à l'import
+de ``pommes_cases`` (voir son ``__init__``).
 
     from pommes_cases.solve import solve_with_extra_constraints
     lp = solve_with_extra_constraints(model, lambda lp, p: lp.add_constraints(..., name="ma_contrainte"))
 
-À proposer à pommes_craft (un argument ``before_solve=`` de ``run()``) ; en attendant, cette fonction.
+À proposer à pommes_craft (un argument ``before_solve=`` de ``run()``, absent de la 0.6.0) ; en attendant, cette fonction.
 """
 
 from __future__ import annotations
@@ -19,9 +27,7 @@ from typing import Callable
 
 import linopy
 import xarray as xr
-from pommes.io.build_input_dataset import build_input_parameters
 from pommes.model.build_model import build_model
-from pommes.model.data_validation.dataset_check import check_inputs
 
 
 class SolveError(RuntimeError):
@@ -30,8 +36,7 @@ class SolveError(RuntimeError):
 
 def build_lp(model) -> tuple[linopy.Model, xr.Dataset]:
     """Le programme linéaire de pommes pour ``model``, sans le résoudre : ``(lp, params)``."""
-    model.to_pommes_model()
-    params = check_inputs(build_input_parameters(model.config, model.parameter_tables))
+    params = model.build_pommes_parameters()
     return build_model(params), params
 
 
