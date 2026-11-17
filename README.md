@@ -17,6 +17,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
+| [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 
 Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
@@ -411,6 +412,12 @@ cas.
     PCI de l'hydrogène (annexe III de la directive 2018/2001) et facteur du gaz (GIEC 2006, tableaux 2.2-2.3) vérifiés.
   - Grille de 30 résolutions (21 min 30 sur 6 cœurs), versions de pommes et pommes_craft dans `meta` et au pied de la
     page ; page (sections par année et part RED III, sensibilités, limites), figures, notebook, carte, README.
+- 17/11/2026 — Cas K (vague 2, point de départ d'un mini-projet) : [`K_acierie_dri/`](K_acierie_dri/), une aciérie
+  DRI-EAF archétype de 2 Mt/an en ruban dont le four de réduction choisit heure par heure entre hydrogène (électrolyseur
+  du site, taille fixée ou optimisée, réservoir en option), gaz, et gaz avec captage (consommations reprises de
+  Benavides 2024, Zang 2023, Duarte 2010) ; rampe sur le changement de mélange balayée (figé, une semaine, un jour,
+  six heures, libre), ajoutée par un crochet avant le solve ; quatre jeux de prix, 2030 et 2040, CO₂ du scénario, 0
+  ou 150 €/t. Grille de 26 résolutions (304 sites), page, notebook, carte, test analytique.
 
 ## Licence
 

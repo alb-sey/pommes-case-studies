@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aciérie DRI flexible</title>
+<meta name="description" content="Cas d'étude POMMES : une aciérie à réduction directe qui choisit entre hydrogène, gaz et gaz avec captage heure par heure ; valeur de sa flexibilité, effet d'une rampe et d'un réservoir, sous plusieurs jeux de prix.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --zero: #1f1e1b;
+  --r-168: #86b6ef; --r-24: #3987e5; --r-6: #1c5cab; --r-libre: #0d366b;
+  --m-h2: #2a78d6; --m-captage: #eda100; --m-gaz: #eb6834; --prix: #1f1e1b; --seuil: #eb6834;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+    --r-168: #184f95; --r-24: #2a78d6; --r-6: #6da7ec; --r-libre: #b7d3f6;
+    --m-h2: #3987e5; --m-captage: #c98500; --m-gaz: #d95926; --prix: #ecebe6; --seuil: #d95926;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+  --r-168: #184f95; --r-24: #2a78d6; --r-6: #6da7ec; --r-libre: #b7d3f6;
+  --m-h2: #3987e5; --m-captage: #c98500; --m-gaz: #d95926; --prix: #ecebe6; --seuil: #d95926;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 280px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+h3 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span><span class="badge" data-t="vague"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="f_titre"></h2>
+  <p class="note" data-t="f_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="co2"></span><span class="seg" data-ctl="co2"></span></label>
+    <label><span data-t="res"></span><span class="seg" data-ctl="res"></span></label>
+  </div>
+  <svg id="flex" role="img"></svg>
+  <div class="legend" id="legend_f"></div>
+  <div class="readout" id="read_f"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_f"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="r_titre"></h2>
+  <p class="note" data-t="r_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee2"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu"></span></label>
+  </div>
+  <svg id="tank" role="img"></svg>
+  <div class="legend" id="legend_r"></div>
+  <div class="readout" id="read_r"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="h_titre"></h2>
+  <p class="note" data-t="h_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee3"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu2"></span></label>
+    <label><span data-t="config"></span><span class="seg" data-ctl="cfg"></span></label>
+  </div>
+  <h3 data-t="h_prix"></h3>
+  <svg id="prix" role="img"></svg>
+  <h3 data-t="h_mix"></h3>
+  <svg id="mix" role="img"></svg>
+  <div class="legend" id="legend_h"></div>
+  <h3 data-t="h_dec"></h3>
+  <svg id="dec" role="img"></svg>
+  <div class="readout" id="read_h"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="o_titre"></h2>
+  <p class="note" data-t="o_aide"></p>
+  <div class="tablewrap"><table id="tab_o"></table></div>
+  <div class="readout" id="read_o"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="p_titre"></h2>
+  <ul id="pistes"></ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hyp_titre"></summary>
+    <p class="note" data-t="hyp_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas K", lang: "English",
+    titre: "Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ?",
+    chapo: "Une aciérie à réduction directe et four à arc produit 2 Mt d'acier par an, en ruban. Son four de réduction peut marcher à l'hydrogène (fait sur place par électrolyse), au gaz naturel, ou au gaz avec captage du CO₂. S'il change de mélange au gré du prix de l'électricité, combien épargne-t-il par tonne ? Et si on ne lui permet de basculer qu'en six heures, un jour ou une semaine ?",
+    ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    f_titre: "1. Ce que vaut la flexibilité du four, selon la rampe",
+    f_aide: "Électrolyseur de taille fixée (de quoi tout faire à l'hydrogène, ≈ 1 050 MW électriques en 2030). Valeur de la flexibilité : ce que le four épargne, par tonne d'acier, par rapport au même four au mélange figé toute l'année, sans réservoir. La rampe dit en combien d'heures le four peut basculer complètement d'un mode à l'autre. Série centrale de chaque jeu de prix ; gaz du scénario qui a produit ces prix.",
+    annee: "Année", co2: "Prix du CO₂", res: "Réservoir d'hydrogène", jeu: "Jeu de prix", config: "Four",
+    co2_s: "celui du scénario", sans: "sans", avec: "avec (taille optimisée)",
+    axe_f: "€ épargnés par tonne d'acier", tableau: "Le tableau",
+    th_f: ["jeu de prix", "CO₂ (€/t)", "rampe", "réservoir", "€/t épargnés", "coût (€/t)", "part H₂", "part captage", "tCO₂/t"],
+    rampe: {fige: "figé", "168": "1 semaine", "24": "1 jour", "6": "6 heures", libre: "libre"},
+    r_titre: "2. Quand le réservoir remplace la flexibilité du four",
+    r_aide: "Pour chaque rampe : la valeur sans réservoir (cercle vide) et avec un réservoir d'hydrogène sous pression que pommes dimensionne (cercle plein ; sa taille en heures de consommation du four tout-hydrogène). Électrolyseur fixé, CO₂ du scénario.",
+    axe_r: "€ épargnés par tonne d'acier (réf. : four figé sans réservoir)",
+    h_titre: "3. Les heures où l'usine suit le prix",
+    h_aide: "Les 14 jours où le prix de la série varie le plus. En pointillé, le prix sous lequel l'hydrogène bat le meilleur mode au gaz quand l'électrolyseur existe déjà (son seul coût est alors l'électricité).",
+    h_prix: "Prix de l'électricité (€/MWh)", h_mix: "Mélange du four (part de la production)", h_dec: "Part de l'hydrogène selon le prix de l'heure, sur l'année (déciles, du moins cher au plus cher)",
+    cfgs: {"fixe|libre|sans": "libre", "fixe|6|sans": "6 h", "fixe|24|sans": "1 jour", "fixe|168|sans": "1 semaine", "fixe|168|reservoir": "1 semaine + réservoir", "fixe|24|reservoir": "1 jour + réservoir"},
+    o_titre: "4. Et si pommes choisissait la taille de l'électrolyseur ?",
+    o_aide: "Électrolyseur optimisé : pommes le construit s'il paie son investissement (TYNDP 2024 : 1 961 €/kWe en 2030, 1 277 en 2040, annuités à 8 %). Four libre, sans et avec réservoir ; CO₂ du scénario et 150 €/t.",
+    th_o: ["année", "jeu de prix", "CO₂ (€/t)", "électrolyseur (MWe)", "réservoir s'il est offert (h)", "part H₂", "€/t épargnés (libre)", "coût (€/t)", "coût avec l'électrolyseur fixé (€/t)"],
+    p_titre: "5. Pour aller plus loin (pistes de mini-projet)",
+    hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Prix : {jeux}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Consommations du four : Benavides et al. 2024, Zang et al. 2023, Duarte et al. 2010 (repris). Électrolyseur et réservoir : TYNDP 2024. Rampe : choix du cas, sans source. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh, plafond de défaillance. Code (MIT) et notebook : dossier K_acierie_dri du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case K", lang: "Français",
+    titre: "A DRI steelworks choosing its gas hour by hour: what is its flexibility worth, what does a ramp take away?",
+    chapo: "A direct-reduction and electric-arc-furnace steelworks produces 2 Mt of steel a year, flat. Its reduction shaft can run on hydrogen (made on site by electrolysis), on natural gas, or on gas with CO₂ capture. If it changes its mix with the electricity price, how much does it save per tonne? And if it may only switch over in six hours, a day or a week?",
+    ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    f_titre: "1. What the shaft's flexibility is worth, by ramp",
+    f_aide: "Fixed-size electrolyser (enough to run all on hydrogen, ≈ 1,050 MW electric in 2030). Value of flexibility: what the shaft saves, per tonne of steel, compared with the same shaft at a mix frozen all year, without a tank. The ramp says in how many hours the shaft can switch fully from one mode to another. Central series of each price set; gas from the scenario that produced these prices.",
+    annee: "Year", co2: "CO₂ price", res: "Hydrogen tank", jeu: "Price set", config: "Shaft",
+    co2_s: "the scenario's", sans: "none", avec: "yes (optimised size)",
+    axe_f: "€ saved per tonne of steel", tableau: "The table",
+    th_f: ["price set", "CO₂ (€/t)", "ramp", "tank", "€/t saved", "cost (€/t)", "H₂ share", "capture share", "tCO₂/t"],
+    rampe: {fige: "frozen", "168": "1 week", "24": "1 day", "6": "6 hours", libre: "free"},
+    r_titre: "2. When the tank stands in for the shaft's flexibility",
+    r_aide: "For each ramp: the value without a tank (hollow dot) and with a pressurised hydrogen tank sized by pommes (filled dot; its size in hours of the all-hydrogen shaft's consumption). Fixed electrolyser, the scenario's CO₂.",
+    axe_r: "€ saved per tonne of steel (ref.: frozen shaft, no tank)",
+    h_titre: "3. The hours when the plant follows the price",
+    h_aide: "The 14 days when the series' price varies most. Dashed: the price below which hydrogen beats the best gas mode once the electrolyser exists (its only cost is then electricity).",
+    h_prix: "Electricity price (€/MWh)", h_mix: "Shaft mix (share of output)", h_dec: "Hydrogen share by the hour's price, over the year (deciles, cheapest to dearest)",
+    cfgs: {"fixe|libre|sans": "free", "fixe|6|sans": "6 h", "fixe|24|sans": "1 day", "fixe|168|sans": "1 week", "fixe|168|reservoir": "1 week + tank", "fixe|24|reservoir": "1 day + tank"},
+    o_titre: "4. What if pommes chose the electrolyser's size?",
+    o_aide: "Optimised electrolyser: pommes builds it if it pays its investment (TYNDP 2024: 1,961 €/kWe in 2030, 1,277 in 2040, annuities at 8 %). Free shaft, without and with a tank; the scenario's CO₂ and 150 €/t.",
+    th_o: ["year", "price set", "CO₂ (€/t)", "electrolyser (MWe)", "tank if offered (h)", "H₂ share", "€/t saved (free)", "cost (€/t)", "cost with the fixed electrolyser (€/t)"],
+    p_titre: "5. Going further (mini-project leads)",
+    hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Prices: {jeux}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Shaft consumptions: Benavides et al. 2024, Zang et al. 2023, Duarte et al. 2010 (taken over). Electrolyser and tank: TYNDP 2024. Ramp: a choice of the case, unsourced. Model price artefacts: steps, floor at 0 €/MWh, scarcity cap. Code (MIT) and notebook: folder K_acierie_dri of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: {fr: "POMMES sur le TYNDP 2026", en: "POMMES on TYNDP 2026"}, fos_sur_mer: "fos-sur-mer"};
+const nom = j => typeof NOMS[j] === "string" ? NOMS[j] : NOMS[j][S.lang];
+const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
+const RAMPES = ["168", "24", "6", "libre"];
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, co2: "s", res: false,
+           jeu: "tyndp2026", cfg: "fixe|libre|sans"};
+const R = D.tables.sites;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 0) => x === null || x === undefined ? "–" : (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => fmt(100 * x) + " %";
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
+const fr = () => S.lang === "fr";
+
+// Lignes à électrolyseur fixé, série centrale, pour l'année et le CO₂ choisis (« s » : celui du scénario).
+function fixes(annee, co2) {
+  return R.filter(r => r.central && r.annee === annee && r.electrolyseur === "fixe" &&
+    (co2 === "s" ? r.famille === "rampe" : r.famille === "co2" && r.co2 === co2));
+}
+const get = (rows, jeu, rampe, res) => rows.find(r => r.jeu === jeu && r.rampe === rampe && !!r.reservoir === res);
+
+function flex() {
+  const t = T[S.lang], svg = document.getElementById("flex"); svg.innerHTML = "";
+  const rows = fixes(S.annee, S.co2), W = width(svg), L = 6, R2 = 40, top = 6, h = 13, gap = 2, block = RAMPES.length * (h + gap) + 24;
+  const H = top + block * JEUX.length + 30;
+  const vals = rows.filter(r => r.valeur_flex !== null).map(r => r.valeur_flex);
+  const xmax = Math.max(5, ...vals) * 1.08, x = v => L + (W - L - R2) * Math.max(0, v) / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const step = xmax > 60 ? 20 : xmax > 25 ? 10 : 5;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H, "text-anchor": "end", class: "lbl"}, t.axe_f));
+  const lignes = [];
+  JEUX.forEach((j, i) => {
+    const y0 = top + i * block;
+    svg.appendChild(el("text", {x: L, y: y0 + 13, style: "font-weight:600"}, nom(j)));
+    RAMPES.forEach((rp, k) => {
+      const r = get(rows, j, rp, S.res), y = y0 + 20 + k * (h + gap);
+      if (!r) { svg.appendChild(el("text", {x: x(0) + 2, y: y + h - 2, class: "lbl"}, `${t.rampe[rp]} : –`)); return; }
+      svg.appendChild(el("rect", {x: x(0), y, width: Math.max(1, x(r.valeur_flex) - x(0)), height: h, rx: 3, fill: css("--r-" + rp)}));
+      svg.appendChild(el("text", {x: x(r.valeur_flex) + 4, y: y + h - 2}, fmt(r.valeur_flex, 1)));
+      const hit = el("rect", {x: 0, y: y - 1, width: W, height: h + 2, fill: "transparent"}); svg.appendChild(hit);
+      hover(hit, `<b>${nom(j)} · ${t.rampe[rp]}${r.reservoir ? (fr() ? " + réservoir" : " + tank") : ""}</b><br>` +
+        `${fmt(r.valeur_flex, 1)} €/t ${fr() ? "épargnés" : "saved"} · ${fmt(r.cout_t, 1)} €/t<br>` +
+        `H₂ ${pct(r.part_h2)} · ${fr() ? "captage" : "capture"} ${pct(r.part_captage)} · ${fr() ? "gaz" : "gas"} ${pct(r.part_gaz)}<br>` +
+        `${fmt(r.emissions_t, 2)} tCO₂/t · CO₂ ${fmt(r.co2)} €/t` + (r.reservoir ? `<br>${fr() ? "réservoir" : "tank"} ${fmt(r.reservoir_h, 1)} h` : ""));
+    });
+    const lib = get(rows, j, "libre", S.res), j1 = get(rows, j, "24", S.res), sem = get(rows, j, "168", S.res);
+    if (lib && lib.valeur_flex > 0.05) {
+      const part = r => r ? pct(r.valeur_flex / lib.valeur_flex) : "–";
+      lignes.push(fr() ? `<b>${nom(j)}</b> : ${fmt(lib.valeur_flex, 1)} €/t pour le four libre ; une rampe d'un jour en garde ${part(j1)}, d'une semaine ${part(sem)}.`
+        : `<b>${nom(j)}</b>: ${fmt(lib.valeur_flex, 1)} €/t for the free shaft; a one-day ramp keeps ${part(j1)}, a one-week ramp ${part(sem)}.`);
+    } else if (lib) {
+      lignes.push(fr() ? `<b>${nom(j)}</b> : la flexibilité ne vaut rien ici (${fmt(lib.valeur_flex, 1)} €/t) : un seul mode gagne toute l'année.`
+        : `<b>${nom(j)}</b>: flexibility is worth nothing here (${fmt(lib.valeur_flex, 1)} €/t): one mode wins all year.`);
+    }
+  });
+  document.getElementById("legend_f").innerHTML = RAMPES.map(rp => `<span><i style="background:${css("--r-" + rp)}"></i>${t.rampe[rp]}</span>`).join("");
+  const seuil = rows[0] ? rows.map(r => r.seuil_h2) : [];
+  document.getElementById("read_f").innerHTML = lignes.join("<br>") + (S.co2 !== "s" && S.res ? `<br><span class="note">${fr() ? "Avec réservoir, les variantes de CO₂ n'ont que les rampes « figé » et « 1 jour »." : "With a tank, the CO₂ variants only have the « frozen » and « 1 day » ramps."}</span>` : "");
+  document.getElementById("tab_f").innerHTML = `<thead><tr>${t.th_f.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.slice().sort((a, b) => JEUX.indexOf(a.jeu) - JEUX.indexOf(b.jeu) || a.reservoir - b.reservoir)
+      .map(r => `<tr><td>${nom(r.jeu)}</td><td class="num">${fmt(r.co2, r.co2 % 1 ? 1 : 0)}</td><td>${t.rampe[r.rampe]}</td><td>${r.reservoir ? fmt(r.reservoir_h, 1) + " h" : "–"}</td><td class="num">${fmt(r.valeur_flex, 1)}</td><td class="num">${fmt(r.cout_t, 1)}</td><td class="num">${pct(r.part_h2)}</td><td class="num">${pct(r.part_captage)}</td><td class="num">${fmt(r.emissions_t, 2)}</td></tr>`).join("") + "</tbody>";
+}
+
+function tank() {
+  const t = T[S.lang], svg = document.getElementById("tank"); svg.innerHTML = "";
+  const rows = fixes(S.annee, "s").filter(r => r.jeu === S.jeu), ramps = ["fige", ...RAMPES];
+  const W = width(svg), L = 78, R2 = 56, top = 8, rowH = 30, H = top + rowH * ramps.length + 34;
+  const xmax = Math.max(5, ...rows.map(r => r.valeur_flex)) * 1.08, x = v => L + (W - L - R2) * Math.max(0, v) / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const step = xmax > 60 ? 20 : xmax > 25 ? 10 : 5;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 30, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 16, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H - 2, "text-anchor": "end", class: "lbl"}, t.axe_r));
+  ramps.forEach((rp, k) => {
+    const y = top + 14 + k * rowH, a = get(rows, S.jeu, rp, false), b = get(rows, S.jeu, rp, true);
+    svg.appendChild(el("text", {x: L - 8, y: y + 4, "text-anchor": "end"}, t.rampe[rp]));
+    if (!a || !b) return;
+    const col = rp === "fige" ? css("--muted") : css("--r-" + rp);
+    svg.appendChild(el("line", {x1: x(a.valeur_flex), x2: x(b.valeur_flex), y1: y, y2: y, stroke: col, "stroke-width": 2}));
+    svg.appendChild(el("circle", {cx: x(a.valeur_flex), cy: y, r: 5.5, fill: css("--surface"), stroke: col, "stroke-width": 2}));
+    svg.appendChild(el("circle", {cx: x(b.valeur_flex), cy: y, r: 6, fill: col, stroke: css("--surface"), "stroke-width": 2}));
+    svg.appendChild(el("text", {x: Math.max(x(a.valeur_flex), x(b.valeur_flex)) + 10, y: y + 4, class: "lbl"}, `${fmt(b.reservoir_h, 1)} h`));
+    const hit = el("rect", {x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent"}); svg.appendChild(hit);
+    hover(hit, `<b>${nom(S.jeu)} · ${t.rampe[rp]}</b><br>${fr() ? "sans réservoir" : "no tank"} : ${fmt(a.valeur_flex, 1)} €/t<br>` +
+      `${fr() ? "avec réservoir" : "with tank"} : ${fmt(b.valeur_flex, 1)} €/t (${fmt(b.reservoir_mwh)} MWh, ${fmt(b.reservoir_h, 1)} h)`);
+  });
+  document.getElementById("legend_r").innerHTML = `<span><i style="border:2px solid var(--muted);background:transparent;border-radius:50%"></i>${t.sans}</span><span><i style="background:var(--muted);border-radius:50%"></i>${fr() ? "avec réservoir" : "with tank"}</span>`;
+  const g = rp => { const a = get(rows, S.jeu, rp, false), b = get(rows, S.jeu, rp, true); return a && b ? [a, b] : null; };
+  const f = g("fige"), s = g("168"), l = g("libre");
+  if (!f || !l) { document.getElementById("read_r").innerHTML = ""; return; }
+  document.getElementById("read_r").innerHTML = fr()
+    ? `${nom(S.jeu)}, ${S.annee}. Un four figé avec réservoir épargne ${fmt(f[1].valeur_flex, 1)} €/t (réservoir de ${fmt(f[1].reservoir_h, 1)} h) ; un four libre sans réservoir, ${fmt(l[0].valeur_flex, 1)} €/t. ` +
+      `Une rampe d'une semaine : ${fmt(s[0].valeur_flex, 1)} €/t sans réservoir, ${fmt(s[1].valeur_flex, 1)} avec (${fmt(s[1].reservoir_h, 1)} h). Le réservoir comble surtout l'écart des rampes lentes ; il ne remplace pas un four figé : tenir un mélange constant demanderait de stocker l'hydrogène sur des semaines.`
+    : `${nom(S.jeu)}, ${S.annee}. A frozen shaft with a tank saves ${fmt(f[1].valeur_flex, 1)} €/t (tank of ${fmt(f[1].reservoir_h, 1)} h); a free shaft without a tank, ${fmt(l[0].valeur_flex, 1)} €/t. ` +
+      `A one-week ramp: ${fmt(s[0].valeur_flex, 1)} €/t without a tank, ${fmt(s[1].valeur_flex, 1)} with (${fmt(s[1].reservoir_h, 1)} h). The tank mostly closes the gap of slow ramps; it does not replace a frozen shaft: holding a constant mix would mean storing hydrogen for weeks.`;
+}
+
+function series(svg, H, n, ymin, ymax, ticks) {
+  const W = width(svg), L = 36, R2 = 8, top = 6, B = 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const x = i => L + (W - L - R2) * i / n, y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
+  for (const v of ticks) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(v), y2: y(v), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 5, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, v)); }
+  for (let d = 0; d <= n / 24; d += 2) svg.appendChild(el("text", {x: x(d * 24), y: H - 6, "text-anchor": "middle", class: "lbl"}, `${fr() ? "j" : "d"}${d}`));
+  return {x, y, W, L, R2};
+}
+
+function heures() {
+  const t = T[S.lang];
+  const r = R.find(q => q.central && q.annee === S.annee && q.jeu === S.jeu && q.config === S.cfg && q.famille === "rampe");
+  const sp = document.getElementById("prix"), sm = document.getElementById("mix"), sd = document.getElementById("dec");
+  sp.innerHTML = sm.innerHTML = sd.innerHTML = "";
+  if (!r || !r.fenetre_prix) { document.getElementById("read_h").innerHTML = "–"; return; }
+  const n = r.fenetre_prix.length, pmax = Math.min(400, Math.max(r.seuil_h2 * 1.3, ...r.fenetre_prix) * 1.05);
+  const st = pmax > 200 ? 100 : pmax > 80 ? 40 : 20, tk = []; for (let v = 0; v <= pmax; v += st) tk.push(v);
+  const a = series(sp, 150, n, 0, pmax, tk);
+  const P = r.fenetre_prix.map(v => Math.min(v, pmax));
+  sp.appendChild(el("path", {d: P.map((v, i) => `${i ? "L" : "M"}${a.x(i).toFixed(1)},${a.y(v).toFixed(1)}H${a.x(i + 1).toFixed(1)}`).join(""), fill: "none", stroke: css("--prix"), "stroke-width": 1.5}));
+  sp.appendChild(el("line", {x1: a.L, x2: a.W - a.R2, y1: a.y(r.seuil_h2), y2: a.y(r.seuil_h2), stroke: css("--seuil"), "stroke-width": 2, "stroke-dasharray": "5 4"}));
+  sp.appendChild(el("text", {x: a.W - a.R2 - 2, y: a.y(r.seuil_h2) - 5, "text-anchor": "end", class: "lbl"}, `${fmt(r.seuil_h2)} €/MWh`));
+  const b = series(sm, 130, n, 0, 1, [0, 0.5, 1]);
+  const h2 = r.fenetre_h2, cap = r.fenetre_captage;
+  const area = (lo, hi) => { let d = ""; for (let i = 0; i < n; i++) d += `${i ? "L" : "M"}${b.x(i).toFixed(1)},${b.y(hi[i]).toFixed(1)}H${b.x(i + 1).toFixed(1)}`;
+    for (let i = n - 1; i >= 0; i--) d += `L${b.x(i + 1).toFixed(1)},${b.y(lo[i]).toFixed(1)}H${b.x(i).toFixed(1)}`; return d + "Z"; };
+  const z = h2.map(() => 0), s1 = h2.map((v, i) => v + cap[i]), one = h2.map(() => 1);
+  sm.appendChild(el("path", {d: area(z, h2), fill: css("--m-h2")}));
+  sm.appendChild(el("path", {d: area(h2, s1), fill: css("--m-captage")}));
+  sm.appendChild(el("path", {d: area(s1, one), fill: css("--m-gaz")}));
+  // survol : une heure
+  const hit = el("rect", {x: b.L, y: 0, width: b.W - b.L - b.R2, height: 130, fill: "transparent"}); sm.appendChild(hit);
+  const hitp = el("rect", {x: a.L, y: 0, width: a.W - a.L - a.R2, height: 150, fill: "transparent"}); sp.appendChild(hitp);
+  for (const [node, sc] of [[hit, b], [hitp, a]]) {
+    node.addEventListener("pointermove", e => { const bx = node.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - bx.left) / bx.width * n)));
+      tip.innerHTML = `${fr() ? "jour" : "day"} ${Math.floor(i / 24)}, ${i % 24} h<br>${fmt(r.fenetre_prix[i], 1)} €/MWh<br>H₂ ${pct(h2[i])} · ${fr() ? "captage" : "capture"} ${pct(cap[i])} · ${fr() ? "gaz" : "gas"} ${pct(Math.max(0, 1 - h2[i] - cap[i]))}<br>${fr() ? "électrolyseur" : "electrolyser"} ${pct(r.fenetre_electrolyseur[i])}`;
+      tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+    node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  }
+  document.getElementById("legend_h").innerHTML = [["h2", fr() ? "hydrogène" : "hydrogen"], ["captage", fr() ? "gaz + captage" : "gas + capture"], ["gaz", fr() ? "gaz" : "gas"]]
+    .map(([k, l]) => `<span><i style="background:${css("--m-" + k)}"></i>${l}</span>`).join("") + `<span><i style="background:${css("--seuil")};height:3px;vertical-align:3px"></i>${fr() ? "prix de bascule" : "switch price"}</span>`;
+  // déciles
+  const W = width(sd), H = 120, L = 36, R2 = 8, top = 6, B = 22, n10 = 10, bw = (W - L - R2) / n10;
+  sd.setAttribute("viewBox", `0 0 ${W} ${H}`); sd.setAttribute("height", H);
+  const y = v => top + (H - top - B) * (1 - v);
+  for (const v of [0, 0.5, 1]) { sd.appendChild(el("line", {x1: L, x2: W - R2, y1: y(v), y2: y(v), class: "grid"}));
+    sd.appendChild(el("text", {x: L - 5, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, pct(v))); }
+  r.h2_par_decile.forEach((v, k) => {
+    const rect = el("rect", {x: L + k * bw + 1, y: y(v), width: bw - 2, height: Math.max(0, y(0) - y(v)), rx: 3, fill: css("--m-h2")});
+    sd.appendChild(rect); sd.appendChild(el("text", {x: L + (k + .5) * bw, y: H - 6, "text-anchor": "middle", class: "lbl"}, `D${k + 1}`));
+    const hh = el("rect", {x: L + k * bw, y: 0, width: bw, height: H, fill: "transparent"}); sd.appendChild(hh);
+    hover(hh, `${fr() ? "décile" : "decile"} ${k + 1} : H₂ ${pct(v)}`);
+  });
+  document.getElementById("read_h").innerHTML = fr()
+    ? `Sur l'année : ${fmt(r.heures_tout_h2)} h tout hydrogène, ${fmt(r.heures_sans_h2)} h sans hydrogène, ${fmt(r.heures_mixtes)} h de mélange ; ${fmt(r.bascules)} bascules complètes équivalentes. ${fmt(r.heures_sous_seuil)} heures sont sous le prix de bascule (${fmt(r.seuil_h2)} €/MWh). L'électrolyseur tourne à ${pct(r.facteur_charge)} de sa puissance en moyenne et paie l'électricité ${fmt(r.prix_paye_h2, 1)} €/MWh (moyenne de la série : ${fmt(r.prix_moyen, 1)}).`
+    : `Over the year: ${fmt(r.heures_tout_h2)} h all-hydrogen, ${fmt(r.heures_sans_h2)} h without hydrogen, ${fmt(r.heures_mixtes)} h of mix; ${fmt(r.bascules)} equivalent full switches. ${fmt(r.heures_sous_seuil)} hours are below the switch price (${fmt(r.seuil_h2)} €/MWh). The electrolyser runs at ${pct(r.facteur_charge)} of its capacity on average and pays ${fmt(r.prix_paye_h2, 1)} €/MWh for electricity (series mean: ${fmt(r.prix_moyen, 1)}).`;
+}
+
+// Réservoir que pommes choisit quand on lui en offre un, au même point (électrolyseur optimisé, four libre).
+const tankOf = r => { const q = R.find(x => x.famille === "optimise" && x.rampe === "libre" && x.reservoir && x.jeu === r.jeu && x.annee === r.annee && x.co2 === r.co2); return q ? q.reservoir_h : null; };
+// Même point, électrolyseur fixé, four libre, sans réservoir.
+const fixOf = r => { const q = R.find(x => x.central && x.electrolyseur === "fixe" && x.rampe === "libre" && !x.reservoir && x.jeu === r.jeu && x.annee === r.annee && x.co2 === r.co2); return q ? q.cout_t : null; };
+function optimise() {
+  const t = T[S.lang];
+  const rows = R.filter(r => r.famille === "optimise" && r.rampe === "libre" && !r.reservoir).sort((a, b) => a.annee - b.annee || JEUX.indexOf(a.jeu) - JEUX.indexOf(b.jeu) || a.co2 - b.co2 || a.reservoir - b.reservoir);
+  document.getElementById("tab_o").innerHTML = `<thead><tr>${t.th_o.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.annee}</td><td>${nom(r.jeu)}</td><td class="num">${fmt(r.co2, r.co2 % 1 ? 1 : 0)}</td><td class="num">${fmt(r.electrolyseur_mw_e)}</td><td class="num">${fmt(tankOf(r), 1)}</td><td class="num">${pct(r.part_h2)}</td><td class="num">${fmt(r.valeur_flex, 1)}</td><td class="num">${fmt(r.cout_t, 1)}</td><td class="num">${fmt(fixOf(r), 1)}</td></tr>`).join("") + "</tbody>";
+  const bati = rows.filter(r => r.electrolyseur_mw_e > 1);
+  document.getElementById("read_o").innerHTML = fr()
+    ? `pommes construit un électrolyseur dans ${bati.length} cas sur ${rows.length}. Là où il n'en construit pas, le four n'a que le gaz et le gaz avec captage : sa flexibilité ne vaut presque rien. Comparer les deux dernières colonnes : l'électrolyseur fixé coûte bien plus, par tonne, que ce que sa flexibilité rapporte.`
+    : `pommes builds an electrolyser in ${bati.length} cases out of ${rows.length}. Where it builds none, the shaft only has gas and gas with capture: its flexibility is worth almost nothing. Compare the last two columns: the fixed electrolyser costs far more, per tonne, than its flexibility earns.`;
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  const ans = [[2030, "2030"], [2040, "2040"]];
+  seg("annee", "annee", ans); seg("annee2", "annee", ans); seg("annee3", "annee", ans);
+  seg("co2", "co2", [["s", t.co2_s], ...D.meta.co2_variantes.map(c => [c, `${c} €/t`])]);
+  seg("res", "res", [[false, t.sans], [true, t.avec]]);
+  const js = JEUX.map(j => [j, nom(j)]); seg("jeu", "jeu", js); seg("jeu2", "jeu", js);
+  seg("cfg", "cfg", Object.entries(t.cfgs));
+  flex(); tank(); heures(); optimise(); hyp();
+  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || nom(j)} (${D.meta.jeux[j].licence})`).join(" ; ");
+  const v = D.meta.versions || {};
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{pommes}", v.pommes).replace("{craft}", v.pommes_craft)
+    .replace("{n}", D.meta.n_resolutions).replace("{commit}", D.meta.commit_grille).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

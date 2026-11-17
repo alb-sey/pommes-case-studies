@@ -1,0 +1,70 @@
+# Carte du cas K (vague 2 : un point de départ qui tourne, les groupes construisent la suite). Format : _gabarit/card.yaml.
+id: K
+etat: prêt
+vague: 2
+niveau: intermédiaire
+duree_tp_h: 12
+titre:
+  fr: "Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ?"
+  en: "A DRI steelworks choosing its gas hour by hour: what is its flexibility worth, what does a ramp take away?"
+question:
+  fr: >-
+    Une aciérie à réduction directe peut réduire son minerai à l'hydrogène, au gaz naturel, ou au gaz en captant son
+    CO₂. Si elle change de mélange au gré du prix de l'électricité, combien épargne-t-elle par tonne d'acier ? Et que
+    lui reste-t-il si son four ne peut basculer qu'en six heures, un jour ou une semaine, ou si un réservoir
+    d'hydrogène fait le tampon ?
+  en: >-
+    A direct-reduction steelworks can reduce its ore with hydrogen, with natural gas, or with gas while capturing its
+    CO₂. If it changes its mix with the electricity price, how much does it save per tonne of steel? And what is left
+    if its shaft can only switch over in six hours, a day or a week, or if a hydrogen tank acts as a buffer?
+resume:
+  fr: >-
+    Un modèle pommes de site, point de départ d'un mini-projet : une aciérie archétype de 2 Mt/an en ruban, four de
+    réduction à trois modes (consommations reprises de la littérature), électrolyseur de taille fixée ou choisie par
+    pommes, réservoir tampon ; électricité au prix horaire des quatre jeux publiés, gaz du scénario, CO₂ du scénario,
+    0 ou 150 €/t ; une rampe sur le changement de mélange, balayée (figé, une semaine, un jour, six heures, libre),
+    ajoutée par un crochet avant le solve. La page montre la valeur de la flexibilité en €/t, ce qu'en garde chaque
+    rampe, quand le réservoir la remplace, et les heures où l'usine suit le prix.
+  en: >-
+    A pommes site model, the starting point of a mini-project: an archetype 2 Mt/yr flat steelworks, a three-mode
+    reduction shaft (consumptions taken from the literature), an electrolyser of fixed size or sized by pommes, a
+    buffer tank; electricity at the hourly price of the four published sets, gas from the scenario, CO₂ from the
+    scenario, 0 or 150 €/t; a ramp on the change of mix, swept (frozen, one week, one day, six hours, free), added by
+    a hook before the solve. The page shows the value of flexibility in €/t, how much of it each ramp keeps, when the
+    tank replaces it, and the hours when the plant follows the price.
+on_apprend:
+  fr:
+    - "décrire un procédé à plusieurs modes dans pommes_craft (un mode = une technologie, une demande commune)"
+    - "ajouter à pommes une contrainte qu'il n'a pas (une rampe sur un mélange) par un crochet avant le solve"
+    - "chiffrer une valeur de flexibilité comme une différence de coûts, et lire le prix de bascule qui la porte"
+    - "voir quand un stockage remplace une flexibilité de procédé, et quand il ne le peut pas"
+  en:
+    - "describe a multi-mode process in pommes_craft (one mode = one technology, a shared demand)"
+    - "add to pommes a constraint it lacks (a ramp on a mix) through a hook before the solve"
+    - "price a flexibility as a cost difference, and read the switch price behind it"
+    - "see when storage replaces a process flexibility, and when it cannot"
+prerequis:
+  fr: "Python et pandas ; avoir fait un cas de vague 1 (D ou E) aide."
+  en: "Python and pandas; having done a wave-1 case (D or E) helps."
+perimetre:
+  fr: "Un site archétype, production plate, électricité au prix de gros sans tarif de réseau ni taxes ; captage sans coût d'investissement (aucun n'est publié) ; ni stock de fer préréduit, ni ferraille, ni effet de l'usine sur les prix."
+  en: "One archetype site, flat output, electricity at wholesale price without grid tariff or taxes; capture with no investment cost (none is published); no stock of direct reduced iron, no scrap, no effect of the plant on prices."
+prix:
+  fr: "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+ et ses années météo, POMMES sur le TYNDP 2026, fos-sur-mer), 2030 et 2040 ; gaz de chaque scénario ; CO₂ du scénario, 0 ou 150 €/t."
+  en: "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+ and its weather years, POMMES on TYNDP 2026, fos-sur-mer), 2030 and 2040; gas from each scenario; CO₂ from the scenario, 0 or 150 €/t."
+point_de_depart:
+  fr: "Le modèle de site des cas D et E (briques pommes_cases), avec les consommations du four DRI-EAF relevées dans la littérature (Benavides 2024, Zang 2023, Duarte 2010)."
+  en: "The site model of cases D and E (pommes_cases blocks), with DRI-EAF shaft consumptions taken from the literature (Benavides 2024, Zang 2023, Duarte 2010)."
+pistes_mini_projet:
+  fr:
+    - "Surdimensionner l'électrolyseur, ou lui donner une cavité saline : à partir de quand le stockage remplace-t-il la flexibilité du four ?"
+    - "Le prix du CO₂ qui fait basculer l'usine de l'hydrogène au captage et au gaz, avec un coût de captage encadré"
+    - "L'effacement rémunéré : ce que vaut ≈ 1 GW de consommation pilotable sur un marché de capacité ou d'ajustement"
+    - "La ferraille et le four électrique, ou un stock de fer préréduit briqueté entre le four de réduction et le four à arc"
+    - "Le réchauffeur électrique des usines en construction (≈ 55 kg d'H₂ par tonne de DRI + 0,7 MWh) à la place des 80 kg/t"
+  en:
+    - "Oversize the electrolyser, or give it a salt cavern: from when does storage replace the shaft's flexibility?"
+    - "The CO₂ price that tips the plant from hydrogen to capture and gas, with a bracketed capture cost"
+    - "Paid demand response: what ≈ 1 GW of controllable load is worth on a capacity or balancing market"
+    - "Scrap and the electric furnace, or a stock of hot-briquetted iron between the shaft and the arc furnace"
+    - "The electric reheater of the plants under construction (≈ 55 kg of H₂ per tonne of DRI + 0.7 MWh) instead of 80 kg/t"

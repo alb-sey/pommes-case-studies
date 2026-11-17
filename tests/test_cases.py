@@ -234,3 +234,26 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             f()
             print("ok", name)
+
+
+def test_acierie_flexibilite_analytique():
+    """Cas K, électricité à 10 €/MWh douze heures par jour et 100 €/MWh les douze autres (gaz 33,2 €/MWh, CO₂ 97,5 €/t).
+
+    Électrolyseur fixé : son seul coût marginal est l'électricité. À 10 €/MWh, l'hydrogène (4,6 MWh d'électrolyse par
+    tonne) bat le captage ; à 100 €/MWh, le captage gagne. Four libre : moitié hydrogène, moitié captage, et la valeur
+    de la flexibilité est la moitié de l'écart de coût aux heures creuses. Four figé : tenir une part d'hydrogène
+    constante coûterait l'électricité au prix moyen (55 €/MWh), plus cher que le captage : il reste au captage. Une rampe
+    d'un jour, sur des créneaux de 12 h, garde une partie de la valeur, pas toute.
+    """
+    M = _modele("K_acierie_dri")
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.tile(np.r_[np.full(12, 10.0), np.full(12, 100.0)], 365))
+    df, _ = M.resoudre(M.sites_rampes(s, "", ("fige", 24, "libre")))
+    df["v"] = M.valeur_flexibilite(df)
+    r = df.set_index("rampe")
+    V = M.V
+    cap = V("gaz_par_t_captage") * 33.2 + V("co2_mode_captage") * 97.5 + V("co2_capte") * V("co2_transport_stockage")
+    ecart = cap + V("elec_four_captage") * 10 - (V("h2_par_t") * V("elec_conso_2030") + V("elec_four")) * 10
+    assert abs(r.loc["libre", "part_h2"] - 0.5) < 1e-6 and abs(r.loc["fige", "part_h2"]) < 1e-6, r.part_h2.to_dict()
+    assert abs(r.loc["libre", "v"] - 0.5 * ecart) < 1e-3, (r.loc["libre", "v"], 0.5 * ecart)
+    assert 0 < r.loc["24", "v"] < r.loc["libre", "v"]
+    assert M.seuil_hydrogene(33.2, 97.5, 2030) > 10

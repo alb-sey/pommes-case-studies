@@ -1,0 +1,138 @@
+# Hypothèses du cas K « Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire
+# une rampe ? ». Valeur, unité, source, statut. Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule
+# donnée) · lu sur figure · repris (valeur d'une source secondaire ou d'un autre modèle, source primaire non relue) ·
+# choix du cas (paramètre, pas un fait) · mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change
+# le calcul.
+
+perimetre:
+  fr: >-
+    Une aciérie archétype à réduction directe et four à arc électrique (DRI-EAF), aucun site réel. Son four de
+    réduction peut marcher à l'hydrogène, au gaz naturel, ou au gaz avec captage du CO₂, et changer de mélange heure
+    par heure, à une vitesse que borne une rampe (paramètre du cas). La production d'acier est plate (en ruban) : la
+    flexibilité porte sur le gaz réducteur, pas sur la quantité produite. L'hydrogène vient d'un électrolyseur du site
+    (taille fixée, ou optimisée) et d'un réservoir tampon. Électricité au prix horaire d'un jeu de prix, sans tarif
+    d'acheminement (TURPE), taxes ni subvention ; gaz du scénario qui a produit ces prix ; CO₂ du scénario, ou à 0 ou
+    150 €/t. Captage sans coût d'investissement (aucun n'est publié) : le mode « gaz + captage » est avantagé par
+    construction. Pas de stock de fer préréduit, pas de ferraille. Prévision parfaite de l'année. Un cas d'école,
+    pas une prévision.
+  en: >-
+    An archetype direct-reduction and electric-arc-furnace steelworks (DRI-EAF), no real site. Its reduction shaft can
+    run on hydrogen, on natural gas, or on gas with CO₂ capture, and change its mix hour by hour, at a speed bounded by
+    a ramp (a parameter of the case). Steel output is flat: the flexibility is in the reducing gas, not in the quantity
+    produced. Hydrogen comes from an on-site electrolyser (fixed or optimised size) and a buffer tank. Electricity at
+    the hourly price of a price set, without grid tariff, taxes or subsidy; gas from the scenario behind those prices;
+    CO₂ from the scenario, or at 0 or 150 €/t. Capture with no investment cost (none is published): the "gas + capture"
+    mode is favoured by construction. No stock of direct reduced iron, no scrap. Perfect foresight over the year. A
+    textbook case, not a forecast.
+
+site:
+  - {id: production, nom: production d'acier, valeur: 2.0, unite: Mt/an en ruban, equivalent: "≈ 228 t/h",
+     source: "ordre de grandeur des projets publics : thyssenkrupp Duisbourg, réduction directe de 2,5 Mt/an (fiche « hydrogène dans l'industrie » du cours, H2I-14) ; ArcelorMittal Dunkerque, un four électrique de 2 Mt/an (communiqué du 10/02/2026, H2I-33)",
+     statut: choix du cas,
+     remarque: "le modèle est linéaire : les coûts par tonne ne dépendent pas de la taille du site"}
+  - {id: kg_par_mwh, nom: hydrogène par MWh (PCI), valeur: 30.0, unite: kg/MWh, formule: "3 600 MJ/MWh ÷ 120 MJ/kg",
+     source: "directive (UE) 2018/2001, annexe III (120 MJ/kg, pouvoir calorifique inférieur), comme le cas D",
+     statut: vérifié}
+  - {id: pci_methane, nom: énergie d'une tonne de méthane (PCI), valeur: 13.9, unite: MWh/t,
+     formule: "≈ 50 MJ/kg ; redonne les 2,975 MWh de 0,214 t", source: "PCI du méthane, valeur d'usage", statut: calculé}
+
+four:
+  # Les trois modes du four DRI-EAF, par tonne d'acier. Valeurs reprises de l'étude qui les a relevées dans la
+  # littérature (le bloc DRI + four à arc de pommes-industry, corrigé) ; sources primaires citées, non relues ici.
+  - {id: h2_par_t, nom: "mode hydrogène : hydrogène par tonne", valeur: 2.667, unite: MWh_H2/t, equivalent: "80 kg/t",
+     formule: "80 kg ÷ 30 kg/MWh",
+     source: "Benavides et al. (2024), Int. J. Greenhouse Gas Control 131:103963, DOI 10.1016/j.ijggc.2023.103963 : 0,072-0,086 t/t pour les designs où l'hydrogène porte aussi le réchauffage du gaz réducteur ; centre retenu",
+     statut: repris,
+     remarque: "51 kg/t (Vogl, Åhman & Nilsson 2018, DOI 10.1016/j.jclepro.2018.08.279) ne compte que la réduction, la chaleur étant électrique ; les usines en construction (HYBRIT, Stegra) chauffent à l'électricité : ≈ 55 kg/t DRI + ≈ 0,7 MWh (piste de mini-projet)"}
+  - {id: elec_four, nom: "modes hydrogène et gaz : électricité par tonne (réduction + four à arc)", valeur: 1.231, unite: MWh_e/t,
+     source: "bloc dri_eaf de pommes-industry ; Zang et al. (2023), steel research int. 94(6):2200297, DOI 10.1002/srin.202200297, donnent la même électricité aux deux voies, 4,2 GJ/t = 1,167 MWh/t",
+     statut: repris}
+  - {id: gaz_par_t, nom: "mode gaz : gaz naturel par tonne (réduction et chaleur)", valeur: 2.975, unite: MWh_CH4 (PCI)/t,
+     equivalent: "0,214 t de méthane", source: "bloc dri_eaf de pommes-industry ; Zang et al. (2023) : même énergie totale pour les deux voies (H₂ 15,1 GJ/t, gaz 15,5)",
+     statut: repris}
+  - {id: co2_mode_gaz, nom: "mode gaz : émissions par tonne", valeur: 0.601, unite: tCO2/t, formule: "2,975 × 0,202 : tout le carbone du gaz part en CO₂, au four de réduction ou au four à arc (carbone du DRI)",
+     source: model, statut: calculé, remarque: "hors électrodes et charbon d'injection du four à arc, hors électricité"}
+  - {id: elec_four_captage, nom: "mode gaz + captage : électricité par tonne", valeur: 1.271, unite: MWh_e/t,
+     source: "Duarte, Tavano & Zendejas (2010), « Achieving Carbon Free Emissions via the ENERGIRON DR Process », Tenova HYL / Danieli, tableau II et figure 5 (document constructeur) : +0,04 MWh/t pour un captage renforcé",
+     statut: repris}
+  - {id: gaz_par_t_captage, nom: "mode gaz + captage : gaz par tonne", valeur: 3.003, unite: MWh_CH4 (PCI)/t,
+     equivalent: "0,216 t de méthane", source: "idem", statut: repris}
+  - {id: co2_mode_captage, nom: "mode gaz + captage : émissions par tonne", valeur: 0.25, unite: tCO2/t,
+     source: "idem : un quart du carbone reste dans le DRI (Fe₃C) et ressort au four à arc, sans captage",
+     statut: repris, remarque: "« 90 % de captage » ne veut pas dire 90 % d'émissions en moins : ici −58 %"}
+  - {id: co2_capte, nom: "mode gaz + captage : CO₂ capté par tonne", valeur: 0.404, unite: tCO2/t, source: "idem", statut: repris,
+     remarque: "0,25 + 0,404 = 0,654 t, plus que le carbone du gaz seul (0,60) : le bilan de Duarte compte d'autres entrées de carbone ; repris tel quel"}
+  - {id: captage_invest, nom: "îlot de captage : investissement", valeur: 0, unite: €/t/an,
+     source: "aucun coût d'investissement ni d'exploitation de captage sur DRI au gaz n'est publié (ArcelorMittal Texas HBI ne l'a pas fait ; Tenova écrit « minimum capital cost » sans nombre)",
+     statut: choix du cas, remarque: "lacune déclarée : le mode « gaz + captage » est avantagé par construction"}
+  - {id: co2_transport_stockage, nom: transport et stockage du CO₂ capté, valeur: 20, unite: €/tCO2,
+     source: "AIE, CCUS in Clean Energy Transitions (2020), fig. 3.6 et 3.7, p. 116 : canalisation à terre 1 à 12 $/t par 250 km, stockage à terre sous 10 $/t pour la moitié du potentiel américain ; les modèles retiennent ≈ 20 €/t (note « capter le CO₂ » des analyses thématiques du cours)",
+     statut: repris,
+     remarque: "France Stratégie prend 50 €/t pour le ciment ; l'ADEME, pour Dunkerque, 120 à 160 €/t ; Northern Lights ne publie aucun prix"}
+
+rampe:
+  - {id: rampes_h, nom: "rampe sur le changement de mélange : heures pour basculer d'un mode à l'autre", valeur: [168, 24, 6],
+     unite: h, equivalent: "rampe de 1/168, 1/24, 1/6 de la production par heure, pour chaque mode ; plus deux bornes : « figé » (rampe nulle) et « libre » (sans rampe)",
+     source: "hypothèse du cas : aucune source publiée sur la vitesse à laquelle un four de réduction change de gaz réducteur",
+     statut: choix du cas,
+     remarque: "à chaque heure, la production de chaque mode ne varie pas de plus de r = 1/h × la production ; figé (r = 0) : mélange constant toute l'année (le four « rigide », référence de la valeur de la flexibilité) ; la contrainte boucle sur l'année (l'heure 0 suit la dernière)"}
+
+electrolyseur:
+  - {id: elec_taille_fixe, nom: "taille fixée de l'électrolyseur", valeur: 1.0, unite: "× le besoin du tout-hydrogène en ruban",
+     equivalent: "≈ 609 MW_H2, ≈ 1 050 MW électriques en 2030", source: "choix du cas : de quoi tout faire à l'hydrogène, sans marge pour stocker",
+     statut: choix du cas, remarque: "le surdimensionner est une piste de mini-projet"}
+  - {id: elec_invest_2030, nom: investissement, mise en service 2030, valeur: 3393000, unite: €/MW_H2,
+     equivalent: "1 961 €/kW électrique (÷ 1,73)",
+     source: "TYNDP 2024 (ENTSO-E), données de scénario, extraites par pommes-tyndp (PERSEE) : conversion_inv1.csv, electrolysis_2030 (comme le cas D)",
+     statut: repris}
+  - {id: elec_invest_2040, nom: investissement, mise en service 2040, valeur: 2081000, unite: €/MW_H2,
+     equivalent: "1 277 €/kW électrique (÷ 1,63)", source: "idem, electrolysis_2040", statut: repris}
+  - {id: elec_conso_2030, nom: électricité par MWh d'H₂, 2030, valeur: 1.73, unite: MWh_e/MWh_H2, equivalent: "rendement 58 % (PCI)",
+     source: "idem : conversion_factor.csv, electrolysis_2030", statut: repris}
+  - {id: elec_conso_2040, nom: électricité par MWh d'H₂, 2040, valeur: 1.63, unite: MWh_e/MWh_H2, equivalent: "rendement 61 % (PCI)",
+     source: "idem, electrolysis_2040", statut: repris}
+  - {id: elec_fixe, nom: coût fixe d'exploitation, valeur: 12000, unite: €/MW_H2/an, source: "idem : conversion_op1.csv", statut: repris}
+  - {id: elec_duree, nom: durée de vie, valeur: 20, unite: ans, source: "idem", statut: repris}
+
+reservoir:
+  - {id: res_energie, nom: réservoirs sous pression — investissement par MWh, valeur: 10700, unite: €/MWh_H2,
+     source: "TYNDP 2024 via pommes-tyndp : storage_inv1.csv, h2_tank, 2030 (comme le cas D)", statut: repris}
+  - {id: res_puissance, nom: réservoirs — investissement par MW (compression), valeur: 69000, unite: €/MW_H2, source: idem, statut: repris}
+  - {id: res_fixe_energie, nom: réservoirs — coût fixe par MWh, valeur: 450, unite: €/MWh_H2/an, source: "storage_op.csv, h2_tank", statut: repris}
+  - {id: res_fixe_puissance, nom: réservoirs — coût fixe par MW, valeur: 2930, unite: €/MW_H2/an, source: idem, statut: repris}
+  - {id: res_compression, nom: réservoirs — électricité de compression, valeur: 0.0512, unite: MWh_e/MWh_H2 injecté,
+     source: "storage_factor.csv, h2_tank", statut: repris}
+  - {id: res_duree, nom: réservoirs — durée de vie, valeur: 30, unite: ans, source: "storage_inv1.csv, h2_tank", statut: repris}
+  - {id: sto_pertes, nom: pertes à l'injection, valeur: 1.02, unite: MWh_H2 soutiré / MWh_H2 restitué, source: "storage_factor.csv, h2_tank",
+     statut: repris}
+
+finance:
+  - {id: taux, nom: taux d'actualisation, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D et E (le TYNDP prend 4 %)",
+     statut: choix du cas}
+
+gaz_et_co2:
+  - {id: co2_variantes, nom: prix du CO₂ des variantes, valeur: [0, 150], unite: €/t,
+     source: "variantes du cas, en plus du CO₂ du scénario de chaque série de prix", statut: choix du cas}
+  - {id: facteur_co2_gaz, nom: émissions de la combustion du gaz naturel, valeur: 0.202, unite: tCO2/MWh (PCI),
+     formule: "56,1 tCO2/TJ × 3,6 GJ/MWh",
+     source: "Lignes directrices 2006 du GIEC, vol. 2 (Énergie), ch. 2, tableaux 2.2 et 2.3 : gaz naturel, 56 100 kg CO₂/TJ sur PCI (comme le cas D)",
+     statut: vérifié}
+  - {id: gaz_tyndp2024_2030, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 22.6, unite: €/MWh (PCI),
+     source: "ENTSO-E, « 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx », feuille Matrix 2024 : 6,289 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2024_2040, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2040", valeur: 20.3, unite: €/MWh (PCI), source: "idem : 5,653 €/GJ", statut: vérifié}
+  - {id: co2_tyndp2024_2030, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 113.4, unite: €/t, source: idem, statut: vérifié}
+  - {id: co2_tyndp2024_2040, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2040", valeur: 147, unite: €/t, source: idem, statut: vérifié}
+  - {id: gaz_fos_cher_2030, nom: "gaz, fos-sur-mer, variantes « gaz cher », 2030", valeur: 30.4, unite: €/MWh,
+     source: "fos-sur-mer, data/import_hourly_3.1.csv et _3.2.csv", statut: vérifié}
+  - {id: gaz_fos_cher_2040, nom: "gaz, fos-sur-mer, variantes « gaz cher », 2040", valeur: 36.1, unite: €/MWh, source: idem, statut: vérifié}
+  - {id: gaz_tyndp2026_2030, nom: "gaz, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 33.2, unite: €/MWh (PCI),
+     source: "ENTSO-E, TYNDP2026Scenarios_Fuel_CO2_Prices.xlsx, feuille NT : 9,234 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2026_2040, nom: "gaz, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 37.3, unite: €/MWh (PCI), source: "idem : 10,363 €/GJ",
+     statut: vérifié}
+  - {id: co2_tyndp2026_2030, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 97.5, unite: €/t, source: "idem", statut: vérifié}
+  - {id: co2_tyndp2026_2040, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 297.5, unite: €/t, source: "idem", statut: vérifié}
+
+prix:
+  - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer", unite: €/MWh (8 760 h),
+     source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu)", statut: vérifié,
+     remarque: "prix de modèle : plancher à 0 €/MWh, plafond de défaillance jusqu'à 3 000 €/MWh"}
