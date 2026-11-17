@@ -21,22 +21,28 @@ resume:
     Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026.
     La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les
     pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC,
-    26 hivers sur 30 passent sans délestage ; avec tout le fossile en PAC, la pointe coûte de 2,9 à 13 Md€/an selon
-    l'hiver (64 à 168 €/MWh de PAC), et la puissance qui manque va de 0 à 73 GW.
+    26 hivers sur 30 passent sans délestage si les voisins vendent au prix moyen (borne optimiste ; France isolée :
+    aucun) ; avec tout le fossile en PAC, le surcoût pour le système électrique va de 3,0 à 10,9 Md€/an selon l'hiver
+    (64 à 146 €/MWh de PAC), aux trois quarts de l'énergie, et la capacité ferme qui manque de 0 à 52 GW. En regard,
+    le gaz et le fioul évités valent 12 Md€/an.
   en: >-
     An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026.
     Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps
     replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of
-    30 pass without load shedding; with all fossil heating moved to heat pumps, the peak costs 2.9 to 13 bn€/yr
-    depending on the winter (64 to 168 €/MWh of heat pumps), and the missing capacity ranges from 0 to 73 GW.
+    30 pass without load shedding if the neighbours sell at the average price (optimistic bound; France isolated:
+    none); with all fossil heating moved to heat pumps, the extra cost for the power system ranges from 3.0 to
+    10.9 bn€/yr depending on the winter (64 to 146 €/MWh of heat pumps), three quarters of it energy, and the missing
+    firm capacity from 0 to 52 GW. Against it, the avoided gas and oil are worth 12 bn€/yr.
 on_apprend:
   fr:
     - "séparer une courbe de charge en part fixe et part thermosensible par une régression, et la recalculer pour une autre météo"
-    - "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au quadruple selon l'hiver"
+    - "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au triple et demi selon l'hiver"
+    - "séparer un surcoût en énergie et en puissance, et rendre unique une grandeur que le programme linéaire laisse libre (le délestage maximal)"
     - "lire le coût marginal horaire sortant du modèle et le comparer aux prix publiés pour les mêmes années météo"
   en:
     - "split a load curve into fixed and temperature-sensitive parts with a regression, and recompute it for another weather"
-    - "why a single weather year is not enough to size a system: the same choice costs one to four times as much depending on the winter"
+    - "why a single weather year is not enough to size a system: the same choice costs one to three and a half times as much depending on the winter"
+    - "split an extra cost into energy and capacity, and make unique a quantity the linear program leaves free (the largest load shedding)"
     - "read the hourly marginal cost out of the model and compare it with the published prices for the same weather years"
 prerequis:
   fr: "Python et pandas de base ; la régression linéaire."
@@ -48,18 +54,18 @@ prix:
   fr: "Pas de prix exogène pour la France : le prix sort du modèle, sur 30 années météo ; voisins au prix du TYNDP 2026 NT+ ; comparaison avec le prix POMMES publié pour les mêmes 30 années météo."
   en: "No exogenous price for France: the price comes out of the model, over 30 weather years; neighbours at the TYNDP 2026 NT+ price; benchmark against the published POMMES price for the same 30 weather years."
 point_de_depart:
-  fr: "Le notebook « charge thermosensible » de l'édition 2025, corrigé : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3) ; les deux oubliaient le rendement des chaudières et la baisse du COP par grand froid."
-  en: "The 2025 “thermosensitive load” notebook, corrected: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3); both forgot boiler efficiency and the COP drop in cold spells."
+  fr: "Le notebook « charge thermosensible » de l'édition 2025 : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3). En moyenne des 30 années, ce cas retombe sur 56 TWh ; ce qui manquait, c'est la dispersion d'un hiver à l'autre (45 à 75 TWh) et la pointe (26 à 52 GW)."
+  en: "The 2025 “thermosensitive load” notebook: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3). Averaged over the 30 years, this case lands back on 56 TWh; what was missing is the spread from one winter to another (45 to 75 TWh) and the peak (26 to 52 GW)."
 pistes_mini_projet:
   fr:
     - "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?"
     - "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?"
     - "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures"
     - "Les voisins ont froid aussi : donner aux voisins la météo de chaque année (multi-nœuds, cas F)"
-    - "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ?"
+    - "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ? (point de départ : la TAC à investir, resoudre(..., pointe=\"tac\"))"
   en:
     - "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?"
     - "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?"
     - "Smart heating and building inertia: shifting heating by a few hours"
     - "Neighbours are cold too: give the neighbours each year's weather (multi-node, case F)"
-    - "Sizing the peak: how much peaking capacity to shed load only one winter in ten?"
+    - "Sizing the peak: how much peaking capacity to shed load only one winter in ten? (starting point: the OCGT to invest in, resoudre(..., pointe=\"tac\"))"

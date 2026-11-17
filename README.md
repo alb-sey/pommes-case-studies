@@ -179,7 +179,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | un site d'hydrogène sans règle (cas D), six configurations | 0,74 M colonnes | 49 s |
 | un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 50 à 75 s / 2 à 10 min |
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
-| idem, 10 années météo empilées (cas C) | 3,5 M colonnes | 30 s |
+| idem, 10 années météo empilées (cas C, avec le terme de pointe) | 3,5 M colonnes | ≈ 40 s |
 | une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
 | la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 s |
 | idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 115 s |
@@ -412,6 +412,20 @@ cas.
     PCI de l'hydrogène (annexe III de la directive 2018/2001) et facteur du gaz (GIEC 2006, tableaux 2.2-2.3) vérifiés.
   - Grille de 30 résolutions (21 min 30 sur 6 cœurs), versions de pommes et pommes_craft dans `meta` et au pied de la
     page ; page (sections par année et part RED III, sensibilités, limites), figures, notebook, carte, README.
+- 17/11/2026 — Reprise du cas C après la relecture S8 (code et grille sur `36fbddf`, arbre propre) :
+  - **Puissance manquante unique** : `systeme_fr.peak_hook` (z ≥ délestage de chaque heure, ε = 0,01 €/MW dans
+    l'objectif) ; mesurée contre une TAC à investir (`systeme_fr.tac_hook`, gardée pour les mini-projets) : WS042 et
+    WS060 résolus quatre fois donnent 55,0 / 53,5 GW à chaque fois, coût identique à 1e-3 M€ (sans crochet : 68,0 /
+    66,5 puis 68,0 / 63,4 GW). Test ajouté (deux graines HiGHS). Brique compatible avec B (tests verts).
+  - **COP compté une fois** : la chaleur des PAC suit les degrés-heures seuls ; les pentes sous 5 et 0 °C (électriques)
+    restent dans la demande native. Pointe des PAC 28-63 → 26-52 GW, électricité 45-75 TWh (moyenne 55,7).
+  - **« Surcoût pour le système électrique »** séparé énergie / puissance, combustible évité en regard : tout le
+    fossile en PAC coûte 3,0 à 10,9 Md€/an (méd. 5,9 ; avant « coût de la pointe » 2,9-13,1, méd. 6,5), 76 % d'énergie ;
+    capacité ferme manquante 0-52 GW (méd. 26 ; avant 0-73, méd. 35) ; 64-146 €/MWh de PAC (avant 64-168) ; gaz et
+    fioul évités 12,0 Md€/an, au-dessus du surcoût dans les 30 hivers.
+  - Validation croisée de la régression (R² 0,960-0,973), extrapolation sous −4,1 °C dite ; hypothèses lues (pente des
+    échanges, valeur de l'hydrogène, parts, seuils), « hiver » défini, `tac_variable` et combustible évité sourcés ;
+    limites sur la page et dans le README ; versions dans `meta` lues par le pied de page ; figures, notebook, carte.
 - 17/11/2026 — Cas K (vague 2, point de départ d'un mini-projet) : [`K_acierie_dri/`](K_acierie_dri/), une aciérie
   DRI-EAF archétype de 2 Mt/an en ruban dont le four de réduction choisit heure par heure entre hydrogène (électrolyseur
   du site, taille fixée ou optimisée, réservoir en option), gaz, et gaz avec captage (consommations reprises de

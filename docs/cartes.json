@@ -216,18 +216,20 @@
    "en": "Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as their efficiency drops in cold spells. What does this peak cost the French power system of 2035, and how much does the answer change from a mild winter to a cold one?"
   },
   "resume": {
-   "fr": "Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026. La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC, 26 hivers sur 30 passent sans délestage ; avec tout le fossile en PAC, la pointe coûte de 2,9 à 13 Md€/an selon l'hiver (64 à 168 €/MWh de PAC), et la puissance qui manque va de 0 à 73 GW.",
-   "en": "An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026. Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of 30 pass without load shedding; with all fossil heating moved to heat pumps, the peak costs 2.9 to 13 bn€/yr depending on the winter (64 to 168 €/MWh of heat pumps), and the missing capacity ranges from 0 to 73 GW."
+   "fr": "Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026. La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC, 26 hivers sur 30 passent sans délestage si les voisins vendent au prix moyen (borne optimiste ; France isolée : aucun) ; avec tout le fossile en PAC, le surcoût pour le système électrique va de 3,0 à 10,9 Md€/an selon l'hiver (64 à 146 €/MWh de PAC), aux trois quarts de l'énergie, et la capacité ferme qui manque de 0 à 52 GW. En regard, le gaz et le fioul évités valent 12 Md€/an.",
+   "en": "An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026. Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of 30 pass without load shedding if the neighbours sell at the average price (optimistic bound; France isolated: none); with all fossil heating moved to heat pumps, the extra cost for the power system ranges from 3.0 to 10.9 bn€/yr depending on the winter (64 to 146 €/MWh of heat pumps), three quarters of it energy, and the missing firm capacity from 0 to 52 GW. Against it, the avoided gas and oil are worth 12 bn€/yr."
   },
   "on_apprend": {
    "fr": [
     "séparer une courbe de charge en part fixe et part thermosensible par une régression, et la recalculer pour une autre météo",
-    "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au quadruple selon l'hiver",
+    "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au triple et demi selon l'hiver",
+    "séparer un surcoût en énergie et en puissance, et rendre unique une grandeur que le programme linéaire laisse libre (le délestage maximal)",
     "lire le coût marginal horaire sortant du modèle et le comparer aux prix publiés pour les mêmes années météo"
    ],
    "en": [
     "split a load curve into fixed and temperature-sensitive parts with a regression, and recompute it for another weather",
-    "why a single weather year is not enough to size a system: the same choice costs one to four times as much depending on the winter",
+    "why a single weather year is not enough to size a system: the same choice costs one to three and a half times as much depending on the winter",
+    "split an extra cost into energy and capacity, and make unique a quantity the linear program leaves free (the largest load shedding)",
     "read the hourly marginal cost out of the model and compare it with the published prices for the same weather years"
    ]
   },
@@ -244,8 +246,8 @@
    "en": "No exogenous price for France: the price comes out of the model, over 30 weather years; neighbours at the TYNDP 2026 NT+ price; benchmark against the published POMMES price for the same 30 weather years."
   },
   "point_de_depart": {
-   "fr": "Le notebook « charge thermosensible » de l'édition 2025, corrigé : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3) ; les deux oubliaient le rendement des chaudières et la baisse du COP par grand froid.",
-   "en": "The 2025 “thermosensitive load” notebook, corrected: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3); both forgot boiler efficiency and the COP drop in cold spells."
+   "fr": "Le notebook « charge thermosensible » de l'édition 2025 : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3). En moyenne des 30 années, ce cas retombe sur 56 TWh ; ce qui manquait, c'est la dispersion d'un hiver à l'autre (45 à 75 TWh) et la pointe (26 à 52 GW).",
+   "en": "The 2025 “thermosensitive load” notebook: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3). Averaged over the 30 years, this case lands back on 56 TWh; what was missing is the spread from one winter to another (45 to 75 TWh) and the peak (26 to 52 GW)."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -253,14 +255,14 @@
     "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?",
     "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures",
     "Les voisins ont froid aussi : donner aux voisins la météo de chaque année (multi-nœuds, cas F)",
-    "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ?"
+    "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ? (point de départ : la TAC à investir, resoudre(..., pointe=\"tac\"))"
    ],
    "en": [
     "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?",
     "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?",
     "Smart heating and building inertia: shifting heating by a few hours",
     "Neighbours are cold too: give the neighbours each year's weather (multi-node, case F)",
-    "Sizing the peak: how much peaking capacity to shed load only one winter in ten?"
+    "Sizing the peak: how much peaking capacity to shed load only one winter in ten? (starting point: the OCGT to invest in, resoudre(..., pointe=\"tac\"))"
    ]
   },
   "dossier": "C_thermosensibilite",
@@ -724,6 +726,76 @@
     "Export hydrogen, ammonia or reduced iron: which travels best?"
    ]
   },
+  "fichiers": {
+   "page": null,
+   "notebook": null
+  }
+ },
+ {
+  "id": "K",
+  "etat": "prêt",
+  "vague": 2,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ?",
+   "en": "A DRI steelworks choosing its gas hour by hour: what is its flexibility worth, what does a ramp take away?"
+  },
+  "question": {
+   "fr": "Une aciérie à réduction directe peut réduire son minerai à l'hydrogène, au gaz naturel, ou au gaz en captant son CO₂. Si elle change de mélange au gré du prix de l'électricité, combien épargne-t-elle par tonne d'acier ? Et que lui reste-t-il si son four ne peut basculer qu'en six heures, un jour ou une semaine, ou si un réservoir d'hydrogène fait le tampon ?",
+   "en": "A direct-reduction steelworks can reduce its ore with hydrogen, with natural gas, or with gas while capturing its CO₂. If it changes its mix with the electricity price, how much does it save per tonne of steel? And what is left if its shaft can only switch over in six hours, a day or a week, or if a hydrogen tank acts as a buffer?"
+  },
+  "resume": {
+   "fr": "Un modèle pommes de site, point de départ d'un mini-projet : une aciérie archétype de 2 Mt/an en ruban, four de réduction à trois modes (consommations reprises de la littérature), électrolyseur de taille fixée ou choisie par pommes, réservoir tampon ; électricité au prix horaire des quatre jeux publiés, gaz du scénario, CO₂ du scénario, 0 ou 150 €/t ; une rampe sur le changement de mélange, balayée (figé, une semaine, un jour, six heures, libre), ajoutée par un crochet avant le solve. La page montre la valeur de la flexibilité en €/t, ce qu'en garde chaque rampe, quand le réservoir la remplace, et les heures où l'usine suit le prix.",
+   "en": "A pommes site model, the starting point of a mini-project: an archetype 2 Mt/yr flat steelworks, a three-mode reduction shaft (consumptions taken from the literature), an electrolyser of fixed size or sized by pommes, a buffer tank; electricity at the hourly price of the four published sets, gas from the scenario, CO₂ from the scenario, 0 or 150 €/t; a ramp on the change of mix, swept (frozen, one week, one day, six hours, free), added by a hook before the solve. The page shows the value of flexibility in €/t, how much of it each ramp keeps, when the tank replaces it, and the hours when the plant follows the price."
+  },
+  "on_apprend": {
+   "fr": [
+    "décrire un procédé à plusieurs modes dans pommes_craft (un mode = une technologie, une demande commune)",
+    "ajouter à pommes une contrainte qu'il n'a pas (une rampe sur un mélange) par un crochet avant le solve",
+    "chiffrer une valeur de flexibilité comme une différence de coûts, et lire le prix de bascule qui la porte",
+    "voir quand un stockage remplace une flexibilité de procédé, et quand il ne le peut pas"
+   ],
+   "en": [
+    "describe a multi-mode process in pommes_craft (one mode = one technology, a shared demand)",
+    "add to pommes a constraint it lacks (a ramp on a mix) through a hook before the solve",
+    "price a flexibility as a cost difference, and read the switch price behind it",
+    "see when storage replaces a process flexibility, and when it cannot"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; avoir fait un cas de vague 1 (D ou E) aide.",
+   "en": "Python and pandas; having done a wave-1 case (D or E) helps."
+  },
+  "perimetre": {
+   "fr": "Un site archétype, production plate, électricité au prix de gros sans tarif de réseau ni taxes ; captage sans coût d'investissement (aucun n'est publié) ; ni stock de fer préréduit, ni ferraille, ni effet de l'usine sur les prix.",
+   "en": "One archetype site, flat output, electricity at wholesale price without grid tariff or taxes; capture with no investment cost (none is published); no stock of direct reduced iron, no scrap, no effect of the plant on prices."
+  },
+  "prix": {
+   "fr": "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+ et ses années météo, POMMES sur le TYNDP 2026, fos-sur-mer), 2030 et 2040 ; gaz de chaque scénario ; CO₂ du scénario, 0 ou 150 €/t.",
+   "en": "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+ and its weather years, POMMES on TYNDP 2026, fos-sur-mer), 2030 and 2040; gas from each scenario; CO₂ from the scenario, 0 or 150 €/t."
+  },
+  "point_de_depart": {
+   "fr": "Le modèle de site des cas D et E (briques pommes_cases), avec les consommations du four DRI-EAF relevées dans la littérature (Benavides 2024, Zang 2023, Duarte 2010).",
+   "en": "The site model of cases D and E (pommes_cases blocks), with DRI-EAF shaft consumptions taken from the literature (Benavides 2024, Zang 2023, Duarte 2010)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Surdimensionner l'électrolyseur, ou lui donner une cavité saline : à partir de quand le stockage remplace-t-il la flexibilité du four ?",
+    "Le prix du CO₂ qui fait basculer l'usine de l'hydrogène au captage et au gaz, avec un coût de captage encadré",
+    "L'effacement rémunéré : ce que vaut ≈ 1 GW de consommation pilotable sur un marché de capacité ou d'ajustement",
+    "La ferraille et le four électrique, ou un stock de fer préréduit briqueté entre le four de réduction et le four à arc",
+    "Le réchauffeur électrique des usines en construction (≈ 55 kg d'H₂ par tonne de DRI + 0,7 MWh) à la place des 80 kg/t"
+   ],
+   "en": [
+    "Oversize the electrolyser, or give it a salt cavern: from when does storage replace the shaft's flexibility?",
+    "The CO₂ price that tips the plant from hydrogen to capture and gas, with a bracketed capture cost",
+    "Paid demand response: what ≈ 1 GW of controllable load is worth on a capacity or balancing market",
+    "Scrap and the electric furnace, or a stock of hot-briquetted iron between the shaft and the arc furnace",
+    "The electric reheater of the plants under construction (≈ 55 kg of H₂ per tonne of DRI + 0.7 MWh) instead of 80 kg/t"
+   ]
+  },
+  "dossier": "K_acierie_dri",
   "fichiers": {
    "page": null,
    "notebook": null

@@ -379,7 +379,7 @@ juge le cas en **révision majeure** (points 1, 2 et 4).
 
 **Bloquant**
 
-- **La puissance manquante n'est pas unique, et elle penche vers le haut.** `grid.cout_pointe` paie Δ(délestage
+- ~~**La puissance manquante n'est pas unique, et elle penche vers le haut.**~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : `systeme_fr.peak_hook` (z ≥ délestage, ε = 0,01 €/MW) retenu après mesure contre une TAC à investir ; WS042 / WS060 résolus quatre fois : 55,0 / 53,5 GW à chaque fois, coût identique à 1e-3 M€ ; test « puissance manquante unique » ; `grid.cout_pointe` paie Δ(délestage
   horaire maximal) × 54,7 M€/GW/an ; or le programme ne pénalise que l'énergie délestée, et lacs (9,8 GW, budget
   hebdomadaire) et STEP (4,2 GW) déplacent le délestage d'une heure à l'autre à coût égal. Vérifié par le relecteur
   en 0.11 (un hiver résolu seul, puis départagé par ε = 0,01 €/MW) : coût et énergie délestée identiques à 1e-3 M€,
@@ -388,7 +388,7 @@ juge le cas en **révision majeure** (points 1, 2 et 4).
   −0,7 Md€ (−6 %) sur le coût et −13 GW (−19 %) sur la puissance manquante (« 73 GW » → ≈ 63, « 168 €/MWh » → ≈ 158).
   Les Md€/an tiennent, les GW non. Correction : poser z_y ≥ délestage(h, y) et ajouter ε·Σz à l'objectif (≈ 5 s de
   plus par hiver ; le min-max est unique, c'est la capacité ferme nécessaire), ou une TAC à investir dans le modèle.
-- **Le « coût de la pointe » est surtout un coût d'énergie, sans contrepartie.** À 100 %, l'exploitation pèse 51 à
+- ~~**Le « coût de la pointe » est surtout un coût d'énergie, sans contrepartie.**~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : « surcoût pour le système électrique », énergie (76 %) et puissance séparées, combustible évité (12,0 Md€/an) en regard ; plus de comparaison au prix moyen ; À 100 %, l'exploitation pèse 51 à
   100 % du coût (médiane 67 %, 64 à 92 €/MWh de PAC), la puissance 0 à 40 % : « c'est la puissance qui manque, plus
   que l'énergie, qui coûte » est faux sur les niveaux (vrai, en partie, sur la variance entre hivers : exploitation
   43 %, puissance 39 %, gaz 19 %). Manquent le combustible évité (≈ 170 TWh à ≈ 71 €/MWh au gaz et au CO₂ du TYNDP,
@@ -398,25 +398,25 @@ juge le cas en **révision majeure** (points 1, 2 et 4).
 
 **À corriger**
 
-- **Le COP est compté deux fois.** Le profil de chaleur garde les pentes électriques sous 5 et 0 °C de la régression
+- ~~**Le COP est compté deux fois.**~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : chaleur au profil des degrés-heures seuls (52,1 et 49,2 GW) ; Le profil de chaleur garde les pentes électriques sous 5 et 0 °C de la régression
   (`model.py:68-69,154`), puis divise encore par COP(t) ; ces pentes font 18 à 23 % de la pointe : en degrés-heures
   seuls, la pointe des PAC tombe de 63,1 à 52,1 GW (WS042) et de 60,5 à 49,2 GW (WS060). Demande de relancer la grille.
-- **La régression extrapole** : les années de calage ne descendent jamais sous −4,1 °C (température lissée), WS042 et
+- ~~**La régression extrapole**~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : validation croisée (R² 0,960 à 0,973 avec notre définition, 1 − MSE / variance sur l'année laissée de côté) et −4,1 °C sur la page et dans le README ; les années de calage ne descendent jamais sous −4,1 °C (température lissée), WS042 et
   WS060 vont à −8,1 et −7,5 °C. Afficher la validation croisée (R² 0,936 à 0,957, un WS laissé de côté).
-- Grille sur un arbre modifié, en 0.9.0 (5,0 M de variables contre 3,5 M annoncées) ; le notebook affiche 72,4 GW en
+- ~~Grille sur un arbre modifié, en 0.9.0~~ — **fait le 17/11** (reprise de C, grille `36fbddf`), versions dans `meta` et au pied de page ; (5,0 M de variables contre 3,5 M annoncées) ; le notebook affiche 72,4 GW en
   direct et 75,6 GW depuis `results.json` (voir Transversal).
-- Hypothèses non lues : `echanges_pente`, `valeur_h2` (constantes de `systeme_fr`), `parts` (`grid.py`) ; en dur : les
+- ~~Hypothèses non lues~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : `echanges_pente`, `valeur_h2`, `parts`, seuils lus ; `mois_hiver` (choix dit), `tac_variable`, combustible évité ajoutés ; rendements STEP / batterie de `systeme_fr` restent en dur (brique commune) ; `echanges_pente`, `valeur_h2` (constantes de `systeme_fr`), `parts` (`grid.py`) ; en dur : les
   seuils 5 et 0 °C, l'« hiver » (janvier-février + décembre de la même année simulée : deux hivers différents), les
   rendements STEP 0,75 et batterie 0,9 ; ligne à ajouter : `tac_variable` 170 €/MWh = (30,3 + 0,205 × 197,5) / 0,42 +
   1,6.
-- Chiffres : ~~157~~ → **158** TWh de chaleur (157,7 : la session avait corrigé dans le mauvais sens, rétabli) ;
+- — **fait le 17/11** (reprise de C, grille `36fbddf`) : `ve_c` 51,5 TWh nets, 30 hivers sur 30, 55,7 / 54,4 TWh, « le plus froid » = WS060 (moyenne d'hiver), WS042 = l'heure la plus froide. Chiffres : ~~157~~ → **158** TWh de chaleur (157,7 : la session avait corrigé dans le mauvais sens, rétabli) ;
   ~~120~~ → **180** années de dispatch (**corrigés**) ; à vérifier puis corriger : `ve_c` 53 → « 51,5 TWh nets »,
   « 29 hivers sur 30 » → 30 (France isolée), « ≈ 54 TWh » → « 56 en moyenne, 54,5 en médiane », « le plus froid »
   désigne WS042 dans le README et WS060 sur la page et la figure.
-- L'erreur de 2025 est surévaluée : la moyenne des 30 années donne 55,9 TWh, soit les 56 TWh du code de 2025 (les deux
+- ~~L'erreur de 2025 est surévaluée~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) : la moyenne des 30 années donne 55,9 TWh, soit les 56 TWh du code de 2025 (les deux
   oublis se compensent) ; ce qui manquait, c'est la dispersion et la pointe. Carte : « 26 hivers sur 30 » est la borne
   optimiste (France isolée : 30 sur 30).
-- Limites absentes : 2023, année douce « à climat réel », sert d'année moyenne ; ni rénovation ni appoint résistif ;
+- ~~Limites absentes~~ — **fait le 17/11** (reprise de C, grille `36fbddf`) (page, README, notebook) : 2023, année douce « à climat réel », sert d'année moyenne ; ni rénovation ni appoint résistif ;
   nucléaire à son enveloppe maximale ; prime des échanges hors du coût (+54 M€ pour WS060) ; PAC hybrides du TYNDP
   (≈ 2 TWh) retirées de la demande ; le rendement 0,93 appliqué au parc existant est un choix du cas.
 

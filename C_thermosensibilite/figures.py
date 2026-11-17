@@ -20,7 +20,7 @@ from pommes_cases.results import read_results
 # Palette catégorielle par défaut (slots 1-4), validée en mode clair ; ordre fixe.
 COULEURS = {0.25: "#1baf7a", 0.5: "#eda100", 1.0: "#eb6834", "demande": "#2a78d6", "pac": "#eb6834", "defaillance": "#1f1e1b"}
 TXT = {
-    "fr": {"titre_p": "Le surcoût des PAC pour le système électrique, année météo par année météo",
+    "fr": {"titre_p": "Surcoût des PAC pour le système électrique, par année météo",
            "x_p": "température la plus basse de l'année (°C, pondérée par la population)",
            "y_p": "surcoût pour le système électrique (Md€/an)",
            "part": "{:.0%} du chauffage fossile en PAC",
@@ -31,7 +31,7 @@ TXT = {
            "titre_h": "Les deux semaines les plus froides de l'hiver le plus froid (WS060)",
            "y_h": "GW", "demande": "demande (VE compris)", "pac": "PAC (tout le fossile)", "defaillance": "puissance manquante",
            "sans": "sans PAC", "avec": "avec PAC", "x_h": "jours"},
-    "en": {"titre_p": "The extra cost of heat pumps for the power system, weather year by weather year",
+    "en": {"titre_p": "Extra cost of heat pumps for the power system, by weather year",
            "x_p": "coldest temperature of the year (°C, population-weighted)",
            "y_p": "extra cost for the power system (bn€/yr)",
            "part": "{:.0%} of fossil heating to heat pumps",
