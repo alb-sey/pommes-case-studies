@@ -34,7 +34,7 @@ from pommes_cases.results import write_results
 JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"]
 ANNEES = (2030, 2040)
 DUREES = (1, 2, 4)
-SIGMAS = (4.0, 10.0, 20.0, 40.0)  # €/MWh ; σ = 0 vient de la première famille
+SIGMAS = (5.0, 15.0, 30.0, 60.0)  # €/MWh ; σ = 0 vient de la première famille ; 60 = 30 GW à s calibrée (1,8)
 ANNEE_NIEME = 2030
 DUREE_NIEME = 2
 PAQUETS = 14  # résolutions de la première famille ; la seconde en prend len(JEUX) × len(SIGMAS)
@@ -115,22 +115,21 @@ def famille_nieme(sigmas=SIGMAS) -> tuple[pd.DataFrame, list[dict]]:
 
 
 def couts() -> list[dict]:
-    return [{"variante": v, "duree_h": d, "cout": M.cout_annuel(d, v)} for v in ("tyndp2024", "bnef_europe", "bnef_chine")
-            for d in DUREES]
+    return [{"variante": v, "duree_h": d, "cout": M.cout_annuel(d, v)} for v in M.COUTS for d in DUREES]
 
 
 def main(rapide: bool = False) -> None:
     logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
     t0 = time.perf_counter()
     verdict, s1 = famille_verdict(toutes_les_series(rapide), 2 if rapide else PAQUETS)
-    nieme, s2 = famille_nieme((10.0, 40.0) if rapide else SIGMAS)
+    nieme, s2 = famille_nieme((15.0, 60.0) if rapide else SIGMAS)
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     jeux = prices.price_sets()
     write_results(out, {"verdict": verdict.to_dict("records"), "nieme": nieme.to_dict("records"), "couts": couts()},
                   s1 + s2, solveur="HiGHS", rapide=rapide,
                   jeux={j: {"titre": jeux[j].meta.get("titre"), "licence": jeux[j].meta.get("licence"),
                             "attribution": jeux[j].meta.get("attribution"), "sha256": jeux[j].sha256[:12]} for j in JEUX},
-                  rendement=M.ETA_OUT, paliers=M.N_BLOCKS, plafond=SCARCITY,
+                  rendement=M.ETA_OUT, paliers=M.N_BLOCKS, plafond=SCARCITY, pente_calibree=M.PENTE,
                   empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
                               for f in ("model.py", "grid.py", "hypotheses.yaml")})
     print(f"{out.name} : {len(s1) + len(s2)} résolutions, {time.perf_counter() - t0:.0f} s")

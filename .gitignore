@@ -28,3 +28,7 @@ data/brut/
 _gabarit/results.json
 _gabarit/page.html
 **/grid.log
+
+# Cas A : prix et injections horaires de la calibration de s (A_batteries/calibration.py)
+A_batteries/calibration_cache/
+*/calibration_rapide.json

@@ -94,12 +94,18 @@ footer p { margin: 0 0 6px; }
   <h2 data-t="n_titre"></h2>
   <p class="note" data-t="n_aide"></p>
   <div class="controls">
-    <label><span id="lab_s"></span><input type="range" id="pente" min="0" max="4" step="0.1" value="1"></label>
+    <label><span id="lab_s"></span><input type="range" id="pente" min="0" max="4" step="0.1" value="1.8"></label>
     <label><span data-t="cout"></span><span class="seg" data-ctl="cout2"></span></label>
   </div>
+  <p class="note"><span id="cal_note"></span> <button class="lang" id="recal" type="button" data-t="recal"></button></p>
   <svg id="curve" viewBox="0 0 640 300" role="img"></svg>
   <div class="legend" id="legend_n"></div>
   <div class="readout" id="read_n"></div>
+  <details>
+    <summary data-t="cal_titre"></summary>
+    <p class="note" data-t="cal_aide"></p>
+    <div class="tablewrap"><table id="cal"></table></div>
+  </details>
 </section>
 
 <section class="card">
@@ -125,16 +131,22 @@ const T = {
     v_aide: "Chaque point est une série de prix horaires française (scénario × année météo) ; le losange, la série centrale du jeu. Batterie preneuse de prix : le revenu par kW est le même au premier et au dixième GW. Le trait vertical est le coût annuel de la batterie.",
     annee: "Année", duree: "Durée de la batterie", cout: "Coût de la batterie", plafond: "Heures au plafond",
     avec: "avec", sans: "sans",
-    c_tyndp2024: "TYNDP 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "Chine 2025",
+    c_tyndp2024: "TYNDP 2030", c_nrel_2030: "NREL 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "Chine 2025",
     axe_rev: "revenu d'arbitrage (€/kW/an)", cout_l: "coût",
     n_titre: "2. Le n-ième GW",
-    n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. Batterie de 2 h, séries centrales 2030. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté.",
+    n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. La pente s est calibrée dans un modèle de la France et de ses six voisins : on y ajoute de 2 à 20 GW de batteries et on cherche la pente qui donne le même revenu. Batterie de 2 h, séries centrales 2030. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté.",
     lab_s: "Profondeur du marché : s = {s} €/MWh par GW déchargé",
+    cal_note: "Valeur calibrée : {s} €/MWh par GW (de {lo} à {hi} selon l'année, la météo et la taille de la flotte ; de 0,3 à 0,8 si les voisins gardent leur prix).",
+    recal: "revenir à la valeur calibrée",
+    cal_titre: "D'où vient s : la calibration",
+    cal_aide: "On ajoute x GW de batteries de 2 h à la France du TYNDP 2026 NT+ (2030, 2035, 2040, années météo publiées), puis on cherche la pente s qui, dans le modèle de ce cas, donne à la flotte le revenu qu'elle touche dans le système. Avec les voisins modélisés, leurs prix bougent aussi ; dans le modèle « France seule », les voisins achètent et vendent à prix presque fixé et absorbent la flotte : c'est une borne basse. s baisse un peu quand la flotte grandit : la relation n'est pas tout à fait linéaire.",
+    cal_th: ["modèle", "année", "médiane", "étendue", "points"],
+    cal_mod: {multi: "France et six voisins modélisés", france: "France seule (voisins à prix fixé)", france_30ws: "France seule, 30 années météo"},
     axe_n: "taille de la flotte (GW)", axe_r2: "revenu par kW (€/kW/an)",
     hors: "au-delà de la grille calculée",
     h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case A", lang: "Français",
@@ -146,16 +158,22 @@ const T = {
     v_aide: "Each dot is a French hourly price series (scenario × weather year); the diamond is the central series of the set. The battery is a price taker: revenue per kW is the same for the first and the tenth GW. The vertical line is the annual cost of the battery.",
     annee: "Year", duree: "Battery duration", cout: "Battery cost", plafond: "Scarcity hours",
     avec: "with", sans: "without",
-    c_tyndp2024: "TYNDP 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "China 2025",
+    c_tyndp2024: "TYNDP 2030", c_nrel_2030: "NREL 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "China 2025",
     axe_rev: "arbitrage revenue (€/kW/yr)", cout_l: "cost",
     n_titre: "2. The n-th GW",
-    n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. 2-hour battery, central 2030 series. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings.",
+    n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. The slope s is calibrated in a model of France and its six neighbours: 2 to 20 GW of batteries are added to it, and s is the slope that gives the same revenue. 2-hour battery, central 2030 series. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings.",
     lab_s: "Market depth: s = {s} €/MWh per GW discharged",
+    cal_note: "Calibrated value: {s} €/MWh per GW ({lo} to {hi} depending on the year, the weather and the fleet size; 0.3 to 0.8 if the neighbours keep their price).",
+    recal: "back to the calibrated value",
+    cal_titre: "Where s comes from: the calibration",
+    cal_aide: "x GW of 2-hour batteries are added to the France of the TYNDP 2026 NT+ (2030, 2035, 2040, published weather years); s is the slope that, in this case's model, gives the fleet the revenue it earns in the system. With modelled neighbours, their prices move too; in the “France alone” model, the neighbours buy and sell at an almost fixed price and absorb the fleet: a lower bound. s falls a little as the fleet grows: the relation is not quite linear.",
+    cal_th: ["model", "year", "median", "range", "points"],
+    cal_mod: {multi: "France and six modelled neighbours", france: "France alone (neighbours at a fixed price)", france_30ws: "France alone, 30 weather years"},
     axe_n: "fleet size (GW)", axe_r2: "revenue per kW (€/kW/yr)",
     hors: "beyond the computed grid",
     h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
   },
 };
 const NOMS = {
@@ -164,7 +182,7 @@ const NOMS = {
 };
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
-           annee: 2030, duree: 2, cout: "tyndp2024", plafond: "avec", pente: 1};
+           annee: 2030, duree: 2, cout: "tyndp2024", plafond: "avec", pente: D.calibration.s};
 const V = D.tables.verdict, N = D.tables.nieme, C = D.tables.couts, SIGMAX = Math.max(...N.map(r => r.sigma));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const col = j => css("--c-" + j);
@@ -293,6 +311,13 @@ function curve() {
   document.getElementById("read_n").innerHTML = (fr ? `Avec s = ${fmt(s, 1)} €/MWh par GW et le coût « ${t["c_" + S.cout]} » (${fmt(c)} €/kW/an) : ` : `With s = ${fmt(s, 1)} €/MWh per GW and the “${t["c_" + S.cout]}” cost (${fmt(c)} €/kW/yr): `) + txt.join(" ; ") + ".";
 }
 
+function cal() {
+  const t = T[S.lang], K = D.calibration;
+  document.getElementById("cal_note").textContent = t.cal_note.replace("{s}", fmt(K.s, 1)).replace("{lo}", fmt(K.lo, 1)).replace("{hi}", fmt(K.hi, 1));
+  document.getElementById("cal").innerHTML = `<thead><tr>${t.cal_th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    K.lignes.map(r => `<tr><td>${t.cal_mod[r.modele]}</td><td>${r.annee}</td><td>${fmt(r.mediane, 2)}</td><td>${fmt(r.min, 2)} – ${fmt(r.max, 2)}</td><td>${r.n}</td></tr>`).join("") + "</tbody>";
+}
+
 function hyp() {
   const t = T[S.lang];
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -307,17 +332,18 @@ function render() {
   document.getElementById("lang").textContent = t.lang;
   seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
   seg("duree", "duree", [[1, "1 h"], [2, "2 h"], [4, "4 h"]]);
-  seg("cout", "cout", [["tyndp2024", t.c_tyndp2024], ["bnef_europe", t.c_bnef_europe], ["bnef_chine", t.c_bnef_chine]]);
-  seg("cout2", "cout", [["tyndp2024", t.c_tyndp2024], ["bnef_europe", t.c_bnef_europe], ["bnef_chine", t.c_bnef_chine]]);
+  const couts = ["tyndp2024", "nrel_2030", "bnef_europe", "bnef_chine"].map(v => [v, t["c_" + v]]);
+  seg("cout", "cout", couts); seg("cout2", "cout", couts);
   seg("plafond", "plafond", [["avec", t.avec], ["sans", t.sans]]);
-  strip(); curve(); hyp();
+  strip(); curve(); cal(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", D.meta.versions).replace("{n}", D.meta.n_resolutions)
     .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
 document.getElementById("pente").oninput = e => { S.pente = +e.target.value; curve(); };
+document.getElementById("recal").onclick = () => { S.pente = D.calibration.s; document.getElementById("pente").value = S.pente; curve(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { strip(); curve(); }, 150); });
 render();

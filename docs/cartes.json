@@ -80,20 +80,22 @@
    "en": "A battery buys electricity when it is cheap and sells it back when it is expensive. How much does it earn per kW and per year in France, depending on which price future one picks, and what is left for the 10th or 20th GW, once all batteries do the same thing?"
   },
   "resume": {
-   "fr": "Un modèle pommes à un nœud : une flotte de batteries face au prix horaire français de quatre jeux de prix (TYNDP 2024, TYNDP 2026, POMMES sur le TYNDP 2026, fos-sur-mer), en 2030 et 2040. Le revenu d'arbitrage est comparé au coût annuel d'une batterie ; un marché de profondeur finie montre comment le n-ième GW écrase les écarts de prix qui le rémunèrent.",
-   "en": "A one-node pommes model: a battery fleet facing the French hourly price of four price sets (TYNDP 2024, TYNDP 2026, POMMES on TYNDP 2026, fos-sur-mer), in 2030 and 2040. The arbitrage revenue is compared with the annual cost of a battery; a market of finite depth shows how the n-th GW flattens the price spreads that pay for it."
+   "fr": "Un modèle pommes à un nœud : une flotte de batteries face au prix horaire français de quatre jeux de prix (TYNDP 2024, TYNDP 2026, POMMES sur le TYNDP 2026, fos-sur-mer), en 2030 et 2040. Le revenu d'arbitrage est comparé au coût annuel d'une batterie ; un marché de profondeur finie, calibré sur un modèle de la France et de ses six voisins, montre comment le n-ième GW écrase les écarts de prix qui le rémunèrent.",
+   "en": "A one-node pommes model: a battery fleet facing the French hourly price of four price sets (TYNDP 2024, TYNDP 2026, POMMES on TYNDP 2026, fos-sur-mer), in 2030 and 2040. The arbitrage revenue is compared with the annual cost of a battery; a market of finite depth, calibrated on a model of France and its six neighbours, shows how the n-th GW flattens the price spreads that pay for it."
   },
   "on_apprend": {
    "fr": [
     "écrire un stockage et un prix exogène dans pommes_craft, et lire un revenu dans la solution",
     "pourquoi le même actif est rentable sous un jeu de prix et pas sous un autre : forme horaire, heures au plafond",
     "ce que « preneur de prix » cache : la cannibalisation du n-ième GW",
+    "caler le paramètre d'un modèle simple sur un modèle plus riche, et dire de combien il dépend du modèle",
     "annualiser un coût d'investissement et le comparer à un revenu"
    ],
    "en": [
     "write a storage unit and an exogenous price in pommes_craft, and read a revenue from the solution",
     "why the same asset pays off under one price set and not another: hourly shape, scarcity hours",
     "what “price taker” hides: the cannibalisation of the n-th GW",
+    "calibrate the parameter of a simple model on a richer one, and say how much it depends on the model",
     "annualise an investment cost and compare it with a revenue"
    ]
   },
@@ -111,14 +113,14 @@
   },
   "pistes_mini_projet": {
    "fr": [
-    "Calibrer la profondeur du marché français : de combien le prix baisse-t-il par GW déchargé ? (prix observés, ou un modèle multi-nœuds)",
+    "Refaire la calibration de la profondeur du marché autrement : sur les prix observés (2019-2025), avec des voisins à la météo de chaque année, ou en 2040 quand le modèle multi-nœuds aura ses heures de rareté (ici s = 1,8 €/MWh par GW, de 1,3 à 2,7)",
     "Ajouter les services système (FCR, aFRR) et le mécanisme de capacité : le revenu change-t-il d'ordre de grandeur ?",
     "Coût de l'usure : un coût par cycle, ou un nombre de cycles plafonné, et la durée de vie qui en découle",
     "Prévision imparfaite : piloter la batterie avec la prévision de la veille plutôt qu'avec les prix réels",
     "Batterie couplée à une centrale solaire derrière un même raccordement"
    ],
    "en": [
-    "Calibrate the depth of the French market: how much does the price fall per GW discharged? (observed prices, or a multi-node model)",
+    "Redo the calibration of the market depth another way: on observed prices (2019-2025), with neighbours under each year's weather, or in 2040 once the multi-node model has its scarcity hours (here s = 1.8 €/MWh per GW, 1.3 to 2.7)",
     "Add ancillary services (FCR, aFRR) and the capacity mechanism: does the revenue change by an order of magnitude?",
     "Degradation cost: a cost per cycle, or a capped number of cycles, and the resulting lifetime",
     "Imperfect foresight: dispatch the battery on the day-ahead forecast rather than on actual prices",

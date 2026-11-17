@@ -99,6 +99,18 @@ def test_cout_annuel():
 
     a = 0.04 / (1 - 1.04 ** -25)
     assert abs(M.cout_annuel(2) - (a * (192 + 2 * 171) + 0.65)) < 1e-9
+    # NREL 2030 (279 $2024/kWh, 4 h) rapporté au coût du TYNDP pour 4 h, au change de 2024
+    assert abs(M.facteur_cout("nrel_2030") - 279 * 4 / 1.0824 / (192 + 4 * 171)) < 1e-3
+
+
+def test_pente_calibree():
+    """La pente retenue du cas A est la médiane, arrondie, de la calibration multi-nœuds, et dans sa fourchette."""
+    import model as M
+
+    cal = json.loads((REPO / "A_batteries" / "calibration.json").read_text(encoding="utf-8"))
+    s = [p["s_rev"] for p in cal["points"] if p["modele"] == "multi" and p["duree_h"] == 2 and p["s_rev"] is not None]
+    assert len(s) >= 30 and abs(M.PENTE - round(float(np.median(s)), 1)) < 1e-9, (M.PENTE, np.median(s))
+    assert min(s) <= M.PENTE <= max(s)
 
 
 def test_vapeur_valeur_analytique():

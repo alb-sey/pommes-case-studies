@@ -79,15 +79,25 @@ def annuite(taux: float, duree: float) -> float:
     return taux / (1 - (1 + taux) ** -duree) if taux else 1 / duree
 
 
+COUTS = ("tyndp2024", "nrel_2030", "bnef_europe", "bnef_chine")
+PENTE = float(H.value("profondeur"))  # €/MWh par GW, calibrée (calibration.py)
+
+
+def facteur_cout(variante: str) -> float:
+    """Facteur appliqué aux deux composantes (puissance, énergie) de l'investissement du TYNDP."""
+    return {"tyndp2024": 1.0, "nrel_2030": float(H.value("facteur_nrel_2030")),
+            "bnef_europe": float(H.value("facteur_bnef_europe")), "bnef_chine": float(H.value("facteur_bnef_chine"))}[variante]
+
+
 def cout_annuel(duree_h: float, variante: str = "tyndp2024") -> float:
     """Coût annuel d'une batterie, en €/kW/an : annuité de l'investissement (puissance + énergie) + coût fixe.
 
-    ``variante`` : ``tyndp2024`` (millésime 2030 du TYNDP 2024), ``bnef_europe`` ou ``bnef_chine`` (prix
-    observés en 2025, 4 h clés en main), mis à l'échelle sur la décomposition puissance/énergie du TYNDP.
+    ``variante`` : ``tyndp2024`` (millésime 2030 du TYNDP 2024), ``nrel_2030`` (projection moyenne 2030 du NREL,
+    source ouverte), ``bnef_europe`` ou ``bnef_chine`` (prix observés en 2025, 4 h clés en main), mis à l'échelle
+    sur la décomposition puissance/énergie du TYNDP.
     """
     cp, ce = float(H.value("cout_puissance")), float(H.value("cout_energie"))  # €/kW, €/kWh
-    k = {"tyndp2024": 1.0, "bnef_europe": float(H.value("facteur_bnef_europe")),
-         "bnef_chine": float(H.value("facteur_bnef_chine"))}[variante]
+    k = facteur_cout(variante)
     a = annuite(float(H.value("taux")), float(H.value("duree_vie")))
     return a * k * (cp + ce * duree_h) + float(H.value("cout_fixe")) / 1000
 
@@ -104,8 +114,7 @@ def _batterie(nom: str, duree_h: float, puissance_mw: float | None, cout: str | 
         return StorageTechnology(name=nom, invest_cost_power=0.0, invest_cost_energy=0.0, life_span=1000.0,
                                  power_capacity_investment_min=puissance_mw, power_capacity_investment_max=puissance_mw,
                                  **commun)
-    k = {"tyndp2024": 1.0, "bnef_europe": float(H.value("facteur_bnef_europe")),
-         "bnef_chine": float(H.value("facteur_bnef_chine"))}[cout]
+    k = facteur_cout(cout)
     return StorageTechnology(name=nom, invest_cost_power=k * float(H.value("cout_puissance")) * 1000,
                              invest_cost_energy=k * float(H.value("cout_energie")) * 1000,
                              fixed_cost_power=float(H.value("cout_fixe")), finance_rate=float(H.value("taux")),
