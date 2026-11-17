@@ -118,13 +118,33 @@ Three variants, each scaled onto the power/energy split of the TYNDP (same lifet
 - an **open source**: NREL's *Cost Projections for Utility-Scale Battery Storage: 2025 Update* (Cole, Ramasamy and
   Turan, June 2025, table 2, [nrel.gov/docs/fy25osti/93281.pdf](https://www.nrel.gov/docs/fy25osti/93281.pdf)) gives
   279 $₂₀₂₄/kWh for a complete 4-hour system in 2030 (mid projection; 334 $/kWh in 2024), i.e. 1,031 €/kW at the 2024
-  exchange rate — 1.18 times the TYNDP cost. These are US costs, higher than European ones;
+  exchange rate — 1.18 times the TYNDP cost. These are US costs, higher than European ones; and NREL itself would
+  annualise them over 15 years with a fixed O&M of 4 %/yr of the investment (≈ 70 to 80 €/kW/yr for 2 h), not with the
+  TYNDP finance used here;
 - **observed 2025 prices**, which have fallen faster: BloombergNEF's 2025 survey gives 177 $/kWh for a turnkey 4-hour
   system in Europe and 73 $/kWh in China (factor 0.72 and 0.30). The survey itself is paywalled: these numbers are
-  quoted by Energy-Storage.News (status *repris* in `hypotheses.yaml`)."""),
-C("""pd.DataFrame({v: {f"{d} h": M.cout_annuel(d, v) for d in (1, 2, 4)} for v in M.COUTS}).rename(
-    columns={"tyndp2024": "TYNDP 2024, 2030 vintage", "nrel_2030": "NREL 2030 investment, TYNDP finance", "bnef_europe": "Europe 2025 (BNEF)",
-             "bnef_chine": "China 2025 (BNEF)"}).style.format("{:.1f} €/kW/yr")"""),
+  quoted by Energy-Storage.News (status *repris* in `hypotheses.yaml`); whether “turnkey” includes grid connection and
+  EPC is not said in the article.
+
+The scaling factors are computed by `M.facteur_cout` from the lines of `hypotheses.yaml` (price, exchange rate): change
+one and the cost follows.
+
+**Checked against the TYNDP 2024 document.** The central figures come from pommes-tyndp, a conversion of the TYNDP 2024
+scenario data to the pommes format. The TYNDP 2024 document itself (*Final Supply Inputs for TYNDP 2024 Scenarios*,
+sheet 2.1, [2024.entsos-tyndp-scenarios.eu/download](https://2024.entsos-tyndp-scenarios.eu/download/)) gives a single
+investment for a 4-hour battery in 2030, 716 €/kW, a 30-year life and a fixed O&M of 17,912 €/MW/yr — not the 650 of
+pommes-tyndp. The split differs (more investment and almost no O&M in pommes-tyndp), the annual cost barely: see the
+last column.
+
+**4 % is a planner's rate.** An investor's cost of capital is higher, and with ≈ 350 cycles a year the battery may not
+last 25 years: two sensitivities, 7 % over 25 years and 4 % over 15 years."""),
+C("""variantes = {"tyndp2024": "TYNDP 2024, 2030 vintage", "nrel_2030": "NREL 2030 investment, TYNDP finance",
+             "bnef_europe": "Europe 2025 (BNEF)", "bnef_chine": "China 2025 (BNEF)", "tyndp2024_doc": "TYNDP 2024 document"}
+cost = pd.DataFrame({lab: {f"{d} h": M.cout_annuel(d, v) for d in (1, 2, 4)} for v, lab in variantes.items()})
+cost["TYNDP, 7 % over 25 years"] = [M.cout_annuel(d, taux=float(M.H.value("taux_sensibilite"))) for d in (1, 2, 4)]
+cost["TYNDP, 4 % over 15 years"] = [M.cout_annuel(d, duree_vie=float(M.H.value("duree_sensibilite"))) for d in (1, 2, 4)]
+print("scaling factors:", {v: round(M.facteur_cout(v), 3) for v in ("nrel_2030", "bnef_europe", "bnef_chine", "tyndp2024_doc")})
+cost.style.format("{:.1f} €/kW/yr")"""),
 M("""## 4. The verdict under every price series
 
 `grid.py` solved the arbitrage for **every** French series of 2030 and 2040 in the four sets (scenarios × weather
@@ -142,11 +162,14 @@ def summary(annee, duree=2):
             s = d[d.jeu == j]
             rows[(NAMES[j], "without scarcity h" if sp else "with scarcity h")] = {
                 "series": len(s), "central": s[s.central].revenu.iloc[0], "min": s.revenu.min(), "median": s.revenu.median(),
-                "max": s.revenu.max(), "≥ TYNDP cost": f"{(s.revenu >= M.cout_annuel(duree)).mean():.0%}",
-                "≥ Europe 2025 cost": f"{(s.revenu >= M.cout_annuel(duree, 'bnef_europe')).mean():.0%}"}
+                "max": s.revenu.max(), "series ≥ TYNDP cost": f"{(s.revenu >= M.cout_annuel(duree)).mean():.0%}",
+                "series ≥ Europe 2025 cost": f"{(s.revenu >= M.cout_annuel(duree, 'bnef_europe')).mean():.0%}"}
     return pd.DataFrame(rows).T
 print(f"2-hour battery, revenue in €/kW/yr; annual cost {M.cout_annuel(2):.1f} (TYNDP) or {M.cout_annuel(2, 'bnef_europe'):.1f} (Europe 2025)")
 summary(2030)"""),
+M("""The last two columns count **series of the set**, not probabilities: the series of a set are an experimental design
+(scenarios × weather years, with the gas and demand contexts of the POMMES set), not a random draw. A share of 25 %
+means “a quarter of the series computed”, not “a one-in-four chance”."""),
 C("""summary(2040)"""),
 C("""F.figure_verdict(T, "en"); plt.show()"""),
 M("""**How much of the revenue comes from scarcity hours?** For the central series, the share earned in the hours
@@ -218,12 +241,18 @@ M("""What the calibration says:
   plateau. The fleet loses more revenue to such
   steps than to a straight line of the same average slope.
 
-`grid.py` computed the revenue for σ = 5, 15, 30 and 60 €/MWh on the central 2030 series of each set; the curve in
-fleet size follows for any slope. With the calibrated $s = 1.8$ €/MWh per GW, 10 GW discharging lower the price by
-18 €/MWh."""),
+`grid.py` computed the revenue for σ = 5, 15, 30 and 60 €/MWh on the **central 2030 series** of each set only; the
+curve in fleet size follows for any slope. With the calibrated $s = 1.8$ €/MWh per GW, 10 GW discharging lower the
+price by 18 €/MWh.
+
+**The capped hours resist the fleet.** An hour at 3,000 €/MWh drops by only σ: with 10 GW, to 2,982 €/MWh. It still
+pays the whole fleet almost at the cap, while $s$ was calibrated on years without scarcity hours (all 33 multi-node
+points have none). So `grid.py` also solves, in the same runs, the version of each central series **without its capped
+hours** (brought down to the highest non-capped price, as in section 4); two of the four sets have such hours
+(TYNDP 2024: 2 h in 2030; fos-sur-mer: 15 h)."""),
 C("""F.figure_nieme(T, "en", s=M.PENTE); plt.show()"""),
-C("""def n_star(j, s, cost):
-    sig, r = F.courbe(T, j)
+C("""def n_star(j, s, cost, sans_plafond=False):
+    sig, r = F.courbe(T, j, sans_plafond=sans_plafond)
     if r[0] < cost: return 0.0
     if s == 0: return np.inf
     if r[-1] >= cost: return np.nan            # beyond the computed grid
@@ -231,17 +260,23 @@ C("""def n_star(j, s, cost):
     return np.interp(cost, [r[k], r[k - 1]], [sig[k], sig[k - 1]]) / s
 rows = {}
 for cost in M.COUTS:
-    for s in (0.5, 1.3, M.PENTE, 2.7):
-        rows[(cost, s)] = {NAMES[j]: n_star(j, s, M.cout_annuel(2, cost)) for j in SETS}
-print("Fleet size (GW) up to which a 2-hour battery covers its annual cost; 0 = not even the first GW, NaN = beyond the grid")
-pd.DataFrame(rows).T.rename_axis(["cost", "s (€/MWh per GW)"])"""),
+    for s in (1.3, M.PENTE, 2.7):
+        for sp in (False, True):
+            rows[(cost, s, "without" if sp else "with")] = {NAMES[j]: n_star(j, s, M.cout_annuel(2, cost), sp) for j in SETS}
+SIZES = pd.DataFrame(rows).T.rename_axis(["cost", "s (€/MWh per GW)", "scarcity hours"])
+print("Fleet size (GW) up to which a 2-hour battery covers its annual cost, central 2030 series; "
+      "0 = not even the first GW, NaN = beyond the grid")
+SIZES"""),
 M("""**Cross-check: let pommes size the fleet.** With an investment cost in the objective and a market of fixed
 slope (steps of 0.25 GW), pommes chooses the fleet itself; it should stop where the revenue of the last kW equals
 its cost — the size read on the curve above (the step widths differ, hence a small gap)."""),
 C("""j, s, cost = "tyndp2024", M.PENTE, "bnef_europe"
 opt = M.optimal_fleet(P[j], s_par_gw=s, duree_h=2, cout=cost, max_gw=30)
 print(f"{NAMES[j]}, s = {s} €/MWh per GW, cost {opt['cout']:.1f} €/kW/yr: pommes builds {opt['puissance_gw']:.1f} GW "
-      f"(revenue {opt['revenu']:.1f} €/kW/yr, solved in {opt['resolution_s']:.0f} s); the curve gives {n_star(j, s, M.cout_annuel(2, cost)):.1f} GW")"""),
+      f"(revenue {opt['revenu']:.1f} €/kW/yr, solved in {opt['resolution_s']:.0f} s); the curve gives {n_star(j, s, M.cout_annuel(2, cost)):.1f} GW")
+opt2 = M.optimal_fleet(M.sans_plafond(P[j]), s_par_gw=s, duree_h=2, cout=cost, max_gw=30)
+print(f"without its capped hours: pommes builds {opt2['puissance_gw']:.1f} GW; the curve gives "
+      f"{n_star(j, s, M.cout_annuel(2, cost), True):.1f} GW")"""),
 M("""## 6. What we learn, and what is left out
 
 - **The verdict depends on the price set more than on anything else.** The same 2-hour battery, at the same cost,
@@ -251,16 +286,22 @@ M("""## 6. What we learn, and what is left out
   revenue. A model's scarcity price is a modelling convention (the value of lost load), not a forecast.
 - **The n-th GW earns less than the first.** A price-taker calculation says nothing about how many GW the market
   can absorb; with a finite depth, the profitable fleet size is finite and inversely proportional to the slope $s$.
-  Calibrated on France and its neighbours, $s$ ≈ 1.8 €/MWh per GW: a few GW to ten GW at most, depending on the
-  price set and the cost.
+  Calibrated on France and its neighbours, $s$ ≈ 1.8 €/MWh per GW. On the central 2030 series, the table gives
+  anything from 0 GW (the POMMES set at every cost but China's) to beyond the 33 GW of the grid (fos-sur-mer, with its
+  scarcity hours, at the TYNDP or European cost). **Most of the large fleets rest on the scarcity hours**: without
+  them, the TYNDP 2024 at the 2025 European cost supports 3 GW instead of 8, fos-sur-mer at the NREL cost nothing
+  instead of 24 GW. Only Chinese 2025 prices let the TYNDP 2026 and POMMES sets support 13 to 24 GW.
 - **Cost matters as much**: with 2025 European system prices instead of the TYNDP 2030 vintage, the annual cost
-  of a 2-hour battery drops from ≈ 35 to ≈ 25 €/kW/yr; NREL's open 2030 projection (US) puts it at ≈ 41.
+  of a 2-hour battery drops from ≈ 35 to ≈ 25 €/kW/yr; NREL's open 2030 projection (US) puts it at ≈ 41; an
+  investor's 7 % or a 15-year life at ≈ 47-49.
 
-**Left out on purpose**: ancillary services (FCR, aFRR), the capacity mechanism, grid tariffs, degradation,
-imperfect foresight. Each is a mini-project:
+**Left out on purpose**: ancillary services (FCR, aFRR), the capacity mechanism, grid tariffs, degradation (the
+battery runs ≈ 360 to 460 full cycles a year), imperfect foresight. One year of prices is held for the 25 years of the
+battery, and 2040 is compared with a 2030 battery. Each is a mini-project:
 
-1. redo the calibration of $s$ another way: on observed prices, with neighbours under each year's weather, or in
-   2040 once the multi-node model reproduces the scarcity hours of the TYNDP;
+1. redo the calibration of $s$ another way: with neighbours under each year's weather, in 2040 once the multi-node
+   model reproduces the scarcity hours of the TYNDP, or against the observed 2019-2025 prices — not in the repository:
+   each student downloads them with their own ENTSO-E token (`data/telecharger_historique.py`);
 2. add ancillary services and the capacity mechanism;
 3. a cost per cycle or a cap on cycles, and the lifetime that follows;
 4. dispatch on the day-ahead forecast rather than on actual prices;

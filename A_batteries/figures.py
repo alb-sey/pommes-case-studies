@@ -31,12 +31,12 @@ NOMS = {
 }
 TXT = {
     "fr": {"titre_v": "Batterie de 2 h en France : le verdict dépend du jeu de prix",
-           "x_v": "revenu d'arbitrage (€/kW/an)", "avec": "avec les heures au plafond", "sans": "sans les heures au plafond",
+           "x_v": "revenu d'arbitrage (€/kW/an)", "avec": "avec les heures au plafond", "sans": "sans les heures au plafond", "sans_court": "sans heures au plafond",
            "cout": "coût annuel (TYNDP, millésime 2030)", "cout_eu": "coût annuel (prix Europe 2025)",
            "note_v": "Point : une série (scénario × année météo) ; losange : série centrale du jeu. Énergie seule, preneur de prix.",
            "titre_n": "Le n-ième GW : la flotte creuse l'écart de prix qui la paie",
            "x_n": "taille de la flotte de batteries de 2 h (GW)", "y_n": "revenu par kW (€/kW/an)",
-           "note_n": "Séries centrales 2030. Le prix baisse de s = {s:g} €/MWh par GW quand la flotte décharge (et monte d'autant quand elle charge) ; s calibrée : 1,3 à 2,7.",
+           "note_n": "Séries centrales 2030. Le prix baisse de s = {s} €/MWh par GW quand la flotte décharge (et monte d'autant quand elle charge) ; s calibrée : 1,3 à 2,7. Tirets : sans les heures au plafond.",
            "cout_nrel": "coût annuel (NREL, 2030)",
            "titre_c": "La pente s : de combien le prix français baisse-t-il par GW de batteries ?",
            "x_c": "batteries de 2 h ajoutées en France (GW)", "y_c": "s (€/MWh par GW), équivalente en revenu",
@@ -44,12 +44,12 @@ TXT = {
            "retenue": "valeur retenue",
            "note_c": "Médiane des années météo publiées (3 par année) ; bande : leur étendue. TYNDP 2026 NT+, parc fixé."},
     "en": {"titre_v": "2-hour battery in France: the verdict depends on the price set",
-           "x_v": "arbitrage revenue (€/kW/yr)", "avec": "with scarcity hours", "sans": "without scarcity hours",
+           "x_v": "arbitrage revenue (€/kW/yr)", "avec": "with scarcity hours", "sans": "without scarcity hours", "sans_court": "without scarcity hours",
            "cout": "annual cost (TYNDP, 2030 vintage)", "cout_eu": "annual cost (Europe 2025 prices)",
            "note_v": "Dot: one series (scenario × weather year); diamond: central series of the set. Energy only, price taker.",
            "titre_n": "The n-th GW: the fleet erodes the price spread that pays it",
            "x_n": "size of the 2-hour battery fleet (GW)", "y_n": "revenue per kW (€/kW/yr)",
-           "note_n": "Central 2030 series. The price falls by s = {s:g} €/MWh per GW when the fleet discharges (and rises as much when it charges); calibrated s: 1.3 to 2.7.",
+           "note_n": "Central 2030 series. The price falls by s = {s} €/MWh per GW when the fleet discharges (and rises as much when it charges); calibrated s: 1.3 to 2.7. Dashed: without the scarcity hours.",
            "cout_nrel": "annual cost (NREL, 2030)",
            "titre_c": "The slope s: how much does the French price fall per GW of batteries?",
            "x_c": "2-hour batteries added in France (GW)", "y_c": "s (€/MWh per GW), revenue-equivalent",
@@ -75,11 +75,14 @@ def valeurs(verdict: pd.DataFrame, annee: int, duree: float, sans_plafond: bool)
     return raw.reset_index()
 
 
-def courbe(T: dict, jeu: str, annee: int = 2030, duree: float = 2.0):
-    """Revenu par kW en fonction de σ (€/MWh) : points de la grille, σ = 0 venant du verdict."""
-    v = T["verdict"]
-    r0 = v[(v.jeu == jeu) & v.central & (v.annee == annee) & (v.duree_h == duree) & ~v.sans_plafond].revenu.iloc[0]
-    n = T["nieme"][T["nieme"].jeu == jeu].sort_values("sigma")
+def courbe(T: dict, jeu: str, annee: int = 2030, duree: float = 2.0, sans_plafond: bool = False):
+    """Revenu par kW en fonction de σ (€/MWh) : points de la grille, σ = 0 venant du verdict. ``sans_plafond`` : la
+    version sans les heures au plafond, si la série en a (sinon la série telle quelle, qui n'en a pas)."""
+    v, n = T["verdict"], T["nieme"][T["nieme"].jeu == jeu]
+    sp = sans_plafond and bool(n.sans_plafond.any())
+    c = v[(v.jeu == jeu) & v.central & (v.annee == annee) & (v.duree_h == duree)]
+    r0 = c[c.sans_plafond == sp].revenu.iloc[0]
+    n = n[n.sans_plafond == sp].sort_values("sigma")
     return np.r_[0.0, n.sigma.to_numpy()], np.r_[r0, n.revenu.to_numpy()]
 
 
@@ -114,20 +117,25 @@ def figure_verdict(T: dict, lang: str = "en", duree: float = 2.0) -> plt.Figure:
 
 def figure_nieme(T: dict, lang: str = "en", s: float = M.PENTE, nmax: float = 30.0) -> plt.Figure:
     t = TXT[lang]
-    fig, ax = plt.subplots(figsize=(8, 4.6), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(8, 5.4), constrained_layout=True)
     n = np.linspace(0, nmax, 241)
     for jeu in JEUX:
         sig, rev = courbe(T, jeu)
         ok = s * n <= sig[-1]
         ax.plot(n[ok], np.interp(s * n[ok], sig, rev), color=COLORS[jeu], lw=2.4, label=NOMS[lang][jeu])
+        if T["nieme"][T["nieme"].jeu == jeu].sans_plafond.any():
+            sig, rev = courbe(T, jeu, sans_plafond=True)
+            ok = s * n <= sig[-1]
+            ax.plot(n[ok], np.interp(s * n[ok], sig, rev), color=COLORS[jeu], lw=1.6, ls="--",
+                    label=f"{NOMS[lang][jeu].split(' (')[0]}, {t['sans_court']}")
     ax.axhline(M.cout_annuel(2), color=COST, ls="--", lw=1.8, label=t["cout"])
     ax.axhline(M.cout_annuel(2, "bnef_europe"), color=COST, ls=":", lw=1.5, label=t["cout_eu"])
     ax.axhline(M.cout_annuel(2, "nrel_2030"), color=COST, ls="-.", lw=1.2, label=t["cout_nrel"])
     ax.set_xlabel(t["x_n"]); ax.set_ylabel(t["y_n"]); ax.set_ylim(bottom=0); ax.set_xlim(0, nmax)
     ax.grid(color="#e5e5e0", lw=0.8); ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.13))
     ax.set_title(t["titre_n"], loc="left", fontsize=12, fontweight="bold")
-    fig.text(0.01, -0.13, t["note_n"].format(s=s), fontsize=9, color="#5f5e5a")
+    fig.text(0.01, -0.08, t["note_n"].format(s=f"{s:g}" if lang == "en" else f"{s:g}".replace(".", ",")), fontsize=8.5, color="#5f5e5a", wrap=True)
     return fig
 
 

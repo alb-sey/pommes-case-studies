@@ -44,20 +44,20 @@ prerequis:
   fr: "Python et pandas de base ; aucune connaissance de pommes n'est supposée."
   en: "Basic Python and pandas; no prior knowledge of pommes is assumed."
 perimetre:
-  fr: "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure. France, prix exogènes."
-  en: "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation. France, exogenous prices."
+  fr: "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure, en prévision parfaite (la batterie connaît les prix de l'année). France, prix exogènes ; le revenu d'une année est tenu 25 ans."
+  en: "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation, perfect foresight (the battery knows the year's prices). France, exogenous prices; one year's revenue is held for 25 years."
 prix:
-  fr: "Les quatre jeux publiés du dépôt, prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond."
-  en: "The four published price sets of the repository, French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
+  fr: "Les quatre jeux publiés du dépôt (dont deux sur les hypothèses provisoires du TYNDP 2026), prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond."
+  en: "The four published price sets of the repository (two of them on the draft TYNDP 2026 assumptions), French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
 pistes_mini_projet:
   fr:
-    - "Refaire la calibration de la profondeur du marché autrement : sur les prix observés (2019-2025), avec des voisins à la météo de chaque année, ou en 2040 quand le modèle multi-nœuds aura ses heures de rareté (ici s = 1,8 €/MWh par GW, de 1,3 à 2,7)"
+    - "Refaire la calibration de la profondeur du marché autrement : avec des voisins à la météo de chaque année, en 2040 quand le modèle multi-nœuds aura ses heures de rareté, ou en confrontant le cas aux prix observés 2019-2025, que le dépôt ne contient pas (chacun les télécharge avec son propre jeton ENTSO-E : data/telecharger_historique.py) ; ici s = 1,8 €/MWh par GW, de 1,3 à 2,7"
     - "Ajouter les services système (FCR, aFRR) et le mécanisme de capacité : le revenu change-t-il d'ordre de grandeur ?"
     - "Coût de l'usure : un coût par cycle, ou un nombre de cycles plafonné, et la durée de vie qui en découle"
     - "Prévision imparfaite : piloter la batterie avec la prévision de la veille plutôt qu'avec les prix réels"
     - "Batterie couplée à une centrale solaire derrière un même raccordement"
   en:
-    - "Redo the calibration of the market depth another way: on observed prices (2019-2025), with neighbours under each year's weather, or in 2040 once the multi-node model has its scarcity hours (here s = 1.8 €/MWh per GW, 1.3 to 2.7)"
+    - "Redo the calibration of the market depth another way: with neighbours under each year's weather, in 2040 once the multi-node model has its scarcity hours, or by confronting the case with the observed 2019-2025 prices, which the repository does not hold (each student downloads them with their own ENTSO-E token: data/telecharger_historique.py); here s = 1.8 €/MWh per GW, 1.3 to 2.7"
     - "Add ancillary services (FCR, aFRR) and the capacity mechanism: does the revenue change by an order of magnitude?"
     - "Degradation cost: a cost per cycle, or a capped number of cycles, and the resulting lifetime"
     - "Imperfect foresight: dispatch the battery on the day-ahead forecast rather than on actual prices"

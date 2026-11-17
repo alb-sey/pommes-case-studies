@@ -104,23 +104,23 @@
    "en": "Basic Python and pandas; no prior knowledge of pommes is assumed."
   },
   "perimetre": {
-   "fr": "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure. France, prix exogènes.",
-   "en": "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation. France, exogenous prices."
+   "fr": "Énergie seule : arbitrage sur le prix horaire, sans FCR, aFRR ni mécanisme de capacité, sans TURPE ni usure, en prévision parfaite (la batterie connaît les prix de l'année). France, prix exogènes ; le revenu d'une année est tenu 25 ans.",
+   "en": "Energy only: arbitrage on the hourly price, no FCR, aFRR or capacity mechanism, no grid tariff, no degradation, perfect foresight (the battery knows the year's prices). France, exogenous prices; one year's revenue is held for 25 years."
   },
   "prix": {
-   "fr": "Les quatre jeux publiés du dépôt, prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond.",
-   "en": "The four published price sets of the repository, French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
+   "fr": "Les quatre jeux publiés du dépôt (dont deux sur les hypothèses provisoires du TYNDP 2026), prix français 2030 et 2040 : TYNDP 2024 et TYNDP 2026 NT+ (ENTSO-E), POMMES sur le TYNDP 2026 (contextes gaz × demande, plusieurs météos), fos-sur-mer — 293 séries en tout, avec et sans les heures au plafond.",
+   "en": "The four published price sets of the repository (two of them on the draft TYNDP 2026 assumptions), French prices for 2030 and 2040: TYNDP 2024 and TYNDP 2026 NT+ (ENTSO-E), POMMES on TYNDP 2026 (gas × demand contexts, several weather years), fos-sur-mer — 293 series in all, with and without the scarcity hours."
   },
   "pistes_mini_projet": {
    "fr": [
-    "Refaire la calibration de la profondeur du marché autrement : sur les prix observés (2019-2025), avec des voisins à la météo de chaque année, ou en 2040 quand le modèle multi-nœuds aura ses heures de rareté (ici s = 1,8 €/MWh par GW, de 1,3 à 2,7)",
+    "Refaire la calibration de la profondeur du marché autrement : avec des voisins à la météo de chaque année, en 2040 quand le modèle multi-nœuds aura ses heures de rareté, ou en confrontant le cas aux prix observés 2019-2025, que le dépôt ne contient pas (chacun les télécharge avec son propre jeton ENTSO-E : data/telecharger_historique.py) ; ici s = 1,8 €/MWh par GW, de 1,3 à 2,7",
     "Ajouter les services système (FCR, aFRR) et le mécanisme de capacité : le revenu change-t-il d'ordre de grandeur ?",
     "Coût de l'usure : un coût par cycle, ou un nombre de cycles plafonné, et la durée de vie qui en découle",
     "Prévision imparfaite : piloter la batterie avec la prévision de la veille plutôt qu'avec les prix réels",
     "Batterie couplée à une centrale solaire derrière un même raccordement"
    ],
    "en": [
-    "Redo the calibration of the market depth another way: on observed prices (2019-2025), with neighbours under each year's weather, or in 2040 once the multi-node model has its scarcity hours (here s = 1.8 €/MWh per GW, 1.3 to 2.7)",
+    "Redo the calibration of the market depth another way: with neighbours under each year's weather, in 2040 once the multi-node model has its scarcity hours, or by confronting the case with the observed 2019-2025 prices, which the repository does not hold (each student downloads them with their own ENTSO-E token: data/telecharger_historique.py); here s = 1.8 €/MWh per GW, 1.3 to 2.7",
     "Add ancillary services (FCR, aFRR) and the capacity mechanism: does the revenue change by an order of magnitude?",
     "Degradation cost: a cost per cycle, or a capped number of cycles, and the resulting lifetime",
     "Imperfect foresight: dispatch the battery on the day-ahead forecast rather than on actual prices",
@@ -148,18 +148,20 @@
    "en": "An electric car can charge when electricity is cheap. What does smart charging earn, per car and per year, and what becomes of it when millions of cars aim at the same hours: do they stay cheap, or does the fleet create its own peak?"
   },
   "resume": {
-   "fr": "Une flotte de voitures électriques (profils de conduite, de connexion et de recharge du TYNDP 2026), recharge naturelle ou pilotée (V1G), d'abord face aux prix horaires des quatre jeux publiés, puis dans le dispatch de la France de 2035 (parc du TYNDP 2026, voisins au prix horaire), de 0 à 33 millions de voitures, et enfin dans le mix N03 de RTE en 2050. Face aux prix publiés, le pilotage fait gagner 44 à 97 € par voiture et par an (séries centrales) ; dans le système de 2035, 37 à 65 €, et les heures sous 10 €/MWh fondent : ≈ 600 sans VE, ≈ 300 avec les 16,6 millions du TYNDP pilotés, 70 à 140 avec 33 millions.",
-   "en": "A fleet of electric cars (TYNDP 2026 driving, connection and charging profiles), natural or smart charging (V1G), first facing the hourly prices of the four published sets, then inside the dispatch of France in 2035 (TYNDP 2026 fleet, neighbours at the hourly price), from 0 to 33 million cars, and finally in RTE's N03 mix in 2050. Facing the published prices, smart charging saves 44 to 97 € per car and per year (central series); in the 2035 system, 37 to 65 €, and the hours below 10 €/MWh melt away: ≈ 600 without EVs, ≈ 300 with TYNDP's 16.6 million smart cars, 70 to 140 with 33 million."
+   "fr": "Une flotte de voitures électriques (profils de conduite, de connexion et de recharge du TYNDP 2026), recharge pilotée (V1G) comparée à deux références non pilotées : la recharge à l'arrivée des mêmes voitures et le profil « Fixed » du TYNDP. D'abord face aux prix horaires des quatre jeux publiés, puis dans le dispatch de la France de 2035 (parc du TYNDP 2026, voisins au prix horaire), de 0 à 33 millions de voitures, et enfin dans le mix N03 de RTE en 2050. Face aux prix publiés, le pilotage fait gagner 44 à 97 € par voiture et par an contre le profil du TYNDP (séries centrales), 64 à 139 € contre la recharge à l'arrivée. Dans le système de 2035, contre le profil du TYNDP, la valeur pour le système passe de 51 à 44 € de 8 à 33 millions de voitures (34 à 62 € selon l'année météo), l'économie sur la facture de 49 à 36 € ; les heures sous 10 €/MWh fondent : ≈ 590 sans VE, ≈ 300 avec les 16,6 millions du TYNDP pilotées, 70 à 140 avec 33 millions. La recharge à l'arrivée de 16,6 millions de voitures fait déjà délester le parc de 2035.",
+   "en": "A fleet of electric cars (TYNDP 2026 driving, connection and charging profiles), smart charging (V1G) compared with two unmanaged references: the same cars charging on arrival, and the TYNDP “Fixed” profile. First facing the hourly prices of the four published sets, then inside the dispatch of France in 2035 (TYNDP 2026 fleet, neighbours at the hourly price), from 0 to 33 million cars, and finally in RTE's N03 mix in 2050. Facing the published prices, smart charging saves 44 to 97 € per car and per year against the TYNDP profile (central series), 64 to 139 € against charging on arrival. In the 2035 system, against the TYNDP profile, the value for the system goes from 51 to 44 € from 8 to 33 million cars (34 to 62 € depending on the weather year), the bill saving from 49 to 36 €; the hours below 10 €/MWh melt away: ≈ 590 without EVs, ≈ 300 with TYNDP's 16.6 million smart cars, 70 to 140 with 33 million. Charging on arrival for 16.6 million cars already makes the 2035 system shed load."
   },
   "on_apprend": {
    "fr": [
     "écrire une flotte pilotée dans pommes_craft (une ressource « énergie des VE », une recharge bornée par les voitures branchées, une batterie, la conduite) et lire ce qu'elle déplace",
-    "la différence entre un acteur preneur de prix et une flotte qui fait le prix : la valeur du pilotage baisse peu, mais les heures bon marché disparaissent",
+    "la différence entre un acteur preneur de prix et une flotte qui fait le prix : la valeur pour le système résiste, l'économie sur la facture baisse plus vite, les heures bon marché disparaissent",
+    "un gain se mesure contre une référence : dire laquelle, et ce qu'elle représente (recharge à l'arrivée, profil d'un scénario)",
     "pourquoi un « N03 » mal recopié change la réponse : vérifier un scénario à sa source"
    ],
    "en": [
     "write a smart-charged fleet in pommes_craft (an “EV energy” resource, charging bounded by plugged-in cars, a battery, driving) and read what it shifts",
-    "the difference between a price taker and a fleet that sets the price: the value of smart charging drops little, but the cheap hours disappear",
+    "the difference between a price taker and a fleet that sets the price: the value for the system holds, the bill saving falls faster, the cheap hours disappear",
+    "a gain is measured against a reference: say which one, and what it stands for (charging on arrival, a scenario's profile)",
     "why a mis-copied “N03” changes the answer: checking a scenario against its source"
    ]
   },
@@ -168,8 +170,8 @@
    "en": "Python and pandas; having done case A helps."
   },
   "perimetre": {
-   "fr": "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans contrainte du réseau de distribution ni tarif d'acheminement ; prévision parfaite de l'année.",
-   "en": "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no distribution-grid constraint or network tariff; perfect foresight over the year."
+   "fr": "Recharge pilotée (V1G) en France, coût de l'énergie seul : sans vehicle-to-grid, sans recharge au travail, sans contrainte du réseau de distribution ni tarif d'acheminement ; prix entre 0 et 3 000 €/MWh, demande hors VE fixe, voisins résumés par un prix ; prévision parfaite de l'année.",
+   "en": "Smart charging (V1G) in France, energy cost only: no vehicle-to-grid, no charging at work, no distribution-grid constraint or network tariff; prices between 0 and 3,000 €/MWh, fixed non-EV demand, neighbours summed up by a price; perfect foresight over the year."
   },
   "prix": {
    "fr": "Prix français 2030 et 2040 des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer), puis prix calculé par le modèle de la France de 2035, voisins au prix TYNDP 2026 NT+.",
@@ -183,14 +185,16 @@
    "fr": [
     "Vehicle-to-grid : que change une flotte qui réinjecte, et combien de cycles la batterie y laisse-t-elle ?",
     "Heures creuses tarifaires contre prix dynamique : quel signal faut-il envoyer aux conducteurs ?",
-    "La pointe de la flotte pilotée (≈ 50 GW pour 16,6 millions) : que dit le réseau de distribution ?",
+    "La pointe de la flotte pilotée (48 GW au moins pour 16,6 millions) : que dit le réseau de distribution ?",
+    "Piloter une part de la flotte seulement (15 % dans le TYNDP en 2035) : que vaut le pilotage des premières voitures ?",
     "Le mix N03 de RTE : caler la disponibilité du nucléaire et la demande de 2050, puis comparer à M23",
     "La fenêtre de batterie laissée au pilotage : un jour, deux jours, toute la batterie ?"
    ],
    "en": [
     "Vehicle-to-grid: what does a fleet that feeds back change, and how many cycles does the battery give up?",
     "Off-peak tariff versus dynamic price: which signal should drivers receive?",
-    "The peak of the smart fleet (≈ 50 GW for 16.6 million cars): what does the distribution grid say?",
+    "The peak of the smart fleet (48 GW at least for 16.6 million cars): what does the distribution grid say?",
+    "Smart-charge only part of the fleet (15 % in the TYNDP in 2035): what is smart charging worth for the first cars?",
     "RTE's N03 mix: calibrate the 2050 nuclear availability and demand, then compare with M23",
     "The battery window left to smart charging: one day, two days, the whole battery?"
    ]

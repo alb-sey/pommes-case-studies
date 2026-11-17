@@ -96,6 +96,7 @@ footer p { margin: 0 0 6px; }
   <div class="controls">
     <label><span id="lab_s"></span><input type="range" id="pente" min="0" max="4" step="0.1" value="1.8"></label>
     <label><span data-t="cout"></span><span class="seg" data-ctl="cout2"></span></label>
+    <label><span data-t="plafond"></span><span class="seg" data-ctl="plafond2"></span></label>
   </div>
   <p class="note"><span id="cal_note"></span> <button class="lang" id="recal" type="button" data-t="recal"></button></p>
   <svg id="curve" viewBox="0 0 640 300" role="img"></svg>
@@ -108,6 +109,10 @@ footer p { margin: 0 0 6px; }
   </details>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="l_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
 <section class="card">
   <details>
     <summary data-t="h_titre"></summary>
@@ -128,15 +133,15 @@ const T = {
     ecole: "Cas d'école, pas une prévision",
     perimetre: "",
     v_titre: "1. Le verdict selon le jeu de prix",
-    v_aide: "Chaque point est une série de prix horaires française (scénario × année météo) ; le losange, la série centrale du jeu. Batterie preneuse de prix : le revenu par kW est le même au premier et au dixième GW. Le trait vertical est le coût annuel de la batterie.",
+    v_aide: "Chaque point est une série de prix horaires française (scénario × année météo) ; le losange, la série centrale du jeu. Batterie preneuse de prix : le revenu par kW est le même au premier et au dixième GW. Le trait vertical est le coût annuel de la batterie. Les séries d'un jeu forment un plan d'expérience (scénarios × années météo), pas un tirage au sort : la part des séries qui couvrent le coût n'est pas une probabilité.",
     annee: "Année", duree: "Durée de la batterie", cout: "Coût de la batterie", plafond: "Heures au plafond",
     avec: "avec", sans: "sans",
     c_tyndp2024: "TYNDP 2030", c_nrel_2030: "NREL 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "Chine 2025",
     axe_rev: "revenu d'arbitrage (€/kW/an)", cout_l: "coût",
     n_titre: "2. Le n-ième GW",
-    n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. La pente s est calibrée dans un modèle de la France et de ses six voisins : on y ajoute de 2 à 20 GW de batteries et on cherche la pente qui donne le même revenu. Batterie de 2 h, séries centrales 2030. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté.",
+    n_aide: "Toutes les batteries achètent aux mêmes heures creuses et vendent aux mêmes heures pleines : elles creusent les unes les autres l'écart de prix qui les paie. Ici le marché a une profondeur finie : quand la flotte décharge, le prix baisse de s €/MWh par GW. La pente s est calibrée dans un modèle de la France et de ses six voisins : on y ajoute de 2 à 20 GW de batteries et on cherche la pente qui donne le même revenu. Batterie de 2 h, séries centrales 2030 seulement. Chaque kW de la flotte gagne le revenu tracé : c'est aussi ce que rapporte le dernier GW ajouté. Une heure au plafond (3 000 €/MWh, défaillance) ne baisse que de quelques dizaines d'euros quand la flotte décharge : elle paie toute la flotte presque au plafond, alors que la pente s a été calée sur des années sans défaillance. « Sans » : ces heures ramenées au plus haut prix hors plafond.",
     lab_s: "Profondeur du marché : s = {s} €/MWh par GW déchargé",
-    cal_note: "Valeur calibrée : {s} €/MWh par GW (de {lo} à {hi} selon l'année, la météo et la taille de la flotte ; de 0,3 à 0,6 en médiane, jusqu'à 1,2, si les voisins gardent leur prix).",
+    cal_note: "Valeur calibrée : {s} €/MWh par GW (de {lo} à {hi} selon l'année, la météo et la taille de la flotte ; de {flo} à {fhi} en médiane, jusqu'à {fmax}, si les voisins gardent leur prix).",
     recal: "revenir à la valeur calibrée",
     cal_titre: "D'où vient s : la calibration",
     cal_aide: "On ajoute x GW de batteries de 2 h à la France du TYNDP 2026 NT+ (2030, 2035, 2040, années météo publiées), puis on cherche la pente s qui, dans le modèle de ce cas, donne à la flotte le revenu qu'elle touche dans le système. Avec les voisins modélisés, leurs prix bougent aussi ; dans le modèle « France seule », les voisins achètent et vendent à prix presque fixé et absorbent la flotte : c'est une borne basse. s baisse un peu quand la flotte grandit : la relation n'est pas tout à fait linéaire.",
@@ -146,7 +151,17 @@ const T = {
     hors: "au-delà de la grille calculée",
     h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, commit {commit}, {date}. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh ; 1 000 à 2 864 dans le TYNDP 2026) ; les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
+    l_titre: "3. Ce que le cas ne compte pas",
+    lim: [
+      "Une seule année de prix : le revenu de 2030 (ou de 2040) est tenu sur les 25 ans de la batterie, et 2040 est comparé au coût d'une batterie de 2030.",
+      "L'usure : la batterie fait ≈ {cyc} cycles complets par an (série centrale du TYNDP 2026, 2 h), sans coût par cycle ni durée de vie raccourcie.",
+      "Le coût du capital : 4 % est un taux de planificateur. À {taux} % sur 25 ans, une batterie de 2 h coûte {c_taux} €/kW/an ; sur {duree} ans à 4 %, {c_duree} (au lieu de {c0}).",
+      "Le coût central : celui que pommes-tyndp tire du TYNDP 2024 (192 €/kW + 171 €/kWh, 25 ans, 650 €/MW/an). Le document du TYNDP 2024 donne 716 €/kW pour 4 h, 30 ans et 17 912 €/MW/an d'exploitation, soit {c_doc} €/kW/an pour 2 h : à peine plus.",
+      "La prévision parfaite : la batterie connaît d'avance les 8 760 prix de l'année.",
+      "Les prix de modèle : paliers, pas horaire, plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (3 000 €/MWh ; 1 000 à 2 864 dans le TYNDP 2026).",
+      "Les autres revenus et coûts : services système (FCR, aFRR), mécanisme de capacité, tarif de réseau.",
+    ],
+    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date} ; calibration de s au commit {cal}. Coût de la batterie : TYNDP 2024 (ENTSO-E & ENTSOG) repris par pommes-tyndp, NREL (2025), BloombergNEF (2025). Les heures « au plafond » sont celles à 1 000 €/MWh ou plus. Code (MIT) et notebook : dossier A_batteries du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case A", lang: "Français",
@@ -155,15 +170,15 @@ const T = {
     ecole: "A textbook case, not a forecast",
     perimetre: "",
     v_titre: "1. The verdict depends on the price set",
-    v_aide: "Each dot is a French hourly price series (scenario × weather year); the diamond is the central series of the set. The battery is a price taker: revenue per kW is the same for the first and the tenth GW. The vertical line is the annual cost of the battery.",
+    v_aide: "Each dot is a French hourly price series (scenario × weather year); the diamond is the central series of the set. The battery is a price taker: revenue per kW is the same for the first and the tenth GW. The vertical line is the annual cost of the battery. The series of a set form an experimental design (scenarios × weather years), not a random draw: the share of series that cover the cost is not a probability.",
     annee: "Year", duree: "Battery duration", cout: "Battery cost", plafond: "Scarcity hours",
     avec: "with", sans: "without",
     c_tyndp2024: "TYNDP 2030", c_nrel_2030: "NREL 2030", c_bnef_europe: "Europe 2025", c_bnef_chine: "China 2025",
     axe_rev: "arbitrage revenue (€/kW/yr)", cout_l: "cost",
     n_titre: "2. The n-th GW",
-    n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. The slope s is calibrated in a model of France and its six neighbours: 2 to 20 GW of batteries are added to it, and s is the slope that gives the same revenue. 2-hour battery, central 2030 series. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings.",
+    n_aide: "All batteries buy in the same cheap hours and sell in the same expensive ones: they erode the very price spread that pays them. Here the market has a finite depth: when the fleet discharges, the price falls by s €/MWh per GW. The slope s is calibrated in a model of France and its six neighbours: 2 to 20 GW of batteries are added to it, and s is the slope that gives the same revenue. 2-hour battery, central 2030 series only. Each kW of the fleet earns the plotted revenue: it is also what the last GW added brings. A capped hour (3,000 €/MWh, scarcity) falls by only a few tens of euros when the fleet discharges: it pays the whole fleet almost at the cap, whereas s was calibrated on years without scarcity. “Without”: these hours brought down to the highest non-capped price.",
     lab_s: "Market depth: s = {s} €/MWh per GW discharged",
-    cal_note: "Calibrated value: {s} €/MWh per GW ({lo} to {hi} depending on the year, the weather and the fleet size; 0.3 to 0.6 in median, up to 1.2, if the neighbours keep their price).",
+    cal_note: "Calibrated value: {s} €/MWh per GW ({lo} to {hi} depending on the year, the weather and the fleet size; {flo} to {fhi} in median, up to {fmax}, if the neighbours keep their price).",
     recal: "back to the calibrated value",
     cal_titre: "Where s comes from: the calibration",
     cal_aide: "x GW of 2-hour batteries are added to the France of the TYNDP 2026 NT+ (2030, 2035, 2040, published weather years); s is the slope that, in this case's model, gives the fleet the revenue it earns in the system. With modelled neighbours, their prices move too; in the “France alone” model, the neighbours buy and sell at an almost fixed price and absorb the fleet: a lower bound. s falls a little as the fleet grows: the relation is not quite linear.",
@@ -173,7 +188,17 @@ const T = {
     hors: "beyond the computed grid",
     h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, commit {commit}, {date}. Model price artefacts: steps, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh; 1,000 to 2,864 in TYNDP 2026); “scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
+    l_titre: "3. What the case leaves out",
+    lim: [
+      "A single price year: the 2030 (or 2040) revenue is held over the battery's 25 years, and 2040 is compared with the cost of a 2030 battery.",
+      "Degradation: the battery runs ≈ {cyc} full cycles a year (central TYNDP 2026 series, 2 h), with no cost per cycle and no shortened lifetime.",
+      "The cost of capital: 4 % is a planner's rate. At {taux} % over 25 years, a 2-hour battery costs {c_taux} €/kW/yr; over {duree} years at 4 %, {c_duree} (instead of {c0}).",
+      "The central cost: the one pommes-tyndp takes from the TYNDP 2024 (192 €/kW + 171 €/kWh, 25 years, 650 €/MW/yr). The TYNDP 2024 document gives 716 €/kW for 4 h, 30 years and 17,912 €/MW/yr of O&M, i.e. {c_doc} €/kW/yr for 2 h: barely more.",
+      "Perfect foresight: the battery knows the year's 8,760 prices in advance.",
+      "Model prices: steps, hourly time step, floor at 0 €/MWh (never negative), scarcity cap (3,000 €/MWh; 1,000 to 2,864 in TYNDP 2026).",
+      "Other revenues and costs: ancillary services (FCR, aFRR), capacity mechanism, grid tariff.",
+    ],
+    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}; calibration of s at commit {cal}. Battery cost: TYNDP 2024 (ENTSO-E & ENTSOG) as taken by pommes-tyndp, NREL (2025), BloombergNEF (2025). “Scarcity hours” are those at 1,000 €/MWh or more. Code (MIT) and notebook: folder A_batteries of the pommes-case-studies repository.",
   },
 };
 const NOMS = {
@@ -183,6 +208,7 @@ const NOMS = {
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
            annee: 2030, duree: 2, cout: "tyndp2024", plafond: "avec", pente: D.calibration.s};
+const SP = r => !!r.sans_plafond;
 const V = D.tables.verdict, N = D.tables.nieme, C = D.tables.couts, SIGMAX = Math.max(...N.map(r => r.sigma));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const col = j => css("--c-" + j);
@@ -253,20 +279,33 @@ function strip() {
 }
 
 // Revenu par kW en fonction de σ = s × N (interpolation linéaire entre les points calculés).
-function courbe(j) {
-  const r0 = V.find(r => r.jeu === j && r.central && r.annee === 2030 && r.duree_h === 2 && !r.sans_plafond);
-  const pts = [[0, r0.revenu], ...N.filter(r => r.jeu === j).map(r => [r.sigma, r.revenu])].sort((a, b) => a[0] - b[0]);
+// « sans » : la version sans les heures au plafond si le jeu en a, sinon la série telle quelle (elle n'en a pas).
+function courbe(j, plafond = S.plafond) {
+  const c0 = V.filter(r => r.jeu === j && r.central && r.annee === 2030 && r.duree_h === 2);
+  const n0 = N.filter(r => r.jeu === j);
+  const sans = plafond === "sans" && n0.some(SP);
+  const r0 = c0.find(r => SP(r) === sans) || c0.find(r => !SP(r));
+  const pts = [[0, r0.revenu], ...n0.filter(r => SP(r) === sans).map(r => [r.sigma, r.revenu])].sort((a, b) => a[0] - b[0]);
   return sig => { if (sig > pts[pts.length - 1][0]) return null;
     for (let k = 1; k < pts.length; k++) if (sig <= pts[k][0]) {
       const [a, ra] = pts[k - 1], [b, rb] = pts[k]; return ra + (rb - ra) * (sig - a) / (b - a); }
     return pts[0][1]; };
 }
 
+// Taille de flotte jusqu'à laquelle le revenu couvre le coût : 0, Infinity (s = 0), null (au-delà de la grille)
+function taille(f, s, c) {
+  if (f(0) < c) return 0;
+  if (s === 0) return Infinity;
+  for (let n = 0; n <= 400; n += 0.05) { const v = f(s * n); if (v === null) return null; if (v < c) return n; }
+  return null;
+}
 function curve() {
   const t = T[S.lang], svg = document.getElementById("curve"); svg.innerHTML = "";
   const s = S.pente, c = cout(2, S.cout), W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640), H = W < 480 ? 260 : 300, L = 44, R = 10, top = 12, B = 40, NMAX = 30;
   document.getElementById("lab_s").textContent = t.lab_s.replace("{s}", fmt(s, 1));
   const fs = Object.fromEntries(JEUX.map(j => [j, courbe(j)]));
+  const autre = S.plafond === "avec" ? "sans" : "avec";
+  const fa = Object.fromEntries(JEUX.map(j => [j, courbe(j, autre)]));
   const ymax = Math.max(c, ...JEUX.map(j => fs[j](0))) * 1.12;
   const x = n => L + (W - L - R) * n / NMAX, y = v => top + (H - top - B) * (1 - v / ymax);
   for (let n = 0; n <= NMAX; n += W < 480 ? 10 : 5) {
@@ -290,34 +329,45 @@ function curve() {
       d += (d ? " L" : "M") + x(n).toFixed(1) + "," + y(Math.max(v, 0)).toFixed(1); last = n;
     }
     svg.appendChild(el("path", {d, fill: "none", stroke: col(j), "stroke-width": 2.5}));
-    // N* : revenu = coût
-    const r0 = fs[j](0); let nstar;
-    if (r0 < c) nstar = 0;
-    else if (s === 0) nstar = Infinity;
-    else { nstar = null; for (let n = 0; n <= 400; n += 0.05) { const v = fs[j](s * n); if (v === null) break; if (v < c) { nstar = n; break; } } }
-    lignes.push([j, r0, nstar]);
+    // N* : revenu = coût, dans la version affichée et dans l'autre (avec ou sans les heures au plafond)
+    const r0 = fs[j](0), nstar = taille(fs[j], s, c), nautre = taille(fa[j], s, c);
+    lignes.push([j, r0, nstar, nautre]);
     if (nstar > 0 && nstar <= NMAX) svg.appendChild(el("circle", {cx: x(nstar), cy: y(c), r: 5, fill: col(j), stroke: css("--surface"), "stroke-width": 1.5}));
   }
   svg.appendChild(el("text", {x: 12, y: top + (H - top - B) / 2, class: "lbl", transform: `rotate(-90 12 ${top + (H - top - B) / 2})`, "text-anchor": "middle"}, t.axe_r2));
   document.getElementById("legend_n").innerHTML = JEUX.map(j => `<span><i style="background:${col(j)}"></i>${NOMS[S.lang][j]}</span>`).join("");
   const fr = S.lang === "fr";
-  const txt = lignes.map(([j, r0, n]) => {
+  const gw = n => n === 0 ? "0 GW" : n === Infinity ? "∞" : n === null ? `> ${fmt(SIGMAX / s)} GW` : `${fmt(n, 1)} GW`;
+  const txt = lignes.map(([j, r0, n, na]) => {
     const nom = NOMS[S.lang][j].split(" (")[0];
-    if (n === 0) return fr ? `${nom} : pas rentable dès le premier GW (${fmt(r0)} €/kW/an)` : `${nom}: not profitable from the first GW (${fmt(r0)} €/kW/yr)`;
+    const bis = n === na ? "" : (fr ? ` (${gw(na)} ${autre} les heures au plafond)` : ` (${gw(na)} ${autre === "sans" ? "without" : "with"} the scarcity hours)`);
+    if (n === 0) return (fr ? `${nom} : pas rentable dès le premier GW (${fmt(r0)} €/kW/an)` : `${nom}: not profitable from the first GW (${fmt(r0)} €/kW/yr)`) + bis;
     if (n === Infinity) return fr ? `${nom} : rentable sans limite (preneur de prix)` : `${nom}: profitable without limit (price taker)`;
-    if (n === null) return fr ? `${nom} : rentable au-delà de ${fmt(SIGMAX / s)} GW (${t.hors})` : `${nom}: profitable beyond ${fmt(SIGMAX / s)} GW (${t.hors})`;
-    return fr ? `${nom} : rentable jusqu'à <b>${fmt(n, 1)} GW</b>` : `${nom}: profitable up to <b>${fmt(n, 1)} GW</b>`;
+    if (n === null) return (fr ? `${nom} : rentable au-delà de ${fmt(SIGMAX / s)} GW (${t.hors})` : `${nom}: profitable beyond ${fmt(SIGMAX / s)} GW (${t.hors})`) + bis;
+    return (fr ? `${nom} : rentable jusqu'à <b>${fmt(n, 1)} GW</b>` : `${nom}: profitable up to <b>${fmt(n, 1)} GW</b>`) + bis;
   });
-  document.getElementById("read_n").innerHTML = (fr ? `Avec s = ${fmt(s, 1)} €/MWh par GW et le coût « ${t["c_" + S.cout]} » (${fmt(c)} €/kW/an) : ` : `With s = ${fmt(s, 1)} €/MWh per GW and the “${t["c_" + S.cout]}” cost (${fmt(c)} €/kW/yr): `) + txt.join(" ; ") + ".";
+  const qual = S.plafond === "avec" ? (fr ? "avec les heures au plafond" : "with the scarcity hours") : (fr ? "sans les heures au plafond" : "without the scarcity hours");
+  document.getElementById("read_n").innerHTML = (fr ? `Avec s = ${fmt(s, 1)} €/MWh par GW, le coût « ${t["c_" + S.cout]} » (${fmt(c)} €/kW/an), ${qual} : ` : `With s = ${fmt(s, 1)} €/MWh per GW, the “${t["c_" + S.cout]}” cost (${fmt(c)} €/kW/yr), ${qual}: `) + txt.join(fr ? " ; " : "; ") + ".";
 }
 
 function cal() {
   const t = T[S.lang], K = D.calibration;
-  document.getElementById("cal_note").textContent = t.cal_note.replace("{s}", fmt(K.s, 1)).replace("{lo}", fmt(K.lo, 1)).replace("{hi}", fmt(K.hi, 1));
+  const fr3 = K.lignes.filter(r => r.modele === "france");
+  document.getElementById("cal_note").textContent = t.cal_note.replace("{s}", fmt(K.s, 1)).replace("{lo}", fmt(K.lo, 1)).replace("{hi}", fmt(K.hi, 1))
+    .replace("{flo}", fmt(Math.min(...fr3.map(r => r.mediane)), 1)).replace("{fhi}", fmt(Math.max(...fr3.map(r => r.mediane)), 1))
+    .replace("{fmax}", fmt(Math.max(...fr3.map(r => r.max)), 1));
   document.getElementById("cal").innerHTML = `<thead><tr>${t.cal_th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     K.lignes.map(r => `<tr><td>${t.cal_mod[r.modele]}</td><td>${r.annee}</td><td>${fmt(r.mediane, 2)}</td><td>${fmt(r.min, 2)} – ${fmt(r.max, 2)}</td><td>${r.n}</td></tr>`).join("") + "</tbody>";
 }
 
+function lim() {
+  const t = T[S.lang], K = D.sensibilites;
+  const cyc = V.find(r => r.jeu === "tyndp2026" && r.central && r.annee === 2030 && r.duree_h === 2 && !SP(r)).cycles;
+  const v = {cyc: fmt(cyc), taux: fmt(K.taux * 100), duree: fmt(K.duree), c0: fmt(cout(2, "tyndp2024"), 1),
+             c_taux: fmt(cout(2, `tyndp2024_taux${Math.round(K.taux * 100)}`), 1), c_duree: fmt(cout(2, `tyndp2024_${K.duree}ans`), 1),
+             c_doc: fmt(cout(2, "tyndp2024_doc"), 1)};
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x.replace(/\{(\w+)\}/g, (_, k) => v[k])}</li>`).join("");
+}
 function hyp() {
   const t = T[S.lang];
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -334,11 +384,12 @@ function render() {
   seg("duree", "duree", [[1, "1 h"], [2, "2 h"], [4, "4 h"]]);
   const couts = ["tyndp2024", "nrel_2030", "bnef_europe", "bnef_chine"].map(v => [v, t["c_" + v]]);
   seg("cout", "cout", couts); seg("cout2", "cout", couts);
-  seg("plafond", "plafond", [["avec", t.avec], ["sans", t.sans]]);
-  strip(); curve(); cal(); hyp();
+  seg("plafond", "plafond", [["avec", t.avec], ["sans", t.sans]]); seg("plafond2", "plafond", [["avec", t.avec], ["sans", t.sans]]);
+  strip(); curve(); cal(); lim(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", D.meta.versions).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  const v = D.meta.versions || {}, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)
+    .replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date).replace("{cal}", D.calibration.commit)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };

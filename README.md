@@ -117,6 +117,13 @@ pommes (relevés en 0.9.0, toujours là en 0.11.0) y sont contournés : dès qu'
 sans `NetImport` à elle s'importe gratuitement ; une contrainte écrite sur un `groupby` de linopy prend une dimension `group` qui se croise avec les
 autres si la clé n'est pas nommée.
 
+Le coût d'une année est l'objectif complet : `bilan` donne `cout_systeme_meur` (le coût annualisé de pommes) et
+`cout_objectif_meur`, qui y ajoute les primes des paliers d'échange (`primes_echange`) que `exchange_hook` met dans
+l'objectif mais que pommes ne compte pas. Une flotte de VE non pilotée a deux profils (`Flotte.profil`) : le profil
+« Fixed » du TYNDP, ou la recharge à l'arrivée des mêmes voitures que la flotte pilotée (`recharge_arrivee` : chacune
+charge dès qu'elle se branche, à la puissance de sa borne) ; `recharge_fixe` en met plusieurs dans une résolution.
+`recharge_peak_hook` rend unique la pointe d'une recharge pilotée (la plus basse à coût minimal).
+
 ## La France et ses voisins (multi-nœuds)
 
 Le cas F (et tout cas qui a besoin de voisins qui réagissent) lit [`data/europe/`](data/europe/) : la France et ses six
@@ -180,7 +187,8 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 50 à 75 s / 2 à 10 min |
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
 | idem, 10 années météo empilées (cas C, avec le terme de pointe) | 3,5 M colonnes | ≈ 40 s |
-| une voiture face à 25 séries de prix empilées (cas B) | 1,75 M colonnes | 16 s |
+| une voiture face à 23 à 26 séries de prix empilées (cas B) | 1,6 à 1,8 M colonnes | 12 à 13 s |
+| la France de 2035, 3 années météo, flotte pilotée ou deux recharges non pilotées (cas B) | 1,1 à 2,1 M colonnes | 6 à 17 s |
 | la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 à 35 s (≈ 5 Go de mémoire) |
 | idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 190 s (≈ 12 Go de mémoire) |
 | la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 27 s |
@@ -454,6 +462,26 @@ cas.
   Benavides 2024, Zang 2023, Duarte 2010) ; rampe sur le changement de mélange balayée (figé, une semaine, un jour,
   six heures, libre), ajoutée par un crochet avant le solve ; quatre jeux de prix, 2030 et 2040, CO₂ du scénario, 0
   ou 150 €/t. Grille de 26 résolutions (304 sites), page, notebook, carte, test analytique.
+- 18/11/2026 — Reprise des cas A et B après la relecture S8 (`docs/S8_relecture.md`, points barrés). Grilles relancées
+  dans un arbre propre au commit du code (A : 30 résolutions, 16 min ; B : 28, 7 min), versions dans `meta`, lues par
+  les pieds de page.
+  - **A** : le n-ième GW est calculé avec et sans les heures au plafond, dans les mêmes résolutions. Au coût Europe
+    2025, la flotte rentable du TYNDP 2024 passe de 8 GW à 3 GW sans ses deux heures au plafond (pommes en construit
+    3,0) ; au coût NREL, celle de fos-sur-mer de 24 GW à rien. Les deux tailles sont sur la page (bascule), dans le
+    README et le notebook. Facteurs BNEF et NREL calculés depuis les hypothèses ; `plafond` et les trois entrées de la
+    calibration lus ; calibration relancée en entier (valeurs identiques, empreintes et versions dans `meta`). Coût
+    relu à la source : le document du TYNDP 2024 donne 716 €/kW pour 4 h, 30 ans et 17 912 €/MW/an (et non 650), soit
+    36,2 contre 34,8 €/kW/an pour 2 h. Limites sur la page : une année tenue 25 ans, l'usure (360 à 460 cycles),
+    les taux de 7 % (46,5) et la durée de 15 ans (48,7), la prévision parfaite ; « part des séries du plan », pas une
+    probabilité.
+  - **B** : la recharge pilotée est comparée à deux références de même énergie, la recharge à l'arrivée des mêmes
+    voitures (`systeme_fr.recharge_arrivee`, pic à 17 h, solution admissible du pilotage) et le profil Fixed du TYNDP
+    (pic à 13 h, une autre flotte). Le coût est l'objectif complet (primes d'échange comprises,
+    `systeme_fr.primes_echange`). Contre le profil du TYNDP, de 8 à 33 millions de voitures, la valeur pour le
+    système passe de 51 à 44 € (−13 %) et l'économie sur la facture de 49 à 36 € (−26 %). Contre la recharge à
+    l'arrivée, le parc de 2035 déleste dès 16,6 millions de voitures : 131 €, dont 40 € de défaillance évitée. Pointe
+    minimale à coût optimal (`recharge_peak_hook`, 48 GW). Le gain suit le niveau des prix, la part économisée leur
+    forme. Hypothèses lues (pente, hydrogène, rendements, tailles), limites sur la page.
 
 ## Licence
 

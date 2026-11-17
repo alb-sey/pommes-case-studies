@@ -124,7 +124,9 @@ Vérifié : annualisations, revenus du README (33,5 / 5,5 / 28,7 ; 54,8 / 20,9 /
 
 **Bloquant**
 
-- **Le n-ième GW garde les heures au plafond.** `famille_nieme` ne tourne que sur les séries brutes : une heure à
+- ~~**Le n-ième GW garde les heures au plafond.**~~ **Fait** (reprise de A) : version sans plafond empilée dans les
+  mêmes résolutions (30) ; TYNDP 2024 au coût Europe 2025 : 8,1 → 3,0 GW (2,0 – 4,2 sur s = 1,3 – 2,7) ; fos-sur-mer au
+  coût NREL : 23,6 → 0 GW ; les deux tailles sur la page (bascule), dans le README et le notebook. Constat d'origine : `famille_nieme` ne tourne que sur les séries brutes : une heure à
   3 000 €/MWh ne baisse que de 18 €/MWh avec 10 GW. Résolution du relecteur (10 GW, s = 1,8, 2 h, centrales 2030) :
   fos-sur-mer 47,1 €/kW/an dont 20,9 en 15 h au plafond, **27,1 sans elles** (sous 34,8 et 40,9) ; TYNDP 2024 23,7,
   18,8 sans ses 2 h : au coût Europe 2025, la flotte rentable passe d'≈ 8 GW à ≈ 3 GW. Or les 33 points multi-nœuds
@@ -142,22 +144,26 @@ Vérifié : annualisations, revenus du README (33,5 / 5,5 / 28,7 ; 54,8 / 20,9 /
 - ~~« 0,3 – 0,8 » pour la France seule~~ ne se retrouve pas dans `calibration.json` (médianes 0,30 / 0,34 / 0,57 ;
   étendue 0,25 – 1,22 sur 3 WS ; 2,88 sur 30 WS) : **corrigé** partout ; ~~`change` 1,13 en « choix du cas »~~ →
   repris (BCE) ; ~~« décision du 17/11/2026 »~~ retiré.
-- Facteurs BNEF et NREL recopiés à la main (changer 177 ou 1,13 ne change rien ; seul le facteur NREL est testé) :
+- ~~Facteurs BNEF et NREL recopiés à la main~~ (**fait** : `facteur_cout` les calcule, test ; `plafond` lu ; `cal_*` lues
+  par la calibration ; `cout_fixe` relu : le document du TYNDP 2024 donne 17 912 €/MW/an, 716 €/kW pour 4 h, 30 ans —
+  coût annuel +4 % pour 2 h, question à Robin ; lien vers le document TYNDP 2024) (changer 177 ou 1,13 ne change rien ; seul le facteur NREL est testé) :
   les calculer dans `facteur_cout`. Trois entrées de la calibration sans ligne (défaillance 3 000, pente 0,25,
   hydrogène 60). `cout_fixe` 650 €/MW/an (0,12 %/an de l'investissement) à relire à la source. « via pommes-tyndp »
   sans lien.
-- **Limites à écrire** : le revenu d'une année tenu 25 ans, 2040 comparé au coût du millésime 2030 ; ≈ 350 cycles/an
+- ~~**Limites à écrire**~~ (**fait**, page, README, notebook, carte ; 7 % → 46,5, 15 ans → 48,7 lus dans `couts`) : le revenu d'une année tenu 25 ans, 2040 comparé au coût du millésime 2030 ; ≈ 350 cycles/an
   sans usure ; 4 % est un taux de planificateur (15 ans : 48,7 €/kW/an ; 7 % sur 25 ans : 46,5 contre 34,8) ; pas de
   prix négatif, pas horaire ; prévision parfaite absente du `perimetre` de la carte ; dire si le « clés en main » de
   BNEF inclut raccordement et EPC.
-- « Un quart des séries », « 6 % » lisent le plan d'expérience POMMES comme des probabilités (poids des WS ignorés) :
+- ~~« Un quart des séries », « 6 % » lisent le plan d'expérience~~ (**fait** : « part des séries du plan », page et notebook) POMMES comme des probabilités (poids des WS ignorés) :
   écrire « part des séries du plan » ou ventiler par prix du gaz.
-- Notebook : la conclusion « a few GW to ten GW at most » contredit le tableau (23,6 GW fos / NREL ; 24,4 GW TYNDP
+- ~~Notebook : la conclusion « a few GW to ten GW at most » contredit le tableau~~ (**fait**) (23,6 GW fos / NREL ; 24,4 GW TYNDP
   2026 / Chine) ; dire que le n-ième GW n'est calculé que sur les séries centrales 2030.
 - ~~« plafond de défaillance (3 000 €/MWh) »~~ faux pour le TYNDP 2026 (1 000 à 2 864) : **corrigé** page et notebook.
-- `calibration.json` sans empreintes (calibration.py, europe.py, systeme_fr.py, modèle du cas C) ; docstring « ≈ 50
+- ~~`calibration.json` sans empreintes~~ (**fait** : calibration relancée en entier, 46 résolutions, valeurs identiques ; commit,
+  versions, empreintes de sept fichiers, toutes celles de `a137157` — le commit porte « + modifs » à cause du seul
+  `results.json` de la grille, écrit avant dans le même arbre) (calibration.py, europe.py, systeme_fr.py, modèle du cas C) ; docstring « ≈ 50
   min » contre 3 596 s mesurées.
-- Carte : la piste « refaire la calibration sur les prix observés » suppose des séries horaires non redistribuées
+- ~~Carte : la piste « refaire la calibration sur les prix observés »~~ (**fait**) suppose des séries horaires non redistribuées
   (jeton ENTSO-E, hors règles du dépôt) ; « quatre jeux publiés » dont deux provisoires.
 
 **Suggestion**
@@ -175,8 +181,12 @@ cyclique, même énergie à la borne ; le N03 de 2025 (39 / 70 / 88 / 7 GW) bien
 
 **Bloquant**
 
-- **La « recharge naturelle » n'est pas « chacun branche en rentrant », et ce n'est pas la même flotte que la
-  pilotée.** Le profil « Fixed » du TYNDP culmine à 13 h (25,4 GW pour 16,6 M de voitures), met 42 % de son énergie
+- ~~**La « recharge naturelle » n'est pas « chacun branche en rentrant », et ce n'est pas la même flotte que la
+  pilotée.**~~ **Fait** (reprise de B) : recharge à l'arrivée construite sur les mêmes profils
+  (`systeme_fr.recharge_arrivee` : 4 groupes, arrivées = hausses de la part branchée, pleine puissance ; pic à 17 h,
+  0 h hors enveloppe, état de charge dans 106 GWh pour une fenêtre de 265) ; gain publié contre les deux références.
+  Contre l'arrivée, le parc de 2035 déleste dès 16,6 M de voitures (0,2 TWh ; 8,2 TWh à 33 M) : gain 131 € dont 40 € de
+  défaillance évitée à 16,6 M, dit sur la page. Constat d'origine : Le profil « Fixed » du TYNDP culmine à 13 h (25,4 GW pour 16,6 M de voitures), met 42 % de son énergie
   entre 10 h et 16 h et 15 % entre 18 h et 22 h (vérifié dans `data/systeme/fr_horaire.parquet`) : des heures creuses
   tarifaires. À 13 h en semaine la flotte pilotée n'a que 12,6 GW branchés : le profil naturel dépasse cette enveloppe
   372 h (1,1 TWh), et son état de charge implicite varie de 793 GWh contre une fenêtre de 266 GWh. Le gain et la
@@ -184,7 +194,10 @@ cyclique, même énergie à la borne ; le N03 de 2025 (39 / 70 / 88 / 7 GW) bien
   est corrigée** (README, hypothèses, page, notebook : « profil non piloté du TYNDP, pic à 13 h ») ; reste à construire
   une vraie recharge à l'arrivée depuis les mêmes profils de conduite et de branchement (ou à publier le gain contre
   les deux références), ce qui demande de relancer la grille.
-- **Le « gain par voiture » oublie les primes d'échange.** `annualised_totex` n'inclut pas le terme que
+- ~~**Le « gain par voiture » oublie les primes d'échange.**~~ **Fait** : coût = objectif complet
+  (`systeme_fr.primes_echange`, `cout_objectif_meur`, vérifié contre `lp.objective.value` à chaque résolution) ; WS032
+  à 16,6 M : 59,5 € ; valeur pour le système 51 → 44 € (−13 %) et économie sur la facture 49 → 36 € (−26 %) affichées
+  toutes deux ; « baisse peu » reformulé. Constat d'origine : `annualised_totex` n'inclut pas le terme que
   `exchange_hook` ajoute à l'objectif (vérifié : `systeme_fr.bilan` lit `annualised_totex`) ; sur WS032, l'objectif
   complet donne 59,5 €/an contre 62,7 affichés (−5 %). Et l'économie sur la facture (prix payé × kWh) tombe de 49 à
   36 €/an de 8 à 33 M de voitures (−26 %), contre −13 % pour la valeur système : « baisse peu » ne vaut que pour le
@@ -192,27 +205,32 @@ cyclique, même énergie à la borne ; le N03 de 2025 (39 / 70 / 88 / 7 GW) bien
 
 **À corriger**
 
-- « Le gain tient à la forme des prix plus qu'à leur niveau » : sur les 293 séries, corrélation du gain 0,86 avec le
+- ~~« Le gain tient à la forme des prix plus qu'à leur niveau »~~ (**fait** : niveau 0,86, heures sous 10 €/MWh 0,04,
+  part économisée 0,77 avec le coefficient de variation ; jeu POMMES 10 à 176 € selon le gaz) : sur les 293 séries, corrélation du gain 0,86 avec le
   prix moyen, 0,04 avec les heures sous 10 €/MWh (la **part** économisée, ≈ 35 %, suit la forme : 0,61). « fos-sur-mer
   donne les gains les plus forts » n'est vrai que des séries centrales (POMMES monte à 176 €).
-- **Pointe pilotée non unique** affichée comme un résultat (51,95 GW dans `results.json`, 54,3 dans le notebook,
+- ~~**Pointe pilotée non unique**~~ (**fait** : pointe minimale à coût optimal, `systeme_fr.recharge_peak_hook`, 1 €/MW ;
+  48 GW à 16,6 M) affichée comme un résultat (51,95 GW dans `results.json`, 54,3 dans le notebook,
   même coût et mêmes heures) : écrire « jusqu'à ≈ 50 GW (solution non unique) » ou calculer la pointe minimale à coût
   optimal.
-- « Les voitures prennent la place des exports et des électrolyseurs » : l'électrolyse ne cède presque rien (36,4 →
+- ~~« Les voitures prennent la place des exports et des électrolyseurs »~~ (**fait**, page et notebook) : l'électrolyse ne cède presque rien (36,4 →
   33,8 TWh), ce sont les exports (95 → 63) et les imports (15 → 48). Notebook : « ≈ 50 → ≈ 45 € » → « 54 → 47 € ».
-- Le gain N03 contient de la défaillance évitée (WS065 : 240 GWh × 3 000 €/MWh ≈ 20 € par voiture sur 83) : le dire.
-- ~~Capacités d'échange 22,0 / 28,3~~ → **22,0 / 27,6** (ce que lit le modèle, Irlande exclue) ; `naturelle` en
-  « vérifié » → « calculé » ; hypothèses communes de RTE citées à la page de la fiche N03 ; `n03_batteries` mêle fait
-  et choix (2 h) ; lignes manquantes : bioénergies 7 GW (2025) / ≈ 2 GW (RTE), part pilotée 100 % alors que le TYNDP
-  ne pilote que 15 % de la flotte en 2035 (« les 16,6 millions pilotées du TYNDP » induit en erreur).
-- 2 911 kWh/an ≈ 22 000 km à 13 kWh/100 km : invraisemblable pour une voiture française (≈ 12 000 km) ; donner aussi
+- ~~Le gain N03 contient de la défaillance évitée~~ (**fait** : colonne « dont défaillance évitée », 0 à 20 € contre le
+  profil du TYNDP) (WS065 : 240 GWh × 3 000 €/MWh ≈ 20 € par voiture sur 83) : le dire.
+- ~~Capacités d'échange 22,0 / 28,3~~ → **22,0 / 27,6** (ce que lit le modèle, Irlande exclue) ; ~~`naturelle` en
+  « vérifié » → « calculé »~~ ; hypothèses communes de RTE citées à la page de la fiche N03 (**non fait** : le rapport
+  de RTE n'a pas été relu) ; ~~`n03_batteries` mêle fait et choix (2 h)~~ ; ~~lignes manquantes : bioénergies 7 GW
+  (2025) / ≈ 2 GW (RTE), part pilotée 100 % alors que le TYNDP ne pilote que 15 % de la flotte en 2035~~ (**fait** ;
+  bioénergies RTE en statut « mémoire » ; `pente`, `pente_forte`, `valeur_h2`, rendements, `tailles` lus).
+- ~~2 911 kWh/an ≈ 22 000 km à 13 kWh/100 km~~ (**fait** : le TYNDP compte les voitures particulières seules, 16 900 km
+  à 17,2 kWh/100 km ; gain aussi en €/MWh, 17,5 → 15,2) : invraisemblable pour une voiture française (≈ 12 000 km) ; donner aussi
   le gain en €/MWh, et vérifier ce que compte le TYNDP (utilitaires ?).
-- README : 1,75 M et 1,2 M variables contre 3,15 M et 1,5-1,8 M dans `results.json` ; `grid.py` annonce 10-15 min.
-- Notebook : la pente 0,25 s'affiche « 0.2 » (`display.precision = 1`).
+- ~~README : 1,75 M et 1,2 M variables contre 3,15 M et 1,5-1,8 M dans `results.json` ; `grid.py` annonce 10-15 min.~~
+- ~~Notebook : la pente 0,25 s'affiche « 0.2 » (`display.precision = 1`).~~
 
 **Suggestion**
 
-- Limites sur la page : pas de recharge au travail (10 % branchées de 6 h à 15 h), plancher 0 et plafond 3 000,
+- ~~Limites sur la page~~ (**fait**, sauf la voiture preneuse de prix face aux séries 2035) : pas de recharge au travail (10 % branchées de 6 h à 15 h), plancher 0 et plafond 3 000,
   demande hors VE fixe, voisins inertes, moins d'heures bon marché que le TYNDP (452 contre 786) ; afficher
   `prix_1000h_moins_cheres` ; ajouter la voiture preneuse de prix face aux séries 2035 ; la fourchette « 37 à 65 € »
   de la carte mêle tailles de flotte et années météo.
