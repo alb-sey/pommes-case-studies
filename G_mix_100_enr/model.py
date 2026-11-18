@@ -180,7 +180,12 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
     sol = lp.solution
     shed = sol["operation_load_shedding_power"].sel(resource=E.ELEC)
     conv = sol["operation_conversion_power"]
-    sto = sol["operation_storage_net_generation"].sel(resource=E.ELEC)
+    sto = sol["operation_storage_net_generation"].sel(resource=E.ELEC) \
+        if "operation_storage_net_generation" in sol else None  # variante « sans stockage » : aucun stockage
+
+    def sto_texte(tech: str, y: int) -> float:
+        return 0.0 if sto is None else sum(
+            float(sto.sel(area=z, year_op=y, storage_tech=tech).sum()) for z in ZONES_G)
     pr = E.prix_zones(m, lp)
     fl = E.flux(m, lp)
     poids = m.meta["poids"]
@@ -195,8 +200,8 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
         enr_twh = sum(float(conv.sel(area=z, year_op=y, conversion_tech=t).sum())
                       for z in ZONES_G for t in E.VRE) / 1e6
         lac_twh = sum(float(conv.sel(area=z, year_op=y, conversion_tech="lac").sum()) for z in ZONES_G) / 1e6
-        bat_gwh = sum(float(sto.sel(area=z, year_op=y, storage_tech="batterie").sum()) for z in ZONES_G) / 1e3
-        step_gwh = sum(float(sto.sel(area=z, year_op=y, storage_tech="step").sum()) for z in ZONES_G) / 1e3
+        bat_gwh = sto_texte("batterie", y) / 1e3
+        step_gwh = sto_texte("step", y) / 1e3
         imp = 0.0
         for (a, b), x in fl.items():
             if "FR" in (a, b):
@@ -220,12 +225,17 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
         sl = slice(k * 168, min(N, (k + 2) * 168))
         dem = sum(E.entrees(ANNEE, w, z, statuts()).demande_nette for z in ZONES_G)
         enr = sum(sum(conv.sel(area=z, year_op=y, conversion_tech=t).values for t in E.VRE) for z in ZONES_G)
+        n_ext = sl.stop - sl.start
+        bat_h = sum(sto.sel(area=z, year_op=y, storage_tech="batterie").values for z in ZONES_G)[sl] / 1e3 \
+            if sto is not None else np.zeros(n_ext)
+        step_h = sum(sto.sel(area=z, year_op=y, storage_tech="step").values for z in ZONES_G)[sl] / 1e3 \
+            if sto is not None else np.zeros(n_ext)
         ext[w] = {"semaine": k, "debut": sl.start,
                   "demande_gw": (dem[sl] / 1e3).round(1).tolist(),
                   "enr_gw": (enr[sl] / 1e3).round(1).tolist(),
                   "lac_gw": (sum(conv.sel(area=z, year_op=y, conversion_tech="lac").values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
-                  "batterie_gw": (sum(sto.sel(area=z, year_op=y, storage_tech="batterie").values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
-                  "step_gw": (sum(sto.sel(area=z, year_op=y, storage_tech="step").values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
+                  "batterie_gw": bat_h.round(2).tolist(),
+                  "step_gw": step_h.round(2).tolist(),
                   "defaillance_gw": (sum(shed.sel(area=z, year_op=y).values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
                   "prix_fr": np.minimum(pr["FR"][y][sl], 3000).round(0).tolist()}
     return b, info, ext
