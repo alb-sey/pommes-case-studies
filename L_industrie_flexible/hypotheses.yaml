@@ -1,0 +1,127 @@
+# Hypothèses du cas L « Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le
+# n-ième GW flexible ? » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul. Seulement des données publiques ou sourcées.
+
+perimetre:
+  fr: >-
+    De 0 à 12 GW de consommation industrielle d'électricité en plus dans la France de 2035 (parc, demande, VE et
+    trois années météo du TYNDP 2026 NT+ ; voisins au prix horaire du TYNDP 2026, résumés par un prix et une pente) :
+    de l'électrolyse (demande d'hydrogène fixée) ou des chaudières électriques (demande de vapeur fixée). Chaque bloc
+    est rigide (un ruban) ou flexible : électrolyseur deux fois plus puissant que le ruban avec un réservoir de 24 h,
+    ou avec une demande d'hydrogène seulement annuelle (réseau ou cavité) ; chaudière électrique doublée d'une chaudière
+    à gaz (hybride), ou deux fois plus puissante avec un stockage de chaleur de 12 h. Parc fixé : le modèle ne
+    construit rien, il répartit la production heure par heure. Les capacités industrielles sont imposées et leur coût
+    est compté à part (annuités), pour dire si la flexibilité se paie. Prévision parfaite de l'année ; ni réseau
+    intérieur, ni réserves, ni rampes des centrales ; émissions françaises seulement. Un cas d'école, pas une prévision.
+  en: >-
+    From 0 to 12 GW of extra industrial electricity demand in France in 2035 (TYNDP 2026 NT+ fleet, demand, EVs and
+    three weather years; neighbours at the TYNDP 2026 hourly price, summed up by a price and a slope): electrolysis
+    (fixed hydrogen demand) or electric boilers (fixed steam demand). Each block is rigid (flat) or flexible: an
+    electrolyser twice the flat power with a 24 h tank, or with a hydrogen demand that is only annual (network or
+    cavern); an electric boiler backed by a gas boiler (hybrid), or twice as powerful with a 12 h heat storage. Fixed
+    fleet: the model builds nothing, it dispatches hour by hour. Industrial capacities are imposed and their cost is
+    counted separately (annuities), to tell whether flexibility pays. Perfect foresight over the year; no internal
+    grid, no reserves, no plant ramps; French emissions only. A textbook case, not a forecast.
+
+industrie:
+  - {id: tailles, nom: consommation industrielle ajoutée (ruban équivalent), valeur: [2, 4, 8, 12], unite: GW moyens,
+     equivalent: "17,5 ; 35 ; 70 ; 105 TWh/an",
+     source: "choix du cas : de quelques sites à un doublement de l'électricité de l'industrie française (101,8 TWh en 2023 : Eurostat, bilans énergétiques nrg_bal_c, consommation finale énergétique de l'industrie FC_IND_E, électricité, statut calculé) ; lues par grid.py",
+     statut: choix du cas,
+     remarque: "repères : la PPE 3 vise jusqu'à 4,5 GW d'électrolyseurs en 2030 et 8 GW en 2035 (programmation pluriannuelle de l'énergie, statut vérifié) ; l'ADEME et le Ceren voient 41,6 TWh de combustibles des procédés thermiques industriels électrifiables par des techniques mûres, pour 23,9 TWh d'électricité (base 2014, statut vérifié). Le TYNDP 2026 a déjà 8 GW d'électrolyseurs en 2035 dans le système de base : la consommation du cas vient en plus"}
+  - {id: surdimensionnement, nom: puissance d'un bloc flexible rapportée au ruban, valeur: 2, unite: "×",
+     equivalent: "facteur de charge 50 %",
+     source: "choix du cas ; c'est le levier de la flexibilité : un bloc flexible de 8 GW moyens a 16 GW installés", statut: choix du cas,
+     remarque: "piste de mini-projet : 1,25 ×, 1,5 ×, 3 ×"}
+  - {id: reservoir_heures, nom: réservoir d'hydrogène de la configuration « électrolyse + réservoir », valeur: 24, unite: h de demande,
+     source: "choix du cas (le cas K trouve 0,4 à 12 h optimisées pour une aciérie ; le cas B laisse ≈ 2 jours de trajets aux VE)", statut: choix du cas}
+  - {id: stockage_heures, nom: stockage de chaleur de la configuration « chaudière + stockage », valeur: 12, unite: h de demande,
+     source: "choix du cas : de quoi servir la nuit avec la chaleur du midi ; la batterie de chaleur Epyr de la papeterie WEPA de Troyes, inaugurée le 29/05/2026, a 1,3 MW et 5 h (presse spécialisée, statut repris)", statut: choix du cas}
+  - {id: profil_demande, nom: profil de la demande d'hydrogène et de vapeur, valeur: ruban, unite: "-",
+     source: "choix du cas : un procédé continu, 8 760 h ; le cas E prend deux postes de 8 h pour un site", statut: choix du cas,
+     remarque: "piste : une demande en postes, ou arrêtée l'été"}
+  - {id: annuelle, nom: configuration « électrolyse, demande annuelle », valeur: "énergie annuelle fixée, aucun profil horaire", unite: "-",
+     source: "choix du cas : une borne haute de la flexibilité de l'électrolyse (un réseau d'hydrogène ou une cavité saline font le tampon) ; posée par un crochet avant le solve (Σ consommation = énergie du ruban)",
+     statut: choix du cas,
+     remarque: "le stockage qu'il faudrait se lit dans la solution (amplitude du cumul production − demande) et se chiffre au coût d'une cavité saline"}
+
+electrolyse:
+  - {id: elec_conso, nom: électricité par MWh d'H₂, 2035, valeur: 1.68, unite: MWh_e/MWh_H2, equivalent: "rendement 60 % (PCI)",
+     formule: "moyenne de 1,73 (2030) et 1,63 (2040)",
+     source: "TYNDP 2024 via pommes-tyndp : conversion_factor.csv, electrolysis_2030 et electrolysis_2040 (comme les cas D et K)", statut: calculé}
+  - {id: elec_invest, nom: investissement de l'électrolyseur, mise en service 2035, valeur: 2737000, unite: €/MW_H2,
+     formule: "moyenne de 3 393 000 (2030) et 2 081 000 (2040)", equivalent: "≈ 1 630 €/kW électrique (÷ 1,68)",
+     source: "TYNDP 2024 via pommes-tyndp : conversion_inv1.csv, electrolysis_2030 et electrolysis_2040 (cas D)", statut: calculé}
+  - {id: elec_fixe, nom: coût fixe d'exploitation de l'électrolyseur, valeur: 12000, unite: €/MW_H2/an, source: "TYNDP 2024 via pommes-tyndp : conversion_op1.csv (cas D)", statut: repris}
+  - {id: elec_duree, nom: durée de vie de l'électrolyseur, valeur: 20, unite: ans, source: "idem", statut: repris}
+  - {id: res_energie, nom: réservoirs sous pression — investissement par MWh, valeur: 10700, unite: €/MWh_H2,
+     source: "TYNDP 2024 via pommes-tyndp : storage_inv1.csv, h2_tank, 2030 (cas D)", statut: repris}
+  - {id: res_puissance, nom: réservoirs — investissement par MW (compression), valeur: 69000, unite: €/MW_H2, source: idem, statut: repris}
+  - {id: res_fixe_energie, nom: réservoirs — coût fixe par MWh, valeur: 450, unite: €/MWh_H2/an, source: "storage_op.csv, h2_tank", statut: repris}
+  - {id: res_fixe_puissance, nom: réservoirs — coût fixe par MW, valeur: 2930, unite: €/MW_H2/an, source: idem, statut: repris}
+  - {id: res_compression, nom: réservoirs — électricité de compression, valeur: 0.0512, unite: MWh_e/MWh_H2 injecté,
+     source: "storage_factor.csv, h2_tank (cas D)", statut: repris}
+  - {id: res_duree, nom: réservoirs — durée de vie, valeur: 30, unite: ans, source: "storage_inv1.csv, h2_tank", statut: repris}
+  - {id: sto_pertes, nom: pertes à l'injection, valeur: 1.02, unite: MWh_H2 soutiré / MWh_H2 restitué, source: "storage_factor.csv, h2_tank (cas D)",
+     statut: repris}
+  - {id: cav_energie, nom: cavité saline — investissement par MWh, valeur: 80, unite: €/MWh_H2,
+     source: "TYNDP 2024 via pommes-tyndp : storage_inv1.csv, salt_cavern (cas D)", statut: repris,
+     remarque: "sert à chiffrer le tampon de la configuration « demande annuelle » ; une cavité n'existe que là où la géologie le permet"}
+  - {id: cav_puissance, nom: cavité saline — investissement par MW, valeur: 152000, unite: €/MW_H2, source: idem, statut: repris}
+  - {id: cav_fixe_energie, nom: cavité — coût fixe par MWh, valeur: 3.0, unite: €/MWh_H2/an, source: "storage_op.csv, salt_cavern, 2040", statut: repris}
+  - {id: cav_fixe_puissance, nom: cavité — coût fixe par MW, valeur: 5400, unite: €/MW_H2/an, source: idem, statut: repris}
+  - {id: cav_duree, nom: cavité — durée de vie, valeur: 50, unite: ans, source: "le TYNDP indique 100 ans ; 50 ans retenus (cas D)", statut: choix du cas}
+
+chaudieres:
+  - {id: chaud_rendement, nom: rendement de la chaudière électrique, valeur: 0.99, unite: MWh vapeur / MWh électrique,
+     source: "Danish Energy Agency, Technology Data for Industrial Process Heat, fiche 5.1a « Electric boiler, steam, 1-12 bar », 2030 (cas E)", statut: vérifié}
+  - {id: chaud_invest, nom: investissement de la chaudière électrique, valeur: 220000, unite: €/MW_th, source: "DEA, fiche 5.1a, 0,22 M€/MW, 2030 (cas E)",
+     statut: vérifié, remarque: "0,10 M€/MW pour une chaudière de 15 MW en 10 kV (fiche 5.1b) : à l'échelle de l'industrie entière, le coût réel est plutôt bas"}
+  - {id: chaud_fixe, nom: coût fixe d'exploitation de la chaudière électrique, valeur: 1375, unite: €/MW_th/an, source: "DEA, fiche 5.1a, 2030", statut: vérifié}
+  - {id: chaud_duree, nom: durée de vie de la chaudière électrique, valeur: 25, unite: ans, source: "DEA, fiche 5.1a", statut: vérifié}
+  - {id: gaz_rendement, nom: rendement de la chaudière à gaz, valeur: 0.94, unite: MWh vapeur / MWh gaz (PCI),
+     source: "DEA, fiche 6.1 « Boiler, gas and oil », 2030 (cas E)", statut: vérifié}
+  - {id: gaz_invest, nom: investissement de la chaudière à gaz, valeur: 90000, unite: €/MW_th, source: "DEA, fiche 6.1, 2030", statut: vérifié}
+  - {id: gaz_fixe, nom: coût fixe d'exploitation de la chaudière à gaz, valeur: 2000, unite: €/MW_th/an, source: "DEA, fiche 6.1, 2030", statut: vérifié}
+  - {id: gaz_variable, nom: coût variable d'exploitation de la chaudière à gaz, valeur: 1.23, unite: €/MWh_th, source: "DEA, fiche 6.1, 2030", statut: vérifié}
+  - {id: gaz_duree, nom: durée de vie de la chaudière à gaz, valeur: 25, unite: ans, source: "DEA, fiche 6.1", statut: vérifié}
+  - {id: sto_invest, nom: stockage de chaleur — investissement par MWh stocké, valeur: 61000, unite: €/MWh_th,
+     source: "ATEE/ADEME 2023, étude PEPS5, tableau 27 p. 119 : stockage air/solide 2 MWh / 0,5 MW, 2030 (cas E)", statut: repris}
+  - {id: sto_invest_bas, nom: stockage de chaleur — investissement, variante basse, valeur: 24400, unite: €/MWh_th,
+     source: "SINTEF/AIT (HighEFF, 2019) : stockage latent pour la vapeur, stockage seul, 24,4 €/kWh (cas E)", statut: repris,
+     remarque: "une borne basse (le stockage seul, sans l'intégration du système PEPS5) ; lue par le notebook (cout_flexibilite, stockage=\"bas\")"}
+  - {id: sto_rendement, nom: stockage de chaleur — rendement aller-retour, valeur: 0.86, unite: "-", source: "PEPS5, tableau 27", statut: repris}
+  - {id: sto_fixe, nom: stockage de chaleur — coût fixe, valeur: 610, unite: €/MWh_th/an, formule: "1 % de l'investissement par an", source: "PEPS5, tableau 27", statut: repris}
+  - {id: sto_duree, nom: stockage de chaleur — durée de vie, valeur: 20, unite: ans, source: "PEPS5, tableau 27", statut: repris}
+  - {id: facteur_co2_gaz, nom: émissions de la combustion du gaz naturel, valeur: 0.202, unite: tCO2/MWh (PCI),
+     formule: "56,1 tCO2/TJ × 3,6 GJ/MWh", source: "Lignes directrices 2006 du GIEC, vol. 2, ch. 2, tableau 2.3 : gaz naturel, valeur par défaut (cas E)", statut: vérifié}
+  - {id: gaz_co2_prix, nom: prix du gaz et du CO₂ payés par la chaudière à gaz, valeur: "30,3 €/MWh et 197,5 €/t", unite: "€/MWh (PCI), €/t",
+     source: "TYNDP 2026 NT+ 2035, ceux du parc de production (data/systeme/fr_parc : prix_gaz, prix_co2) : la chaudière paie le même gaz et le même CO₂ que les centrales",
+     statut: vérifié, remarque: "la chaudière à gaz est moins chère que l'électrique au-dessus de (30,3 + 0,202 × 197,5) / 0,94 + 1,23 ≈ 76 €/MWh de vapeur, soit ≈ 75 €/MWh d'électricité"}
+  - {id: taux, nom: taux d'actualisation des annuités, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D, E et K", statut: choix du cas}
+
+systeme:
+  - {id: annee, nom: année du système français, valeur: 2035, unite: "-", source: "TYNDP 2026 NT+ (parc, demande, VE, 3 années météo publiées)",
+     statut: choix du cas}
+  - {id: parc, nom: parc de production français 2035, valeur: "nucléaire 63 GW, PV 72 GW, éolien 48 GW, hydraulique 21,4 GW, STEP 4,2 GW, gaz et fioul 8,5 GW, effacements 6,6 GW, électrolyseurs 8 GW",
+     unite: GW, source: "TYNDP 2026 NT+ (ENTSO-E & ENTSOG, juin 2026, CC BY 4.0) : data/systeme/fr_parc.parquet", statut: vérifié}
+  - {id: demande, nom: demande hors industrie ajoutée, valeur: "demande native du WS (≈ 500 TWh) + recharge nette des VE du TYNDP (51,5 TWh)", unite: TWh,
+     source: "TYNDP 2026 NT+ 2035, 3 WS publiés ; VE : recharge telle que le TYNDP l'a pilotée (systeme_fr.ve_tyndp), comme le cas C", statut: vérifié}
+  - {id: voisins, nom: prix des voisins, valeur: "prix horaire des 6 voisins, pondéré par les capacités d'échange, même année météo", unite: €/MWh,
+     source: "jeu tyndp2026 (data/prix) ; pommes_cases.systeme_fr.prix_voisins (comme le cas B)", statut: choix du cas,
+     remarque: "les voisins ne réagissent à l'industrie française que par la pente : leur prix ne bouge pas"}
+  - {id: pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
+     source: "calée sur le TYNDP 2026 NT+ 2035 (pommes_cases.systeme_fr.PENTE_CALEE), comme les cas B et C", statut: calculé}
+  - {id: pente_forte, nom: pente des échanges de la variante « voisins moins profonds », valeur: 1.0, unite: €/MWh par GW,
+     source: "quatre fois la pente calée, comme le cas B", statut: choix du cas}
+  - {id: taille_pente_forte, nom: taille de la variante « voisins moins profonds », valeur: 8, unite: GW moyens, source: "lue par grid.py", statut: choix du cas}
+  - {id: valeur_h2, nom: valeur de l'hydrogène des électrolyseurs du TYNDP, valeur: 60, unite: €/MWh H2,
+     source: "calée (pommes_cases.systeme_fr.VALEUR_H2_CALEE) ; prix de l'hydrogène du TYNDP 2026 en 2035 : 58 €/MWh", statut: calculé,
+     remarque: "les 8 GW d'électrolyseurs du TYNDP achètent quand le prix est sous 60 × 0,70 = 42 €/MWh : une flexibilité déjà là, que l'industrie du cas concurrence"}
+  - {id: defaillance, nom: coût de la défaillance, valeur: 3000, unite: €/MWh, source: "plafond des prix des jeux publiés (cas B et C)", statut: choix du cas}
+  - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
+     source: "ordre de grandeur courant d'un cycle pompage-turbinage (70 à 80 %)", statut: choix du cas}
+  - {id: rendement_batterie, nom: rendement d'un cycle des batteries, valeur: 0.9, unite: "-", source: "sans objet en 2035 : le TYNDP 2026 n'a pas de batteries françaises de réseau", statut: choix du cas}
+  - {id: prix_bas, nom: seuil des heures à prix bas, valeur: 10, unite: €/MWh, source: "comme le cas B", statut: choix du cas}

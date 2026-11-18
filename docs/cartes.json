@@ -808,5 +808,75 @@
    "page": "K_acierie_dri/page.html",
    "notebook": "K_acierie_dri/notebook.ipynb"
   }
+ },
+ {
+  "id": "L",
+  "etat": "prêt",
+  "vague": 2,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ?",
+   "en": "When electrified industry modulates its demand, what becomes of prices, and what is the n-th flexible GW worth?"
+  },
+  "question": {
+   "fr": "Électrolyseurs et chaudières électriques peuvent consommer quand l'électricité est bon marché. Si l'on en ajoute des gigawatts à la France, ces heures restent-elles bon marché ? Le prix moyen monte-t-il moins avec une industrie flexible qu'avec une industrie en ruban ? Et le dixième GW flexible vaut-il encore autant que le premier, et autant que ce que coûtent ses réservoirs, ses stockages ou sa chaudière à gaz ?",
+   "en": "Electrolysers and electric boilers can consume when electricity is cheap. If gigawatts of them are added to France, do those hours stay cheap? Does the average price rise less with a flexible industry than with a flat one? And is the tenth flexible GW still worth as much as the first, and as much as its tanks, storage or gas boiler cost?"
+  },
+  "resume": {
+   "fr": "Le cas « avec équilibre offre-demande » des cas industrie, point de départ d'un mini-projet : la France de 2035 (parc, demande, VE et trois années météo du TYNDP 2026 NT+, voisins au prix horaire, comme les cas B et C) et 2 à 12 GW moyens d'industrie en plus (17,5 à 105 TWh), en ruban ou flexible : électrolyse avec réservoir de 24 h ou demande annuelle, chaudière hybride gaz ou chaudière avec stockage de chaleur (blocs des cas D et E). Point de départ : les heures sous 10 €/MWh fondent (421 sans industrie ajoutée, ≈ 20 avec 12 GW flexibles), le prix moyen monte moins qu'avec le ruban (≈ 53 contre 55 €/MWh), mais la valeur par MWh flexible baisse à peine avec la taille (le 12e GW vaut 93 à 95 % du premier MW) : elle tient au plateau du nucléaire qui module à 15,6 €/MWh et aux voisins, que le modèle ne fait pas réagir. Électrolyse : 12,5 à 13 €/MWh avec un réservoir, ≈ 24 €/MWh à demande annuelle, pour ≈ 22 €/MWh d'équipements ; la chaudière hybride se paie (≈ 6 contre 1,2 €/MWh) en brûlant du gaz. La page montre les prix classés, la valeur du n-ième GW contre son coût, et la compare au pilotage des VE (cas B).",
+   "en": "The “with supply-demand balance” case among the industry cases, the starting point of a mini-project: France in 2035 (TYNDP 2026 NT+ fleet, demand, EVs and three weather years, neighbours at the hourly price, as in cases B and C) plus 2 to 12 average GW of industry (17.5 to 105 TWh), flat or flexible: electrolysis with a 24 h tank or an annual demand, a hybrid gas boiler or a boiler with heat storage (blocks of cases D and E). Starting point: the hours below 10 €/MWh melt away (421 without added industry, ≈ 20 with 12 flexible GW), the average price rises less than with the flat block (≈ 53 against 55 €/MWh), but the value per flexible MWh barely falls with size (the 12th GW is worth 93 to 95 % of the first MW): it rests on the plateau of nuclear modulating at 15.6 €/MWh and on neighbours the model does not make react. Electrolysis: 12.5 to 13 €/MWh with a tank, ≈ 24 €/MWh with an annual demand, for ≈ 22 €/MWh of equipment; the hybrid boiler pays (≈ 6 against 1.2 €/MWh) by burning gas. The page shows sorted prices, the value of the n-th GW against its cost, and compares it with smart EV charging (case B)."
+  },
+  "on_apprend": {
+   "fr": [
+    "brancher des composants en plus dans un modèle de système pommes (une ressource, une demande, un stockage) et ajouter une contrainte annuelle par un crochet avant le solve",
+    "la différence entre la valeur du premier MW (preneur de prix) et celle du n-ième (l'industrie fait le prix), et ce qui la fait tenir ou fondre",
+    "lire une monotone de prix : qui fixe le prix aux heures bon marché (nucléaire qui module, voisins) et ce que la flexibilité y prend",
+    "comparer une valeur de flexibilité au coût de ce qui la rend possible, et dire qui la capte et ce qu'elle émet"
+   ],
+   "en": [
+    "plug extra components into a pommes system model (a resource, a demand, a storage) and add an annual constraint through a hook before the solve",
+    "the difference between the value of the first MW (price taker) and of the n-th (industry sets the price), and what makes it hold or melt",
+    "read a price duration curve: who sets the price in the cheap hours (nuclear modulating, neighbours) and what flexibility takes there",
+    "compare a flexibility value with the cost of what makes it possible, and say who captures it and what it emits"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; avoir fait le cas B (système français) et le cas D ou E (blocs de site) aide.",
+   "en": "Python and pandas; having done case B (French system) and case D or E (site blocks) helps."
+  },
+  "perimetre": {
+   "fr": "La France de 2035 à parc fixé (rien n'est construit), voisins résumés par un prix horaire et une pente, nucléaire qui module sans contrainte ni coût ; coût de l'énergie seul, sans TURPE ni taxes ; équipements de la flexibilité imposés et chiffrés à part ; émissions françaises seulement ; prévision parfaite de l'année.",
+   "en": "France in 2035 with a fixed fleet (nothing is built), neighbours summed up by an hourly price and a slope, nuclear modulating with no constraint or cost; energy cost only, no network tariff or taxes; flexibility equipment imposed and costed separately; French emissions only; perfect foresight over the year."
+  },
+  "prix": {
+   "fr": "Prix calculé par le modèle de la France de 2035, voisins au prix TYNDP 2026 NT+ (3 années météo) ; pour le premier MW, aussi les prix français publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer ; séries centrales 2030 et 2040).",
+   "en": "Price computed by the model of France in 2035, neighbours at the TYNDP 2026 NT+ price (3 weather years); for the first MW, also the published French prices (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026, fos-sur-mer; central series 2030 and 2040)."
+  },
+  "point_de_depart": {
+   "fr": "La brique système français des cas B et C (pommes_cases.systeme_fr) et les blocs d'électrolyse et de chaudière des cas D et E, coûts repris de leurs hypothèses.",
+   "en": "The French-system block of cases B and C (pommes_cases.systeme_fr) and the electrolysis and boiler blocks of cases D and E, costs taken from their assumptions."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "La boucle H ↔ L : prendre la demande d'électricité de l'industrie que le cas H donne pour un prix du CO₂, la passer dans L, renvoyer le prix moyen obtenu dans H (un aller-retour, puis voir si la boucle converge)",
+    "Laisser pommes dimensionner le surdimensionnement et les stockages : quelle flexibilité le système choisit-il, et à quelle taille cesse-t-elle de se payer ?",
+    "Contraindre la modulation du nucléaire (minimum technique, coût de modulation) : la valeur du n-ième GW tient-elle encore ?",
+    "Faire réagir les voisins (multi-nœuds du cas F) et compter les émissions évitées hors de France",
+    "Un mélange réaliste d'électrolyse, de chaudières et de procédés rigides à la demande d'un scénario (SNBC 3, RTE), avec le TURPE et les taxes du cas E"
+   ],
+   "en": [
+    "The H ↔ L loop: take the electricity demand of industry that case H gives for a CO₂ price, run it through L, send the average price back to H (one round trip, then see whether the loop converges)",
+    "Let pommes size the oversizing and the storage: what flexibility does the system choose, and at which size does it stop paying?",
+    "Constrain nuclear modulation (minimum load, modulation cost): does the value of the n-th GW still hold?",
+    "Make neighbours react (multi-node model of case F) and count emissions avoided outside France",
+    "A realistic mix of electrolysis, boilers and rigid processes at the demand of a scenario (SNBC 3, RTE), with the network tariffs and taxes of case E"
+   ]
+  },
+  "dossier": "L_industrie_flexible",
+  "fichiers": {
+   "page": "L_industrie_flexible/page.html",
+   "notebook": "L_industrie_flexible/notebook.ipynb"
+  }
  }
 ]

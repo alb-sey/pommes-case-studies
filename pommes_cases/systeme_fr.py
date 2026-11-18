@@ -374,6 +374,7 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
                  valeur_h2: float | None = None, defaillance: float = 3000.0, capacites: dict | None = None,
                  ve: tuple[Flotte, int] | None = None, recharge_fixe: dict[int, np.ndarray] | None = None,
                  rendement_step: float = 0.75, rendement_batterie: float = 0.9,
+                 ajouts=None, ressources: tuple[str, ...] = (),
                  folder: Path | None = None) -> EnergyModel:
     """Le dispatch de la France pour chaque année d'exploitation de ``annees`` (``{year_op: Annee}``).
 
@@ -383,11 +384,13 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
     (€/MWh). ``ve`` : ``(flotte, annee des profils)``. ``recharge_fixe`` : recharge non pilotée par année
     d'exploitation (``{year_op: MW}``), ajoutée à la demande (deux profils de recharge peuvent ainsi tenir dans une
     résolution). ``rendement_step``, ``rendement_batterie`` : rendements d'un cycle. Les échanges sont posés par
-    :func:`exchange_hook`, à passer à ``solve_with_extra_constraints`` (avec :func:`lake_hook`).
+    :func:`exchange_hook`, à passer à ``solve_with_extra_constraints`` (avec :func:`lake_hook`). ``ajouts(area,
+    year_ops)`` : des composants en plus, posés dans la zone France (cas L : industrie flexible) ; ``ressources`` : les
+    ressources qu'ils déclarent (chacune doit avoir son ``NetImport``, borné à zéro au besoin : voir le piège plus haut).
     """
     p = {**parc(annee_parc), **(capacites or {})}
     year_ops = sorted(annees)
-    res = [ELEC] + ([H2] if valeur_h2 is not None else []) + ([VE] if ve and ve[0].pilotee else [])
+    res = [ELEC] + ([H2] if valeur_h2 is not None else []) + ([VE] if ve and ve[0].pilotee else []) + list(ressources)
     model = _modele(name, year_ops, res, folder)
     combustible = {"ccgt": "gaz", "ocgt": "gaz", "fioul": "fioul", "nucleaire": "nucleaire"}
     with model.context():
@@ -398,7 +401,7 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
             year_ops, {y: annees[y].demande + naturelle + fixe_ve.get(y, 0.0) - annees[y].fixe for y in year_ops}, "demand")))
         a.add_component(LoadShedding(name="defaillance", resource=ELEC, cost=defaillance))
         a.add_component(Spillage(name="ecretement", resource=ELEC, cost=0.0, max_capacity=1e6))
-        for r in res[1:]:
+        for r in res[1:len(res) - len(ressources)]:
             a.add_component(LoadShedding(name=f"delestage_{r}", resource=r, max_capacity=0.0))
             a.add_component(Spillage(name=f"ecretement_{r}", resource=r, max_capacity=0.0))
         for t, c in combustible.items():
@@ -438,6 +441,8 @@ def france_model(name: str, annees: dict[int, Annee], annee_parc: int, *, echang
                                       export_price=float(echanges.prix)))
         if ve is not None and ve[0].pilotee:
             add_ev(a, year_ops, ve[0], ve[1])
+        if ajouts is not None:
+            ajouts(a, year_ops)
     model.meta = {"annees": annees, "echanges": echanges, "parc": p}
     return model
 

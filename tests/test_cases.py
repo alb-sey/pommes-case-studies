@@ -385,6 +385,28 @@ def test_prix_pourquoi_hypotheses_lues():
     assert abs(p.loc["modele", "haut"] - 57.5) < 0.05 and p.loc["defaillance", "n"] == 2
 
 
+def test_industrie_flexible_analytique():
+    """Cas L, blocs flexibles preneurs de prix (1 GW moyen) : à prix constant, la flexibilité ne rapporte rien ; à
+    10 €/MWh douze heures par jour et 100 €/MWh les douze autres, l'électrolyseur à demande annuelle (deux fois le
+    ruban) consomme tout aux heures creuses et gagne 45 €/MWh, la chaudière hybride passe au gaz aux heures chères et
+    gagne (100 − 0,99 × coût de la vapeur au gaz) / 2 ; réservoir et stockage, qui perdent un peu d'énergie, gagnent
+    moins que la demande annuelle. ≈ 10 s. Plus le crochet de la brique : ``france_model`` accepte des composants en plus."""
+    M = _modele("L_industrie_flexible")
+    h = np.arange(8760) % 24
+    df, _ = M.preneur_de_prix({"plat": np.full(8760, 50.0), "jour_nuit": np.where(h < 12, 10.0, 100.0)})
+    r = df.set_index("serie")
+    for c in M.FLEXIBLES:  # à prix plat, rien à gagner ; réservoir et stockage ne servent pas (sinon ils perdraient)
+        assert abs(r.loc["plat", f"gain_eur_mwh_{c}"]) < 1e-6, (c, r.loc["plat", f"gain_eur_mwh_{c}"])
+    j = r.loc["jour_nuit"]
+    assert abs(j["gain_eur_mwh_electrolyse_annuelle"] - 45.0) < 1e-3, j.to_dict()
+    hyb = (100 - M.V("chaud_rendement") * M.cout_vapeur_gaz()) / 2
+    assert abs(j["gain_eur_mwh_chaudiere_hybride"] - hyb) < 1e-3, (j["gain_eur_mwh_chaudiere_hybride"], hyb)
+    for c in ("electrolyse_reservoir", "chaudiere_stockage"):
+        assert 0 < j[f"gain_eur_mwh_{c}"] < 45.0, (c, j[f"gain_eur_mwh_{c}"])
+    assert abs(M.cout_flexibilite("chaudiere_hybride", 1.0)["total"] * 1e6 -
+               1000 * M.V("chaud_rendement") * (M.annuite(M.V("gaz_invest"), M.V("gaz_duree")) + M.V("gaz_fixe"))) < 1e-3
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
