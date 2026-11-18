@@ -182,7 +182,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | un site (électrolyseur, chaleur), 2030-2050 | 0,1 à 0,4 M lignes | 0,2 à 158 s (lent dès qu'il y a un stockage d'hydrogène) |
 | une zone au prix exogène, batteries (cas A), une série | 0,04 à 0,22 M colonnes | 0,4 à 0,8 s (+ 1 s de construction) |
 | idem, 25 séries empilées dans une résolution | 2,4 M colonnes | 61 s |
-| un site de vapeur (cas E), cinq configurations | 0,48 M colonnes | 4 à 5 s |
+| un site de vapeur (cas E), cinq configurations | 0,48 M colonnes | 4 à 5 s (17 s le 18/11, machine chargée) |
 | un site d'hydrogène sans règle (cas D), six configurations | 0,74 M colonnes | 49 s |
 | un site d'hydrogène sous règle horaire (cas D), un site / trois sites | 0,11 / 0,34 M colonnes | 50 à 75 s / 2 à 10 min |
 | la France de 2035, parc fixé, une année météo (cas B, C) | 0,35 M colonnes | ≈ 2 s |
@@ -482,6 +482,26 @@ cas.
     l'arrivée, le parc de 2035 déleste dès 16,6 millions de voitures : 131 €, dont 40 € de défaillance évitée. Pointe
     minimale à coût optimal (`recharge_peak_hook`, 48 GW). Le gain suit le niveau des prix, la part économisée leur
     forme. Hypothèses lues (pente, hydrogène, rendements, tailles), limites sur la page.
+- 18/11/2026 — Reprise des cas 0 et E après la relecture S8 (`docs/S8_relecture.md`, points barrés).
+  - **0** : section « Pourquoi » (notebook, page, README, figure `pourquoi_{fr,en}.png`), sans optimisation : des séries
+    publiées qui ne diffèrent que par un levier. Prix moyen français : météo 38-64 €/MWh en 2030, 16-72 en 2040 ; gaz
+    de 15 à 65 €/MWh 38 → 79 (2030), 31 → 55 (2040) ; demande ±7,5 % 27 → 79 et 19 → 79 (asymétrique : +7,5 % crée 27 h
+    de défaillance) ; trajectoire PPE contre TYNDP −10 et −4 ; modèle à hypothèses et météo égales 1,6 et 21 €/MWh
+    (TYNDP 2026 65,3 contre POMMES 44,0 en 2040) ; les 42 heures ≥ 1 000 €/MWh du TYNDP 2024 NT 2040 font 11,6 €/MWh de
+    sa moyenne et σ 176 → 47. Paliers de 2030 : 84,4 contre 90,9 €/MWh, gaz + CO₂ 16 % plus cher au TYNDP 2026,
+    rendements implicites 0,55 et 0,60 ; nucléaire 15,63 commun au TYNDP 2026 et à POMMES. `00_prix/hypotheses.yaml`
+    (lu par `analyse.py`, testé contre le cas D et `data/europe`). Datapackage : licences TYNDP relues (`licence_url`,
+    `licence_releve`), fuseaux, version du TYNDP 2024, `traitements` et `conditions` de `historique_stats` ;
+    `data/prix/README.md` dit jeu par jeu ce qui se refait. Page : sélecteur non collant sous 520 px, pied sans
+    redondance.
+  - **E** : variante « réseau et taxes » (TURPE 7 HTA par plage et part puissance, deux options ; réseau et taxes du
+    gaz ; taxes de l'électricité, Eurostat 2025, tranche de la chaudière : 13,8 €/MWh, et non 22,5, qui est la tranche
+    0,5-2 GWh). +34,6 €/MWh de vapeur à l'électrique, +25,0 au gaz : le « jeu égal » de 2030 devient +10-11 % pour
+    l'électrique, 6 des 13 victoires de 2040 tiennent, la série centrale POMMES de 2040 bascule ; l'hybride garde 0 à
+    18 k€/an en 2030, jusqu'à 92 en 2040. Stockage à 4 h de décharge (PEPS5), valeurs lues depuis `hypotheses.yaml`
+    partout, GIEC vérifié, ETS2 en 2028, limites (année type, demande sans saison, heures à 3 000 €/MWh : 12-14 % du
+    coût du tout électrique, sans effet sur les verdicts centraux). Grille de 23 résolutions (418 sites, 20 min) au
+    commit `b90675d`, sur un arbre propre ; versions dans `meta` et le pied de page ; test analytique de la variante.
 
 ## Licence
 

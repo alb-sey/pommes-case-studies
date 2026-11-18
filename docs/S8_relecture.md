@@ -46,14 +46,16 @@ commit suivant. Tout le reste est classé ci-dessous : **bloquant** (à faire av
   relancer chaque grille depuis un arbre propre (≈ 1 h 40 en tout, D avec `--workers 6`), écrire dans `meta` les
   versions de pommes et de pommes_craft, et faire lire ces versions par le pied de page (seul le cas A le fait ;
   B, C, D, E les écrivent en dur : « pommes 0.9.0, pommes_craft 0.5.1 », vrai pour la grille, faux pour
-  l'environnement que l'étudiant installe).
+  l'environnement que l'étudiant installe). **E fait (18/11)** : grille au commit `b90675d` sans « + modifs », versions
+  dans `meta`, lues par le pied ; le cas 0 n'a pas de grille.
 - **Hypothèses non lues par le modèle** alors que l'en-tête de chaque `hypotheses.yaml` promet « le modèle les
   lit ». Relevé : A (`plafond`, facteurs BNEF et NREL recopiés, pente des échanges 0,25 et valeur de l'hydrogène 60
   de la calibration) ; B (`pente`, `valeur_h2`, `tailles`, `PENTE_FORTE`, durée des batteries N03, rendements STEP
   et batterie) ; D (part de 42 % en dur) ; E (rendements, coûts, 0,202 et 0,08 recopiés dans le notebook et la page ;
   puissance du stockage libre et gratuite, sans ligne) ; F (`ntc_fr_es`, `ntc_fr_de` non lus ; gaz 30,3 €/MWh, CO₂
   197,5 €/t, nucléaire 15,63 €/MWh, rendements, `HURDLE` sans ligne). Deux voies : lire chaque valeur par `H.value`,
-  ou écrire « lu dans `data/…` » dans la source et retirer la promesse de l'en-tête.
+  ou écrire « lu dans `data/…` » dans la source et retirer la promesse de l'en-tête. **E fait (18/11)** (stockage,
+  notebook, page, figures) ; le cas 0 a maintenant son `hypotheses.yaml`, lu par `analyse.py`.
 - **Statuts à relever** après lecture de la source primaire : `facteur_co2_gaz` 0,202 tCO₂/MWh (D, E : « mémoire »,
   c'est la valeur par défaut du GIEC 2006, vol. 2, tableau 2.2, 56 100 kg/TJ) ; `kg_par_mwh` (D : « mémoire », PCI de
   120 MJ/kg, directive 2018/2001 annexe III) ; `part_rfnbo` 42 % (D : « mémoire » ; RED III art. 22 bis : 42 % en
@@ -78,7 +80,14 @@ Figures identiques au pixel une fois régénérées. Page autonome.
 
 **Bloquant**
 
-- **Le cas ne répond pas à « pourquoi ».** Page et notebook dressent le constat et listent les artefacts ; la carte
+- ~~**Le cas ne répond pas à « pourquoi ».**~~ **Fait (18/11)** : section « Pourquoi » du notebook, de la page et du
+  README (`analyse.pourquoi`, `analyse.paliers`, figure `pourquoi_{fr,en}.png`, valeurs de lecture dans
+  `00_prix/hypotheses.yaml`, test). Les chiffres ci-dessous se retrouvent ; s'y ajoutent la trajectoire française
+  (PPE contre TYNDP : 42 contre 52 €/MWh en 2030, 35 contre 38 en 2040), l'asymétrie de la demande (+7,5 % crée 27 h
+  à 1 000 €/MWh ou plus, ≈ 9 €/MWh de la moyenne) et la pente du gaz (0,83 €/MWh par €/MWh en 2030, 0,47 en 2040).
+  Sans ses 42 heures, la moyenne du TYNDP 2024 NT 2040 baisse de 11,6 €/MWh (elles y pèsent 11,9). Paliers de 2030 :
+  rendements implicites 0,55 (TYNDP 2024) et 0,60 (TYNDP 2026), cycles combinés du TYNDP 2026 à 90,3-96,6 €/MWh. Texte
+  d'origine : Page et notebook dressent le constat et listent les artefacts ; la carte
   promet « gaz et CO₂, parc, demande, météo » puis renvoie la décomposition à un mini-projet. Les données du dépôt
   suffisent, sans optimisation. Chiffres calculés par le relecteur pour la France, à mettre dans une section
   « Pourquoi » (notebook et page) : météo (POMMES, 30 WS) 38-64 €/MWh en 2030 et 16-72 en 2040, soit autant que
@@ -96,25 +105,32 @@ Figures identiques au pixel une fois régénérées. Page autonome.
   plafond fixe (1 000 à 2 864) ; la Suisse a −0,01 €/MWh dans le TYNDP 2026 (« jamais négatif » était faux) :
   **corrigés** (`price_stats.py`, datapackage, `data/prix/README.md`, page, notebook). La page et le notebook du
   cas 0 sont reconstruits ; le cas A compte déjà ses heures « au plafond » à partir de 1 000 €/MWh.
-- **Licence CC BY 4.0 du TYNDP** : aucun fichier ne dit d'où elle vient (ajouter `licence_url` et la date de relevé
+- ~~**Licence CC BY 4.0 du TYNDP**~~ **fait (18/11)** : `licence_url` et phrase relue le 18/11 (`licence_releve`) pour
+  les deux TYNDP, fuseau « non précisé par la source » dans `heure_0`, version 2.5 (v40) du TYNDP 2024, `traitements`
+  et `conditions` (au lieu de `licence`) pour `historique_stats`, dans le datapackage et `construire_prix.py`. Texte
+  d'origine : aucun fichier ne dit d'où elle vient (ajouter `licence_url` et la date de relevé
   dans le datapackage, surtout pour le brouillon 2026) ; `heure_0` sans fuseau pour `tyndp2024`, `tyndp2026`,
   `fos_sur_mer` ; `tyndp2024` sans version ni date de téléchargement ; `historique_stats` sans `traitements` (heure de
   Paris, 29 février retiré, DE-LU, IT Nord : 352 h négatives en 2024 contre ≈ 359 souvent citées) et dont le champ
   « licence » n'est pas une licence.
-- **Reproductibilité surestimée** dans `data/prix/README.md` (« refait chaque jeu depuis sa source ») : faux pour
+- ~~**Reproductibilité surestimée**~~ **fait (18/11)** : tableau jeu par jeu de ce qui se refait dans
+  `data/prix/README.md`. Texte d'origine : dans `data/prix/README.md` (« refait chaque jeu depuis sa source ») : faux pour
   l'historique (Parquet nettoyé local), `papier_tyndp` (hors dépôt) et le TYNDP 2026 (brouillon sans SHA-256 des
   sources) ; « ≈ 1,2 Go » contre « ≈ 2 Go » dans le script.
 - **Détail des leviers du papier dans `scenarios.csv`** (22 leviers, VoLL de l'hydrogène à 1 500 et 500, fichiers
   `diag_*` dans le datapackage) : va au-delà de « en préparation » — question pour Robin (PLAN).
-- Notebook : la sortie de la cellule 3 cache NT 2030 et les voisins d'`etage1` ; ~~« in every set »~~ **corrigé**
+- ~~Notebook : la sortie de la cellule 3 cache NT 2030 et les voisins d'`etage1`~~ **fait** (union des années et des
+  zones) ; ~~« in every set »~~ **corrigé**
   (TYNDP 2024 : 870 → 681 h de 2035 à 2040).
 
 **Suggestion**
 
-- Nommer la filière de chaque palier (CCGT au gaz et au CO₂ du scénario ; 15,63 €/MWh commun au TYNDP 2026 et à
-  POMMES) ; afficher la moyenne pondérée des 3 WS (62,8 contre 65,3 pour le TYNDP 2026 en 2040) ; sur téléphone,
-  `#choix` collé en haut sur trois rangées (passer en `position: static` sous 520 px) ; pied de page « CC BY 4.0
-  (CC-BY-4.0) » redondant.
+- ~~Nommer la filière de chaque palier ; moyenne pondérée des 3 WS ; `#choix` sur téléphone ; pied redondant~~ **faits
+  (18/11)**, sauf deux paliers non identifiés (85,7 €/MWh de POMMES en 2030, rendement implicite 0,63 ; 27,3 €/MWh du
+  TYNDP 2024), laissés en piste. Texte d'origine : nommer la filière de chaque palier (CCGT au gaz et au CO₂ du
+  scénario ; 15,63 €/MWh commun au TYNDP 2026 et à POMMES) ; afficher la moyenne pondérée des 3 WS (62,8 contre 65,3
+  pour le TYNDP 2026 en 2040) ; sur téléphone, `#choix` collé en haut sur trois rangées (passer en `position: static`
+  sous 520 px) ; pied de page « CC BY 4.0 (CC-BY-4.0) » redondant.
 
 ## Cas A — batteries
 
@@ -248,7 +264,17 @@ chiffre d'un brouillon d'article.
   notebook) avec son avance sur le gaz seul : 0 à 141 k€/an, 9 à 113 €/kW/an de chaudière électrique (30 à 40 en
   2030), le seuil que la part puissance du tarif et le raccordement devraient dépasser. Reste la question de fond
   ci-dessous.
-- **Les verdicts électrique contre gaz tiennent dans la marge des coûts omis.** Accises et tarifs de réseau : ≈ 22,5
+- ~~**Les verdicts électrique contre gaz tiennent dans la marge des coûts omis.**~~ **Fait (18/11)** : variante
+  « réseau et taxes » dans `grid.py` (4 résolutions, séries centrales, 2030 et 2040, deux options du TURPE) :
+  TURPE 7 HTA à pointe fixe (part énergie par plage, part puissance sur la chaudière électrique ; CRE 2025-78, plages
+  relues dans la grille Enedis du 01/08/2026), réseau et taxes du gaz, taxes de l'électricité (Eurostat relu dans
+  l'API le 18/11). **Correction du chiffre** : 22,5 €/MWh est la tranche IC (0,5-2 GWh) et ce sont des taxes seules,
+  réseau exclu ; la chaudière (7,4 GWh/an) est en tranche ID : 13,8 €/MWh de taxes, contre 11,5 (PCS) sur le gaz.
+  Résultat : +34,6 €/MWh de vapeur au tout électrique, +25,0 au gaz, quelle que soit la série (9,5 contre
+  l'électricité, surtout le réseau) ; le « jeu égal » de 2030 au CO₂ du scénario devient +11 et +10 % pour l'électrique
+  (déduit exactement : le gaz seul est linéaire dans le CO₂) ; en 2040, 6 des 13 victoires tiennent, la série centrale
+  POMMES bascule (81,1 contre 77,4) ; au CO₂ du scénario 2040, l'électrique gagne encore de 24 et 38 % ; avance de
+  l'hybride sur le gaz 0-18 k€/an en 2030 (0-50), jusqu'à 92 en 2040 (141). Texte d'origine : Accises et tarifs de réseau : ≈ 22,5
   €/MWh hors TVA sur l'électricité contre ≈ 11,5 sur le gaz pour un client de cette taille (Eurostat 2025, fait du
   Cerveau), un écart de ≈ 10 €/MWh qui dépasse le « jeu égal » de 2030 (−0,9 et −1,7 %), l'avance de l'électrique sous
   POMMES en 2040 (5,8 €/MWh) et une partie des « 13 sur 28 » ; 1,25 MW se raccorde en HTA alors que la fiche DEA 5.1a
@@ -258,14 +284,18 @@ chiffre d'un brouillon d'article.
 **À corriger**
 
 - ~~ETS2 « vise 45 € »~~ : c'est un seuil de déclenchement (20 millions de quotas libérés au-delà de 45 € de 2020 deux
-  mois de suite), ni cible ni plafond : **corrigé** (README, notebook). Reste : 45 € de 2020 valent plus en euros
-  courants, aucune ligne monétaire (DEA, TYNDP, PEPS5) ne donne son année d'euro ; « à partir de 2027 » à vérifier
-  (report à 2028 négocié fin 2025).
+  mois de suite), ni cible ni plafond : **corrigé** (README, notebook). ~~Reste : euros, 2027~~ **fait (18/11)** :
+  ligne `annee_euros` (chaque coût dans les euros de sa source ; le seuil vaut ≈ 55 € de 2025) ; l'ETS2 démarre le
+  1er janvier 2028 (report adopté par le Conseil le 5 mars 2026), corrigé partout.
 - ~~Textes périmés~~ : 1,3 → 1,25 MW ; 306 sites / 17 résolutions → 346 / 19 ; « CO₂ du scénario » → ETS2 dans les
-  légendes ; 40-55 % → 38-56 % ; années du contexte gaz : **corrigés**. Reste : préciser que 12 des 28 séries de 2040
-  sont des contextes gaz (sensibilité, pas des futurs ; 10 des 13 victoires de l'électrique) ; « (PCI) » aux lignes
-  82 et 85 ; le TYNDP 2026 est un brouillon (notebook).
-- Constantes sans ligne : `invest_cost_power = 0`, `factor_keep = 0`, `dissipation = 0` du stockage (puissance libre et
+  légendes ; 40-55 % → 38-56 % ; années du contexte gaz : **corrigés**. ~~Reste : 12 des 28 séries, « (PCI) », brouillon~~
+  **faits (18/11)** : 12 des 28 séries de 2040 sont le jeu POMMES à 12 prix du gaz (11 contextes et le gaz du TYNDP),
+  dit dans le README, le notebook et la page ; « (PCI) » sur les lignes de gaz ; brouillon dit dans le notebook.
+- ~~Constantes sans ligne ; valeurs recopiées ; statuts~~ **faits (18/11)** : durée de décharge de 4 h (`sto_heures`,
+  `energy_to_power_ratio` de pommes ; coûts centraux inchangés) et pertes (`sto_pertes`) en lignes ; rendements,
+  coûts, 0,202 et 0,08 lus depuis `hypotheses.yaml` dans le notebook, la page (CO₂ de l'ETS2, coûts du stockage) et
+  les figures ; GIEC en « vérifié » ; SINTEF dit « stockage seul, borne basse » ; remarque PCS/TTF sur les contextes
+  gXX. Texte d'origine : `invest_cost_power = 0`, `factor_keep = 0`, `dissipation = 0` du stockage (puissance libre et
   gratuite : 5 MWh chargés par 2,08 MW, contre 0,5 MW pour 2 MWh chez PEPS5) ; rendements, coûts, 0,202 et 0,08 recopiés
   dans le notebook, la page et les figures. Statuts : GIEC → vérifié ; DEA → vérifié ; le « stockage seul » de SINTEF
   n'est pas comparable au système PEPS5 ; le gaz des contextes gXX est lu en PCI (si c'est un prix de type TTF, PCS, le
@@ -273,7 +303,9 @@ chiffre d'un brouillon d'article.
 
 **Suggestion**
 
-- Limites : biomasse et biométhane ; une année type pour un actif de 25 ans ; demande sans week-end ni saison ;
+- ~~Limites ; carte ; annexe I~~ **faits (18/11)** (README, notebook section 9, page, carte ; annexe I dans
+  `co2_hors_seqe`). Chiffres refaits : heures ≥ 1 000 €/MWh = 12 à 14 % du coût du tout électrique (6,5 à 12 % à
+  3 000 €/MWh), écrêtage à 300 : au plus 9,2 €/MWh. Texte d'origine : biomasse et biométhane ; une année type pour un actif de 25 ans ; demande sans week-end ni saison ;
   14 à 15 % de la facture du tout électrique viennent d'heures à 3 000 €/MWh (TYNDP 2024 2040, fos) — avec les prix
   écrêtés à 300 €/MWh l'électrique perd au plus 9,3 €/MWh et aucun verdict central ne bascule : le dire. Carte :
   « de quatre des jeux publiés », « ni taxes ». Annexe I du SEQE : les unités de moins de 3 MW n'entrent pas dans le

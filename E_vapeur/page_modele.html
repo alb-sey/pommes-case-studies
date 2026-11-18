@@ -83,6 +83,7 @@ footer p { margin: 0 0 6px; }
     <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
     <label><span data-t="co2"></span><span class="seg" data-ctl="co2"></span></label>
     <label><span data-t="sto"></span><span class="seg" data-ctl="sto"></span></label>
+    <label><span data-t="res"></span><span class="seg" data-ctl="res"></span></label>
   </div>
   <svg id="bars" role="img"></svg>
   <div class="legend" id="legend_v"></div>
@@ -109,6 +110,11 @@ footer p { margin: 0 0 6px; }
 </section>
 
 <section class="card">
+  <h2 data-t="l_titre"></h2>
+  <ul id="limites"></ul>
+</section>
+
+<section class="card">
   <details>
     <summary data-t="h_titre"></summary>
     <p class="note" data-t="h_aide"></p>
@@ -128,20 +134,29 @@ const T = {
     chapo: "La chaudière à gaz d'une usine arrive en fin de vie. Par quoi la remplacer : une chaudière électrique, une chaudière électrique et un stockage de chaleur, ou les deux chaudières côte à côte, chacune aux heures où elle est la moins chère ? pommes dimensionne chaque solution au moindre coût, sous plusieurs futurs des prix.",
     ecole: "Cas d'école, pas une prévision",
     v_titre: "1. Le coût de la vapeur, solution par solution",
-    v_aide: "Série centrale de chaque jeu de prix. Le gaz vient du scénario qui a produit ces prix. Une chaudière de 1,25 MW relève de l'ETS2, le marché du carbone du bâtiment, du transport et des petits sites industriels : son CO₂ vaut 45 €/t par défaut. Coût complet : annuités, exploitation, énergie.",
-    annee: "Année", co2: "Prix du CO₂ payé par le site", sto: "Coût du stockage de chaleur",
-    co2_ets2: "ETS2 (45 €/t)", co2_jeu: "SEQE : celui du scénario", co2_0: "aucun", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
+    v_aide: "Série centrale de chaque jeu de prix. Le gaz vient du scénario qui a produit ces prix. Une chaudière de 1,25 MW relève de l'ETS2, le marché du carbone du bâtiment, du transport et des petits sites industriels : son CO₂ vaut {co2_ets2} €/t par défaut. Coût complet : annuités, exploitation, énergie. « Réseau et taxes » : le site paie en plus le tarif de réseau HTA (TURPE 7, part énergie par plage horaire et part puissance), le réseau du gaz et les taxes hors TVA (Eurostat 2025) ; option tarifaire (courte ou longue utilisation) la moins chère pour chaque solution.",
+    annee: "Année", co2: "Prix du CO₂ payé par le site", sto: "Coût du stockage de chaleur", res: "Réseau et taxes",
+    co2_ets2: "ETS2 ({co2_ets2} €/t)", co2_jeu: "SEQE : celui du scénario", co2_0: "aucun", sto_c: "{sto_invest} €/kWh (ADEME)", sto_b: "{sto_invest_bas} €/kWh (SINTEF)",
+    res_0: "prix de gros seuls", res_1: "avec (TURPE, Eurostat)",
     axe: "coût de la vapeur (€/MWh)", tableau: "Le tableau",
     th_v: ["jeu de prix", "configuration", "€/MWh", "gaz (MW)", "électrique (MW)", "stockage (MWh)", "part électrique", "tCO₂/an"],
     s_titre: "2. Électrifier ou garder le gaz : le verdict d'une série à l'autre",
-    s_aide: "Chaque point est une série de prix (année météo, variante, contexte de prix du gaz). À gauche du trait, la meilleure solution tout électrique (avec ou sans stockage) bat la chaudière à gaz ; à droite, le gaz gagne. CO₂ de l'ETS2 (45 €/t).",
+    s_aide: "Chaque point est une série de prix (année météo, variante, contexte de prix du gaz). À gauche du trait, la meilleure solution tout électrique (avec ou sans stockage) bat la chaudière à gaz ; à droite, le gaz gagne. CO₂ de l'ETS2 ({co2_ets2} €/t), prix de gros seuls. En 2040, 12 des 28 séries sont le jeu POMMES à 12 prix du gaz (15 à 65 €/MWh, et le gaz du TYNDP) : une sensibilité, pas des futurs ; elles portent 10 des 13 victoires de l'électrique.",
     axe_s: "électrique − gaz (€/MWh de vapeur)", gauche: "← l'électrique gagne", droite: "le gaz gagne →",
     g_titre: "3. Quand le gaz monte, l'électricité monte aussi",
-    g_aide: "Jeu POMMES sur le TYNDP 2026 : un contexte par prix du gaz (de 15 à 65 €/MWh). La chaudière à gaz paie ce gaz (et 45 €/t de CO₂, ETS2) ; l'électricité est celle que ce même gaz a produite.",
+    g_aide: "Jeu POMMES sur le TYNDP 2026 : un contexte par prix du gaz (de 15 à 65 €/MWh). La chaudière à gaz paie ce gaz (et {co2_ets2} €/t de CO₂, ETS2) ; l'électricité est celle que ce même gaz a produite.",
     axe_g: "prix du gaz du scénario (€/MWh)", axe_g2: "€/MWh de vapeur",
+    l_titre: "Limites",
+    limites: [
+      "Une année type pour un actif de 25 ans, en prévision parfaite ; une demande sans week-end ni saison (deux postes, 7 jours sur 7).",
+      "Prix de modèle : ni prix négatifs (plancher à 0 €/MWh), ni volatilité infra-horaire, et des heures de défaillance jusqu'à 3 000 €/MWh. Elles font 12 à 14 % du coût du tout électrique sous le TYNDP 2024 en 2040 et sous fos-sur-mer ; prix écrêtés à 300 €/MWh, le tout électrique gagnerait au plus ≈ 9 €/MWh de vapeur, sans renverser aucun verdict central.",
+      "Ni pompe à chaleur, ni récupération de chaleur, ni chaudière biomasse ou biométhane, ni panneaux solaires ; les travaux de raccordement ne sont pas comptés.",
+      "Réseau et taxes : moyennes d'une tranche de consommation (Eurostat) et grille du régulateur, pas un devis ; même puissance souscrite dans les 5 plages (un majorant pour l'hybride).",
+      "L'ETS2 démarre le 1er janvier 2028 ; {co2_ets2} €/t est le seuil (en euros de 2020) de son mécanisme de stabilité, pas une prévision. Chaque coût est dans les euros de sa source.",
+    ],
     h_titre: "Hypothèses : valeur, unité, source, statut", h_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Prix : {jeux}. Calcul : pommes 0.9.0, pommes_craft 0.5.1, HiGHS ; {n} résolutions, commit {commit}, {date}. Coûts des chaudières : Danish Energy Agency, Technology Data for Industrial Process Heat (2026). Artefacts des prix de modèle : paliers, plancher à 0 €/MWh, plafond de défaillance. Prix fos-sur-mer et TYNDP 2024 : année météo différente de celle du TYNDP 2026. Code (MIT) et notebook : dossier E_vapeur du dépôt pommes-case-studies.",
+    pied: "Prix : {jeux}. Calcul : {versions}, HiGHS ; {n} résolutions, grille au commit {grille}, page au commit {commit}, {date}. Coûts des chaudières : Danish Energy Agency, Technology Data for Industrial Process Heat (2026). Réseau : CRE, délibération 2025-78 (TURPE 7 HTA) ; taxes et réseau du gaz : Eurostat, nrg_pc_205_c et nrg_pc_203_c, 2025. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh, plafond de défaillance. Prix fos-sur-mer et TYNDP 2024 : année météo différente de celle du TYNDP 2026. Code (MIT) et notebook : dossier E_vapeur du dépôt pommes-case-studies.",
   },
   en: {
     kicker: "POMMES case study · case E", lang: "Français",
@@ -149,20 +164,29 @@ const T = {
     chapo: "A plant's gas boiler reaches the end of its life. What should replace it: an electric boiler, an electric boiler with heat storage, or both boilers side by side, each running in the hours when it is cheaper? pommes sizes each option at least cost, under several price futures.",
     ecole: "A textbook case, not a forecast",
     v_titre: "1. The steam cost, option by option",
-    v_aide: "Central series of each price set. Gas comes from the scenario that produced these prices. A 1.25 MW boiler falls under ETS2, the carbon market for buildings, transport and small industrial sites: its CO₂ costs 45 €/t by default. Full cost: annuities, O&M, energy.",
-    annee: "Year", co2: "CO₂ price paid by the site", sto: "Heat storage cost",
-    co2_ets2: "ETS2 (45 €/t)", co2_jeu: "EU ETS: the scenario's", co2_0: "none", sto_c: "61 €/kWh (ADEME)", sto_b: "24 €/kWh (SINTEF)",
+    v_aide: "Central series of each price set. Gas comes from the scenario that produced these prices. A 1.25 MW boiler falls under ETS2, the carbon market for buildings, transport and small industrial sites: its CO₂ costs {co2_ets2} €/t by default. Full cost: annuities, O&M, energy. “Grid and taxes”: the site also pays the French medium-voltage grid tariff (TURPE 7 HTA, energy term per time band and capacity term), the gas grid and the taxes excluding VAT (Eurostat 2025); the cheaper tariff option (short or long use) for each option.",
+    annee: "Year", co2: "CO₂ price paid by the site", sto: "Heat storage cost", res: "Grid and taxes",
+    co2_ets2: "ETS2 ({co2_ets2} €/t)", co2_jeu: "EU ETS: the scenario's", co2_0: "none", sto_c: "{sto_invest} €/kWh (ADEME)", sto_b: "{sto_invest_bas} €/kWh (SINTEF)",
+    res_0: "wholesale prices only", res_1: "with (TURPE, Eurostat)",
     axe: "steam cost (€/MWh)", tableau: "The table",
     th_v: ["price set", "configuration", "€/MWh", "gas (MW)", "electric (MW)", "storage (MWh)", "electric share", "tCO₂/yr"],
     s_titre: "2. Electrify or keep gas: the verdict from one series to the next",
-    s_aide: "Each dot is a price series (weather year, variant, gas-price context). Left of the line, the best all-electric option (with or without storage) beats the gas boiler; right of it, gas wins. ETS2 CO₂ (45 €/t).",
+    s_aide: "Each dot is a price series (weather year, variant, gas-price context). Left of the line, the best all-electric option (with or without storage) beats the gas boiler; right of it, gas wins. ETS2 CO₂ ({co2_ets2} €/t), wholesale prices only. In 2040, 12 of the 28 series are the POMMES set at 12 gas prices (15 to 65 €/MWh, and the TYNDP gas): a sensitivity, not futures; they hold 10 of the 13 electric wins.",
     axe_s: "electric − gas (€/MWh of steam)", gauche: "← electric wins", droite: "gas wins →",
     g_titre: "3. When gas goes up, electricity goes up too",
-    g_aide: "POMMES set on TYNDP 2026: one context per gas price (15 to 65 €/MWh). The gas boiler pays that gas (and 45 €/t of CO₂, ETS2); the electricity is the one this same gas produced.",
+    g_aide: "POMMES set on TYNDP 2026: one context per gas price (15 to 65 €/MWh). The gas boiler pays that gas (and {co2_ets2} €/t of CO₂, ETS2); the electricity is the one this same gas produced.",
     axe_g: "scenario gas price (€/MWh)", axe_g2: "€/MWh of steam",
+    l_titre: "Limits",
+    limites: [
+      "One typical year for a 25-year asset, with perfect foresight; a demand without weekends or seasons (two shifts, 7 days a week).",
+      "Model prices: no negative prices (floor at 0 €/MWh), no sub-hourly volatility, and scarcity hours at up to 3,000 €/MWh. They make 12 to 14 % of the all-electric cost under TYNDP 2024 in 2040 and under fos-sur-mer; with prices capped at 300 €/MWh, all-electric would save at most ≈ 9 €/MWh of steam, flipping no central verdict.",
+      "No heat pump, no heat recovery, no biomass or biomethane boiler, no solar panels; connection works are not counted.",
+      "Grid and taxes: averages of a consumption band (Eurostat) and the regulator's grid, not a quote; the same subscribed capacity in the 5 time bands (an upper bound for the hybrid).",
+      "ETS2 starts on 1 January 2028; {co2_ets2} €/t is the threshold (in 2020 euros) of its stability mechanism, not a forecast. Each cost is in the euros of its source.",
+    ],
     h_titre: "Assumptions: value, unit, source, status", h_aide: "They are read by the model (hypotheses.yaml): changing one changes the result.",
     th: ["assumption", "value", "unit", "source", "status"],
-    pied: "Prices: {jeux}. Computation: pommes 0.9.0, pommes_craft 0.5.1, HiGHS; {n} solves, commit {commit}, {date}. Boiler costs: Danish Energy Agency, Technology Data for Industrial Process Heat (2026). Model price artefacts: steps, floor at 0 €/MWh, scarcity cap. fos-sur-mer and TYNDP 2024 prices: weather year different from TYNDP 2026's. Code (MIT) and notebook: folder E_vapeur of the pommes-case-studies repository.",
+    pied: "Prices: {jeux}. Computation: {versions}, HiGHS; {n} solves, grid at commit {grille}, page at commit {commit}, {date}. Boiler costs: Danish Energy Agency, Technology Data for Industrial Process Heat (2026). Grid: CRE, decision 2025-78 (TURPE 7 HTA); taxes and gas grid: Eurostat, nrg_pc_205_c and nrg_pc_203_c, 2025. Model price artefacts: steps, floor at 0 €/MWh, scarcity cap. fos-sur-mer and TYNDP 2024 prices: weather year different from TYNDP 2026's. Code (MIT) and notebook: folder E_vapeur of the pommes-case-studies repository.",
   },
 };
 const NOMS = {
@@ -173,7 +197,7 @@ const NOMS = {
 };
 const JEUX = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"];
 const CONFIGS = ["gaz", "electrique", "electrique_stockage", "hybride", "hybride_stockage"];
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, co2: "ets2", sto: "central"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, co2: "ets2", sto: "central", res: "0"};
 const R = D.tables.sites;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
@@ -197,6 +221,12 @@ function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect(
 
 // Les lignes du verdict pour l'année, le CO₂ et le coût du stockage choisis.
 function verdict() {
+  if (S.co2 === "ets2" && S.sto === "central" && S.res === "1") {  // réseau et taxes : l'option du TURPE la moins chère
+    const m = new Map();
+    for (const r of R.filter(r => r.annee === S.annee && r.famille === "reseau")) {
+      const k = r.jeu + "|" + r.config; if (!m.has(k) || r.cout_vapeur < m.get(k).cout_vapeur) m.set(k, r); }
+    return [...m.values()];
+  }
   const grp = {ets2: "central", jeu: "central_co2_scenario", zero: "central_co2_0"}[S.co2];
   const rows = R.filter(r => r.annee === S.annee && r.groupe === grp);
   if (S.co2 === "ets2" && S.sto === "bas") {
@@ -243,7 +273,8 @@ function bars() {
     const duel = Math.abs(el_ - g) < 1 ? (fr ? "électrique et gaz à égalité" : "electric and gas tied")
       : el_ < g ? (fr ? `l'électrique bat le gaz de ${fmt(g - el_)} €/MWh` : `electric beats gas by ${fmt(g - el_)} €/MWh`)
       : (fr ? `le gaz bat l'électrique de ${fmt(el_ - g)} €/MWh` : `gas beats electric by ${fmt(el_ - g)} €/MWh`);
-    return `<b>${N[j]}</b> : ${N[best.config]} (${fmt(best.cout_vapeur)} €/MWh, ${fmt(100 * best.part_electrique)} % ${fr ? "à l'électricité" : "electric"}) ; ${duel}`;
+    const opt = best.reseau && best.config !== "gaz" ? (fr ? `, TURPE ${best.reseau === "CU" ? "courte" : "longue"} utilisation` : `, TURPE ${best.reseau === "CU" ? "short" : "long"} use`) : "";
+    return `<b>${N[j]}</b> : ${N[best.config]} (${fmt(best.cout_vapeur)} €/MWh, ${fmt(100 * best.part_electrique)} % ${fr ? "à l'électricité" : "electric"}${opt}) ; ${duel}`;
   });
   document.getElementById("read_v").innerHTML = (fr ? `En ${S.annee}, la solution la moins chère :<br>` : `In ${S.annee}, the cheapest option:<br>`) + lignes.join("<br>");
   document.getElementById("tab_v").innerHTML = `<thead><tr>${t.th_v.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -252,7 +283,7 @@ function bars() {
 
 // Une valeur par série : meilleure solution tout électrique − gaz seul (CO₂ de l'ETS2 par défaut).
 function duels(annee) {
-  const rows = R.filter(r => r.annee === annee && !r.groupe.startsWith("central_"));
+  const rows = R.filter(r => r.annee === annee && !r.groupe.startsWith("central_") && r.famille !== "reseau");
   const key = r => `${r.jeu}|${r.scenario}|${r.meteo}|${r.groupe}`, m = new Map();
   for (const r of rows) { const k = key(r); if (!m.has(k)) m.set(k, {}); m.get(k)[r.config] = r; }
   return [...m.values()].filter(v => v.gaz && v.electrique).map(v => ({
@@ -324,6 +355,11 @@ function hyp() {
     D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
 }
 
+const VAL = D.vals;
+for (const l of Object.keys(T)) for (const k of Object.keys(T[l])) {
+  const sub = s => s.replace(/\{(co2_ets2|sto_invest|sto_invest_bas)\}/g, (_, v) => VAL[v].toLocaleString(l === "fr" ? "fr-FR" : "en-GB"));
+  if (typeof T[l][k] === "string") T[l][k] = sub(T[l][k]); else if (Array.isArray(T[l][k])) T[l][k] = T[l][k].map(x => typeof x === "string" ? sub(x) : x);
+}
 function render() {
   const t = T[S.lang];
   document.documentElement.lang = S.lang;
@@ -334,11 +370,16 @@ function render() {
   seg("annee", "annee", ans); seg("annee2", "annee", ans); seg("annee3", "annee", ans);
   seg("co2", "co2", [["ets2", t.co2_ets2], ["jeu", t.co2_jeu], ["zero", t.co2_0]]);
   seg("sto", "sto", [["central", t.sto_c], ["bas", t.sto_b]]);
-  document.querySelector('[data-ctl="sto"]').closest("label").style.display = S.co2 === "ets2" ? "" : "none";
+  seg("res", "res", [["0", t.res_0], ["1", t.res_1]]);
+  document.querySelector('[data-ctl="sto"]').closest("label").style.display = S.co2 === "ets2" && S.res === "0" ? "" : "none";
+  document.querySelector('[data-ctl="res"]').closest("label").style.display = S.co2 === "ets2" && S.sto === "central" ? "" : "none";
+  document.getElementById("limites").innerHTML = t.limites.map(x => `<li>${x}</li>`).join("");
   bars(); strip(); gas(); hyp();
-  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[S.lang][j]} (${D.meta.jeux[j].licence})`).join(" ; ");
-  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
+  const jeux = JEUX.map(j => { const m = D.meta.jeux[j], a = m.attribution || NOMS[S.lang][j];
+    return a.includes((m.licence || "").replace(/-/g, " ")) ? a : `${a} (${m.licence})`; }).join(" ; ");
+  const v = D.meta.versions || {}, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)
+    .replace("{grille}", D.meta.commit_grille).replace("{commit}", D.meta.commit).replace("{date}", D.meta.date)}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };

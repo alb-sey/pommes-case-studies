@@ -19,47 +19,49 @@ question:
 resume:
   fr: >-
     Un modèle pommes de site : une usine archétype (vapeur saturée à 180 °C, 1,25 MW en deux postes), chaudière gaz,
-    chaudière électrique, stockage de chaleur ; électricité au prix horaire des quatre jeux publiés, gaz du
-    scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien). Cinq
-    configurations dimensionnées par pommes et comparées en coût de la vapeur, en 2030 et 2040. L'hybride, qui contient les deux chaudières, gagne
-    partout par construction ; « tout électrique » contre « gaz » dépend du jeu de prix, de la série et du prix du CO₂ payé.
+    chaudière électrique, stockage de chaleur ; électricité au prix horaire de quatre des jeux publiés, gaz du
+    scénario qui a produit ces prix, CO₂ au prix de l'ETS2 (en variante : celui du SEQE, ou rien) ; en variante, le
+    tarif de réseau HTA, le réseau du gaz et les taxes. Cinq configurations dimensionnées par pommes et comparées en
+    coût de la vapeur, en 2030 et 2040. L'hybride, qui contient les deux chaudières, gagne partout par construction ;
+    « tout électrique » contre « gaz » dépend du jeu de prix, de la série, du prix du CO₂ payé et des taxes.
   en: >-
     A pommes site model: an archetype plant (saturated steam at 180 °C, 1.25 MW over two shifts), gas boiler, electric
-    boiler, heat storage; electricity at the hourly price of the four published sets, gas from the scenario
-    behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none). Five configurations sized by
-    pommes and compared by steam cost, in 2030 and 2040. The hybrid, which holds both boilers, wins everywhere by construction; "all-electric" versus "gas"
-    depends on the price set, the series and the CO₂ price paid.
+    boiler, heat storage; electricity at the hourly price of four of the published sets, gas from the scenario
+    behind those prices, CO₂ at the ETS2 price (as variants: the EU ETS price, or none); as a variant, the
+    medium-voltage grid tariff, the gas grid and taxes. Five configurations sized by pommes and compared by steam
+    cost, in 2030 and 2040. The hybrid, which holds both boilers, wins everywhere by construction; "all-electric"
+    versus "gas" depends on the price set, the series, the CO₂ price paid and the taxes.
 on_apprend:
   fr:
     - "décrire un petit système de site dans pommes_craft : conversion, stockage, demande, plusieurs sites dans une résolution"
     - "pourquoi l'hybride gaz-électricité ne peut pas perdre ici, de combien il gagne, et le prix d'électricité qui fait basculer d'une chaudière à l'autre"
     - "prendre le gaz du même scénario que les prix de l'électricité : quand le gaz monte, l'électricité monte aussi"
-    - "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE) sur un choix d'investissement"
+    - "lire l'effet du prix du CO₂ payé par le site (ETS2 ou SEQE), du tarif de réseau et des taxes sur un choix d'investissement"
   en:
     - "describe a small site system in pommes_craft: conversion, storage, demand, several sites in one solve"
     - "why the gas-electric hybrid cannot lose here, by how much it wins, and the electricity price that switches from one boiler to the other"
     - "take gas from the same scenario as the electricity prices: when gas goes up, electricity goes up too"
-    - "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS) on an investment choice"
+    - "read the effect of the CO₂ price paid by the site (ETS2 or EU ETS), the grid tariff and taxes on an investment choice"
 prerequis:
   fr: "Python et pandas de base ; aucune connaissance de pommes n'est supposée."
   en: "Basic Python and pandas; no prior knowledge of pommes is assumed."
 perimetre:
-  fr: "Un site archétype, vapeur à 180 °C, électricité au prix de gros ; sans tarif d'acheminement ni puissance souscrite, sans pompe à chaleur, récupération de chaleur ni panneaux solaires."
-  en: "One archetype site, steam at 180 °C, electricity at wholesale price; no network tariff or subscribed capacity, no heat pump, heat recovery or solar panels."
+  fr: "Un site archétype, vapeur à 180 °C, une année type ; électricité au prix de gros, ni tarif de réseau ni taxes sauf dans la variante « réseau et taxes » (TURPE 7 HTA, Eurostat 2025) ; ni pompe à chaleur, ni récupération de chaleur, ni biomasse, ni panneaux solaires."
+  en: "One archetype site, steam at 180 °C, one typical year; electricity at wholesale price, no grid tariff or taxes except in the “grid and taxes” variant (TURPE 7 HTA, Eurostat 2025); no heat pump, heat recovery, biomass or solar panels."
 prix:
-  fr: "Prix français des quatre jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 et ses contextes de prix du gaz, fos-sur-mer), 2030 et 2040 ; gaz de chaque scénario, CO₂ de l'ETS2."
-  en: "French prices from the four published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 and its gas-price contexts, fos-sur-mer), 2030 and 2040; gas from each scenario, ETS2 CO₂."
+  fr: "Prix français de quatre des jeux publiés (TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 et ses contextes de prix du gaz, fos-sur-mer), 2030 et 2040 ; gaz de chaque scénario, CO₂ de l'ETS2."
+  en: "French prices from four of the published sets (TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 and its gas-price contexts, fos-sur-mer), 2030 and 2040; gas from each scenario, ETS2 CO₂."
 point_de_depart:
   fr: "Le notebook « électrification de la chaleur industrielle » de l'édition 2025 (prix historiques de 2020 et 2023), repassé sur les jeux de prix publiés, avec des coûts sourcés (catalogue de l'agence danoise de l'énergie, ADEME)."
   en: "The 2025 “industrial heat electrification” notebook (historical 2020 and 2023 prices), moved onto the published price sets, with sourced costs (Danish Energy Agency catalogue, ADEME)."
 pistes_mini_projet:
   fr:
     - "Une pompe à chaleur haute température sur une chaleur fatale : à partir de quel COP bat-elle l'hybride ?"
-    - "Le tarif d'acheminement et la puissance souscrite : ce qu'ils coûtent à la chaudière électrique surdimensionnée"
+    - "La puissance souscrite par plage du TURPE : l'hybride gagne-t-il à souscrire moins en hiver ?"
     - "Des panneaux solaires sur le site, avec les profils PV de data/meteo dans l'année météo des prix"
     - "Robustesse : choisir la configuration qui regrette le moins sur toutes les séries de prix"
   en:
     - "A high-temperature heat pump on waste heat: from what COP does it beat the hybrid?"
-    - "The network tariff and subscribed capacity: what they cost the oversized electric boiler"
+    - "Subscribed capacity per TURPE time band: does the hybrid gain by subscribing less in winter?"
     - "Solar panels on site, with the PV profiles of data/meteo in the weather year of the prices"
     - "Robustness: pick the configuration with the least regret across all price series"
