@@ -239,6 +239,8 @@ cas.
   l'hydrogène 60 €/MWh ; solde exportateur 41 contre 28 TWh dans le TYNDP 2035).
 - 12/11/2026 — Cas C : les voisins gardent le même prix pour les 30 hivers ; avec la France isolée, les deux bornes
   suffisent pour le cours.
+- 18/11/2026 — Pousser (boucle H ↔ L, S13) : oui (« on peut push ») ; `ff52c97`, `58c297a`, `686ffbc`, `371f0c1` poussés
+  le 18/11 sur `origin/main`.
 
 ## Journal
 
