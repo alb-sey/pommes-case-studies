@@ -194,7 +194,7 @@ M("""* With a cavern, the hourly rule costs nothing (TYNDP 2024, TYNDP 2026, fos
   the grid electrolyser with a cavern: in 2040 the low-price clause covers 4,100 to 7,900 hours (its threshold is
   0.36 × the CO₂ price: 53 or 107 €/MWh), and the cavern bridges the rest. At the TYNDP 2026 CO₂ price, **RFNBO
   hydrogen from an electrolyser with a cavern (2.6 to 2.9 €/kg) beats the reformer (4.4 €/kg)**; at the TYNDP 2024
-  CO₂ price (147 €/t) the reformer stays ahead (2.3 €/kg), by only 0.07 €/kg under fos-sur-mer.
+  CO₂ price (147 €/t) the reformer stays ahead (2.3 €/kg), by only 0.06 €/kg under fos-sur-mer.
 * With tanks only, hourly RFNBO hydrogen costs 3.5 to 4.1 €/kg.
 * **The RED III share of 60 %** costs 2.7 to 3.4 €/kg; under TYNDP 2026 the rule costs nothing more than the hybrid.
 
@@ -239,7 +239,7 @@ electrolyser without storage (4.70 against 4.91 €/kg) only thanks to those hou
 * **Fixed cost of the kept reformer** (42.5 k€/MW/yr = 5 %/yr of the 850 k€/MW_H2 TYNDP CAPEX): IEA ratio, read in the
   assumptions annexes of the Global Hydrogen Review 2023, 2024 and 2026 (sourced range 37.4–42.5 k€/MW/yr, from IEAGHG
   2017-02 to IEA); the TYNDP 2024 PLEXOS inputs give 144 k€/MW/yr (16.9 %/yr, outside the literature, not retained),
-  i.e. 0.40 €/kg more for the reformer — enough to flip the 2040 verdict under fos-sur-mer (0.07 €/kg).
+  i.e. 0.40 €/kg more for the reformer — enough to flip the 2040 verdict under fos-sur-mer (0.06 €/kg).
 * No grid tariff, taxes or subsidy; no pipeline to the cavern; TYNDP 2024 and fos-sur-mer prices do not have the
   weather of the PV and wind profiles."""),
 M("""## To go further (mini-project leads)

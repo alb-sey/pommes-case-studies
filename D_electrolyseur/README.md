@@ -99,10 +99,10 @@ Coût de l'hydrogène (€/kg), série centrale de chaque jeu, 2030 (`results.js
 
 | jeu de prix | reformeur | électrolyseur (réseau) | + cavité (réseau) | RFNBO mensuel | RFNBO horaire | horaire − mensuel | horaire avec cavité | RED III 42 % mensuel | 42 % horaire |
 |---|---|---|---|---|---|---|---|---|---|
-| TYNDP 2024 (NT) | **2,14** | 4,83 | 4,75 | 4,83 | 5,08 | +0,25 (5,3 %) | 4,89 | 3,24 | 3,30 |
-| TYNDP 2026 NT+ | **2,46** | 4,68 | 4,44 | 4,68 | 4,94 | +0,26 (5,5 %) | 4,60 | 3,28 | 3,36 |
-| POMMES sur le TYNDP 2026 | **2,46** | 4,59 | 4,48 | 4,59 | 4,90 | +0,31 (6,8 %) | 4,63 | 3,30 | 3,37 |
-| fos-sur-mer | **2,14** | 4,91 | 4,65 | 4,70 | 4,93 | +0,24 (5,0 %) | 4,72 | 3,21 | 3,23 |
+| TYNDP 2024 (NT) | **2,15** | 4,83 | 4,75 | 4,83 | 5,08 | +0,25 (5,3 %) | 4,89 | 3,25 | 3,31 |
+| TYNDP 2026 NT+ | **2,47** | 4,68 | 4,44 | 4,68 | 4,94 | +0,26 (5,5 %) | 4,60 | 3,29 | 3,37 |
+| POMMES sur le TYNDP 2026 | **2,47** | 4,59 | 4,48 | 4,59 | 4,90 | +0,31 (6,8 %) | 4,63 | 3,31 | 3,38 |
+| fos-sur-mer | **2,15** | 4,91 | 4,65 | 4,70 | 4,93 | +0,24 (5,0 %) | 4,72 | 3,21 | 3,24 |
 
 - **Sans règle, en 2030, le reformeur existant gagne partout** (2,1 à 2,5 €/kg contre 4,4 à 4,9 pour l'électrolyseur) :
   avec un électrolyseur à 1 961 €/kWe et 58 %, l'hybride n'en construit même pas.
@@ -126,7 +126,7 @@ Coût de l'hydrogène (€/kg), série centrale de chaque jeu, 2030 (`results.js
 - **En 2040**, au CO₂ du TYNDP 2026 (297,5 €/t), le reformeur passe à 4,4 €/kg et le moins cher est l'électrolyseur
   avec cavité **au réseau** (2,4 à 2,6 €/kg) : son hydrogène n'est pas RFNBO. Sous la règle horaire, avec une cavité,
   il coûte 2,6 (TYNDP 2026) et 2,9 €/kg (POMMES), toujours sous le reformeur : la clause de prix bas couvre 7 200 à
-  7 900 heures (seuil 107 €/MWh). Au CO₂ du TYNDP 2024 (147 €/t), le reformeur reste devant (2,3 €/kg), de 0,07 €/kg
+  7 900 heures (seuil 107 €/MWh). Au CO₂ du TYNDP 2024 (147 €/t), le reformeur reste devant (2,3 €/kg), de 0,06 €/kg
   seulement sous fos-sur-mer. Avec des réservoirs seuls, l'horaire coûte 3,5 à 4,1 €/kg ; la part de 60 % de RED III,
   2,7 à 3,4 €/kg.
 - **Le plafond du PPA décide du coût de l'horaire** : 0,43 à 0,60 €/kg à 1,5 fois la consommation de l'électrolyseur,
@@ -154,6 +154,6 @@ Coût de l'hydrogène (€/kg), série centrale de chaque jeu, 2030 (`results.js
   sourcée 37,4–42,5 k€/MW/an (IEAGHG 2017-02, rapport technique 2017-02 : ≈ 4,4 % du TPC/an, à AIE 5 %). Hors fourchette,
   non retenu : 144 k€/MW/an (16,9 %/an), le `fixed_cost` du SMR dans les entrées PLEXOS du TYNDP 2024 (scénario Global
   Ambition, `conversion_op1.csv` de pommes-tyndp, CC BY 4.0), soit 0,40 €/kg de plus pour le reformeur : assez pour
-  renverser le verdict de 2040 sous fos-sur-mer (0,07 €/kg d'avance). Étude du 18/11/2026.
+  renverser le verdict de 2040 sous fos-sur-mer (0,06 €/kg d'avance). Étude du 18/11/2026.
 - Sans tarif d'acheminement ni aide à l'hydrogène bas carbone ; sans canalisation jusqu'à la cavité. Les prix
   fos-sur-mer et TYNDP 2024 n'ont pas la météo des profils PV et éolien (PECD 2026, année par défaut).
