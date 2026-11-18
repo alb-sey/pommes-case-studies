@@ -1,10 +1,10 @@
 {
 "meta": {
 "date": "2026-11-18",
-"commit": "ff52c97",
+"commit": "874098b",
 "machine": "macOS-26.6.2-arm64-arm-64bit",
-"n_resolutions": 20,
-"temps_total_s": 203.3,
+"n_resolutions": 30,
+"temps_total_s": 269.3,
 "solveur": "HiGHS",
 "rapide": false,
 "jeu": "tyndp2026",
@@ -20,9 +20,13 @@
 "chaudiere_hybride"
 ],
 "config_retour": "electrolyse_annuelle",
-"iterations": 2,
+"iterations": 3,
 "kwh_par_gw_an": 8.76,
-"tarif_reference": 51.4824,
+"tarifs_h": {
+"electricity": 57.4824,
+"electricity_50%_LF": 26.2853,
+"electricity_25%_LF": 16.3347
+},
 "reseau": 6.0,
 "versions": {
 "pommes": "0.11.0",
@@ -31,178 +35,259 @@
 "highspy": "1.15.1"
 },
 "empreintes": {
-"boucle.py": "38a23202ae81",
-"hypotheses.yaml": "e4c1b2fd8e54",
-"H_industrie_co2/model.py": "2173cf7a11b8",
+"boucle.py": "cb34afb4f8c2",
+"hypotheses.yaml": "23e23ee940ab",
+"H_industrie_co2/model.py": "ce2db71151b5",
 "H_industrie_co2/grid.py": "bf30af561059",
 "H_industrie_co2/hypotheses.yaml": "49e09f0ee8fe",
 "L_industrie_flexible/model.py": "e1cf5ac1a5d8",
-"L_industrie_flexible/grid.py": "f0b9f3bc3719",
+"L_industrie_flexible/grid.py": "bdcf3c09418c",
 "L_industrie_flexible/hypotheses.yaml": "7227e2766a03"
 }
 },
 "resolutions": [
 {
 "id": "L_it1_co20_rigide",
-"construction_s": 1.9606,
-"resolution_s": 7.5593,
+"construction_s": 1.6098,
+"resolution_s": 6.7665,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 10.4247
+"total_s": 9.1835
 },
 {
 "id": "L_it1_co20_electrolyse_annuelle",
-"construction_s": 1.4073,
-"resolution_s": 7.6633,
+"construction_s": 1.2984,
+"resolution_s": 6.7055,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.9125
+"total_s": 8.7344
 },
 {
 "id": "L_it1_co20_chaudiere_hybride",
-"construction_s": 1.4818,
-"resolution_s": 9.1733,
+"construction_s": 1.3205,
+"resolution_s": 6.5565,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 11.4509
+"total_s": 8.6313
 },
 {
 "id": "L_it1_co2100_rigide",
-"construction_s": 1.6929,
-"resolution_s": 6.9567,
+"construction_s": 1.5297,
+"resolution_s": 6.3559,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.4203
+"total_s": 8.6388
 },
 {
 "id": "L_it1_co2100_electrolyse_annuelle",
-"construction_s": 1.5211,
-"resolution_s": 9.7077,
+"construction_s": 1.344,
+"resolution_s": 7.5006,
 "variables": 1156472,
 "contraintes": 604763,
-"total_s": 12.215
+"total_s": 9.7413
 },
 {
 "id": "L_it1_co2100_chaudiere_hybride",
-"construction_s": 1.638,
-"resolution_s": 7.7353,
+"construction_s": 1.4486,
+"resolution_s": 7.3402,
 "variables": 1156482,
 "contraintes": 604770,
-"total_s": 11.1296
+"total_s": 9.7235
 },
 {
 "id": "L_it1_co2200_rigide",
-"construction_s": 2.1513,
-"resolution_s": 7.3851,
+"construction_s": 1.3316,
+"resolution_s": 6.8085,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 10.788
+"total_s": 8.8776
 },
 {
 "id": "L_it1_co2200_electrolyse_annuelle",
-"construction_s": 1.4077,
-"resolution_s": 9.3168,
+"construction_s": 1.3201,
+"resolution_s": 7.5825,
 "variables": 1156472,
 "contraintes": 604763,
-"total_s": 11.6233
+"total_s": 9.8121
 },
 {
 "id": "L_it1_co2200_chaudiere_hybride",
-"construction_s": 1.6277,
-"resolution_s": 7.4497,
+"construction_s": 1.5947,
+"resolution_s": 7.4899,
 "variables": 1156482,
 "contraintes": 604770,
-"total_s": 10.0187
+"total_s": 10.0184
 },
 {
 "id": "H_it1",
-"construction_s": 9.1,
-"resolution_s": 9.9,
+"construction_s": 6.7,
+"resolution_s": 9.6,
 "variantes": 3,
 "variables": 102060,
 "contraintes": 192045,
-"objectif": 1614712736595.3564
+"objectif": 1755827152461.3796
 },
 {
 "id": "L_it2_co20_rigide",
-"construction_s": 1.6628,
-"resolution_s": 7.2169,
+"construction_s": 1.504,
+"resolution_s": 6.7655,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.7683
+"total_s": 9.0623
 },
 {
 "id": "L_it2_co20_electrolyse_annuelle",
-"construction_s": 1.5032,
-"resolution_s": 6.9846,
+"construction_s": 1.2857,
+"resolution_s": 6.7573,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.3497
+"total_s": 8.7586
 },
 {
 "id": "L_it2_co20_chaudiere_hybride",
-"construction_s": 1.5965,
-"resolution_s": 8.0421,
+"construction_s": 1.2442,
+"resolution_s": 6.6625,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 10.5174
+"total_s": 8.6205
 },
 {
 "id": "L_it2_co2100_rigide",
-"construction_s": 1.8979,
-"resolution_s": 6.7933,
+"construction_s": 1.4325,
+"resolution_s": 6.4367,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.4898
+"total_s": 8.5857
 },
 {
 "id": "L_it2_co2100_electrolyse_annuelle",
-"construction_s": 1.5054,
-"resolution_s": 8.9286,
+"construction_s": 1.3798,
+"resolution_s": 7.4177,
 "variables": 1156472,
 "contraintes": 604763,
-"total_s": 12.2301
+"total_s": 9.6771
 },
 {
 "id": "L_it2_co2100_chaudiere_hybride",
-"construction_s": 1.5112,
-"resolution_s": 7.5464,
+"construction_s": 1.3319,
+"resolution_s": 7.3428,
 "variables": 1156482,
 "contraintes": 604770,
-"total_s": 10.0482
+"total_s": 9.652
 },
 {
 "id": "L_it2_co2200_rigide",
-"construction_s": 1.3711,
-"resolution_s": 6.9234,
+"construction_s": 1.3039,
+"resolution_s": 6.7874,
 "variables": 1051339,
 "contraintes": 525901,
-"total_s": 9.0591
+"total_s": 8.8493
 },
 {
 "id": "L_it2_co2200_electrolyse_annuelle",
-"construction_s": 1.3914,
-"resolution_s": 8.2231,
+"construction_s": 1.3293,
+"resolution_s": 7.6184,
 "variables": 1156472,
 "contraintes": 604763,
-"total_s": 10.5297
+"total_s": 9.8764
 },
 {
 "id": "L_it2_co2200_chaudiere_hybride",
-"construction_s": 1.7666,
-"resolution_s": 7.0209,
+"construction_s": 1.5546,
+"resolution_s": 7.1195,
 "variables": 1156482,
 "contraintes": 604770,
-"total_s": 9.7224
+"total_s": 9.5924
 },
 {
 "id": "H_it2",
-"construction_s": 6.5,
-"resolution_s": 8.1,
+"construction_s": 6.4,
+"resolution_s": 8.3,
 "variantes": 3,
 "variables": 102060,
 "contraintes": 192045,
-"objectif": 1647328465826.2236
+"objectif": 1755766812696.5525
+},
+{
+"id": "L_it3_co20_rigide",
+"construction_s": 1.5418,
+"resolution_s": 6.4107,
+"variables": 1051339,
+"contraintes": 525901,
+"total_s": 8.7131
+},
+{
+"id": "L_it3_co20_electrolyse_annuelle",
+"construction_s": 1.252,
+"resolution_s": 6.2336,
+"variables": 1051339,
+"contraintes": 525901,
+"total_s": 8.1945
+},
+{
+"id": "L_it3_co20_chaudiere_hybride",
+"construction_s": 1.25,
+"resolution_s": 6.5797,
+"variables": 1051339,
+"contraintes": 525901,
+"total_s": 8.6504
+},
+{
+"id": "L_it3_co2100_rigide",
+"construction_s": 1.2424,
+"resolution_s": 6.2962,
+"variables": 1051339,
+"contraintes": 525901,
+"total_s": 8.2298
+},
+{
+"id": "L_it3_co2100_electrolyse_annuelle",
+"construction_s": 1.2975,
+"resolution_s": 7.0081,
+"variables": 1156472,
+"contraintes": 604763,
+"total_s": 9.1489
+},
+{
+"id": "L_it3_co2100_chaudiere_hybride",
+"construction_s": 1.4802,
+"resolution_s": 6.92,
+"variables": 1156482,
+"contraintes": 604770,
+"total_s": 9.2957
+},
+{
+"id": "L_it3_co2200_rigide",
+"construction_s": 1.2579,
+"resolution_s": 6.389,
+"variables": 1051339,
+"contraintes": 525901,
+"total_s": 8.3609
+},
+{
+"id": "L_it3_co2200_electrolyse_annuelle",
+"construction_s": 1.2891,
+"resolution_s": 7.1536,
+"variables": 1156472,
+"contraintes": 604763,
+"total_s": 9.3122
+},
+{
+"id": "L_it3_co2200_chaudiere_hybride",
+"construction_s": 1.559,
+"resolution_s": 7.0002,
+"variables": 1156482,
+"contraintes": 604770,
+"total_s": 9.4628
+},
+{
+"id": "H_it3",
+"construction_s": 6.4,
+"resolution_s": 8.6,
+"variantes": 3,
+"variables": 102060,
+"contraintes": 192045,
+"objectif": 1755792880136.1587
 }
 ],
 "tables": {
@@ -214,6 +299,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -226,6 +314,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -238,6 +329,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -250,6 +344,9 @@
 "gw": 1.5792,
 "prix_moyen": 50.1504,
 "prix_paye_ind": 50.1504,
+"tarif_moyen": 50.1504,
+"tarif_50": 25.076,
+"tarif_25": 14.8342,
 "ind_twh": 13.8341,
 "heures_prix_bas": 392.0,
 "co2_total_mt": 0.5361,
@@ -262,6 +359,9 @@
 "gw": 1.5792,
 "prix_moyen": 50.1135,
 "prix_paye_ind": 25.4692,
+"tarif_moyen": 50.1135,
+"tarif_50": 25.4692,
+"tarif_25": 15.2006,
 "ind_twh": 13.8341,
 "heures_prix_bas": 356.0,
 "co2_total_mt": 0.5287,
@@ -274,6 +374,9 @@
 "gw": 1.5792,
 "prix_moyen": 50.0548,
 "prix_paye_ind": 36.3622,
+"tarif_moyen": 50.0548,
+"tarif_50": 25.076,
+"tarif_25": 14.8342,
 "ind_twh": 10.8674,
 "heures_prix_bas": 392.0,
 "co2_total_mt": 1.1598,
@@ -286,6 +389,9 @@
 "gw": 3.6902,
 "prix_moyen": 50.8529,
 "prix_paye_ind": 50.8529,
+"tarif_moyen": 50.8529,
+"tarif_50": 25.6002,
+"tarif_25": 15.3173,
 "ind_twh": 32.3264,
 "heures_prix_bas": 345.6667,
 "co2_total_mt": 0.5489,
@@ -298,6 +404,9 @@
 "gw": 3.6902,
 "prix_moyen": 50.6221,
 "prix_paye_ind": 26.4685,
+"tarif_moyen": 50.6221,
+"tarif_50": 26.4685,
+"tarif_25": 16.1775,
 "ind_twh": 32.3264,
 "heures_prix_bas": 249.0,
 "co2_total_mt": 0.5287,
@@ -310,6 +419,9 @@
 "gw": 3.6902,
 "prix_moyen": 50.4899,
 "prix_paye_ind": 36.8098,
+"tarif_moyen": 50.4899,
+"tarif_50": 25.6002,
+"tarif_25": 15.3173,
 "ind_twh": 25.3234,
 "heures_prix_bas": 345.6667,
 "co2_total_mt": 2.0186,
@@ -322,6 +434,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -334,6 +449,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -346,6 +464,9 @@
 "gw": 0.0,
 "prix_moyen": 49.7074,
 "prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
 "ind_twh": 0.0,
 "heures_prix_bas": 421.0,
 "co2_total_mt": 0.5287,
@@ -355,23 +476,29 @@
 "iteration": 2,
 "co2": 100.0,
 "config": "rigide",
-"gw": 13.3624,
-"prix_moyen": 55.5574,
-"prix_paye_ind": 55.5574,
-"ind_twh": 117.0545,
-"heures_prix_bas": 128.3333,
-"co2_total_mt": 0.7189,
-"defaillance_gwh": 18.3022
+"gw": 1.6333,
+"prix_moyen": 50.1653,
+"prix_paye_ind": 50.1653,
+"tarif_moyen": 50.1653,
+"tarif_50": 25.0891,
+"tarif_25": 14.8475,
+"ind_twh": 14.3077,
+"heures_prix_bas": 391.3333,
+"co2_total_mt": 0.5363,
+"defaillance_gwh": 0.0
 },
 {
 "iteration": 2,
 "co2": 100.0,
 "config": "electrolyse_annuelle",
-"gw": 13.3624,
-"prix_moyen": 53.4293,
-"prix_paye_ind": 31.8369,
-"ind_twh": 117.0545,
-"heures_prix_bas": 11.3333,
+"gw": 1.6333,
+"prix_moyen": 50.1284,
+"prix_paye_ind": 25.4987,
+"tarif_moyen": 50.1284,
+"tarif_50": 25.4987,
+"tarif_25": 15.2317,
+"ind_twh": 14.3077,
+"heures_prix_bas": 352.3333,
 "co2_total_mt": 0.5287,
 "defaillance_gwh": 0.0
 },
@@ -379,35 +506,44 @@
 "iteration": 2,
 "co2": 100.0,
 "config": "chaudiere_hybride",
-"gw": 13.3624,
-"prix_moyen": 52.3286,
-"prix_paye_ind": 38.707,
-"ind_twh": 90.5748,
-"heures_prix_bas": 128.3333,
-"co2_total_mt": 6.1621,
+"gw": 1.6333,
+"prix_moyen": 50.0665,
+"prix_paye_ind": 36.3739,
+"tarif_moyen": 50.0665,
+"tarif_50": 25.0891,
+"tarif_25": 14.8475,
+"ind_twh": 11.2385,
+"heures_prix_bas": 391.3333,
+"co2_total_mt": 1.1817,
 "defaillance_gwh": 0.0
 },
 {
 "iteration": 2,
 "co2": 200.0,
 "config": "rigide",
-"gw": 13.2906,
-"prix_moyen": 55.4918,
-"prix_paye_ind": 55.4918,
-"ind_twh": 116.4259,
-"heures_prix_bas": 130.6667,
-"co2_total_mt": 0.7161,
-"defaillance_gwh": 17.9913
+"gw": 3.4286,
+"prix_moyen": 50.6773,
+"prix_paye_ind": 50.6773,
+"tarif_moyen": 50.6773,
+"tarif_50": 25.5402,
+"tarif_25": 15.2619,
+"ind_twh": 30.0344,
+"heures_prix_bas": 350.0,
+"co2_total_mt": 0.5472,
+"defaillance_gwh": 0.0
 },
 {
 "iteration": 2,
 "co2": 200.0,
 "config": "electrolyse_annuelle",
-"gw": 13.2906,
-"prix_moyen": 53.3926,
-"prix_paye_ind": 31.7684,
-"ind_twh": 116.4259,
-"heures_prix_bas": 11.3333,
+"gw": 3.4286,
+"prix_moyen": 50.5561,
+"prix_paye_ind": 26.3397,
+"tarif_moyen": 50.5561,
+"tarif_50": 26.3397,
+"tarif_25": 16.0437,
+"ind_twh": 30.0344,
+"heures_prix_bas": 266.3333,
 "co2_total_mt": 0.5287,
 "defaillance_gwh": 0.0
 },
@@ -415,12 +551,150 @@
 "iteration": 2,
 "co2": 200.0,
 "config": "chaudiere_hybride",
-"gw": 13.2906,
-"prix_moyen": 52.3153,
-"prix_paye_ind": 38.6938,
-"ind_twh": 90.098,
-"heures_prix_bas": 130.6667,
-"co2_total_mt": 6.1298,
+"gw": 3.4286,
+"prix_moyen": 50.4392,
+"prix_paye_ind": 36.757,
+"tarif_moyen": 50.4392,
+"tarif_50": 25.5402,
+"tarif_25": 15.2619,
+"ind_twh": 23.5352,
+"heures_prix_bas": 350.0,
+"co2_total_mt": 1.9114,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 0.0,
+"config": "rigide",
+"gw": 0.0,
+"prix_moyen": 49.7074,
+"prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
+"ind_twh": 0.0,
+"heures_prix_bas": 421.0,
+"co2_total_mt": 0.5287,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 0.0,
+"config": "electrolyse_annuelle",
+"gw": 0.0,
+"prix_moyen": 49.7074,
+"prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
+"ind_twh": 0.0,
+"heures_prix_bas": 421.0,
+"co2_total_mt": 0.5287,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 0.0,
+"config": "chaudiere_hybride",
+"gw": 0.0,
+"prix_moyen": 49.7074,
+"prix_paye_ind": 49.7074,
+"tarif_moyen": 49.7074,
+"tarif_50": 24.6665,
+"tarif_25": 14.4713,
+"ind_twh": 0.0,
+"heures_prix_bas": 421.0,
+"co2_total_mt": 0.5287,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 100.0,
+"config": "rigide",
+"gw": 1.6333,
+"prix_moyen": 50.1653,
+"prix_paye_ind": 50.1653,
+"tarif_moyen": 50.1653,
+"tarif_50": 25.0891,
+"tarif_25": 14.8475,
+"ind_twh": 14.3077,
+"heures_prix_bas": 391.3333,
+"co2_total_mt": 0.5363,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 100.0,
+"config": "electrolyse_annuelle",
+"gw": 1.6333,
+"prix_moyen": 50.1284,
+"prix_paye_ind": 25.4987,
+"tarif_moyen": 50.1284,
+"tarif_50": 25.4987,
+"tarif_25": 15.2317,
+"ind_twh": 14.3077,
+"heures_prix_bas": 352.3333,
+"co2_total_mt": 0.5287,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 100.0,
+"config": "chaudiere_hybride",
+"gw": 1.6333,
+"prix_moyen": 50.0665,
+"prix_paye_ind": 36.3739,
+"tarif_moyen": 50.0665,
+"tarif_50": 25.0891,
+"tarif_25": 14.8475,
+"ind_twh": 11.2385,
+"heures_prix_bas": 391.3333,
+"co2_total_mt": 1.1817,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 200.0,
+"config": "rigide",
+"gw": 3.513,
+"prix_moyen": 50.8068,
+"prix_paye_ind": 50.8068,
+"tarif_moyen": 50.8068,
+"tarif_50": 25.5605,
+"tarif_25": 15.2798,
+"ind_twh": 30.7739,
+"heures_prix_bas": 348.6667,
+"co2_total_mt": 0.5478,
+"defaillance_gwh": 0.009
+},
+{
+"iteration": 3,
+"co2": 200.0,
+"config": "electrolyse_annuelle",
+"gw": 3.513,
+"prix_moyen": 50.5783,
+"prix_paye_ind": 26.3829,
+"tarif_moyen": 50.5783,
+"tarif_50": 26.3829,
+"tarif_25": 16.0882,
+"ind_twh": 30.7739,
+"heures_prix_bas": 260.0,
+"co2_total_mt": 0.5287,
+"defaillance_gwh": 0.0
+},
+{
+"iteration": 3,
+"co2": 200.0,
+"config": "chaudiere_hybride",
+"gw": 3.513,
+"prix_moyen": 50.4565,
+"prix_paye_ind": 36.7753,
+"tarif_moyen": 50.4565,
+"tarif_50": 25.5605,
+"tarif_25": 15.2798,
+"ind_twh": 24.1121,
+"heures_prix_bas": 348.6667,
+"co2_total_mt": 1.9459,
 "defaillance_gwh": 0.0
 }
 ],
@@ -429,6 +703,11 @@
 "iteration": 0,
 "co2": 0.0,
 "delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
 "elec_h_twh": 17.3803,
 "emissions_h_mt": 36.4535,
 "familles_steel": {
@@ -443,6 +722,11 @@
 "iteration": 0,
 "co2": 100.0,
 "delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
 "elec_h_twh": 31.2144,
 "emissions_h_mt": 18.7989,
 "familles_steel": {
@@ -459,6 +743,11 @@
 "iteration": 0,
 "co2": 200.0,
 "delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
 "elec_h_twh": 49.7067,
 "emissions_h_mt": -0.0,
 "familles_steel": {
@@ -473,40 +762,93 @@
 {
 "iteration": 1,
 "co2": 0.0,
-"delta_elec": -7.775,
-"elec_h_twh": 18.3125,
-"emissions_h_mt": 36.2633,
+"delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
+"elec_h_twh": 17.6089,
+"emissions_h_mt": 36.4535,
 "familles_steel": {
 "fossile": 1.0
 },
 "familles_clinker": {
-"fossile": 1.0
+"captage": 0.0084,
+"fossile": 0.9916
 }
 },
 {
 "iteration": 1,
 "co2": 100.0,
-"delta_elec": -32.0132,
-"elec_h_twh": 135.367,
-"emissions_h_mt": 6.3797,
+"delta_elec": 0.4061,
+"delta_elec_50": 0.8027,
+"delta_elec_25": 0.7293,
+"tarif_h": 57.8886,
+"tarif_h_50": 27.088,
+"tarif_h_25": 17.0641,
+"elec_h_twh": 31.9166,
+"emissions_h_mt": 18.7989,
 "familles_steel": {
-"fossile": 0.0815,
-"hydrogène": 0.9185
+"fossile": 1.0
 },
 "familles_clinker": {
-"captage": 0.4813,
-"fossile": 0.5187
+"captage": 0.8949,
+"fossile": 0.1051
 }
 },
 {
 "iteration": 1,
 "co2": 200.0,
-"delta_elec": -31.014,
-"elec_h_twh": 134.7384,
+"delta_elec": 0.9147,
+"delta_elec_50": 1.802,
+"delta_elec_25": 1.7062,
+"tarif_h": 58.3971,
+"tarif_h_50": 28.0873,
+"tarif_h_25": 18.0409,
+"elec_h_twh": 47.6434,
 "emissions_h_mt": -0.0,
 "familles_steel": {
-"fossile": 0.0125,
-"hydrogène": 0.9875
+"fossile": 0.1314,
+"hydrogène": 0.8686
+},
+"familles_clinker": {
+"captage": 0.958,
+"fossile": 0.042
+}
+},
+{
+"iteration": 2,
+"co2": 0.0,
+"delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
+"elec_h_twh": 17.6089,
+"emissions_h_mt": 36.4535,
+"familles_steel": {
+"fossile": 1.0
+},
+"familles_clinker": {
+"captage": 0.0084,
+"fossile": 0.9916
+}
+},
+{
+"iteration": 2,
+"co2": 100.0,
+"delta_elec": 0.421,
+"delta_elec_50": 0.8322,
+"delta_elec_25": 0.7605,
+"tarif_h": 57.9034,
+"tarif_h_50": 27.1175,
+"tarif_h_25": 17.0952,
+"elec_h_twh": 31.9166,
+"emissions_h_mt": 18.7989,
+"familles_steel": {
+"fossile": 1.0
 },
 "familles_clinker": {
 "captage": 0.8949,
@@ -515,46 +857,164 @@
 },
 {
 "iteration": 2,
+"co2": 200.0,
+"delta_elec": 0.8487,
+"delta_elec_50": 1.6732,
+"delta_elec_25": 1.5724,
+"tarif_h": 58.3312,
+"tarif_h_50": 27.9585,
+"tarif_h_25": 17.9072,
+"elec_h_twh": 48.3828,
+"emissions_h_mt": -0.0,
+"familles_steel": {
+"fossile": 0.1186,
+"hydrogène": 0.8814
+},
+"familles_clinker": {
+"captage": 0.958,
+"fossile": 0.042
+}
+},
+{
+"iteration": 3,
 "co2": 0.0,
-"delta_elec": -7.775,
-"elec_h_twh": 18.3125,
-"emissions_h_mt": 36.2633,
+"delta_elec": 0.0,
+"delta_elec_50": 0.0,
+"delta_elec_25": 0.0,
+"tarif_h": 57.4824,
+"tarif_h_50": 26.2853,
+"tarif_h_25": 16.3347,
+"elec_h_twh": 17.6089,
+"emissions_h_mt": 36.4535,
 "familles_steel": {
 "fossile": 1.0
 },
 "familles_clinker": {
-"fossile": 1.0
+"captage": 0.0084,
+"fossile": 0.9916
 }
+},
+{
+"iteration": 3,
+"co2": 100.0,
+"delta_elec": 0.421,
+"delta_elec_50": 0.8322,
+"delta_elec_25": 0.7605,
+"tarif_h": 57.9034,
+"tarif_h_50": 27.1175,
+"tarif_h_25": 17.0952,
+"elec_h_twh": 31.9166,
+"emissions_h_mt": 18.7989,
+"familles_steel": {
+"fossile": 1.0
+},
+"familles_clinker": {
+"captage": 0.8949,
+"fossile": 0.1051
+}
+},
+{
+"iteration": 3,
+"co2": 200.0,
+"delta_elec": 0.8709,
+"delta_elec_50": 1.7164,
+"delta_elec_25": 1.617,
+"tarif_h": 58.3533,
+"tarif_h_50": 28.0017,
+"tarif_h_25": 17.9517,
+"elec_h_twh": 48.3828,
+"emissions_h_mt": -0.0,
+"familles_steel": {
+"fossile": 0.1186,
+"hydrogène": 0.8814
+},
+"familles_clinker": {
+"captage": 0.958,
+"fossile": 0.042
+}
+}
+],
+"convergence": [
+{
+"iteration": 1,
+"co2": 0.0,
+"elec_h_twh": 17.6089,
+"d_elec_h_twh": 0.2287,
+"gw": 0.0,
+"gw_suivant": 0.0,
+"d_gw": 0.0
+},
+{
+"iteration": 1,
+"co2": 100.0,
+"elec_h_twh": 31.9166,
+"d_elec_h_twh": 0.7023,
+"gw": 1.5792,
+"gw_suivant": 1.6333,
+"d_gw": 0.0541
+},
+{
+"iteration": 1,
+"co2": 200.0,
+"elec_h_twh": 47.6434,
+"d_elec_h_twh": -2.0633,
+"gw": 3.6902,
+"gw_suivant": 3.4286,
+"d_gw": -0.2616
+},
+{
+"iteration": 2,
+"co2": 0.0,
+"elec_h_twh": 17.6089,
+"d_elec_h_twh": 0.0,
+"gw": 0.0,
+"gw_suivant": 0.0,
+"d_gw": 0.0
 },
 {
 "iteration": 2,
 "co2": 100.0,
-"delta_elec": -25.6456,
-"elec_h_twh": 126.959,
-"emissions_h_mt": 7.4512,
-"familles_steel": {
-"fossile": 0.1155,
-"hydrogène": 0.8845
-},
-"familles_clinker": {
-"captage": 0.5414,
-"fossile": 0.4586
-}
+"elec_h_twh": 31.9166,
+"d_elec_h_twh": 0.0,
+"gw": 1.6333,
+"gw_suivant": 1.6333,
+"d_gw": 0.0
 },
 {
 "iteration": 2,
 "co2": 200.0,
-"delta_elec": -25.7141,
-"elec_h_twh": 132.9084,
-"emissions_h_mt": 0.0,
-"familles_steel": {
-"fossile": 0.0249,
-"hydrogène": 0.9751
+"elec_h_twh": 48.3828,
+"d_elec_h_twh": 0.7394,
+"gw": 3.4286,
+"gw_suivant": 3.513,
+"d_gw": 0.0844
 },
-"familles_clinker": {
-"captage": 0.9159,
-"fossile": 0.0841
-}
+{
+"iteration": 3,
+"co2": 0.0,
+"elec_h_twh": 17.6089,
+"d_elec_h_twh": 0.0,
+"gw": 0.0,
+"gw_suivant": 0.0,
+"d_gw": 0.0
+},
+{
+"iteration": 3,
+"co2": 100.0,
+"elec_h_twh": 31.9166,
+"d_elec_h_twh": 0.0,
+"gw": 1.6333,
+"gw_suivant": 1.6333,
+"d_gw": 0.0
+},
+{
+"iteration": 3,
+"co2": 200.0,
+"elec_h_twh": 48.3828,
+"d_elec_h_twh": -0.0,
+"gw": 3.513,
+"gw_suivant": 3.513,
+"d_gw": -0.0
 }
 ]
 }
