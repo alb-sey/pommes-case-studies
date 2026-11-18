@@ -540,8 +540,8 @@ cas.
   tableaux aller/retour sur les pages et dans les notebooks des deux cas ; `tests/test_boucle_hl.py` (6 tests, 37/37
   avec `test_cas_h.py` et `test_cases.py`).
 
-- 18/11/2026 — **Cas D : coût fixe du reformeur gardé sourcé** (étude du 11/11), commits locaux `200d45e`, `ad957a1`,
-  `b924b4b`, pas de push. Valeur retenue : **42,5 k€/MW_H2/an = 5 %/an × 850 k€/MW_H2** (CAPEX SMR du TYNDP 2024),
+- 18/11/2026 — **Cas D : coût fixe du reformeur gardé sourcé** (étude du 11/11), commits `200d45e`, `ad957a1`,
+  `b924b4b`, `5169a49`, `092db82`, poussés sur `origin/main` le 18/11 (avec `3ce4ad0`). Valeur retenue : **42,5 k€/MW_H2/an = 5 %/an × 850 k€/MW_H2** (CAPEX SMR du TYNDP 2024),
   statut « calculé » — ratio AIE lu dans les annexes « Hypothèses » du *Global Hydrogen Review* 2023, 2024 et 2026
   (tableau « Production pathways — Hydrogen » : reformage du gaz naturel, OPEX annuel = 5 % du CAPEX/an, vérifié dans
   les trois annexes) ; fourchette sourcée 37,4–42,5 k€/MW_H2/an (IEAGHG, rapport technique 2017-02, cas de base
