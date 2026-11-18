@@ -190,13 +190,13 @@ const T = {
     b_titre: "6. Piste : la boucle H ↔ L",
     boucle: [
       "Le cas H dit, pour un prix du CO₂, quels procédés l'industrie française choisit, face à des prix de l'électricité annuels et sans équilibre offre-demande ; il en sort une demande d'électricité de l'industrie (TWh, et quelle part peut être flexible).",
-      "Le cas L prend cette demande, la place dans la France de 2035 (en ruban, ou en partie flexible : électrolyse, chaudières) et en tire le prix moyen français et le prix payé par l'industrie.",
-      "On renvoie ce prix dans H, qui refait son choix : un aller-retour dit si l'électrification fait monter le prix au point de se freiner elle-même, et si la flexibilité desserre cette boucle. Une à trois itérations suffisent à voir si elle converge.",
-      "Un premier aller-retour est calculé dans <code>boucle_HL/</code> (tableaux ci-dessous) : la fonction <code>france(config, gw)</code> prend une taille en GW moyens (TWh ÷ 8,76). Les groupes prolongent : autres jeux de prix, autres configurations, un mélange réaliste, plus d'itérations.",
+      "Le cas L prend cette demande, la place dans la France de 2035 (en ruban, ou en partie flexible : électrolyse, chaudières) et en tire une courbe de prix horaires, sur laquelle on calcule l'équivalent de chacun des trois tarifs de H : moyenne de toutes les heures, des 50 % et des 25 % d'heures les moins chères.",
+      "Chaque tarif de H reçoit l'écart que la demande ajoutée provoque sur le sien (le réseau reste compté par H ; à CO₂ nul, rien n'est ajouté et l'écart est nul) ; H refait son choix : la boucle dit si l'électrification fait monter le prix au point de se freiner elle-même, et vers quelle demande elle converge.",
+      "Trois itérations sont calculées dans <code>boucle_HL/</code> (tableaux ci-dessous) : la fonction <code>france(config, gw)</code> prend une taille en GW moyens (TWh ÷ 8,76). Les groupes prolongent : retour sur la courbe du ruban, autres jeux de prix, un mélange réaliste, la convention « niveau » (tarifs de H = tarifs de L + réseau).",
     ],
-    b_res: "Premier aller-retour calculé par boucle_HL/boucle.py (jeu TYNDP 2026, 2035, supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, donc sans compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs). Table du haut, aller H → L : pour chaque itération, prix du CO₂ et configuration, les GW moyens ajoutés et les prix vus par le système et par l'industrie (moyenne des trois années météo). Table du bas, retour L → H : l'écart de prix renvoyé à H (delta_elec), puis la demande d'électricité et les émissions de H à 2035 après qu'il a refait son choix (itération 0 = grille de H, sans retour).",
-    b_th_it: "itération", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "GW moyens", b_th_pm: "prix moyen (€/MWh)", b_th_pp: "prix payé par l'industrie (€/MWh)",
-    b_th_delec: "Δélec renvoyé (€/MWh)", b_th_elech: "élec de H, 2035 (TWh)", b_th_emis: "émissions de H, 2035 (Mt CO₂)",
+    b_res: "Premier aller-retour calculé par boucle_HL/boucle.py (jeu TYNDP 2026, 2035, supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, donc sans compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs). Table du haut, aller H → L : pour chaque itération, prix du CO₂ et configuration, les GW moyens ajoutés et les trois tarifs équivalents et le prix payé par l'industrie (moyenne des trois années météo). Table du bas, retour L → H (écarts lus sur la configuration électrolyse annuelle) : les trois écarts renvoyés à H, ses trois tarifs à 2035 qui en résultent (réseau compris), puis sa demande d'électricité et ses émissions à 2035 après qu'il a refait son choix (itération 0 = grille de H, sans retour).",
+    b_th_it: "itération", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "GW moyens", b_th_pm: "tarifs de L : moyen / 50 % / 25 % (€/MWh)", b_th_pp: "prix payé par l'industrie (€/MWh)",
+    b_th_delec: "écarts renvoyés : moyen / 50 % / 25 % (€/MWh)", b_th_tarh: "tarifs de H 2035, réseau compris (€/MWh)", b_th_elech: "élec de H, 2035 (TWh)", b_th_emis: "émissions de H, 2035 (Mt CO₂)",
     l_titre: "Ce que le modèle ne voit pas",
     lim: [
       "Parc français fixé (TYNDP 2026 NT+ 2035) : l'industrie ajoutée ne fait construire ni centrale, ni stockage ; à long terme, le parc s'adapterait et la valeur de la flexibilité baisserait.",
@@ -262,13 +262,13 @@ const T = {
     b_titre: "6. Lead: the H ↔ L loop",
     boucle: [
       "Case H says, for a CO₂ price, which processes French industry picks, facing annual electricity prices and without supply-demand balance; out of it comes an electricity demand of industry (TWh, and which share can be flexible).",
-      "Case L takes this demand, places it in France in 2035 (flat, or partly flexible: electrolysis, boilers) and derives the average French price and the price paid by industry.",
-      "This price goes back into H, which redoes its choice: one round trip tells whether electrification raises the price enough to slow itself down, and whether flexibility loosens this loop. One to three iterations are enough to see whether it converges.",
-      "A first round trip is computed in <code>boucle_HL/</code> (tables below): the function <code>france(config, gw)</code> takes a size in average GW (TWh ÷ 8.76). Groups extend it: other price sets, other configurations, a realistic mix, more iterations.",
+      "Case L takes this demand, places it in France in 2035 (flat, or partly flexible: electrolysis, boilers) and derives an hourly price curve, on which the equivalent of each of H's three tariffs is computed: mean of all hours, of the cheapest 50 % and 25 % of hours.",
+      "Each of H's tariffs receives the shift the added demand causes on its own (H keeps counting the grid fee; at zero CO₂ nothing is added and the shift is zero); H redoes its choice: the loop tells whether electrification raises the price enough to slow itself down, and towards which demand it converges.",
+      "Three iterations are computed in <code>boucle_HL/</code> (tables below): the function <code>france(config, gw)</code> takes a size in average GW (TWh ÷ 8.76). Groups extend it: a return on the flat block's curve, other price sets, a realistic mix, the \"level\" convention (H's tariffs = L's tariffs + grid fee).",
     ],
-    b_res: "First round trip computed by boucle_HL/boucle.py (TYNDP 2026 set, 2035; supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice). Top table, outward H → L: for each iteration, CO₂ price and configuration, the average GW added and the prices seen by the system and by industry (average of the three weather years). Bottom table, return L → H: the price offset sent back to H (delta_elec), then H's electricity demand and emissions in 2035 after it redid its choice (iteration 0 = H's grid, no return).",
-    b_th_it: "iteration", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "average GW", b_th_pm: "average price (€/MWh)", b_th_pp: "price paid by industry (€/MWh)",
-    b_th_delec: "offset sent back (€/MWh)", b_th_elech: "H electricity, 2035 (TWh)", b_th_emis: "H emissions, 2035 (Mt CO₂)",
+    b_res: "First round trip computed by boucle_HL/boucle.py (TYNDP 2026 set, 2035; supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice). Top table, outward H → L: for each iteration, CO₂ price and configuration, the average GW added and the three tariff equivalents and the price paid by industry (average of the three weather years). Bottom table, return L → H (shifts read on the annual-demand electrolysis configuration): the three shifts sent back to H, its resulting three tariffs in 2035 (grid fee included), then H's electricity demand and emissions in 2035 after it redid its choice (iteration 0 = H's grid, no return).",
+    b_th_it: "iteration", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "average GW", b_th_pm: "L tariffs: mean / 50 % / 25 % (€/MWh)", b_th_pp: "price paid by industry (€/MWh)",
+    b_th_delec: "shifts sent back: mean / 50 % / 25 % (€/MWh)", b_th_tarh: "H tariffs 2035, grid fee incl. (€/MWh)", b_th_elech: "H electricity, 2035 (TWh)", b_th_emis: "H emissions, 2035 (Mt CO₂)",
     l_titre: "What the model does not see",
     lim: [
       "Fixed French fleet (TYNDP 2026 NT+ 2035): the added industry builds neither plants nor storage; in the long run the fleet would adapt and the value of flexibility would fall.",
@@ -454,10 +454,10 @@ function tableT() {
 function boucleT() {
   const B = D.boucle || {aller: [], retour: []};
   let h = `<tr><th>${t("b_th_it")}</th><th class="num">${t("b_th_co2")}</th><th>${t("b_th_cfg")}</th><th class="num">${t("b_th_gw")}</th><th class="num">${t("b_th_pm")}</th><th class="num">${t("b_th_pp")}</th></tr>`;
-  B.aller.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td>${t("cfg")[r.config] || r.config}</td><td class="num">${nf(r.gw, 2)}</td><td class="num">${nf(r.prix_moyen)}</td><td class="num">${nf(r.prix_paye_ind)}</td></tr>`; });
+  B.aller.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td>${t("cfg")[r.config] || r.config}</td><td class="num">${nf(r.gw, 2)}</td><td class="num">${[r.tarif_moyen, r.tarif_50, r.tarif_25].map(x => nf(x, 1)).join(" / ")}</td><td class="num">${nf(r.prix_paye_ind)}</td></tr>`; });
   document.getElementById("tab_boucle_a").innerHTML = h;
-  h = `<tr><th>${t("b_th_it")}</th><th class="num">${t("b_th_co2")}</th><th class="num">${t("b_th_delec")}</th><th class="num">${t("b_th_elech")}</th><th class="num">${t("b_th_emis")}</th></tr>`;
-  B.retour.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td class="num">${nf(r.delta_elec, 1)}</td><td class="num">${nf(r.elec_h_twh, 1)}</td><td class="num">${nf(r.emissions_h_mt, 2)}</td></tr>`; });
+  h = `<tr><th>${t("b_th_it")}</th><th class="num">${t("b_th_co2")}</th><th class="num">${t("b_th_delec")}</th><th class="num">${t("b_th_tarh")}</th><th class="num">${t("b_th_elech")}</th><th class="num">${t("b_th_emis")}</th></tr>`;
+  B.retour.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td class="num">${[r.delta_elec, r.delta_elec_50, r.delta_elec_25].map(x => (x > 0 ? "+" : "") + nf(x, 2)).join(" / ")}</td><td class="num">${[r.tarif_h, r.tarif_h_50, r.tarif_h_25].map(x => nf(x, 1)).join(" / ")}</td><td class="num">${nf(r.elec_h_twh, 1)}</td><td class="num">${nf(r.emissions_h_mt, 2)}</td></tr>`; });
   document.getElementById("tab_boucle_r").innerHTML = h;
 }
 function render() {

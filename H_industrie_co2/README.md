@@ -79,21 +79,32 @@ de variantes : au-delà de 7 par résolution, mieux vaut paralléliser).
   clinker à 50 €/t en 2040 (oxycombustion avec captage), jamais avant 2030 jusqu'à 300 €/t (la construction de fours
   avec captage est plafonnée à 3,2 Mt/an chaque année).
 - **Sans prix du CO₂**, les émissions passent de 38,7 Mt (2025) à 27-31 Mt (2050) : la demande écrite dans le jeu baisse
-  et l'électrolyse aux heures les moins chères gagne. À 100 €/t, elles sont nulles en 2040 sous les jeux TYNDP 2026 et
-  POMMES, de 8 à 9 Mt sous TYNDP 2024 et fos-sur-mer.
+  et l'électrolyse aux heures les moins chères gagne. À 100 €/t, elles sont nulles en 2040 sous TYNDP 2026, de 1,1 Mt
+  sous POMMES, de 8 à 9 Mt sous TYNDP 2024 et fos-sur-mer.
 - **Électricité** (TYNDP 2026 NT+) : 12 TWh en 2030 à CO₂ nul, 26 en 2040 ; 58 TWh en 2040 à 100 €/t, 49-52 à 200-300 ;
   jusqu'à 95 TWh sous les autres jeux ; hydrogène ≈ 1 Mt/an dès 100 €/t en 2040. Avec l'aviation, 94-96 TWh en 2050.
 - **Verrouillage** (CO₂ annoncé à 0 ou 50 €/t, 200 €/t dès 2035, investissements jusqu'en 2034 imposés) : 14 à 26 Mt de
   CO₂ et ≈ 2,4 Md€ de plus de 2026 à 2050 (TYNDP 2026 NT+ et TYNDP 2024), presque tout en taxe carbone (hors taxe,
   l'écart est inférieur à 1 Md€) ; 3,5 à 8 Mt si 100 €/t étaient annoncés. Le verrou vient du plafond de construction
   annuel des fours à clinker avec captage ; l'acier bascule d'un coup (construction de DRI non plafonnée).
-- **Usine contre parc** : l'outil donne 140-210 €/t pour le DRI à l'hydrogène, le parc en fait la moitié de son acier
-  dès 75-125 €/t (51 kg d'H₂ par tonne au lieu de 80, hydrogène tiré aussi de la biomasse, heures creuses).
+- **Usine contre parc** (TYNDP 2026 NT+) : l'outil donne pour le DRI à l'hydrogène 205 €/t en 2030 au tarif continu
+  et 141 au tarif des 50 % d'heures les moins chères (210 et 112 en 2040) ; le parc en fait la moitié de son acier
+  primaire dès 125 €/t en 2030 et 75 €/t en 2040 (bascule entre deux points de la grille, au pas de 25 €/t). Les deux
+  comptent pourtant les mêmes 51 kg d'hydrogène par tonne (l'outil v2.1 reprend les données de pommes-industry) ; les
+  écarts viennent (1) du **tarif** : l'outil applique un seul prix à toute l'usine, le modèle réserve les 50 % et 25 %
+  d'heures les moins chères à l'électrolyse ; (2) surtout de **l'hydrogène** : l'outil le fait par électrolyse, le
+  modèle le tire en 2030 à 88 % de la gazéification de biomasse avec captage (12 % du vapocraquage, aucune électrolyse
+  à 125 €/t) et encore à 60-70 % en 2040 : un hydrogène à 0,71 t de CO₂ par tonne, qui coproduit du méthane
+  (`conversion_factor.csv`, `conversion_operation.csv`) ; (3) du **cadre** : l'outil chiffre une usine neuve sur toute sa vie, le modèle tout le parc en prévision
+  parfaite, avec un CO₂ connu de 2026 à 2050 et des annuités comptées jusqu'en 2050 seulement (non chiffré ici).
 
 ## Limites (à dire avec les résultats)
 
 - **Prix de l'électricité figés** : ils sortent de modèles où le CO₂ a sa propre valeur ; balayer le CO₂ de l'industrie
-  sans bouger celui de l'électricité est incohérent aux prix hauts (la boucle H ↔ L).
+  sans bouger celui de l'électricité est incohérent aux prix hauts. La boucle H ↔ L (`../boucle_HL/`) mesure l'effet de
+  la demande de l'industrie sur ces prix en 2035 : 1,6 à 3,5 GW moyens ajoutés relèvent les tarifs de 0,4 à 1,8 €/MWh,
+  et la boucle converge en deux ou trois itérations vers la grille, à moins de 2 TWh près ; elle ne dit rien du CO₂ de
+  l'électricité elle-même.
 - **Données de pommes-industry** : valeurs non sourcées (voir `data/SOURCES.md` du dépôt source) ; **déchets
   municipaux sans plafond** (≈ 1,8 €/t, facteur d'émission négatif) : la chaleur du four à clinker vient des déchets à
   tout prix du CO₂ ; les oléfines passent au méthanol (MTO) sur gaz naturel dès 0 €/t quand les vapocraqueurs

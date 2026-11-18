@@ -127,10 +127,12 @@ l'industrie est proche de la valeur pour le système : l'industrie capte ce qu'e
 
 ## Pistes de mini-projet
 
-- **La boucle H ↔ L.** Le cas H donne, pour un prix du CO₂, la demande d'électricité de l'industrie française (prix
-  annuels, sans équilibre offre-demande). La passer dans L (`M.france(config, twh / 8.76)`), lire le prix moyen et le
-  prix payé par l'industrie, le renvoyer dans H et refaire son choix : un aller-retour dit si l'électrification fait
-  monter le prix au point de se freiner, et si la flexibilité desserre la boucle. (Le cas H n'est pas encore construit.)
+- **La boucle H ↔ L** (point de départ calculé dans `../boucle_HL/`). Le cas H donne, pour un prix du CO₂, la demande
+  d'électricité de l'industrie française (prix annuels, sans équilibre offre-demande) ; on la passe dans L
+  (`M.france(config, twh / 8.76)`), on lit sur la courbe des prix horaires les équivalents des trois tarifs de H
+  (moyenne, 50 % et 25 % d'heures les moins chères), et chaque tarif de H reçoit l'écart que la demande ajoutée y
+  provoque. À prolonger : retour sur le ruban plutôt que sur l'électrolyse flexible, autre jeu de prix, convention
+  « niveau » (tarifs de H = tarifs de L + réseau) contre « écart ».
 - Laisser pommes dimensionner le surdimensionnement et les stockages (investissement dans le modèle).
 - Contraindre la modulation du nucléaire (minimum technique, coût) : la valeur du n-ième GW tient-elle ?
 - Faire réagir les voisins (multi-nœuds du cas F) ; compter les émissions évitées hors de France.

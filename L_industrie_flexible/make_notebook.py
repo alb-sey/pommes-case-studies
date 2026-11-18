@@ -168,30 +168,35 @@ than it loses with size here: the price scenario matters more than the size, in 
 
 Case H (the other wave-2 industry case) gives, for a CO₂ price, the electricity demand of French industry — but facing
 annual prices, without supply-demand balance. Here it is put into this France of 2035, in average GW (TWh ÷ 8.76),
-flat or flexible; the price paid by industry comes back into H as a `delta_elec` offset, and H redoes its process
-choice. `boucle_HL/boucle.py` runs it (two iterations, CO₂ 0/100/200 €/t, TYNDP 2026); the conventions — only the
-increment beyond H's zero-CO₂ demand is added, so the TYNDP native demand and its 8 GW of electrolysers already in
-this model are not counted twice — are in `boucle_HL/hypotheses.yaml`."""),
+flat or flexible. On the hourly price curve that comes out, the equivalents of H's three tariffs are read (mean of all
+hours, of the cheapest 50 % and 25 % — `tarif_moyen`, `tarif_50`, `tarif_25`), and each of H's tariffs receives the
+shift the added demand causes on its own equivalent (`delta_elec`, one offset per tariff, the grid fee kept; zero at
+zero CO₂ by construction); H redoes its process choice. `boucle_HL/boucle.py` runs it (three iterations, CO₂
+0/100/200 €/t, TYNDP 2026); the conventions — only the increment beyond H's zero-CO₂ demand is added, so the TYNDP
+native demand and its 8 GW of electrolysers already in this model are not counted twice; only the price shift goes
+back — are in `boucle_HL/hypotheses.yaml`."""),
 C("""B = read_results(HERE.parent / "boucle_HL" / "results.json")
 A = pd.DataFrame(B["tables"]["aller"])
 R = pd.DataFrame(B["tables"]["retour"])
+CV = pd.DataFrame(B["tables"]["convergence"])
 R["steel_families"] = R.familles_steel.map(lambda d: ", ".join(f"{k} {v:.0%}" for k, v in sorted(d.items())))
 print("Outward H → L (average of the three weather years):")
 print(A.round(2).to_string(index=False))
 print("\\nReturn L → H (iteration 0 = case H's grid, no return):")
-print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))"""),
-M("""Read off the two tables: at each CO₂ price, how many average GW does H's industry ask for, what price does the system
-reach and what does the industry pay (flat against flexible), what offset goes back to H, and do the processes, the
-electricity demand and the emissions of H move — and does a second iteration move anything more? (The answer at the
-time of writing is in `boucle_HL/README.md` and on the page; groups extend: other price sets, a realistic mix, more
-iterations.)
+print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))
+print("\\nConvergence (what still moves from one iteration to the next):")
+print(CV.round(2).to_string(index=False))"""),
+M("""Read off the three tables: at each CO₂ price, how many average GW does H's industry ask for, how far do the three
+tariff equivalents move, what offsets go back to H, and do the processes, the electricity demand and the emissions of H
+move — and does the next iteration move anything more? (The answer at the time of writing is in `boucle_HL/README.md`
+and on the page; groups extend: a return on the flat block's price curve, other price sets, a realistic mix, the
+"level" convention against the "shift" one.)
 
 ## 6. Going further (mini-projects)
 
 * **The H ↔ L loop.** Case H gives, for a CO₂ price, the electricity demand of French industry (annual prices, no
-  supply-demand balance). Put it here (`M.france(config, twh / 8.76)`), read the average price and the price paid by
-  industry, send it back to H and redo its choice: one round trip tells whether electrification raises the price
-  enough to slow itself down, and whether flexibility loosens the loop.
+  supply-demand balance). A first loop is in `boucle_HL/` (section 5); extend it: return on the flat block's price
+  curve, other price sets, the "level" convention (H's tariffs = this case's equivalents + grid fee).
 * **Let pommes size flexibility**: give the oversizing and the storage an investment cost inside the model.
 * **Constrain nuclear modulation** (minimum load, or a modulation cost): the plateau at 15.6 €/MWh is the hidden
   driver of the flat value.

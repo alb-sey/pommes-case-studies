@@ -145,9 +145,9 @@ footer p { margin: 0 0 6px; }
 </section>
 
 <section class="card">
-  <h2 data-t="b_titre"></h2>
-  <p class="note" data-t="b_aide"></p>
-  <p class="note" data-t="b_res"></p>
+  <h2 data-t="hl_titre"></h2>
+  <p class="note" data-t="hl_aide"></p>
+  <p class="note" data-t="hl_res"></p>
   <div class="tablewrap"><table id="tab_boucle_a"></table></div>
   <div class="tablewrap"><table id="tab_boucle_r"></table></div>
 </section>
@@ -201,12 +201,12 @@ const T = {
     th_e: ["produit", "route", "usine, tarif continu (€/t)", "usine, tarif 50 % (€/t)", "parc : 10 % (€/t)", "parc : 50 % (€/t)"],
     jamais: "jamais (≤ 300)",
     p_titre: "7. Pour aller plus loin (pistes de mini-projet)",
-    b_titre: "6. La boucle H ↔ L : un premier aller-retour",
-    b_aide: "Ce cas tient ses prix de l'électricité pour donnés (sorties de modèles) : la boucle H ↔ L les fait bouger. Aller : la demande d'électricité de l'industrie à 2035 (séries elec_<secteur>) est lue dans results.json, passée au cas L en GW moyens (TWh ÷ 8,76) — en ruban ou en flexible — qui refait l'équilibre offre-demande de la France de 2035. Retour : le prix payé par l'industrie dans L est renvoyé ici comme un delta_elec sur les trois tarifs annuels, et le choix des procédés est refait. Calcul : boucle_HL/boucle.py → boucle_HL/results.json.",
-    b_res: "Table du haut, aller H → L (moyenne des trois années météo) : itération, prix du CO₂, configuration du cas L, GW moyens ajoutés (supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, pour ne pas compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs), prix moyen et prix payé par l'industrie. Table du bas, retour L → H : écart de prix renvoyé (delta_elec), puis demande d'électricité et émissions de ce cas à 2035 après le nouveau choix (itération 0 = la grille ci-dessus, sans retour).",
+    hl_titre: "6. La boucle H ↔ L : la demande de l'industrie fait le prix, le prix fait la demande",
+    hl_aide: "Ce cas tient ses prix de l'électricité pour donnés (sorties de modèles) : la boucle H ↔ L les fait bouger. Aller : la demande d'électricité de l'industrie à 2035 (séries elec_<secteur>) est lue dans results.json, passée au cas L en GW moyens (TWh ÷ 8,76) — en ruban ou en flexible — qui refait l'équilibre offre-demande de la France de 2035. Retour : sur la courbe des prix horaires de L, on calcule l'équivalent de chacun des trois tarifs de ce cas (moyenne de toutes les heures, des 50 % et des 25 % d'heures les moins chères) ; chaque tarif reçoit l'écart que la demande ajoutée provoque sur le sien (réseau gardé, écart nul à CO₂ nul), et le choix des procédés est refait. Calcul : boucle_HL/boucle.py → boucle_HL/results.json.",
+    hl_res: "Table du haut, aller H → L (moyenne des trois années météo) : itération, prix du CO₂, configuration du cas L, GW moyens ajoutés (supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, pour ne pas compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs), les trois tarifs équivalents de L et le prix payé par l'industrie. Table du bas, retour L → H (écarts lus sur la configuration électrolyse annuelle) : les trois écarts renvoyés, les trois tarifs de ce cas à 2035 qui en résultent (réseau compris), puis sa demande d'électricité et ses émissions à 2035 après le nouveau choix (itération 0 = la grille ci-dessus, sans retour).",
     b_cfg: {rigide: "ruban", electrolyse_annuelle: "électrolyse, demande annuelle", chaudiere_hybride: "chaudière hybride (gaz)"},
-    b_th_it: "itération", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration L", b_th_gw: "GW moyens", b_th_pm: "prix moyen (€/MWh)", b_th_pp: "prix payé par l'industrie (€/MWh)",
-    b_th_delec: "Δélec renvoyé (€/MWh)", b_th_elech: "élec de H, 2035 (TWh)", b_th_emis: "émissions de H, 2035 (Mt CO₂)", b_th_fam: "acier primaire : familles",
+    b_th_it: "itération", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration L", b_th_gw: "GW moyens", b_th_pm: "tarifs de L : moyen / 50 % / 25 % (€/MWh)", b_th_pp: "prix payé par l'industrie (€/MWh)",
+    b_th_delec: "écarts renvoyés : moyen / 50 % / 25 % (€/MWh)", b_th_tarh: "tarifs de H 2035, réseau compris (€/MWh)", b_th_elech: "élec de H, 2035 (TWh)", b_th_emis: "émissions de H, 2035 (Mt CO₂)", b_th_fam: "acier primaire : familles",
     hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait. Le bloc « extrait » rappelle des valeurs du jeu de pommes-industry.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
     pied: "Électricité : {jeux}. Industrie : {extrait} (CC BY 4.0), extrait France du commit {src}. Outil Economie_routes v{er} ({ercommit}). Calcul : pommes {pommes}, HiGHS ; {n} résolutions, {nv} variantes, commit {commit}, {date}. Les prix de l'électricité sont des sorties de modèles (paliers, plancher à 0 €/MWh) et ne bougent pas avec le prix du CO₂ du balayage. Code (MIT) et notebook : dossier H_industrie_co2 du dépôt pommes-case-studies.",
@@ -241,12 +241,12 @@ const T = {
     th_e: ["product", "route", "plant, baseload (€/t)", "plant, 50 % tariff (€/t)", "fleet: 10 % (€/t)", "fleet: 50 % (€/t)"],
     jamais: "never (≤ 300)",
     p_titre: "7. Going further (mini-project leads)",
-    b_titre: "6. The H ↔ L loop: a first round trip",
-    b_aide: "This case takes its electricity prices as given (model outputs): the H ↔ L loop makes them move. Outward: the industry electricity demand in 2035 (series elec_<sector>) is read from results.json and passed to case L in average GW (TWh ÷ 8.76) — flat or flexible — which redoes the 2035 French supply-demand balance. Return: the price paid by industry in L is sent back here as a delta_elec offset on the three annual tariffs, and the process choice is redone. Computation: boucle_HL/boucle.py → boucle_HL/results.json.",
-    b_res: "Top table, outward H → L (average of the three weather years): iteration, CO₂ price, case-L configuration, average GW added (supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice), average price and price paid by industry. Bottom table, return L → H: price offset sent back (delta_elec), then this case's electricity demand and emissions in 2035 after the new choice (iteration 0 = the grid above, no return).",
+    hl_titre: "6. The H ↔ L loop: industry demand makes the price, the price makes the demand",
+    hl_aide: "This case takes its electricity prices as given (model outputs): the H ↔ L loop makes them move. Outward: the industry electricity demand in 2035 (series elec_<sector>) is read from results.json and passed to case L in average GW (TWh ÷ 8.76) — flat or flexible — which redoes the 2035 French supply-demand balance. Return: on L's hourly price curve, the equivalent of each of this case's three tariffs is computed (mean of all hours, of the cheapest 50 % and 25 % of hours); each tariff receives the shift the added demand causes on its own (grid fee kept, zero shift at zero CO₂), and the process choice is redone. Computation: boucle_HL/boucle.py → boucle_HL/results.json.",
+    hl_res: "Top table, outward H → L (average of the three weather years): iteration, CO₂ price, case-L configuration, average GW added (supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice), L's three tariff equivalents and the price paid by industry. Bottom table, return L → H (shifts read on the annual-demand electrolysis configuration): the three shifts sent back, the resulting three tariffs of this case in 2035 (grid fee included), then its electricity demand and emissions in 2035 after the new choice (iteration 0 = the grid above, no return).",
     b_cfg: {rigide: "flat", electrolyse_annuelle: "electrolysis, annual demand", chaudiere_hybride: "hybrid boiler (gas)"},
-    b_th_it: "iteration", b_th_co2: "CO₂ (€/t)", b_th_cfg: "L configuration", b_th_gw: "average GW", b_th_pm: "average price (€/MWh)", b_th_pp: "price paid by industry (€/MWh)",
-    b_th_delec: "offset sent back (€/MWh)", b_th_elech: "H electricity, 2035 (TWh)", b_th_emis: "H emissions, 2035 (Mt CO₂)", b_th_fam: "primary steel: families",
+    b_th_it: "iteration", b_th_co2: "CO₂ (€/t)", b_th_cfg: "L configuration", b_th_gw: "average GW", b_th_pm: "L tariffs: mean / 50 % / 25 % (€/MWh)", b_th_pp: "price paid by industry (€/MWh)",
+    b_th_delec: "shifts sent back: mean / 50 % / 25 % (€/MWh)", b_th_tarh: "H tariffs 2035, grid fee incl. (€/MWh)", b_th_elech: "H electricity, 2035 (TWh)", b_th_emis: "H emissions, 2035 (Mt CO₂)", b_th_fam: "primary steel: families",
     hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact. The « extrait » block recalls values of the pommes-industry dataset.",
     th: ["assumption", "value", "unit", "source", "status"],
     pied: "Electricity: {jeux}. Industry: {extrait} (CC BY 4.0), France extract of commit {src}. Economie_routes tool v{er} ({ercommit}). Computation: pommes {pommes}, HiGHS; {n} solves, {nv} variants, commit {commit}, {date}. Electricity prices are model outputs (steps, floor at 0 €/MWh) and do not move with the swept CO₂ price. Code (MIT) and notebook: folder H_industrie_co2 of the pommes-case-studies repository.",
@@ -467,12 +467,12 @@ function boucleT() {
   const f = (x, d = 1) => x === null || x === undefined ? "–" : Number(x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {minimumFractionDigits: d, maximumFractionDigits: d});
   const B = D.boucle || {aller: [], retour: []};
   let h = `<thead><tr><th>${t.b_th_it}</th><th class="num">${t.b_th_co2}</th><th>${t.b_th_cfg}</th><th class="num">${t.b_th_gw}</th><th class="num">${t.b_th_pm}</th><th class="num">${t.b_th_pp}</th></tr></thead><tbody>`;
-  B.aller.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td>${(t.b_cfg || {})[r.config] || r.config}</td><td class="num">${f(r.gw, 2)}</td><td class="num">${f(r.prix_moyen)}</td><td class="num">${f(r.prix_paye_ind)}</td></tr>`; });
+  B.aller.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td>${(t.b_cfg || {})[r.config] || r.config}</td><td class="num">${f(r.gw, 2)}</td><td class="num">${[r.tarif_moyen, r.tarif_50, r.tarif_25].map(x => f(x, 1)).join(" / ")}</td><td class="num">${f(r.prix_paye_ind)}</td></tr>`; });
   document.getElementById("tab_boucle_a").innerHTML = h + "</tbody>";
-  h = `<thead><tr><th>${t.b_th_it}</th><th class="num">${t.b_th_co2}</th><th class="num">${t.b_th_delec}</th><th class="num">${t.b_th_elech}</th><th class="num">${t.b_th_emis}</th><th>${t.b_th_fam}</th></tr></thead><tbody>`;
+  h = `<thead><tr><th>${t.b_th_it}</th><th class="num">${t.b_th_co2}</th><th class="num">${t.b_th_delec}</th><th class="num">${t.b_th_tarh}</th><th class="num">${t.b_th_elech}</th><th class="num">${t.b_th_emis}</th><th>${t.b_th_fam}</th></tr></thead><tbody>`;
   B.retour.forEach(r => {
     const fam = Object.entries(r.familles_steel || {}).map(([k, v]) => `${k} ${Math.round(100 * v)} %`).join(", ");
-    h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td class="num">${f(r.delta_elec, 1)}</td><td class="num">${f(r.elec_h_twh, 1)}</td><td class="num">${f(r.emissions_h_mt, 2)}</td><td>${fam}</td></tr>`;
+    h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td class="num">${[r.delta_elec, r.delta_elec_50, r.delta_elec_25].map(x => (x > 0 ? "+" : "") + f(x, 2)).join(" / ")}</td><td class="num">${[r.tarif_h, r.tarif_h_50, r.tarif_h_25].map(x => f(x, 1)).join(" / ")}</td><td class="num">${f(r.elec_h_twh, 1)}</td><td class="num">${f(r.emissions_h_mt, 2)}</td><td>${fam}</td></tr>`;
   });
   document.getElementById("tab_boucle_r").innerHTML = h + "</tbody>";
 }

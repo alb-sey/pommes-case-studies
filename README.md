@@ -528,7 +528,8 @@ cas.
   primaire bascule à 125-150 €/t en 2030, 50-100 €/t en 2040 ; le verrouillage (200 €/t dès 2035 après 0 ou 50
   annoncés) coûte 14 à 26 Mt, surtout par le plafond de construction des fours à clinker avec captage. Page, notebook,
   carte, tests (`tests/test_cas_h.py`).
-- 18/11/2026 — **Boucle H ↔ L, premier aller-retour** (point de départ des mini-projets) : [`boucle_HL/`](boucle_HL/),
+- 18/11/2026 — **Boucle H ↔ L, premier aller-retour** (point de départ des mini-projets ; convention de retour fausse,
+  corrigée le même jour, voir l'entrée « Boucle H ↔ L, convention de retour corrigée » plus bas) : [`boucle_HL/`](boucle_HL/),
   commits locaux `ff52c97` (code, test, sections des pages et notebooks des cas H et L), `58c297a` (résultats sur
   `ff52c97` en worktree, arbre propre, 20 résolutions, 223 s ; notebooks exécutés) et `686ffbc` (pages reconstruites sur
   l'arbre propre, commit `58c297a`), pas de push. Pour CO₂ 0/100/200 €/t (jeu TYNDP 2026, 2035) : la demande
@@ -572,6 +573,21 @@ cas.
   pondérés ; médiane du scan 124 TWh), pire année WS076 semaine 1 (20,4 TWh délestés cette semaine, 140 GW au pire) ;
   batteries ×4 → 77,3, STEP ×4 → 97,2, +2 GW FR → 97,9 TWh/an (le stockage court et l'interconnexion aident peu) ;
   EnR ×2 → 11,2 et turbine H₂ 5 GW/pays → 54,5 TWh/an.
+- 18/11/2026 — **Boucle H ↔ L, convention de retour corrigée** (tâche 3ccd5585, vérification adverse du parcours) :
+  l'ancienne convention ajoutait aux trois tarifs de H le même `delta = prix payé par l'électrolyse flexible − (tarif +
+  réseau)` (réseau effacé, tarifs des heures bon marché négatifs, flexibilité comptée deux fois, −7,8 €/MWh à CO₂ nul).
+  Nouvelle convention (décision du 18/11, rubrique Tranché du plan du cours) : chaque tarif de H reçoit l'écart que la
+  demande ajoutée provoque sur son équivalent calculé dans L (moyenne, 50 % et 25 % d'heures les moins chères), réseau
+  gardé ; `Variante.delta_elec` du cas H accepte un dict (grille de H inchangée, non relancée : un float donne les mêmes
+  prix). Commits `874098b` (code, test), `bf0fee4` (boucle relancée sur `874098b` en worktree : 3 itérations, 30
+  résolutions, 293 s ; grille du cas L relancée pour `meta.cout_flexibilite`, désormais avec le tampon de cavité : 22,21
+  €/MWh à 12 GW). **La boucle converge** en 2 itérations à 100 €/t et 3 à 200 €/t, vers la grille de H à moins de 2 TWh
+  (écarts renvoyés +0,4 à +1,8 €/MWh ; 49,7 → 48,4 TWh à 200 €/t) : le saut à 135 TWh venait de la convention. Au
+  passage : cas H, « usine contre parc » corrigé (l'outil compte aussi 51 kg d'H₂/t ; vraies raisons : tarif, hydrogène
+  de gazéification de biomasse, cadre ; 141-205 €/t en 2030, 112-210 en 2040 ; 1,1 Mt sous POMMES en 2040 à 100 €/t) ;
+  la page du cas H affichait le titre et l'aide de la boucle à la place de ceux de la section 2 (clés `b_titre` /
+  `b_aide` en double), corrigé (`hl_*`) ; cas K, « cinq à vingt-sept fois (4,9 à 26,9) » ; cas L, piste « boucle » à
+  jour.
 
 ## Licence
 

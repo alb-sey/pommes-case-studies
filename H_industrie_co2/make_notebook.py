@@ -223,32 +223,43 @@ for x in ER:
     if x["jeu"] == "tyndp2026" and x["tarif"] == "electricity":
         er.loc[(x["produit"], x["route"]), (x["annee"], "fleet 50 %")] = fleet("tyndp2026", x["annee"], x["technos"], 0.5)
 er.sort_index(axis=1).round(0)"""),
-M("""For hydrogen direct reduction of iron the tool says 140-210 €/t; the fleet makes half of its primary steel that
-way from ≈ 75-125 €/t. Gaps to explain (a good first exercise): pommes-industry counts 51 kg of hydrogen per tonne of
-steel (reduction only, electric heating, Vogl et al. 2018) where the tool counts 80 (the reducing gas reheated with
-hydrogen); the model draws part of its hydrogen from biomass gasification with capture and from off-peak electrolysis;
-CAPEX differ; and the fleet renews blast furnaces at the end of their life rather than replacing them all at once.
+M("""For hydrogen direct reduction of iron the tool says 205 €/t in 2030 at the continuous tariff and 141 at the tariff of
+the cheapest 50 % of hours (210 and 112 in 2040); the fleet makes half of its primary steel that way from 125 €/t in
+2030 and 75 €/t in 2040 (the switch lies between two grid points, 25 €/t apart). Both count the same 51 kg of hydrogen
+per tonne of steel: the tool (v2.1) takes its data from pommes-industry. Gaps to explain (a good first exercise):
+(1) the **tariff**: the tool puts one price on the whole plant, the model keeps the cheapest 50 % and 25 % of hours for
+electrolysis; (2) above all the **hydrogen**: the tool makes it by electrolysis, the model draws it in 2030 at 88 %
+from biomass gasification with capture (12 % from naphtha cracking, no electrolysis at 125 €/t), still 60-70 % in
+2040: a hydrogen at 0.71 t of CO₂ per tonne that co-produces methane (`conversion_factor.csv`,
+`conversion_operation.csv`) — check it in the `hydrogen` routes of `results.json`; (3) the **frame**: the tool costs one new plant over its whole life, the model the whole fleet with
+perfect foresight, a CO₂ price known from 2026 to 2050 and annuities counted only up to 2050.
 
 ## 8. The H ↔ L loop: a first round trip
 
 **The limit this section attacks**: the electricity prices of this case are model outputs and do not move with the
 swept CO₂ price. The loop closes that: the industry electricity demand read above (`elec_<sector>` series, 2035) goes
-into case L's France of 2035 — in average GW (TWh ÷ 8.76), flat or flexible — which redoes the supply-demand balance;
-the price paid by industry there comes back here as a `delta_elec` offset on the three annual tariffs, and the process
-choice is redone. `boucle_HL/boucle.py` runs it (two iterations, CO₂ 0/100/200 €/t); conventions (what is *not* counted
-twice: the TYNDP native demand and its 8 GW of electrolysers are already in L's base, only the increment beyond H's
-zero-CO₂ demand is added) are in `boucle_HL/hypotheses.yaml`."""),
+into case L's France of 2035 — in average GW (TWh ÷ 8.76), flat or flexible — which redoes the supply-demand balance.
+On L's hourly price curve, the equivalents of this case's three tariffs are computed (mean of all hours, of the
+cheapest 50 % and 25 %, as `tarifs_jeu` does), and each tariff here receives the shift the added demand causes on its
+own equivalent (`delta_elec` as a dict, one offset per tariff; the grid fee stays; zero at zero CO₂ by construction);
+the process choice is redone. `boucle_HL/boucle.py` runs it (three iterations, CO₂ 0/100/200 €/t); conventions (what
+is *not* counted twice: the TYNDP native demand and its 8 GW of electrolysers are already in L's base, only the
+increment beyond H's zero-CO₂ demand is added, only the price shift comes back) are in `boucle_HL/hypotheses.yaml`."""),
 C("""B = read_results(HERE.parent / "boucle_HL" / "results.json")
 A = pd.DataFrame(B["tables"]["aller"])
 R = pd.DataFrame(B["tables"]["retour"])
+CV = pd.DataFrame(B["tables"]["convergence"])
 R["steel_families"] = R.familles_steel.map(lambda d: ", ".join(f"{k} {v:.0%}" for k, v in sorted(d.items())))
 print("Outward H → L (average of the three weather years):")
 print(A.round(2).to_string(index=False))
 print("\\nReturn L → H (iteration 0 = this case's grid, no return):")
-print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))"""),
-M("""Read off the two tables: does the round trip move the processes, the electricity demand and the emissions, and does
-a second iteration move anything more? (The answer at the time of writing is in `boucle_HL/README.md` and on the page;
-groups extend: other price sets, a realistic mix of electrolysis, boilers and rigid processes, more iterations.)
+print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))
+print("\\nConvergence (what still moves from one iteration to the next):")
+print(CV.round(2).to_string(index=False))"""),
+M("""Read off the three tables: does the round trip move the processes, the electricity demand and the emissions, and
+does the next iteration move anything more? (The answer at the time of writing is in `boucle_HL/README.md` and on the
+page; groups extend: a return on the flat block's price curve, other price sets, a realistic mix of electrolysis,
+boilers and rigid processes, the "level" convention — H's tariffs = L's equivalents + grid fee.)
 
 ## 9. What the dataset gets wrong, and leads
 
@@ -260,7 +271,8 @@ Reading a model's data critically is part of the job. Visible in the results:
   crackers retire, which multiplies methanol output; to check against IND-OPT.
 * **Hydrogen from biomass gasification with capture** is the cheapest low-carbon hydrogen at moderate CO₂ prices; it
   hangs on the biomass resource (ENSPRESO) and on a capture cost.
-* **51 or 80 kg of H₂ per tonne of steel** (see section 7, and case K).
+* **51 or 80 kg of H₂ per tonne of steel**: pommes-industry and the Economie_routes tool count 51 (reduction only,
+  electric heating, Vogl et al. 2018), case K counts 80 (the reducing gas reheated with hydrogen).
 * The **end effect** of 2050 (annuities paid only up to 2050) and the **CO₂ cost floored at zero** per zone and year.
 
 Leads (also on the page): the H ↔ L loop; the electricity price that tips steel from capture to hydrogen; capture

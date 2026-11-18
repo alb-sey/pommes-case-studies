@@ -112,8 +112,8 @@ centrale de chaque jeu (`results.json`) :
   d'appoint) ; à 150 €/t, elle monte à 5-25 €/t.
 - **L'année météo** (TYNDP 2026 NT+, trois années publiées) : 15,0 à 17,8 €/t en 2030 ; 52,7 à 68,6 en 2040.
 - **Mais l'électrolyseur fixé ne se paie pas en 2030.** Le four figé avec électrolyseur coûte 290 à 314 €/t ; sans
-  électrolyseur, au gaz avec captage, 181 à 205 €/t (CO₂ du scénario) : l'annuité de l'électrolyseur fixé pèse
-  ≈ 109 €/t, cinq à vingt-cinq fois ce que sa flexibilité rapporte. Laissé libre de dimensionner, pommes ne construit **aucun**
+  électrolyseur, au gaz avec captage, 181 à 205 €/t (CO₂ du scénario) : l'annuité et le coût fixe de l'électrolyseur fixé
+  pèsent ≈ 109 €/t, cinq à vingt-sept fois (4,9 à 26,9) ce que sa flexibilité rapporte. Laissé libre de dimensionner, pommes ne construit **aucun**
   électrolyseur en 2030, ni en 2040 sous le TYNDP 2024 et fos-sur-mer (CO₂ de 147-150 €/t) ; il n'en construit (≈ 1 GW)
   qu'en 2040 au CO₂ de 297,5 €/t des jeux TYNDP 2026, pour un gain de 0,4 à 12 €/t sur le four au captage. La valeur
   de la flexibilité est donc celle d'un électrolyseur qui existe : ce qu'elle rapporte ne justifie pas de le construire,
