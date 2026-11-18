@@ -17,6 +17,7 @@ import pandas as pd
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
+sys.path.insert(0, str(ICI.parent))  # pommes_cases (racine du dépôt)
 from pommes_cases.results import read_results  # noqa: E402
 
 RES = read_results(ICI / "results.json")
