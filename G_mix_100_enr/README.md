@@ -53,7 +53,7 @@ France, +2 GW sur chaque frontière française, et « sans stockage » (batterie
 ```bash
 python G_mix_100_enr/model.py            # bilan du parc ~100 % EnR + une résolution (3 WS publiés, ≈ 45 s)
 python G_mix_100_enr/grid.py --rapide    # contrôle d'installation : 3 résolutions, ≈ 90 s
-python G_mix_100_enr/grid.py             # la grille complète : 21 résolutions, ≈ 20 min (HiGHS)
+python G_mix_100_enr/grid.py             # la grille complète : 21 résolutions, ≈ 18 min (1 106 s au total, 982 s de solveur)
 python G_mix_100_enr/figures.py
 python G_mix_100_enr/build_page.py        # results.json → page.html
 python G_mix_100_enr/make_notebook.py     # puis : jupyter nbconvert --to notebook --execute --inplace G_mix_100_enr/notebook.ipynb
@@ -61,8 +61,20 @@ python tests/test_cases.py                # dont test_mix_100_enr_* (facteur d'�
 ```
 
 La grille a été lancée dans un worktree au commit du code (`git worktree add ../pcs-run-G <commit>`), `results.json`
-recopié ensuite : son `meta.commit` est l'arbre propre. La page est reconstruite sur l'arbre propre et committée à
-part. Tout tourne hors ligne depuis un clone (données gelées dans `data/`, empreintes contrôlées).
+recopié ensuite : son `meta.commit` (`ced2f9b`) est l'arbre propre. La page est reconstruite sur l'arbre propre et
+committée à part. Tout tourne hors ligne depuis un clone (données gelées dans `data/`, empreintes contrôlées).
+
+## Résultats (grille du 18/11/2026, 21 résolutions, commit `ced2f9b`)
+
+Parc de base, 3 WS publiés pondérés : **107,7 TWh/an délestés** (médiane du scan des 30 WS : 124 TWh/an ; toutes les
+années délestent). Pire année **WS076, semaine 1** (mi-janvier) : résidu détecté 22,2 TWh, **20,4 TWh délestés cette
+semaine**, 122 TWh sur l'année, 140 GW au pire, prix moyen FR 1 072 €/MWh. La pire semaine détectée sur les profils
+est la même que celle du délestage du modèle dans les 30 WS.
+
+Leviers (délesté, 3 WS pondérés, TWh/an ; entre parenthèses sur WS076) : EnR ×2 **11,2** (35,4) ; turbine H₂ 5 GW/pays
+**54,5** (79,4) ; nucléaire FR +10 GW 83,5 (103,5) ; batteries ×4 77,3 (90,8) ; STEP ×4 97,2 (112,3) ; +2 GW FR 97,9
+(113,5) ; sans stockage 210,6 (225,2). **Verdict** : une semaine sans vent ne se couvre pas avec des batteries ni de
+l'interconnexion (les voisins n'ont pas de vent non plus) ; il faut du surdimensionnement EnR ou du pilotable.
 
 ## Limites
 
