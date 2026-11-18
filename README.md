@@ -540,6 +540,21 @@ cas.
   tableaux aller/retour sur les pages et dans les notebooks des deux cas ; `tests/test_boucle_hl.py` (6 tests, 37/37
   avec `test_cas_h.py` et `test_cases.py`).
 
+- 18/11/2026 — **Cas D : coût fixe du reformeur gardé sourcé** (étude du 11/11), commits locaux `200d45e`, `ad957a1`,
+  `b924b4b`, pas de push. Valeur retenue : **42,5 k€/MW_H2/an = 5 %/an × 850 k€/MW_H2** (CAPEX SMR du TYNDP 2024),
+  statut « calculé » — ratio AIE lu dans les annexes « Hypothèses » du *Global Hydrogen Review* 2023, 2024 et 2026
+  (tableau « Production pathways — Hydrogen » : reformage du gaz naturel, OPEX annuel = 5 % du CAPEX/an, vérifié dans
+  les trois annexes) ; fourchette sourcée 37,4–42,5 k€/MW_H2/an (IEAGHG, rapport technique 2017-02, cas de base
+  100 000 Nm³/h ≈ 300 MW_H2 : ≈ 4,4 % du TPC/an, à AIE 5 %). Unité existante gardée en appoint = OPEX fixe complet
+  (personnel, maintenance, assurance, taxes), pas de coût de standby réduit dans les sources publiques. Le
+  144 k€/MW/an de pommes-tyndp est le `fixed_cost` des entrées PLEXOS du TYNDP 2024 (scénario Global Ambition, publié
+  CC BY 4.0), soit 16,9 %/an du CAPEX : hors littérature, non retenu, gardé comme borne haute analytique sur la page
+  (≈ 0,39 €/kg de plus pour 100 MW gardés — assez pour renverser le verdict de 2040 sous fos-sur-mer, avance 0,06 €/kg).
+  NREL H2A, catalogue DEA (EnR seulement), Hydrogen Europe CHM 2024, JRC CETO : pas de décomposition chiffrée de l'OPEX
+  fixe SMR. Grille relancée sur `200d45e` en worktree (30 résolutions, 166 sites, 1 720 s sur 6 cœurs) : écart uniforme
+  +0,0095 €/kg sur les configurations qui gardent le reformeur, aucun verdict ne change. Figures, page (arbre propre,
+  `b924b4b`), notebook exécuté, README du cas, test analytique lit `smr_fixe` au lieu de 40 000 en dur.
+
 ## Licence
 
 Code : MIT (voir `LICENSE`). Données : le système français et les sept zones du multi-nœuds sont sous CC BY 4.0
