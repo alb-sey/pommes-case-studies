@@ -524,6 +524,19 @@ cas.
   primaire bascule à 125-150 €/t en 2030, 50-100 €/t en 2040 ; le verrouillage (200 €/t dès 2035 après 0 ou 50
   annoncés) coûte 14 à 26 Mt, surtout par le plafond de construction des fours à clinker avec captage. Page, notebook,
   carte, tests (`tests/test_cas_h.py`).
+- 18/11/2026 — **Boucle H ↔ L, premier aller-retour** (point de départ des mini-projets) : [`boucle_HL/`](boucle_HL/),
+  commits locaux `ff52c97` (code, test, sections des pages et notebooks des cas H et L), `58c297a` (résultats sur
+  `ff52c97` en worktree, arbre propre, 20 résolutions, 223 s ; notebooks exécutés) et `686ffbc` (pages reconstruites sur
+  l'arbre propre, commit `58c297a`), pas de push. Pour CO₂ 0/100/200 €/t (jeu TYNDP 2026, 2035) : la demande
+  d'électricité de H (`elec_<secteur>` de `H_industrie_co2/results.json`) moins celle de sa variante à CO₂ nul — pour
+  ne pas compter deux fois la demande native du TYNDP et ses 8 GW d'électrolyseurs, conventions dans
+  `boucle_HL/hypotheses.yaml` — est passée à `L_industrie_flexible` en GW moyens (TWh ÷ 8,76), en ruban /
+  électrolyse annuelle / chaudière hybride ; le prix payé par l'industrie dans L revient à H comme `delta_elec`.
+  **Tout bouge** : à 100 €/t, +1,6 GW dans L (prix moyen 50,2 €/MWh, payé 25,5 en flexible) → Δ −32 €/MWh → H passe de
+  31,2 à 135,4 TWh (émissions 18,8 → 6,4 Mt, acier 92 % hydrogène) ; itération 2 à 13,4 GW (prix moyen 55,6 en ruban,
+  Δ −25,7) → 127,0 TWh : la boucle se freine elle-même sans converger en 2 itérations. `results.json` versionné,
+  tableaux aller/retour sur les pages et dans les notebooks des deux cas ; `tests/test_boucle_hl.py` (6 tests, 37/37
+  avec `test_cas_h.py` et `test_cases.py`).
 
 ## Licence
 
