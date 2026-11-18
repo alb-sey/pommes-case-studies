@@ -1,0 +1,117 @@
+# Hypothèses du cas H « À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se
+# verrouille ? ». Valeur, unité, source, statut. Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule
+# donnée) · lu sur figure · repris (valeur d'une source secondaire ou d'un autre modèle, source primaire non relue) ·
+# choix du cas (paramètre, pas un fait) · mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change
+# le calcul. Les valeurs du bloc « extrait » sont des données de pommes-industry : model.py ne les lit pas ici, il les
+# lit dans data/industrie/ ; tests/test_cases.py vérifie que les deux disent la même chose.
+
+perimetre:
+  fr: >-
+    L'industrie lourde française décrite par pommes-industry (acier, ciments, verre, ammoniac, méthanol, oléfines et
+    l'hydrogène qui les sert), au pas annuel de 2015 à 2050, en prévision parfaite : une demande de produits fixée
+    d'avance, servie au moindre coût par ≈ 110 procédés qui achètent leur énergie à des prix donnés. L'industrie est
+    preneuse de prix : sa demande d'électricité ne change pas le prix de l'électricité. Un an = une « heure » : ni
+    profil horaire, ni pointe, ni stockage ; la flexibilité se résume à trois tarifs (continu, moitié et quart des
+    heures les moins chères) pour l'électrolyse et le vaporeformage électrifié. France seule : ni échanges de
+    produits, ni importations d'hydrogène, ni mécanisme d'ajustement carbone aux frontières. Prix du CO₂ uniforme
+    pour tous les procédés, gratuité des quotas ignorée. Sans l'aviation (kérosènes de ReFuelEU), sauf en variante.
+    Un cas d'école, pas une prévision.
+  en: >-
+    French heavy industry as described by pommes-industry (steel, cements, glass, ammonia, methanol, olefins and the
+    hydrogen that serves them), at an annual step from 2015 to 2050, with perfect foresight: a product demand fixed in
+    advance, met at least cost by ≈ 110 processes buying their energy at given prices. Industry is a price taker: its
+    electricity demand does not change the electricity price. One year = one "hour": no hourly profile, no peak, no
+    storage; flexibility boils down to three tariffs (baseload, cheapest half and quarter of the hours) for
+    electrolysis and electrified steam reforming. France alone: no product trade, no hydrogen imports, no carbon
+    border adjustment. A uniform CO₂ price for all processes, free allocation ignored. Without aviation (ReFuelEU
+    kerosenes), except as a variant. A textbook case, not a forecast.
+
+modele:
+  - {id: extrait, nom: données du modèle, valeur: "pommes-industry, extrait France (data/industrie/)", unite: "-",
+     source: "pommes-industry, commit a4f6270 (branche cours-es-2026), données CC BY 4.0 ; sources fichier par fichier dans data/SOURCES.md du dépôt ; extrait construit par data/construire_industrie.py",
+     statut: repris,
+     remarque: "des valeurs du jeu ne sont pas sourcées (modes des technologies combinées, CAPEX de l'électrolyseur, plusieurs prix d'import) : publiées comme hypothèses des auteurs"}
+  - {id: annees, nom: horizon et pas, valeur: "2015-2050, annuel", unite: "-", source: "config.yaml de pommes-industry", statut: repris,
+     remarque: "2015-2024 rejoue l'histoire avec les prix de l'extrait (Eurostat) ; l'annuité n'est payée que jusqu'en 2050 : un procédé construit tard paraît bon marché (effet de bord)"}
+  - {id: taux_actualisation, nom: taux d'actualisation entre années, valeur: 0, unite: "-",
+     source: "eco.csv de pommes-industry (taux nul, comme les rejeux de référence)", statut: repris,
+     remarque: "les investissements sont annualisés au taux de financement ci-dessous ; un taux positif entre années donnerait moins de poids aux années lointaines"}
+  - {id: taux_financement, nom: taux de financement des investissements (annuité), valeur: 0.08, unite: "-",
+     source: "conversion_investment.csv et combined.csv de pommes-industry (tous les procédés) ; même valeur que l'outil Economie_routes", statut: repris}
+  - {id: import_h2, nom: importations d'hydrogène, valeur: 0, unite: t/an,
+     source: "choix du cas : les plafonds de l'extrait (73 à 705 kt/an de 2031 à 2050) viennent des entrées d'une campagne d'étude non publiée ; data/construire_industrie.py les met à zéro",
+     statut: choix du cas, remarque: "un corridor d'import est une piste de mini-projet"}
+  - {id: aviation, nom: carburants d'aviation (ReFuelEU), valeur: "retirés (demande de kérosène nulle, plancher de Fischer-Tropsch levé)", unite: "-",
+     source: "choix du cas : l'obligation d'incorporation ne dépend pas du prix du CO₂ et brouille la lecture des bascules ; une variante la remet (règlement (UE) 2023/2405, annexe I, dans demand.csv)",
+     statut: choix du cas}
+
+co2:
+  - {id: co2_balayage, nom: prix du CO₂ balayés, valeur: [0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300], unite: €/t,
+     source: "choix du cas", statut: choix du cas}
+  - {id: annee_co2, nom: première année du prix balayé, valeur: 2026, unite: an,
+     source: "choix du cas (comme scripts/balayage_co2.py de pommes-industry) : le prix est constant de 2026 à 2050, annoncé dès le départ",
+     statut: choix du cas, remarque: "avant 2026 : carbon.csv de l'extrait, 0 € jusqu'en 2020 puis +5 €/t par an (25 € en 2025), trajectoire de Raillard--Cazanove et al. 2025, § 2.3.5"}
+  - {id: co2_annonce, nom: "verrouillage : prix annoncé", valeur: [0, 50, 100], unite: €/t,
+     source: "choix du cas", statut: choix du cas}
+  - {id: co2_saut, nom: "verrouillage : prix qui arrive", valeur: 200, unite: €/t, source: "choix du cas", statut: choix du cas}
+  - {id: annee_saut, nom: "verrouillage : année du saut", valeur: 2035, unite: an,
+     source: "choix du cas : les usines construites de 2026 à 2034 pour le prix annoncé sont imposées, le reste est libre", statut: choix du cas}
+  - {id: co2_tyndp2024_2030, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 113.4, unite: €/t,
+     source: "ENTSO-E, « 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx », feuille Matrix 2024 (IEA 2022, APS)", statut: vérifié}
+  - {id: co2_tyndp2024_2040, nom: "CO₂, TYNDP 2024, 2040", valeur: 147, unite: €/t, source: idem, statut: vérifié}
+  - {id: co2_tyndp2024_2050, nom: "CO₂, TYNDP 2024, 2050", valeur: 168, unite: €/t, source: idem, statut: vérifié}
+  - {id: co2_tyndp2026_2030, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 97.5, unite: €/t,
+     source: "ENTSO-E, TYNDP2026Scenarios_Fuel_CO2_Prices.xlsx, feuille NT : 97,47 €/t", statut: vérifié}
+  - {id: co2_tyndp2026_2035, nom: "CO₂, TYNDP 2026 NT+, 2035", valeur: 197.5, unite: €/t, source: idem, statut: vérifié}
+  - {id: co2_tyndp2026_2040, nom: "CO₂, TYNDP 2026 NT+, 2040", valeur: 297.5, unite: €/t, source: idem, statut: vérifié}
+  - {id: co2_tyndp2026_2050, nom: "CO₂, TYNDP 2026 NT+, 2050", valeur: 502.7, unite: €/t, source: idem, statut: vérifié}
+
+prix:
+  - {id: jeux, nom: jeux de prix de l'électricité, valeur: "TYNDP 2026 NT+, TYNDP 2024, POMMES sur le TYNDP 2026, fos-sur-mer", unite: €/MWh (8 760 h),
+     source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu) ; série centrale de chaque jeu (pommes_cases.prices.CENTRAL), toutes ses années météo",
+     statut: vérifié, remarque: "prix de modèle : plancher à 0 €/MWh, plafond de défaillance ; TYNDP 2024 mêle NT (2030, 2040) et DE (2035, 2050), POMMES s'arrête en 2040 (tenu ensuite)"}
+  - {id: tarifs, nom: les trois tarifs annuels de l'électricité, valeur: "moyenne des 8 760 h ; des 50 % ; des 25 % d'heures les moins chères", unite: €/MWh,
+     source: "méthode de scripts/tarifs_etage1.py de pommes-industry, reprise par model.tarifs_jeu ; années météo moyennées",
+     statut: calculé, remarque: "le tarif continu sert à toute l'industrie ; les deux autres seulement à l'électrolyse et au vaporeformage électrifié à charge partielle"}
+  - {id: reseau, nom: tarif de réseau ajouté aux trois tarifs, valeur: 6, unite: €/MWh,
+     source: "TURPE 7 HTB, délibération CRE n° 2025-77 du 13/03/2025 (énergie 4,1 €/MWh + puissance), en fonctionnement continu, repris de scripts/tarifs_etage1.py de pommes-industry",
+     statut: repris, remarque: "la part à la puissance pénaliserait les modes à faible charge ; taxes (accise) ignorées"}
+  - {id: annee_debut, nom: première année des prix du cas, valeur: 2025, unite: an,
+     source: "choix du cas : de 2025 à 2029, interpolation linéaire entre la valeur 2024 de l'extrait et celle du jeu en 2030 ; après la dernière année du jeu, la valeur est tenue",
+     statut: choix du cas}
+  - {id: pci_methane, nom: énergie d'une tonne de méthane (PCI), valeur: 13.9, unite: MWh/t,
+     source: "unité du gaz dans pommes-industry (README : 13,9 MWh PCI/t ; ≈ 50 MJ/kg)", statut: repris}
+  - {id: gaz_tyndp2024_2030, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 22.6, unite: €/MWh (PCI),
+     source: "ENTSO-E, « 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx », feuille Matrix 2024 : 6,289 €/GJ (IEA 2022, APS)", statut: vérifié}
+  - {id: gaz_tyndp2024_2040, nom: "gaz, TYNDP 2024, 2040", valeur: 20.3, unite: €/MWh (PCI), source: "idem : 5,653 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2024_2050, nom: "gaz, TYNDP 2024, 2050", valeur: 18.1, unite: €/MWh (PCI), source: "idem : 5,016 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2026_2030, nom: "gaz naturel, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 33.2, unite: €/MWh (PCI),
+     source: "ENTSO-E, TYNDP2026Scenarios_Fuel_CO2_Prices.xlsx, feuille NT : 9,234 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2026_2035, nom: "gaz naturel, TYNDP 2026 NT+, 2035", valeur: 30.3, unite: €/MWh (PCI), source: "idem : 8,413 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2026_2040, nom: "gaz naturel, TYNDP 2026 NT+, 2040", valeur: 37.3, unite: €/MWh (PCI), source: "idem : 10,363 €/GJ", statut: vérifié}
+  - {id: gaz_tyndp2026_2050, nom: "gaz naturel, TYNDP 2026 NT+, 2050", valeur: 35.5, unite: €/MWh (PCI), source: "idem : 9,850 €/GJ", statut: vérifié,
+     remarque: "gaz naturel fossile ; le « Gas » mélangé du TYNDP (biométhane compris) vaut 14,19 €/GJ en 2050"}
+  - {id: delta_elec, nom: écarts de prix de l'électricité testés, valeur: [-20, -10, 10, 20, 40], unite: €/MWh,
+     source: "choix du cas : ajoutés aux trois tarifs de TYNDP 2026 NT+, à CO₂ 100 et 200 €/t", statut: choix du cas}
+
+extrait:
+  # Quelques valeurs du jeu, pour la page et le notebook (par tonne de produit ; t de méthane à 13,9 MWh PCI).
+  - {id: demande_acier_primaire, nom: "demande d'acier primaire, 2025 → 2050", valeur: "9,8 → 7,5", unite: Mt/an,
+     source: "demand.csv (IND-OPT, JRC-IDEES 2015 ; Raillard--Cazanove et al. 2025)", statut: repris,
+     remarque: "acier secondaire (ferraille au four électrique) 5,2 → 7,5 Mt/an, imposé : le recyclage ne dépend pas du prix du CO₂"}
+  - {id: demande_ciments, nom: "ciments : CEM I / CEM II / CEM III-VI / LC3, 2025 → 2050", valeur: "5,7 / 10,8 / 2,5 / 0 → 1,5 / 1,9 / 3,2 / 7,6", unite: Mt/an,
+     source: "demand.csv", statut: repris, remarque: "la baisse du taux de clinker est écrite dans la demande, pas choisie par le modèle"}
+  - {id: demande_ammoniac, nom: demande d'ammoniac, valeur: 0.8, unite: Mt/an, source: demand.csv, statut: repris}
+  - {id: dri_h2, nom: "DRI-EAF à l'hydrogène : hydrogène par tonne d'acier", valeur: 0.051, unite: t/t, equivalent: "51 kg/t",
+     source: "combined_factor.csv (mode1 de DRI_EAF) ; Vogl, Åhman & Nilsson 2018 (réduction seule, chauffage électrique)", statut: repris,
+     remarque: "80 kg/t si le gaz réducteur est réchauffé à l'hydrogène (Benavides 2024, cas K) ; controverse tranchée dans le second cerveau (CTR-acier-hydrogene-par-tonne)"}
+  - {id: dri_elec, nom: "DRI-EAF : électricité par tonne d'acier", valeur: 1.231, unite: MWh/t, source: combined_factor.csv, statut: repris}
+  - {id: dri_gaz, nom: "DRI-EAF au gaz : méthane par tonne d'acier", valeur: 0.214, unite: t/t, equivalent: "2,97 MWh PCI", source: combined_factor.csv, statut: repris}
+  - {id: electrolyse_conso, nom: électricité de l'électrolyse, valeur: 53, unite: MWh/t H2,
+     source: "combined_factor.csv ; AIE, Global Hydrogen Review 2025 (système complet), via pommes-industry", statut: repris}
+  - {id: electrolyse_capex, nom: "électrolyseur : investissement", valeur: 4082, unite: €/(t H2/an), equivalent: "≈ 470 €/kW à 8 760 h",
+     source: "combined.csv (durée de vie 8,8 ans)", statut: repris, remarque: "non sourcé dans pommes-industry (data/SOURCES.md)"}
+  - {id: smr_gaz, nom: "vaporeformage : méthane par tonne d'hydrogène", valeur: 3.33, unite: t/t, equivalent: "46 MWh PCI", source: conversion_factor.csv, statut: repris}
+  - {id: hf_capex, nom: "haut fourneau : investissement / avec captage", valeur: "442 / 600", unite: €/(t/an), source: "conversion_investment.csv (IND-OPT)", statut: repris}
+  - {id: clinker_capte, nom: "four à clinker de référence avec captage : CO₂ capté par tonne", valeur: 0.817, unite: t/t,
+     source: conversion_factor.csv, statut: repris}

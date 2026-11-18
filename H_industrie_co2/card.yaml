@@ -1,0 +1,71 @@
+# Carte du cas H (vague 2 : un point de départ qui tourne, les groupes construisent la suite). Format : _gabarit/card.yaml.
+id: H
+etat: prêt
+vague: 2
+niveau: avancé
+duree_tp_h: 12
+titre:
+  fr: "À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ?"
+  en: "At what CO₂ price does French industry switch processes, and what gets locked in?"
+question:
+  fr: >-
+    Acier, ciment, verre, ammoniac, méthanol, oléfines : chaque produit a plusieurs procédés, plus ou moins émetteurs.
+    À partir de quel prix du CO₂ l'industrie française passe-t-elle au captage, à l'hydrogène ou à l'électricité,
+    procédé par procédé et année par année ? Que demande-t-elle alors au système électrique ? Et qu'est-ce qu'une usine
+    construite en 2030 pour un prix du CO₂ trop bas impose jusqu'en 2050 ?
+  en: >-
+    Steel, cement, glass, ammonia, methanol, olefins: each product has several processes, emitting more or less. From
+    what CO₂ price does French industry move to capture, hydrogen or electricity, process by process and year by year?
+    What does it then ask of the power system? And what does a plant built in 2030 for too low a CO₂ price impose
+    until 2050?
+resume:
+  fr: >-
+    Un point de départ de mini-projet : pommes-industry (public) réduit à la France, au pas annuel de 2015 à 2050, en
+    prévision parfaite ; électricité (trois tarifs annuels) et gaz tirés des quatre jeux de prix publiés ; prix du CO₂
+    balayé de 0 à 300 €/t ; plusieurs variantes empilées dans une seule résolution. La page montre les procédés
+    retenus, les émissions, les demandes d'électricité et d'hydrogène, ce que coûte une hausse du CO₂ annoncée trop
+    tard, et confronte les prix de bascule usine par usine de l'outil Economie_routes à ceux du parc.
+  en: >-
+    The starting point of a mini-project: the (public) pommes-industry model reduced to France, at an annual step from
+    2015 to 2050, with perfect foresight; electricity (three annual tariffs) and gas taken from the four published
+    price sets; CO₂ price swept from 0 to 300 €/t; several variants stacked in a single solve. The page shows the
+    processes chosen, the emissions, the electricity and hydrogen demand, the cost of a CO₂ rise announced too late,
+    and compares the plant-by-plant switch prices of the Economie_routes tool with those of the whole fleet.
+on_apprend:
+  fr:
+    - "lire un prix de bascule usine par usine (outil Economie_routes), puis voir pourquoi le parc ne bascule pas au même prix"
+    - "faire tourner un modèle d'investissement multi-annuel pommes à partir de ses fichiers (config.yaml + CSV) et en changer les prix"
+    - "chiffrer un verrouillage : ce qu'un investissement fait pour un prix annoncé coûte et émet quand le prix change"
+    - "ce qu'un modèle annuel, preneur de prix, peut dire et ne peut pas dire au système électrique horaire"
+  en:
+    - "read a plant-by-plant switch price (Economie_routes tool), then see why the fleet does not switch at the same price"
+    - "run a multi-year pommes investment model from its files (config.yaml + CSV) and change its prices"
+    - "quantify a lock-in: what an investment made for an announced price costs and emits when the price changes"
+    - "what an annual, price-taking model can and cannot tell the hourly power system"
+prerequis:
+  fr: "Python et pandas ; avoir joué avec l'outil Economie_routes (robingirard.eu/IndustryDecarbonisation.html) ; le cas K aide."
+  en: "Python and pandas; having played with the Economie_routes tool (robingirard.eu/IndustryDecarbonisation.html); case K helps."
+perimetre:
+  fr: "France seule, pas annuel 2015-2050, prévision parfaite, demande de produits fixée ; industrie preneuse des prix de l'électricité et du gaz (pas d'équilibre offre-demande) ; ni profil horaire, ni importations d'hydrogène, ni échanges de produits ; sans l'aviation, sauf en variante ; données de pommes-industry en partie non sourcées, dites comme telles."
+  en: "France alone, annual step 2015-2050, perfect foresight, fixed product demand; industry takes electricity and gas prices as given (no supply-demand equilibrium); no hourly profile, no hydrogen imports, no product trade; without aviation, except as a variant; pommes-industry data partly unsourced, and said so."
+prix:
+  fr: "Électricité : trois tarifs annuels (moyenne, 50 % et 25 % d'heures les moins chères, + réseau) tirés des quatre jeux publiés (TYNDP 2026 NT+, TYNDP 2024, POMMES sur le TYNDP 2026, fos-sur-mer) ; gaz du même scénario ; CO₂ de 0 à 300 €/t, ou celui du scénario."
+  en: "Electricity: three annual tariffs (mean, cheapest 50 % and 25 % of hours, + grid) from the four published sets (TYNDP 2026 NT+, TYNDP 2024, POMMES on TYNDP 2026, fos-sur-mer); gas from the same scenario; CO₂ from 0 to 300 €/t, or the scenario's."
+point_de_depart:
+  fr: "pommes-industry (MIT, données CC BY 4.0), réduit à la France et versionné en extrait dans data/industrie/ ; l'outil Economie_routes pour la porte d'entrée."
+  en: "pommes-industry (MIT, data CC BY 4.0), reduced to France and versioned as an extract in data/industrie/; the Economie_routes tool as the way in."
+pistes_mini_projet:
+  fr:
+    - "La boucle H ↔ L : la demande d'électricité de H entre dans la France du cas L, le prix qui en sort revient dans H ; jusqu'où la boucle déplace-t-elle les bascules ?"
+    - "Le prix de l'électricité qui fait basculer : à CO₂ donné, à quel tarif l'acier passe-t-il du captage à l'hydrogène ?"
+    - "Captage contre hydrogène : encadrer le coût du transport et du stockage du CO₂ (20 à 120 €/t) et le gisement de biomasse, et voir qui gagne"
+    - "Corriger le jeu là où il est fragile : déchets municipaux sans plafond pour la chaleur du four à clinker, méthanol et oléfines, 51 ou 80 kg d'hydrogène par tonne d'acier"
+    - "Un CO₂ qui monte au lieu d'être constant, un horizon prolongé au-delà de 2050, un taux d'actualisation positif : que deviennent les bascules et le verrouillage ?"
+    - "Un corridor d'importation d'hydrogène, ou le mécanisme d'ajustement carbone aux frontières : produire en France ou importer ?"
+  en:
+    - "The H ↔ L loop: H's electricity demand goes into case L's France, the resulting price comes back into H; how far does the loop shift the switches?"
+    - "The electricity price that tips the balance: at a given CO₂ price, at what tariff does steel move from capture to hydrogen?"
+    - "Capture versus hydrogen: bracket the cost of CO₂ transport and storage (20 to 120 €/t) and the biomass resource, and see who wins"
+    - "Fix the dataset where it is fragile: uncapped municipal waste for clinker kiln heat, methanol and olefins, 51 or 80 kg of hydrogen per tonne of steel"
+    - "A rising CO₂ price instead of a constant one, a horizon extended beyond 2050, a positive discount rate: what happens to switches and lock-in?"
+    - "A hydrogen import corridor, or the carbon border adjustment mechanism: produce in France or import?"

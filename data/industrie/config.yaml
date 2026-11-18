@@ -1,0 +1,985 @@
+# Extrait France de pommes-industry (data/construire_industrie.py) : ne pas éditer à la main.
+config:
+  solver: highs
+coords:
+  area:
+    type: str
+    values:
+    - FR
+  combined_tech:
+    type: str
+    values:
+    - oil_refining_for_naphta
+    - solid_fuels
+    - electrolyser
+    - calcined_clay_process
+    - methanol_to_olefins
+    - BF_BOF
+    - DRI_EAF
+    - BF_BOF_CCS
+    - TCR_flat
+    - TCR_container
+    - oxy_fuel_container
+    - oxy_fuel_flat
+    - recuperative_container
+    - recuperative_flat
+    - regenerative_end_port_container
+    - regenerative_side_port_container
+    - regenerative_end_port_flat
+    - regenerative_side_port_flat
+    - regenerative_end_port_container_CCS
+    - regenerative_side_port_container_CCS
+    - regenerative_end_port_flat_CCS
+    - regenerative_side_port_flat_CCS
+    - TCR_flat_CCS
+    - TCR_container_CCS
+    - oxy_fuel_container_CCS
+    - oxy_fuel_flat_CCS
+    - eSMR
+    - eSMR_85_CCS
+    - eSMR_52_CCS
+    - bio_e_kerosene
+    - bio_ATJ_kerosene
+  conversion_tech:
+    type: str
+    values:
+    - naphta_cracking_electrified
+    - naphta_cracking_electrified_CCS
+    - Kiln_DRI_EAF
+    - BF_BOF
+    - BF_BOF_CCS
+    - LC3_grinding
+    - agriculture_wastes
+    - biogas_digester
+    - biogas_methanation
+    - biomass_high_price
+    - biomass_low_price
+    - biomass_med_price
+    - bionaphta_making
+    - BYF_cement_tech
+    - CEM_I_grinding
+    - CEM_II_grinding
+    - CEM_III_grinding
+    - CO2_to_MeOH_1_Step
+    - CO2_to_MeOH_2_Step_Elec
+    - CO2_to_MeOH_2_Step_gas
+    - CO2_to_MeOH_3_Step_Elec
+    - CO2_to_MeOH_3_Step_gas
+    - DAC
+    - CO2_bio_atm_vers_CO2
+    - CO2_vers_efuel
+    - CO2_bio_atm_vers_efuel
+    - EAF
+    - electrowinning
+    - eleccalciner_hydrogen_kiln
+    - eleccalciner_oxy_kiln
+    - eSMR_MSR
+    - fast_carb_recycling
+    - Fischer_Tropsch
+    - bio_kerosene
+    - HVO_kerosene
+    - MeTJ_kerosene
+    - fully_electrified_plant
+    - gasification_H2_upgrade_MSR
+    - gasification_MSR
+    - Haber_Bosch
+    - municipal_wastes
+    - naphta_cracking
+    - naphta_cracking_CCS
+    - oxidative_coupling_of_methane
+    - oxycalciner_hydrogen_kiln
+    - oxyfuel_plant
+    - reference_plant
+    - SMR_MSR
+    - gasification
+    - gasification_CCS
+    - solidia_cement
+    - solidia_clinker_plant
+    - BYF_clinker_plant
+    - reference_plant_CCS
+    - oxyfuel_plant_CCS
+    - fully_electrified_plant_CCS
+    - oxycalciner_hydrogen_kiln_CCS
+    - eleccalciner_oxy_kiln_CCS
+    - solidia_clinker_plant_CCS
+    - BYF_clinker_plant_CCS
+    - eleccalciner_hydrogen_kiln_CCS
+    - batch_preparation_container
+    - batch_preparation_flat
+    - all_electric_furnace_flat
+    - all_electric_furnace_container
+    - forming_post_forming_container
+    - forming_post_forming_flat
+    - hybrid_melter_container
+    - hybrid_melter_flat
+    - hybrid_melter_flat_CCS
+    - hybrid_melter_container_CCS
+    - all_electric_furnace_container_CCS
+    - all_electric_furnace_flat_CCS
+    - storage
+    - ATR
+    - SMR
+    - pyrolysis
+    - ATR_CCS
+    - SMR_52_CCS
+    - SMR_85_CCS
+  hour:
+    type: int
+    values:
+    - 1
+  mode:
+    type: str
+    values:
+    - mode1
+    - mode2
+    - mode3
+    - mode4
+    - mode5
+    - mode6
+    - mode7
+    - mode8
+    - mode9
+  resource:
+    type: str
+    values:
+    - ammonia
+    - BYF_cement
+    - CEM_I
+    - CEM_II
+    - CEM_III_VI
+    - e_kerosene
+    - b_kerosene
+    - fast_carb
+    - methanol
+    - olefins
+    - solidia_cement
+    - steel_primary
+    - steel_secondary
+    - biomass_high
+    - biomass_med
+    - biomass_low
+    - BYF_clinker
+    - electricity
+    - electricity_50%_LF
+    - electricity_25%_LF
+    - kiln_heat
+    - limestone
+    - clinker
+    - hydrogen
+    - calcined_clay
+    - CO2
+    - CO2_bio_atm
+    - CO2_efuel
+    - methane
+    - iron_ore
+    - naphta
+    - oxygen
+    - scrap_steel
+    - solidia_clinker
+    - oil
+    - coal
+    - waste
+    - LC3
+    - flat_glass
+    - container_glass
+    - silica_sand
+    - melted_container
+    - melted_flat
+    - container_batch
+    - flat_batch
+  storage_tech:
+    type: str
+    values:
+    - battery
+    - h2_tank
+    - PHS
+    - salt_cavern
+  year_dec:
+    type: int
+    values:
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+    - 2026
+    - 2027
+    - 2028
+    - 2029
+    - 2030
+    - 2031
+    - 2032
+    - 2033
+    - 2034
+    - 2035
+    - 2036
+    - 2037
+    - 2038
+    - 2039
+    - 2040
+    - 2041
+    - 2042
+    - 2043
+    - 2044
+    - 2045
+    - 2046
+    - 2047
+    - 2048
+    - 2049
+    - 2050
+    - 2051
+    - 2052
+    - 2053
+    - 2054
+    - 2055
+    - 2056
+    - 2057
+    - 2058
+    - 2059
+    - 2060
+    - 2061
+    - 2062
+    - 2063
+    - 2064
+    - 2065
+    - 2066
+    - 2067
+    - 2068
+    - 2069
+    - 2070
+    - 2071
+    - 2072
+    - 2073
+    - 2074
+    - 2075
+    - 2076
+    - 2077
+    - 2078
+    - 2079
+    - 2080
+    - 2081
+    - 2082
+    - 2083
+    - 2084
+    - 2085
+    - 2086
+    - 2087
+    - 2088
+    - 2089
+    - 2090
+    - 2091
+    - 2092
+    - 2093
+    - 2094
+    - 2095
+    - 2096
+    - 2097
+    - 2098
+    - 2099
+    - 2100
+    - 2101
+    - 2102
+    - 2103
+    - 2104
+    - 2105
+    - 2106
+    - 2107
+    - 2108
+    - 2109
+    - 2110
+    - 2111
+    - 2112
+    - 2113
+    - 2114
+    - 2115
+    - 2116
+    - 2117
+    - 2118
+    - 2119
+    - 2120
+  year_inv:
+    type: int
+    values:
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+    - 2026
+    - 2027
+    - 2028
+    - 2029
+    - 2030
+    - 2031
+    - 2032
+    - 2033
+    - 2034
+    - 2035
+    - 2036
+    - 2037
+    - 2038
+    - 2039
+    - 2040
+    - 2041
+    - 2042
+    - 2043
+    - 2044
+    - 2045
+    - 2046
+    - 2047
+    - 2048
+    - 2049
+    - 2050
+  year_op:
+    type: int
+    values:
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+    - 2026
+    - 2027
+    - 2028
+    - 2029
+    - 2030
+    - 2031
+    - 2032
+    - 2033
+    - 2034
+    - 2035
+    - 2036
+    - 2037
+    - 2038
+    - 2039
+    - 2040
+    - 2041
+    - 2042
+    - 2043
+    - 2044
+    - 2045
+    - 2046
+    - 2047
+    - 2048
+    - 2049
+    - 2050
+  year_rep:
+    type: int
+    values:
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+    - 2026
+    - 2027
+    - 2028
+    - 2029
+    - 2030
+    - 2031
+    - 2032
+    - 2033
+    - 2034
+    - 2035
+    - 2036
+    - 2037
+    - 2038
+    - 2039
+    - 2040
+    - 2041
+    - 2042
+    - 2043
+    - 2044
+    - 2045
+    - 2046
+    - 2047
+    - 2048
+    - 2049
+    - 2050
+add_modules:
+  combined: true
+  conversion: true
+  carbon: true
+  transport: false
+  turpe: false
+  storage: false
+  net_import: true
+pre_process:
+  annuity_computation:
+    combined:
+      combined_annuity_cost:
+        invest_cost: combined_invest_cost
+        finance_rate: combined_finance_rate
+        life_span: combined_life_span
+    conversion:
+      conversion_annuity_cost:
+        invest_cost: conversion_invest_cost
+        finance_rate: conversion_finance_rate
+        life_span: conversion_life_span
+    storage:
+      storage_annuity_cost_power:
+        invest_cost: storage_invest_cost_power
+        finance_rate: storage_finance_rate
+        life_span: storage_life_span
+      storage_annuity_cost_energy:
+        invest_cost: storage_invest_cost_energy
+        finance_rate: storage_finance_rate
+        life_span: storage_life_span
+  discount_factor:
+    discount_rate: discount_rate
+    year_ref: year_ref
+input:
+  path: data/
+  parameters:
+    discount_rate:
+      file: eco.csv
+      column: discount_rate
+      type: float64
+      fill: 0
+      index_input: []
+    year_ref:
+      file: eco.csv
+      column: year_ref
+      type: int32
+      fill: nan
+      index_input: []
+    planning_step:
+      file: eco.csv
+      column: planning_step
+      type: float64
+      fill: 10
+      index_input: []
+    carbon_tax:
+      file: carbon.csv
+      column: tax
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - year_op
+    demand:
+      file: demand.csv
+      column: demand
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - year_op
+      - resource
+      - hour
+    time_step_duration:
+      file: time_step_duration.csv
+      column: time_step_duration
+      type: float64
+      fill: nan
+      index_input:
+      - hour
+    operation_year_duration:
+      file: calendar.csv
+      column: operation_year_duration
+      type: float64
+      fill: nan
+      index_input:
+      - year_op
+    combined_annuity_perfect_foresight:
+      file: combined.csv
+      column: annuity_perfect_foresight
+      type: bool
+      fill: 0
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_early_decommissioning:
+      file: combined.csv
+      column: early_decommissioning
+      type: bool
+      fill: 0
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_emission_factor:
+      file: combined_operation.csv
+      column: emission_factor
+      type: float64
+      fill: 0.0
+      index_input:
+      - area
+      - combined_tech
+      - mode
+      - year_op
+    combined_ramp_up:
+      file: combined_operation.csv
+      column: ramp_up
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - mode
+      - year_op
+    combined_ramp_down:
+      file: combined_operation.csv
+      column: ramp_down
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - mode
+      - year_op
+    combined_invest_cost:
+      file: combined.csv
+      column: invest_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_fixed_cost:
+      file: combined_operation_fixed_cost.csv
+      column: fixed_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - combined_tech
+      - year_op
+    combined_variable_cost:
+      file: combined_operation.csv
+      column: variable_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - combined_tech
+      - mode
+      - year_op
+    combined_life_span:
+      file: combined.csv
+      column: life_span
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_finance_rate:
+      file: combined.csv
+      column: finance_rate
+      type: float64
+      fill: 0.0
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_power_capacity_investment_max:
+      file: combined.csv
+      column: power_capacity_investment_max
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_power_capacity_investment_min:
+      file: combined.csv
+      column: power_capacity_investment_min
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - year_inv
+    combined_must_run:
+      file: combined_operation.csv
+      column: must_run
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - combined_tech
+      - mode
+      - year_op
+    combined_factor:
+      file: combined_factor.csv
+      column: combined_factor
+      type: float64
+      fill: 0.0
+      index_input:
+      - combined_tech
+      - mode
+      - resource
+    conversion_availability:
+      file: availability.csv
+      column: availability
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - year_op
+      - conversion_tech
+      - hour
+    conversion_emission_factor:
+      file: conversion_operation.csv
+      column: emission_factor
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_max_yearly_production:
+      file: conversion_operation.csv
+      column: max_yearly_production
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_ramp_up:
+      file: conversion_operation.csv
+      column: ramp_up
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_ramp_down:
+      file: conversion_operation.csv
+      column: ramp_down
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_invest_cost:
+      file: conversion_investment.csv
+      column: invest_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_inv
+    conversion_fixed_cost:
+      file: conversion_operation.csv
+      column: fixed_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_variable_cost:
+      file: conversion_operation.csv
+      column: variable_cost
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_life_span:
+      file: conversion_investment.csv
+      column: life_span
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_inv
+    conversion_finance_rate:
+      file: conversion_investment.csv
+      column: finance_rate
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_inv
+    conversion_power_capacity_max:
+      file: conversion_operation.csv
+      column: max_cumul_capacity
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_power_capacity_min:
+      file: conversion_operation.csv
+      column: min_cumul_capacity
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_power_capacity_investment_max:
+      file: conversion_investment.csv
+      column: max_install_capacity
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_inv
+    conversion_power_capacity_investment_min:
+      file: conversion_investment.csv
+      column: min_install_capacity
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - conversion_tech
+      - year_inv
+    conversion_must_run:
+      file: conversion_operation.csv
+      column: must_run
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - conversion_tech
+      - year_op
+    conversion_factor:
+      file: conversion_factor.csv
+      column: conversion_factor
+      type: float64
+      fill: 0
+      index_input:
+      - conversion_tech
+      - resource
+    storage_energy_capacity_investment_max:
+      file: storage_investment.csv
+      column: energy_capacity_investment_max
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_energy_capacity_investment_min:
+      file: storage_investment.csv
+      column: energy_capacity_investment_min
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_power_capacity_investment_max:
+      file: storage_investment.csv
+      column: power_capacity_investment_max
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_power_capacity_investment_min:
+      file: storage_investment.csv
+      column: power_capacity_investment_min
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_invest_cost_energy:
+      file: storage_investment.csv
+      column: invest_cost_energy
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_invest_cost_power:
+      file: storage_investment.csv
+      column: invest_cost_power
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_life_span:
+      file: storage_investment.csv
+      column: life_span
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_fixed_cost_energy:
+      file: storage_operation.csv
+      column: fixed_cost_energy
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_op
+    storage_fixed_cost_power:
+      file: storage_operation.csv
+      column: fixed_cost_power
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_op
+    storage_finance_rate:
+      file: storage_investment.csv
+      column: finance_rate
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_inv
+    storage_main_resource:
+      file: storage_description.csv
+      column: main_resource
+      type: str
+      fill: nan
+      index_input:
+      - storage_tech
+    storage_dissipation:
+      file: storage_operation.csv
+      column: dissipation
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - storage_tech
+      - year_op
+    storage_factor_in:
+      file: storage_factor.csv
+      column: storage_factor_in
+      type: float64
+      fill: 0
+      index_input:
+      - storage_tech
+      - resource
+    storage_factor_out:
+      file: storage_factor.csv
+      column: storage_factor_out
+      type: float64
+      fill: 0
+      index_input:
+      - storage_tech
+      - resource
+    storage_factor_keep:
+      file: storage_factor.csv
+      column: storage_factor_keep
+      type: float64
+      fill: 0
+      index_input:
+      - storage_tech
+      - resource
+    spillage_max_capacity:
+      file: spillage.csv
+      column: max_capacity
+      type: float64
+      fill: nan
+      index_input: []
+    spillage_cost:
+      file: spillage.csv
+      column: cost
+      type: float64
+      fill: 0
+      index_input: []
+    load_shedding_max_capacity:
+      file: load_shedding.csv
+      column: max_capacity
+      type: float64
+      fill: nan
+      index_input:
+      - resource
+      - year_op
+    load_shedding_cost:
+      file: load_shedding.csv
+      column: cost
+      type: float64
+      fill: 0
+      index_input:
+      - resource
+      - year_op
+    net_import_emission_factor:
+      file: import_hourly.csv
+      column: emission_factor
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - resource
+      - year_op
+    net_import_total_emission_factor:
+      file: import_hourly.csv
+      column: total_emission_factor
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - resource
+      - year_op
+    net_import_import_price:
+      file: import_hourly.csv
+      column: import_price
+      type: float64
+      fill: 0
+      index_input:
+      - area
+      - resource
+      - year_op
+    net_import_max_yearly_energy_export:
+      file: import_yearly.csv
+      column: max_yearly_energy_export
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - resource
+      - year_op
+    net_import_max_yearly_energy_import:
+      file: import_yearly.csv
+      column: max_yearly_energy_import
+      type: float64
+      fill: nan
+      index_input:
+      - area
+      - resource
+      - year_op

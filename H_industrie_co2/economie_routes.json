@@ -1,0 +1,5261 @@
+{
+ "meta": {
+  "date": "2026-11-18",
+  "outil": "Economie_routes",
+  "version": "2.1",
+  "commit": "9c09333",
+  "page": "https://www.robingirard.eu/IndustryDecarbonisation.html",
+  "licence": "code MIT, hypothèses CC BY 4.0",
+  "hypotheses_changees": "prix de l'électricité (tarif continu ou des 50 % d'heures les moins chères, + réseau) et du gaz du cas ; le reste par défaut (taux 8 %, transport-stockage du CO₂ 20 €/t)"
+ },
+ "routes": [
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 51.29450650522061,
+   "abattement": 51.56507924960851,
+   "cout": 502.83689099502493,
+   "cout_ref": 521.6022420689876
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 112.82464491275367,
+   "abattement": 107.80248641242038,
+   "cout": 560.1444224904659,
+   "cout_ref": 521.6022420689876
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 204.69598720269516,
+   "abattement": 202.2499524832507,
+   "cout": 750.5854203135694,
+   "cout_ref": 521.6022420689876
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 103.51503067205435,
+   "abattement": 101.21779624897925,
+   "cout": 579.5832451316417,
+   "cout_ref": 521.6022420689876
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 37.356075210206804,
+   "abattement": 37.14096456584527,
+   "cout": 96.16846250595701,
+   "cout_ref": 115.9180370037819
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 118.2471352729834,
+   "abattement": 122.80375065425666,
+   "cout": 145.48146914230247,
+   "cout_ref": 115.9180370037819
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 150.913587388544,
+   "abattement": 156.4442646295427,
+   "cout": 141.40581703117326,
+   "cout_ref": 115.9180370037819
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 89.59148196389198,
+   "abattement": 90.91920053637385,
+   "cout": 3286.998906855469,
+   "cout_ref": 3192.8735909081465
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 157.56538333544322,
+   "abattement": 163.69340349746903,
+   "cout": 3879.9991539413695,
+   "cout_ref": 3192.8735909081465
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 50.026262691433914,
+   "abattement": 50.43422066219777,
+   "cout": 3023.580188228202,
+   "cout_ref": 3192.8735909081465
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 457.0763382125383,
+   "abattement": 508.6291849159596,
+   "cout": 6765.5881926098755,
+   "cout_ref": 3192.8735909081465
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 63.3151109677169,
+   "abattement": 62.226004124791274,
+   "cout": 477.30737130623777,
+   "cout_ref": 480.04817580947383
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 1531.1082651750187,
+   "abattement": 933.1474068594702,
+   "cout": 1166.7690604417326,
+   "cout_ref": 480.04817580947383
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 2364.0567410586145,
+   "abattement": 5059.315661416059,
+   "cout": 1558.2548441070228,
+   "cout_ref": 480.04817580947383
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 121.86140467441234,
+   "abattement": 123.22658154529898,
+   "cout": 1107.0288646240988,
+   "cout_ref": 1068.7551479743825
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 807.7879693423772,
+   "abattement": null,
+   "cout": 1223.6906215362817,
+   "cout_ref": 1068.7551479743825
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 64.46733975440429,
+   "gaz": 33.2,
+   "bascule": 5149.2334906823535,
+   "abattement": null,
+   "cout": 4979.764935799794,
+   "cout_ref": 1068.7551479743825
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 48.57489008269104,
+   "abattement": 48.83111715676721,
+   "cout": 494.4777853760517,
+   "cout_ref": 515.9714556450961
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 79.38177250968542,
+   "abattement": 75.84825513066485,
+   "cout": 524.4150509038129,
+   "cout_ref": 515.9714556450961
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 140.84170816887192,
+   "abattement": 139.1587064020332,
+   "cout": 636.4023595321784,
+   "cout_ref": 515.9714556450961
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 46.37165852565335,
+   "abattement": 45.34256575015391,
+   "cout": 475.0944248944764,
+   "cout_ref": 515.9714556450961
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 31.791014077281552,
+   "abattement": 31.607949194673065,
+   "cout": 88.62204771105063,
+   "cout_ref": 111.7384841942953
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 99.01577346316013,
+   "abattement": 102.83131449347198,
+   "cout": 129.51789938384667,
+   "cout_ref": 111.7384841942953
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 99.68273725462517,
+   "abattement": 103.33590762711914,
+   "cout": 121.08854642950222,
+   "cout_ref": 111.7384841942953
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 87.41662516102042,
+   "abattement": 88.71211301573356,
+   "cout": 3259.715714904654,
+   "cout_ref": 3176.0392809810473
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 144.76745213666274,
+   "abattement": 150.39773619220261,
+   "cout": 3762.73947789744,
+   "cout_ref": 3176.0392809810473
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 39.7187679903809,
+   "abattement": 40.04266961962195,
+   "cout": 2919.3816147139178,
+   "cout_ref": 3176.0392809810473
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 292.2363250660292,
+   "abattement": 325.1971528485752,
+   "cout": 5227.280561340497,
+   "cout_ref": 3176.0392809810473
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": -41.38608492033702,
+   "abattement": -40.67418743489121,
+   "cout": 425.0629611876551,
+   "cout_ref": 470.73125600499327
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 1532.4051122346996,
+   "abattement": 933.9377817130055,
+   "cout": 1158.061658755302,
+   "cout_ref": 470.73125600499327
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 1646.8385624330606,
+   "abattement": 3524.3976957213445,
+   "cout": 1211.8453803485318,
+   "cout_ref": 470.73125600499327
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 116.11939633557375,
+   "abattement": 117.42024720433065,
+   "cout": 1098.8729317111422,
+   "cout_ref": 1064.8368172154887
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 221.90422729827173,
+   "abattement": null,
+   "cout": 1096.7367049481259,
+   "cout_ref": 1064.8368172154887
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 35.44266746630282,
+   "gaz": 33.2,
+   "bascule": 3731.5233727700365,
+   "abattement": null,
+   "cout": 3884.2098142484165,
+   "cout_ref": 1064.8368172154887
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 51.52680578310533,
+   "abattement": 51.79860388001963,
+   "cout": 503.55089396359205,
+   "cout_ref": 522.0832024019808
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 129.21120771523832,
+   "abattement": 123.45963485926153,
+   "cout": 575.3732893456953,
+   "cout_ref": 522.0832024019808
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 210.15017654591585,
+   "abattement": 207.63896645746559,
+   "cout": 760.3385025300378,
+   "cout_ref": 522.0832024019808
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 108.39599990563549,
+   "abattement": 105.9904456524009,
+   "cout": 588.5082822387302,
+   "cout_ref": 522.0832024019808
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 39.25456203501039,
+   "abattement": 39.028519173549036,
+   "cout": 97.67404851924674,
+   "cout_ref": 116.27503848806545
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 119.88980496130918,
+   "abattement": 124.5097200914592,
+   "cout": 146.84501647810765,
+   "cout_ref": 116.27503848806545
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 158.02286484140203,
+   "abattement": 163.81408269831783,
+   "cout": 144.0022409131071,
+   "cout_ref": 116.27503848806545
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 90.80131122679865,
+   "abattement": 92.14695910178432,
+   "cout": 3484.0793332112084,
+   "cout_ref": 3384.141513553177
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 159.70351922568173,
+   "abattement": 165.91469559605213,
+   "cout": 4088.0450289171017,
+   "cout_ref": 3384.141513553177
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 49.89085632180694,
+   "abattement": 50.29771007041209,
+   "cout": 3213.7004335655483,
+   "cout_ref": 3384.141513553177
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 450.58971383410983,
+   "abattement": 501.4109454346546,
+   "cout": 6896.9845722420105,
+   "cout_ref": 3384.141513553177
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 51.35828839412883,
+   "abattement": 50.47485531668365,
+   "cout": 512.068889859782,
+   "cout_ref": 519.7119916181891
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 1448.2996210974484,
+   "abattement": 882.6789499618774,
+   "cout": 1167.5128135339899,
+   "cout_ref": 519.7119916181891
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 2342.6209142038424,
+   "abattement": 5013.44086804152,
+   "cout": 1587.843821293995,
+   "cout_ref": 519.7119916181891
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 122.35186515982123,
+   "abattement": 123.72253651284153,
+   "cout": 1102.8055133538464,
+   "cout_ref": 1064.1698368658983
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 771.9271655023613,
+   "abattement": null,
+   "cout": 1211.5745416213942,
+   "cout_ref": 1064.1698368658983
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 66.94651672859553,
+   "gaz": 37.3,
+   "bascule": 5276.718500376333,
+   "abattement": null,
+   "cout": 5073.343082155675,
+   "cout_ref": 1064.1698368658983
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 47.356253332842755,
+   "abattement": 47.60605223532155,
+   "cout": 490.7321419762116,
+   "cout_ref": 513.4483486327038
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 77.92630875338067,
+   "abattement": 74.45757836909254,
+   "cout": 520.5820265107463,
+   "cout_ref": 513.4483486327038
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 112.2291544200933,
+   "abattement": 110.8880611627369,
+   "cout": 585.2379111468624,
+   "cout_ref": 513.4483486327038
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 20.766204487729098,
+   "abattement": 20.30535508763607,
+   "cout": 428.27388239647513,
+   "cout_ref": 513.4483486327038
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 30.720498498875617,
+   "abattement": 30.543598056577686,
+   "cout": 86.10156408619498,
+   "cout_ref": 109.86566249437524
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 90.39836548719181,
+   "abattement": 93.88183746873258,
+   "cout": 122.36476094665203,
+   "cout_ref": 109.86566249437524
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 79.45996685877975,
+   "abattement": 82.37201366570447,
+   "cout": 112.84555205489086,
+   "cout_ref": 109.86566249437524
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 87.46615179289947,
+   "abattement": 88.76237361726616,
+   "cout": 3442.2403510301756,
+   "cout_ref": 3358.3259713563693
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 140.07779448111546,
+   "abattement": 145.52568874990246,
+   "cout": 3908.2264246496825,
+   "cout_ref": 3358.3259713563693
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 34.084234871285496,
+   "abattement": 34.362187581422866,
+   "cout": 3053.911129278411,
+   "cout_ref": 3358.3259713563693
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 197.80630105780642,
+   "abattement": 220.11653036278986,
+   "cout": 4537.978130119923,
+   "cout_ref": 3358.3259713563693
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": -109.20179112260247,
+   "abattement": -107.32337037669235,
+   "cout": 431.95168993865445,
+   "cout_ref": 505.42442429892145
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 1450.2883459181853,
+   "abattement": 883.8909958058175,
+   "cout": 1154.1599468804686,
+   "cout_ref": 505.42442429892145
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 1242.7613871542264,
+   "abattement": 2659.6325038361806,
+   "cout": 1056.622276261408,
+   "cout_ref": 505.42442429892145
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 113.54645173880009,
+   "abattement": 114.81847867874234,
+   "cout": 1090.2983282550483,
+   "cout_ref": 1058.1610468718138
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": -126.5300050417122,
+   "abattement": null,
+   "cout": 1016.8897458130543,
+   "cout_ref": 1058.1610468718138
+  },
+  {
+   "jeu": "tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 22.43696121685802,
+   "gaz": 37.3,
+   "bascule": 3102.649261405515,
+   "abattement": null,
+   "cout": 3393.3009781540604,
+   "cout_ref": 1058.1610468718138
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 51.45848450960697,
+   "abattement": 51.729922219498754,
+   "cout": 503.34089937153664,
+   "cout_ref": 521.9417477114989
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 79.8610673141526,
+   "abattement": 76.30621510639598,
+   "cout": 530.8167082942363,
+   "cout_ref": 521.9417477114989
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 208.5460511899371,
+   "abattement": 206.05400975432013,
+   "cout": 757.470034734392,
+   "cout_ref": 521.9417477114989
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 106.96046365695868,
+   "abattement": 104.58676722441565,
+   "cout": 585.8833498380375,
+   "cout_ref": 521.9417477114989
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 34.01227913396338,
+   "abattement": 33.81642335308863,
+   "cout": 94.3974700680856,
+   "cout_ref": 116.17004119203774
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 119.4066812681766,
+   "abattement": 124.00797938197266,
+   "cout": 146.44398513911295,
+   "cout_ref": 116.17004119203774
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 146.93586094829348,
+   "abattement": 152.32076257375817,
+   "cout": 140.4048373907502,
+   "cout_ref": 116.17004119203774
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 87.07504088293274,
+   "abattement": 88.36546656231243,
+   "cout": 2785.1439341954724,
+   "cout_ref": 2703.1086077775103
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 155.6353592032246,
+   "abattement": 161.68831702258944,
+   "cout": 3375.089271445214,
+   "cout_ref": 2703.1086077775103
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 53.27404904153428,
+   "abattement": 53.70849230737272,
+   "cout": 2561.3427926437466,
+   "cout_ref": 2703.1086077775103
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 520.1875543167055,
+   "abattement": 578.8586055235761,
+   "cout": 6858.339734120702,
+   "cout_ref": 2703.1086077775103
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 123.66216710644281,
+   "abattement": 121.53500803891295,
+   "cout": 402.1234236594357,
+   "cout_ref": 380.1219351457941
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 1744.8343277052584,
+   "abattement": 1063.404636582922,
+   "cout": 1167.2940691672654,
+   "cout_ref": 380.1219351457941
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 2621.105332110672,
+   "abattement": 5609.425115164725,
+   "cout": 1579.1414412378099,
+   "cout_ref": 380.1219351457941
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 122.20761639043653,
+   "abattement": 123.57667176763458,
+   "cout": 1120.2406227970146,
+   "cout_ref": 1081.7114019008725
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 1065.2087945413348,
+   "abattement": null,
+   "cout": 1290.7052487545527,
+   "cout_ref": 1081.7114019008725
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 66.21736883951424,
+   "gaz": 22.6,
+   "bascule": 5218.194180825067,
+   "abattement": null,
+   "cout": 5045.820921136174,
+   "cout_ref": 1081.7114019008725
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 49.09635407492718,
+   "abattement": 49.35533181282862,
+   "cout": 496.08057485455396,
+   "cout_ref": 517.051112446587
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 50.81416714397127,
+   "abattement": 48.5522783371703,
+   "cout": 499.78386287616115,
+   "cout_ref": 517.051112446587
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 153.0852389074308,
+   "abattement": 151.2559318725487,
+   "cout": 658.2960185892194,
+   "cout_ref": 517.051112446587
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 57.328428282755794,
+   "abattement": 56.0561798178042,
+   "cout": 495.12929337575457,
+   "cout_ref": 517.051112446587
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 29.178729753970394,
+   "abattement": 29.010707408911177,
+   "cout": 87.8430104346985,
+   "cout_ref": 112.53987893354642
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 102.70322829039573,
+   "abattement": 106.66086420820521,
+   "cout": 132.5787820684864,
+   "cout_ref": 112.53987893354642
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 102.43916307084265,
+   "abattement": 106.1933508652405,
+   "cout": 122.75821530086185,
+   "cout_ref": 112.53987893354642
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 85.18606293641957,
+   "abattement": 86.44849453592006,
+   "cout": 2761.4470416747654,
+   "cout_ref": 2688.487120903031
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 144.5196803394161,
+   "abattement": 150.14032807423018,
+   "cout": 3273.2430525264294,
+   "cout_ref": 2688.487120903031
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 44.321445749040436,
+   "abattement": 44.68288164483432,
+   "cout": 2470.840830782748,
+   "cout_ref": 2688.487120903031
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 377.01530080301603,
+   "abattement": 419.53820208281144,
+   "cout": 5522.238347314869,
+   "cout_ref": 2688.487120903031
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 32.72365117980568,
+   "abattement": 32.160759448578844,
+   "cout": 356.7463954282942,
+   "cout_ref": 372.02969844457385
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 1745.9607078386555,
+   "abattement": 1064.091118868025,
+   "cout": 1159.731231128742,
+   "cout_ref": 372.02969844457385
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 1998.1634811928504,
+   "abattement": 4276.267831854874,
+   "cout": 1278.2665346052136,
+   "cout_ref": 372.02969844457385
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 117.22037902085904,
+   "abattement": 118.53356386936296,
+   "cout": 1113.1567645009309,
+   "cout_ref": 1078.3081247835369
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 556.3378350921047,
+   "abattement": null,
+   "cout": 1180.439070152879,
+   "cout_ref": 1078.3081247835369
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 41.0079087111023,
+   "gaz": 22.6,
+   "bascule": 3986.8381008527867,
+   "abattement": null,
+   "cout": 4094.2734624401824,
+   "cout_ref": 1078.3081247835369
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 52.68434066856667,
+   "abattement": 52.96224463162576,
+   "cout": 507.1087325929889,
+   "cout_ref": 524.4798020342828
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 87.34530747868197,
+   "abattement": 83.45730961476225,
+   "cout": 540.0905787650966,
+   "cout_ref": 524.4798020342828
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 237.32811052047532,
+   "abattement": 234.4921350518483,
+   "cout": 808.9375899190909,
+   "cout_ref": 524.4798020342828
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 132.71760871208573,
+   "abattement": 129.7723025347875,
+   "cout": 632.9812651061911,
+   "cout_ref": 524.4798020342828
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 35.722360938878865,
+   "abattement": 35.51665784944998,
+   "cout": 97.31598617078558,
+   "cout_ref": 118.05395780276388
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 128.07514021865956,
+   "abattement": 133.010474614134,
+   "cout": 153.6394999717475,
+   "cout_ref": 118.05395780276388
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 168.49462716442534,
+   "abattement": 174.66961389567038,
+   "cout": 149.07976535955785,
+   "cout_ref": 118.05395780276388
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 87.48087543601235,
+   "abattement": 88.7773154603015,
+   "cout": 2688.191723182157,
+   "cout_ref": 2604.2066052373793
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 160.81776390239528,
+   "abattement": 167.07227538673413,
+   "cout": 3316.853598579475,
+   "cout_ref": 2604.2066052373793
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 58.48996851413544,
+   "abattement": 58.966946956683664,
+   "cout": 2506.6498803694885,
+   "cout_ref": 2604.2066052373793
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 606.0259050557391,
+   "abattement": 674.3785148272673,
+   "cout": 7551.725708901851,
+   "cout_ref": 2604.2066052373793
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 182.580200088556,
+   "abattement": 179.43956995682387,
+   "cout": 408.67538129351243,
+   "cout_ref": 362.51749925720446
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 1790.641268473207,
+   "abattement": 1091.3220797618278,
+   "cout": 1171.2188954396117,
+   "cout_ref": 362.51749925720446
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 2990.7800294654794,
+   "abattement": 6400.565595624981,
+   "cout": 1735.28411310598,
+   "cout_ref": 362.51749925720446
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 124.79580354383587,
+   "abattement": 126.19385360765177,
+   "cout": 1126.676876738779,
+   "cout_ref": 1086.237573723428
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 1377.4840099139578,
+   "abattement": null,
+   "cout": 1360.8092158053591,
+   "cout_ref": 1086.237573723428
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 79.300123080668,
+   "gaz": 20.3,
+   "bascule": 5853.636896149807,
+   "abattement": null,
+   "cout": 5539.637983758779,
+   "cout_ref": 1086.237573723428
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 48.40261327973052,
+   "abattement": 48.657931613075036,
+   "cout": 493.94826952972994,
+   "cout_ref": 515.6147678875043
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 34.69330054735641,
+   "abattement": 33.14899917257027,
+   "cout": 483.83873838012505,
+   "cout_ref": 515.6147678875043
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 136.79679545391366,
+   "abattement": 135.1621287671765,
+   "cout": 629.1693201591576,
+   "cout_ref": 515.6147678875043
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 42.75185487164714,
+   "abattement": 41.80309378812294,
+   "cout": 468.4754768154539,
+   "cout_ref": 515.6147678875043
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 26.960803803100344,
+   "abattement": 26.805553128452246,
+   "cout": 85.43501257201011,
+   "cout_ref": 111.4737262711344
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 97.79754375189346,
+   "abattement": 101.56614069153058,
+   "cout": 128.50667120510712,
+   "cout_ref": 111.4737262711344
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 87.83746817884334,
+   "abattement": 91.05653343711546,
+   "cout": 117.09252874747006,
+   "cout_ref": 111.4737262711344
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 84.05681023971856,
+   "abattement": 85.30250665697214,
+   "cout": 2645.2374340173533,
+   "cout_ref": 2577.7028949016494
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 140.66887375733097,
+   "abattement": 146.13975623358667,
+   "cout": 3132.2415472754255,
+   "cout_ref": 2577.7028949016494
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 42.2619879775516,
+   "abattement": 42.606629250518814,
+   "cout": 2342.6010526017812,
+   "cout_ref": 2577.7028949016494
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 346.50401321149803,
+   "abattement": 385.58559933137786,
+   "cout": 5129.834936843777,
+   "cout_ref": 2577.7028949016494
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 17.74005043950427,
+   "abattement": 17.434897214117665,
+   "cout": 326.42248714814383,
+   "cout_ref": 347.84906646794707
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 1792.6830069803614,
+   "abattement": 1092.5664352635065,
+   "cout": 1157.5100797487169,
+   "cout_ref": 347.84906646794707
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 1861.6014093658218,
+   "abattement": 3984.0114672971754,
+   "cout": 1189.9017288698833,
+   "cout_ref": 347.84906646794707
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 115.75566311533218,
+   "abattement": 117.05243918960616,
+   "cout": 1113.8362860416407,
+   "cout_ref": 1080.0686066625256
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 455.07655414089487,
+   "abattement": null,
+   "cout": 1160.9346830321135,
+   "cout_ref": 1080.0686066625256
+  },
+  {
+   "jeu": "tyndp2024",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 33.60407077768545,
+   "gaz": 20.3,
+   "bascule": 3621.6132214106246,
+   "abattement": null,
+   "cout": 3814.8107871487064,
+   "cout_ref": 1080.0686066625256
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 50.872594248877895,
+   "abattement": 51.1409414536346,
+   "cout": 501.5400871209595,
+   "cout_ref": 520.7287005704852
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 107.63642879621887,
+   "abattement": 102.84521313369703,
+   "cout": 554.6014864870822,
+   "cout_ref": 520.7287005704852
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 194.78984649802888,
+   "abattement": 192.4621861758085,
+   "cout": 732.8714396171343,
+   "cout_ref": 520.7287005704852
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 94.6499977660918,
+   "abattement": 92.54949862504341,
+   "cout": 563.3731967058241,
+   "cout_ref": 520.7287005704852
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 36.4927301149842,
+   "abattement": 36.28259094363462,
+   "cout": 94.99773678631463,
+   "cout_ref": 115.2696350667492
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 115.26364569463354,
+   "abattement": 119.70529326318818,
+   "cout": 143.0049339661359,
+   "cout_ref": 115.2696350667492
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 142.96580350428067,
+   "abattement": 148.20521056738679,
+   "cout": 138.2538631705976,
+   "cout_ref": 115.2696350667492
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 89.25408190507476,
+   "abattement": 90.5768003110829,
+   "cout": 3282.7662830998393,
+   "cout_ref": 3190.261971995098
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 155.57995480814586,
+   "abattement": 161.63075784425237,
+   "cout": 3861.807877374619,
+   "cout_ref": 3190.261971995098
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 48.427192208355635,
+   "abattement": 48.82210995755809,
+   "cout": 3007.415167714679,
+   "cout_ref": 3190.261971995098
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 431.50360622501694,
+   "abattement": 480.1721488817752,
+   "cout": 6526.9402574520045,
+   "cout_ref": 3190.261971995098
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 47.0721152890013,
+   "abattement": 46.262410274058276,
+   "cout": 469.20234709332897,
+   "cout_ref": 478.6027798248384
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 1531.3094537193103,
+   "abattement": 933.2700229883657,
+   "cout": 1165.4182230729143,
+   "cout_ref": 478.6027798248384
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 2252.789895658233,
+   "abattement": 4821.193587713873,
+   "cout": 1504.514030784208,
+   "cout_ref": 478.6027798248384
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 120.97060857754012,
+   "abattement": 122.3258061261682,
+   "cout": 1105.763580288639,
+   "cout_ref": 1068.1472711584145
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 716.895912097613,
+   "abattement": null,
+   "cout": 1203.9954126989132,
+   "cout_ref": 1068.1472711584145
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 59.964548525010514,
+   "gaz": 33.2,
+   "bascule": 4929.294653082613,
+   "abattement": null,
+   "cout": 4809.804154032026,
+   "cout_ref": 1068.1472711584145
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 48.867081304930906,
+   "abattement": 49.124849654794176,
+   "cout": 495.3758742636631,
+   "cout_ref": 516.5764182985564
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 82.97482102995181,
+   "abattement": 79.28136643879004,
+   "cout": 528.253757225513,
+   "cout_ref": 516.5764182985564
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 147.7021093936811,
+   "abattement": 145.9371285914225,
+   "cout": 648.6700042678143,
+   "cout_ref": 516.5764182985564
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 52.511050688475294,
+   "abattement": 51.34571081029301,
+   "cout": 486.3205359896187,
+   "cout_ref": 516.5764182985564
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 32.38891531099897,
+   "abattement": 32.202407483195465,
+   "cout": 89.43282240125535,
+   "cout_ref": 112.18752863810099
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 101.0819601010983,
+   "abattement": 104.97712096992274,
+   "cout": 131.23299969004896,
+   "cout_ref": 112.18752863810099
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 105.18689754465963,
+   "abattement": 109.04178424087021,
+   "cout": 123.27140136466876,
+   "cout_ref": 112.18752863810099
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 87.65028828430621,
+   "abattement": 88.94923895559177,
+   "cout": 3262.6469772461633,
+   "cout_ref": 3177.8479322130424
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 146.14244131827465,
+   "abattement": 151.82620134200704,
+   "cout": 3775.3376692375437,
+   "cout_ref": 3177.8479322130424
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 40.826188672937896,
+   "abattement": 41.15912118056425,
+   "cout": 2930.5765421671294,
+   "cout_ref": 3177.8479322130424
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 309.9464714367815,
+   "abattement": 344.90479588370744,
+   "cout": 5392.553863574536,
+   "cout_ref": 3177.8479322130424
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": -30.137156526220874,
+   "abattement": -29.61875605440044,
+   "cout": 430.67601673522626,
+   "cout_ref": 471.7322509109768
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 1532.2657810686248,
+   "abattement": 933.8528651076456,
+   "cout": 1158.9971680132305,
+   "cout_ref": 471.7322509109768
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 1723.8953320896692,
+   "abattement": 3689.3068177279647,
+   "cout": 1249.0630569931213,
+   "cout_ref": 471.7322509109768
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 116.73630849301539,
+   "abattement": 118.0440704441692,
+   "cout": 1099.749192049402,
+   "cout_ref": 1065.2577963815565
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 284.8506359388905,
+   "abattement": null,
+   "cout": 1110.3764299287236,
+   "cout_ref": 1065.2577963815565
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 38.56103165939789,
+   "gaz": 33.2,
+   "bascule": 3883.8398717817654,
+   "abattement": null,
+   "cout": 4001.9144976535154,
+   "cout_ref": 1065.2577963815565
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 49.47101432500627,
+   "abattement": 49.731968353527975,
+   "cout": 497.23214335358847,
+   "cout_ref": 517.8268217827422
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 103.93132969604974,
+   "abattement": 99.3050389482474,
+   "cout": 548.3650185091869,
+   "cout_ref": 517.8268217827422
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 161.88194271949973,
+   "abattement": 159.9475186120505,
+   "cout": 674.0261244058918,
+   "cout_ref": 517.8268217827422
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 65.20062302366661,
+   "abattement": 63.75367261807353,
+   "cout": 509.52389961368544,
+   "cout_ref": 517.8268217827422
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 35.047863970499286,
+   "abattement": 34.84604489395643,
+   "cout": 91.96962088521573,
+   "cout_ref": 113.11566318306366
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 105.35258235567512,
+   "abattement": 109.41231028151864,
+   "cout": 134.7779580215036,
+   "cout_ref": 113.11566318306366
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 119.29683597056888,
+   "abattement": 123.66882332467551,
+   "cout": 128.64416651379287,
+   "cout_ref": 113.11566318306366
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 89.15731025633315,
+   "abattement": 90.47859453587628,
+   "cout": 3463.455633303558,
+   "cout_ref": 3371.416251908031
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 150.02940583901403,
+   "abattement": 155.86433737293441,
+   "cout": 3999.406999526774,
+   "cout_ref": 3371.416251908031
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 42.099294473125866,
+   "abattement": 42.44260900073272,
+   "cout": 3134.935452003351,
+   "cout_ref": 3371.416251908031
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 325.9851232115973,
+   "abattement": 362.7524193491386,
+   "cout": 5734.158939151074,
+   "cout_ref": 3371.416251908031
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": -27.786631593975024,
+   "abattement": -27.308663378357718,
+   "cout": 472.57669854725964,
+   "cout_ref": 512.6692175007894
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 1449.2799237186812,
+   "abattement": 883.2764040216243,
+   "cout": 1160.9307816485696,
+   "cout_ref": 512.6692175007894
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 1800.4668835848886,
+   "abattement": 3853.177524792811,
+   "cout": 1325.988652785687,
+   "cout_ref": 512.6692175007894
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 118.01141052896584,
+   "abattement": 119.33345706687746,
+   "cout": 1096.640343487836,
+   "cout_ref": 1061.207922517459
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 329.0504486405039,
+   "abattement": null,
+   "cout": 1115.608516731965,
+   "cout_ref": 1061.207922517459
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 45.00641044386089,
+   "gaz": 37.3,
+   "bascule": 4205.054008898471,
+   "abattement": null,
+   "cout": 4245.199509369281,
+   "cout_ref": 1061.207922517459
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 47.15649618960232,
+   "abattement": 47.40524139564967,
+   "cout": 490.1181616205041,
+   "cout_ref": 513.0347646430951
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 75.46991358027628,
+   "abattement": 72.11052460724031,
+   "cout": 517.9576868653437,
+   "cout_ref": 513.0347646430951
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 107.53902670288309,
+   "abattement": 106.25397858540316,
+   "cout": 576.8511100379964,
+   "cout_ref": 513.0347646430951
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 16.56899613123459,
+   "abattement": 16.201292349268307,
+   "cout": 420.59912795013094,
+   "cout_ref": 513.0347646430951
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 30.311742063716757,
+   "abattement": 30.137195398138118,
+   "cout": 85.54727626507012,
+   "cout_ref": 109.55867231652148
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 88.98581264925,
+   "abattement": 92.4148523608388,
+   "cout": 121.19222901734943,
+   "cout_ref": 109.55867231652148
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 75.6970361073093,
+   "abattement": 78.47117912553786,
+   "cout": 111.35323869032392,
+   "cout_ref": 109.55867231652148
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 87.30640750752892,
+   "abattement": 88.6002619700674,
+   "cout": 3440.2363873691856,
+   "cout_ref": 3357.0894831400137
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 139.13778023701826,
+   "abattement": 144.54911554774938,
+   "cout": 3899.613644659896,
+   "cout_ref": 3357.0894831400137
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 33.327144393969164,
+   "abattement": 33.59892312511643,
+   "cout": 3046.2576935944176,
+   "cout_ref": 3357.0894831400137
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 185.69872226650494,
+   "abattement": 206.64335877834907,
+   "cout": 4424.988689659855,
+   "cout_ref": 3357.0894831400137
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": -116.8921446633497,
+   "abattement": -114.88143927736344,
+   "cout": 428.11431271548236,
+   "cout_ref": 504.7400920274557
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 1450.3835999627327,
+   "abattement": 883.9490492215581,
+   "cout": 1153.52038400994,
+   "cout_ref": 504.7400920274557
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 1190.081364612949,
+   "abattement": 2546.8920359540575,
+   "cout": 1031.1783333955418,
+   "cout_ref": 504.7400920274557
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 113.12469844567809,
+   "abattement": 114.3920006096133,
+   "cout": 1089.6992710329864,
+   "cout_ref": 1057.873243580076
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": -169.56344961585646,
+   "abattement": null,
+   "cout": 1007.5649191607462,
+   "cout_ref": 1057.873243580076
+  },
+  {
+   "jeu": "etage1_tyndp2026",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 20.305084981762406,
+   "gaz": 37.3,
+   "bascule": 2998.5177667022695,
+   "abattement": null,
+   "cout": 3312.8319239408233,
+   "cout_ref": 1057.873243580076
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 51.57594843125886,
+   "abattement": 51.848005750107106,
+   "cout": 503.7019404798981,
+   "cout_ref": 522.1849490136592
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 81.30551032870068,
+   "abattement": 77.68636169200896,
+   "cout": 532.3599083094898,
+   "cout_ref": 522.1849490136592
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 211.30400410103178,
+   "abattement": 208.7790062373611,
+   "cout": 762.4017559854133,
+   "cout_ref": 522.1849490136592
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 109.42856339820632,
+   "abattement": 107.00009420804184,
+   "cout": 590.3963636925562,
+   "cout_ref": 522.1849490136592
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 34.252641671669636,
+   "abattement": 34.05540179088408,
+   "cout": 94.72340995757861,
+   "cout_ref": 116.35056174621849
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 120.23730986645153,
+   "abattement": 124.87061598651589,
+   "cout": 147.13347336688665,
+   "cout_ref": 116.35056174621849
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 149.1485908452181,
+   "abattement": 154.6145845386216,
+   "cout": 141.2823678624622,
+   "cout_ref": 116.35056174621849
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 87.16897589780497,
+   "abattement": 88.46079366559661,
+   "cout": 2786.322332257486,
+   "cout_ref": 2703.8357044540717
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 156.18811920834455,
+   "abattement": 162.26257492518175,
+   "cout": 3380.1538758819515,
+   "cout_ref": 2703.8357044540717
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 53.71924371676985,
+   "abattement": 54.15731748999647,
+   "cout": 2565.8432703486696,
+   "cout_ref": 2703.8357044540717
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 527.3072180416926,
+   "abattement": 586.7812837603832,
+   "cout": 6924.781326978895,
+   "cout_ref": 2703.8357044540717
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 128.1843537533488,
+   "abattement": 125.9794068663418,
+   "cout": 404.379930586695,
+   "cout_ref": 380.524345547822
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 1744.7783151219576,
+   "abattement": 1063.3704992210858,
+   "cout": 1167.670153655142,
+   "cout_ref": 380.524345547822
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 2652.082957941866,
+   "abattement": 5675.720303769659,
+   "cout": 1594.103335780499,
+   "cout_ref": 380.524345547822
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 122.45562151794358,
+   "abattement": 123.82745522241301,
+   "cout": 1120.592888600659,
+   "cout_ref": 1081.8806399204168
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 1090.5139079398864,
+   "abattement": null,
+   "cout": 1296.1885605877928,
+   "cout_ref": 1081.8806399204168
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 67.47098379910277,
+   "gaz": 22.6,
+   "bascule": 5279.42700352617,
+   "abattement": null,
+   "cout": 5093.139432635567,
+   "cout_ref": 1081.8806399204168
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 48.8484636748827,
+   "abattement": 49.10613381884441,
+   "cout": 495.3186504821556,
+   "cout_ref": 516.5378717235133
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 47.765881749769385,
+   "abattement": 45.63968113782842,
+   "cout": 496.5271652983057,
+   "cout_ref": 516.5378717235133
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 147.2649832849432,
+   "abattement": 145.50522596387427,
+   "cout": 647.8883433079168,
+   "cout_ref": 516.5378717235133
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 52.11986531633624,
+   "abattement": 50.963206733004064,
+   "cout": 485.605238720775,
+   "cout_ref": 516.5378717235133
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 28.67147982744255,
+   "abattement": 28.506378422496386,
+   "cout": 87.15516204294997,
+   "cout_ref": 112.15891674734723
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 100.95030830765776,
+   "abattement": 104.84039601690351,
+   "cout": 131.12371816286452,
+   "cout_ref": 112.15891674734723
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 97.76952075323365,
+   "abattement": 101.35257561694904,
+   "cout": 120.90631578461583,
+   "cout_ref": 112.15891674734723
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 84.98782684752221,
+   "abattement": 86.24732064834814,
+   "cout": 2758.9602051815205,
+   "cout_ref": 2686.9526898752847
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 143.3531613191879,
+   "abattement": 148.92844089048774,
+   "cout": 3262.5549467469523,
+   "cout_ref": 2686.9526898752847
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 43.38192760091774,
+   "abattement": 43.73570184268067,
+   "cout": 2461.3432318351433,
+   "cout_ref": 2686.9526898752847
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 361.99029342929424,
+   "abattement": 402.8185502107891,
+   "cout": 5382.023098227671,
+   "cout_ref": 2686.9526898752847
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 23.18023869016146,
+   "abattement": 22.781506757258803,
+   "cout": 351.98436810080443,
+   "cout_ref": 371.1804702378382
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 1746.078914190756,
+   "abattement": 1064.1631607695979,
+   "cout": 1158.9375599074936,
+   "cout_ref": 371.1804702378382
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 1932.789739607193,
+   "abattement": 4136.361547498274,
+   "cout": 1246.691647853219,
+   "cout_ref": 371.1804702378382
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 116.69700052807583,
+   "abattement": 118.00432212385445,
+   "cout": 1112.413359123695,
+   "cout_ref": 1077.950972733975
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 502.9351000623988,
+   "abattement": null,
+   "cout": 1168.8673437470788,
+   "cout_ref": 1077.950972733975
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2030,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 38.362337973607985,
+   "gaz": 22.6,
+   "bascule": 3857.615198179877,
+   "abattement": null,
+   "cout": 3994.41467533248,
+   "cout_ref": 1077.950972733975
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 51.15008333974535,
+   "abattement": 51.4198942682021,
+   "cout": 502.39298703708704,
+   "cout_ref": 521.3032234306545
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 68.47868656251599,
+   "abattement": 65.43049777293423,
+   "cout": 519.9340413369189,
+   "cout_ref": 521.3032234306545
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 201.30505419066952,
+   "abattement": 198.8995397569037,
+   "cout": 744.5218155547927,
+   "cout_ref": 521.3032234306545
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 100.48047527558576,
+   "abattement": 98.2505845519738,
+   "cout": 574.0344456574179,
+   "cout_ref": 521.3032234306545
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 32.58286091314069,
+   "abattement": 32.395236271988544,
+   "cout": 93.05871587726307,
+   "cout_ref": 115.69608502481296
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 117.22586840388924,
+   "abattement": 121.74312959435393,
+   "cout": 144.63373588929608,
+   "cout_ref": 115.69608502481296
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 139.59301198495623,
+   "abattement": 144.70881307183876,
+   "cout": 137.61788380007417,
+   "cout_ref": 115.69608502481296
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 86.25394138704111,
+   "abattement": 87.53219862108814,
+   "cout": 2672.800053659422,
+   "cout_ref": 2594.7096176595214
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 153.59787819615383,
+   "abattement": 159.57159446876034,
+   "cout": 3250.7021678647407,
+   "cout_ref": 2594.7096176595214
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 52.67504948516127,
+   "abattement": 53.104607983872214,
+   "cout": 2447.8668020858513,
+   "cout_ref": 2594.7096176595214
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 513.0322769257076,
+   "abattement": 570.8962968171942,
+   "cout": 6683.897533683802,
+   "cout_ref": 2594.7096176595214
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 123.51357003114708,
+   "abattement": 121.38896703734228,
+   "cout": 379.2019715691258,
+   "cout_ref": 357.2614078563555
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 1791.3728779344503,
+   "abattement": 1091.7679655865738,
+   "cout": 1166.3066604855471,
+   "cout_ref": 357.2614078563555
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 2586.1651588519744,
+   "abattement": 5534.6496824476735,
+   "cout": 1539.8590325167834,
+   "cout_ref": 357.2614078563555
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 121.55647968072196,
+   "abattement": 122.91824056809969,
+   "cout": 1122.0757499984718,
+   "cout_ref": 1084.027067994099
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 1046.9607722904802,
+   "abattement": null,
+   "cout": 1289.1888301750998,
+   "cout_ref": 1084.027067994099
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 62.9260065671199,
+   "gaz": 20.3,
+   "bascule": 5053.843175045551,
+   "abattement": null,
+   "cout": 4921.586312779173,
+   "cout_ref": 1084.027067994099
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "bf_bof_ccs",
+   "reference": "bf_bof",
+   "technos": [
+    "BF_BOF_CCS"
+   ],
+   "libelle_fr": "BF-BOF + captage sur le gaz de gueulard (57 %)",
+   "libelle_en": "BF-BOF + CCS on blast-furnace gas (57 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 46.757303938436465,
+   "abattement": 47.00394345032092,
+   "cout": 488.89119072779755,
+   "cout_ref": 512.2082634167581
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_ng_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode2"
+   ],
+   "libelle_fr": "Réduction directe au gaz naturel + four électrique",
+   "libelle_en": "Direct reduction (natural gas) + electric arc furnace",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 14.461083272650072,
+   "abattement": 13.817377703375486,
+   "cout": 462.22323836214315,
+   "cout_ref": 512.2082634167581
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "dri_h2_eaf",
+   "reference": "bf_bof",
+   "technos": [
+    "DRI_EAF:mode1"
+   ],
+   "libelle_fr": "Réduction directe à l'hydrogène + four électrique",
+   "libelle_en": "Direct reduction (hydrogen) + electric arc furnace",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 98.16633238359677,
+   "abattement": 96.99328419358496,
+   "cout": 560.0910284688727,
+   "cout_ref": 512.2082634167581
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "steel_primary",
+   "route": "electrolyse_minerai",
+   "reference": "bf_bof",
+   "technos": [
+    "electrowinning"
+   ],
+   "libelle_fr": "Électrolyse directe du minerai (electrowinning / MOE)",
+   "libelle_en": "Direct ore electrolysis (electrowinning / MOE)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 8.181345881237442,
+   "abattement": 7.9997831722912895,
+   "cout": 405.2619917912989,
+   "cout_ref": 512.2082634167581
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "oxy_ccs",
+   "reference": "reference",
+   "technos": [
+    "oxyfuel_plant_CCS"
+   ],
+   "libelle_fr": "+ four en oxycombustion et captage du CO2 (99 %)",
+   "libelle_en": "+ oxyfuel kiln and CO2 capture (99 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 23.594061717332682,
+   "abattement": 23.458198038116876,
+   "cout": 80.86959420915447,
+   "cout_ref": 108.9451868701682
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "amine_ccs",
+   "reference": "reference",
+   "technos": [
+    "reference_plant_CCS"
+   ],
+   "libelle_fr": "Four de référence + captage aux amines (95 %)",
+   "libelle_en": "Reference kiln + amine capture (95 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 86.1629841980574,
+   "abattement": 89.48324712186435,
+   "cout": 118.84905543752788,
+   "cout_ref": 108.9451868701682
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "clinker",
+   "route": "four_electrifie",
+   "reference": "reference",
+   "technos": [
+    "fully_electrified_plant"
+   ],
+   "libelle_fr": "+ four et précalcinateur électrifiés",
+   "libelle_en": "+ electrified kiln and calciner",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 56.84390762026295,
+   "abattement": 58.927121674113515,
+   "cout": 104.80101777055103,
+   "cout_ref": 108.9451868701682
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_52",
+   "reference": "smr",
+   "technos": [
+    "SMR_52_CCS",
+    "eSMR_52_CCS"
+   ],
+   "libelle_fr": "SMR + captage sur le flux procédé (52 %)",
+   "libelle_en": "SMR + CCS on process stream (52 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 82.74106873143131,
+   "abattement": 83.967266258848,
+   "cout": 2628.7316907054906,
+   "cout_ref": 2567.518500092202
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "smr_ccs_85",
+   "reference": "smr",
+   "technos": [
+    "SMR_85_CCS",
+    "eSMR_85_CCS"
+   ],
+   "libelle_fr": "SMR + captage procédé et fumées (85 %)",
+   "libelle_en": "SMR + CCS on process and flue gas (85 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 132.92640111443927,
+   "abattement": 138.09616397003208,
+   "cout": 3061.301969637207,
+   "cout_ref": 2567.518500092202
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "atr_ccs",
+   "reference": "smr",
+   "technos": [
+    "ATR_CCS"
+   ],
+   "libelle_fr": "Reformage autotherme (ATR) + captage (91 %)",
+   "libelle_en": "Autothermal reforming + CCS (91 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 36.026175759147264,
+   "abattement": 36.319964756493256,
+   "cout": 2279.5631605915823,
+   "cout_ref": 2567.518500092202
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "hydrogen",
+   "route": "electrolyse",
+   "reference": "smr",
+   "technos": [
+    "electrolyser"
+   ],
+   "libelle_fr": "Électrolyse de l'eau",
+   "libelle_en": "Water electrolysis",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 246.77935674808754,
+   "abattement": 274.61317198725516,
+   "cout": 4199.19196287705,
+   "cout_ref": 2567.518500092202
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_smr_msr",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "eSMR_MSR"
+   ],
+   "libelle_fr": "Reformeur chauffé électriquement + synthèse",
+   "libelle_en": "Electrically heated reformer + synthesis",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": -45.601917277789234,
+   "abattement": -44.81750168728207,
+   "cout": 294.8157446360663,
+   "cout_ref": 342.2125307199599
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "biomasse_gazeification",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "gasification_MSR",
+    "gasification_H2_upgrade_MSR"
+   ],
+   "libelle_fr": "Gazéification de biomasse + synthèse",
+   "libelle_en": "Biomass gasification + synthesis",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 1793.4675715108028,
+   "abattement": 1093.0445950212109,
+   "cout": 1152.2422893300372,
+   "cout_ref": 342.2125307199599
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "methanol",
+   "route": "e_methanol",
+   "reference": "gaz_smr_msr",
+   "technos": [
+    "CO2_to_MeOH_1_Step",
+    "CO2_to_MeOH_2_Step_Elec",
+    "CO2_to_MeOH_3_Step_Elec"
+   ],
+   "libelle_fr": "e-Méthanol (CO2 + H2 électrolytique)",
+   "libelle_en": "e-Methanol (CO2 + electrolytic H2)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 1427.6998638158595,
+   "abattement": 3055.419167972526,
+   "cout": 980.3314667134139,
+   "cout_ref": 342.2125307199599
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "vapocraqueur_ccs",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_CCS"
+   ],
+   "libelle_fr": "Vapocraqueur + captage sur fumées (90 %)",
+   "libelle_en": "Steam cracker + flue-gas capture (90 %)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 112.28187178232791,
+   "abattement": 113.53973201122186,
+   "cout": 1108.9021223494776,
+   "cout_ref": 1077.6981009741196
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "craqueur_electrique",
+   "reference": "vapocraqueur",
+   "technos": [
+    "naphta_cracking_electrified"
+   ],
+   "libelle_fr": "Vapocraqueur électrique",
+   "libelle_en": "Electric steam cracker",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 100.62951311259776,
+   "abattement": null,
+   "cout": 1084.1302987277652,
+   "cout_ref": 1077.6981009741196
+  },
+  {
+   "jeu": "fos_sur_mer",
+   "annee": 2040,
+   "tarif": "electricity_50%_LF",
+   "produit": "olefins",
+   "route": "mto",
+   "reference": "vapocraqueur",
+   "technos": [
+    "methanol_to_olefins"
+   ],
+   "libelle_fr": "Méthanol-to-olefins (e-méthanol)",
+   "libelle_en": "Methanol-to-olefins (e-methanol)",
+   "elec": 16.04476938208684,
+   "gaz": 20.3,
+   "bascule": 2763.9291447426103,
+   "abattement": null,
+   "cout": 3152.0235424259295,
+   "cout_ref": 1077.6981009741196
+  }
+ ]
+}

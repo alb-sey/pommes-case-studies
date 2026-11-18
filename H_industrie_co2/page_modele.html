@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrie et prix du CO₂</title>
+<meta name="description" content="Cas d'étude POMMES : à quel prix du CO₂ l'industrie lourde française change-t-elle de procédé, que demande-t-elle au système électrique, et qu'est-ce qui se verrouille ? pommes-industry réduit à la France, sous quatre jeux de prix.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --f-fossile: #8a8984; --f-captage: #eda100; --f-hydrogene: #2a78d6; --f-electrique: #1baa7a; --f-biomasse: #7b5bc4; --f-recyclage: #c2557a;
+  --j-tyndp2026: #2a78d6; --j-tyndp2024: #eb6834; --j-etage1_tyndp2026: #1baa7a; --j-fos_sur_mer: #7b5bc4;
+  --s-acier: #2a78d6; --s-ciment: #8a8984; --s-verre: #1baa7a; --s-hydrogene: #86b6ef; --s-ammoniac: #7b5bc4; --s-methanol: #eda100; --s-olefines: #eb6834; --s-aviation: #c2557a; --s-autres: #c9c8c2;
+  --surprise: #eb6834; --prevu: #2a78d6; --constant: #1f1e1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+    --f-fossile: #8f8e88; --f-captage: #c98500; --f-hydrogene: #3987e5; --f-electrique: #22b583; --f-biomasse: #9479d6; --f-recyclage: #d06a8d;
+    --j-tyndp2026: #6aa8f0; --j-tyndp2024: #ef8558; --j-etage1_tyndp2026: #34c08f; --j-fos_sur_mer: #a08ae0;
+    --s-acier: #3987e5; --s-ciment: #8f8e88; --s-verre: #22b583; --s-hydrogene: #9cc3f2; --s-ammoniac: #9479d6; --s-methanol: #c98500; --s-olefines: #d95926; --s-aviation: #d06a8d; --s-autres: #55544f;
+    --surprise: #ef8558; --prevu: #6aa8f0; --constant: #ecebe6;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+  --f-fossile: #8f8e88; --f-captage: #c98500; --f-hydrogene: #3987e5; --f-electrique: #22b583; --f-biomasse: #9479d6; --f-recyclage: #d06a8d;
+  --j-tyndp2026: #6aa8f0; --j-tyndp2024: #ef8558; --j-etage1_tyndp2026: #34c08f; --j-fos_sur_mer: #a08ae0;
+  --s-acier: #3987e5; --s-ciment: #8f8e88; --s-verre: #22b583; --s-hydrogene: #9cc3f2; --s-ammoniac: #9479d6; --s-methanol: #c98500; --s-olefines: #d95926; --s-aviation: #d06a8d; --s-autres: #55544f;
+  --surprise: #ef8558; --prevu: #6aa8f0; --constant: #ecebe6;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+h3 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 300px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span><span class="badge" data-t="vague"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="a_titre"></h2>
+  <p class="note" data-t="a_aide"></p>
+  <div class="controls">
+    <label><span data-t="produit"></span><span class="seg" data-ctl="produit"></span></label>
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu"></span></label>
+  </div>
+  <svg id="routes" role="img"></svg>
+  <div class="legend" id="legend_a"></div>
+  <div class="readout" id="read_a"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="b_titre"></h2>
+  <p class="note" data-t="b_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee_b"></span></label>
+  </div>
+  <svg id="emis" role="img"></svg>
+  <div class="legend" id="legend_b"></div>
+  <div class="readout" id="read_b"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="c_titre"></h2>
+  <p class="note" data-t="c_aide"></p>
+  <div class="controls">
+    <label><span data-t="co2"></span><span class="seg" data-ctl="co2_c"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu_c"></span></label>
+    <label><span data-t="vecteur"></span><span class="seg" data-ctl="vecteur"></span></label>
+  </div>
+  <svg id="demande" role="img"></svg>
+  <div class="legend" id="legend_c"></div>
+  <div class="readout" id="read_c"></div>
+  <details><summary data-t="c_sens"></summary><p class="note" data-t="c_sens_aide"></p><div class="tablewrap"><table id="tab_c"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="d_titre"></h2>
+  <p class="note" data-t="d_aide"></p>
+  <div class="controls">
+    <label><span data-t="annonce"></span><span class="seg" data-ctl="annonce"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu_d"></span></label>
+  </div>
+  <svg id="verrou" role="img"></svg>
+  <div class="legend" id="legend_d"></div>
+  <div class="readout" id="read_d"></div>
+  <div class="tablewrap"><table id="tab_d"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="e_titre"></h2>
+  <p class="note" data-t="e_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee_e"></span></label>
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu_e"></span></label>
+  </div>
+  <div class="tablewrap"><table id="tab_e"></table></div>
+  <div class="readout" id="read_e"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="p_titre"></h2>
+  <ul id="pistes"></ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hyp_titre"></summary>
+    <p class="note" data-t="hyp_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas H", lang: "English",
+    titre: "À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ?",
+    chapo: "Acier, ciment, verre, ammoniac, méthanol, oléfines : le modèle pommes-industry, réduit à la France, choisit année par année les procédés qui servent la demande au moindre coût, en connaissant d'avance tous les prix. On balaie le prix du CO₂ de 0 à 300 €/t sous quatre jeux de prix de l'électricité, et on regarde ce qui bascule, ce que cela demande au système électrique, et ce que coûte un prix annoncé trop bas.",
+    ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    produit: "Produit", annee: "Année", jeu: "Jeu de prix", co2: "Prix du CO₂", vecteur: "Demande", annonce: "Prix annoncé",
+    scen: "scénario", elec: "électricité", h2: "hydrogène",
+    a_titre: "1. Les procédés retenus, selon le prix du CO₂",
+    a_aide: "Production de l'année choisie, par procédé, pour chaque prix du CO₂ (constant de 2026 à 2050, annoncé dès le départ) ; la dernière barre prend le CO₂ du scénario qui a produit les prix de l'électricité. Couleur : la famille du procédé. Survoler une barre donne le détail.",
+    axe_a: "Mt/an", axe_co2: "prix du CO₂ (€/t, constant dès 2026)",
+    fam: {"fossile": "fossile", "captage": "avec captage", "hydrogène": "hydrogène", "électrique": "électrique", "biomasse": "biomasse ou déchets", "recyclage": "recyclage"},
+    b_titre: "2. Les émissions, et ce que coûte chaque tonne évitée",
+    b_aide: "Émissions directes de l'industrie modélisée l'année choisie, selon le prix du CO₂, sous les quatre jeux de prix. Le coût de l'abattement : surcoût du parc hors taxe carbone (investissements, énergie, matières), de 2026 à 2050, divisé par les tonnes évitées sur la même période, par rapport au CO₂ nul.",
+    axe_b: "MtCO₂/an",
+    c_titre: "3. Ce que l'industrie demande au système électrique",
+    c_aide: "Électricité achetée (les trois tarifs ensemble) ou hydrogène consommé, par secteur, de 2025 à 2050, au prix du CO₂ choisi. L'industrie est preneuse de prix : ces TWh n'ont pas changé le prix qu'elle paie. C'est ce que le cas L met dans le système électrique français.",
+    axe_c_e: "TWh/an", axe_c_h: "Mt d'H₂/an",
+    avia: "avec l'aviation",
+    c_sens: "Et si l'électricité coûtait 20 € de moins, ou 40 € de plus ?",
+    c_sens_aide: "TYNDP 2026 NT+, les trois tarifs décalés d'autant chaque année ; CO₂ à 100 et à 200 €/t.",
+    th_c: ["CO₂ (€/t)", "écart de prix (€/MWh)", "électricité 2040 (TWh)", "hydrogène 2040 (Mt)", "émissions 2035 (Mt)", "acier à l'H₂ 2035 (Mt)"],
+    d_titre: "4. Ce qui se verrouille : une usine construite pour un prix trop bas",
+    d_aide: "Le CO₂ vaut le prix annoncé de 2026 à 2034, puis 200 €/t à partir de 2035. « Prévu » : l'industrie le sait dès 2026. « Surprise » : elle a investi jusqu'en 2034 comme si le prix annoncé devait durer (ces investissements sont imposés), puis s'adapte. Trait fin : 200 €/t dès 2026. Le tableau compare les deux de 2026 à 2050, et donne les procédés construits de 2026 à 2034 où ils diffèrent le plus.",
+    s_surprise: "surprise", s_prevu: "prévu", s_constant: "200 €/t dès 2026",
+    th_d: ["", "prévu", "surprise", "écart"],
+    e_titre: "5. Le prix de bascule d'une usine, et celui du parc",
+    e_aide: "Outil Economie_routes (une usine, ses coûts et ceux de la référence fossile, aux prix d'électricité et de gaz du cas) : le prix du CO₂ qui égalise la route et la référence, au tarif continu et au tarif des 50 % d'heures les moins chères. Parc : le premier prix du balayage où la route fait 10 %, puis 50 %, de la production française dans pommes-industry.",
+    th_e: ["produit", "route", "usine, tarif continu (€/t)", "usine, tarif 50 % (€/t)", "parc : 10 % (€/t)", "parc : 50 % (€/t)"],
+    jamais: "jamais (≤ 300)",
+    p_titre: "6. Pour aller plus loin (pistes de mini-projet)",
+    hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait. Le bloc « extrait » rappelle des valeurs du jeu de pommes-industry.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Électricité : {jeux}. Industrie : {extrait} (CC BY 4.0), extrait France du commit {src}. Outil Economie_routes v{er} ({ercommit}). Calcul : pommes {pommes}, HiGHS ; {n} résolutions, {nv} variantes, commit {commit}, {date}. Les prix de l'électricité sont des sorties de modèles (paliers, plancher à 0 €/MWh) et ne bougent pas avec le prix du CO₂ du balayage. Code (MIT) et notebook : dossier H_industrie_co2 du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case H", lang: "Français",
+    titre: "At what CO₂ price does French industry switch processes, and what gets locked in?",
+    chapo: "Steel, cement, glass, ammonia, methanol, olefins: the pommes-industry model, reduced to France, chooses year by year the processes that meet demand at least cost, knowing all prices in advance. We sweep the CO₂ price from 0 to 300 €/t under four electricity price sets, and look at what switches, what it asks of the power system, and what an announced price that is too low costs.",
+    ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    produit: "Product", annee: "Year", jeu: "Price set", co2: "CO₂ price", vecteur: "Demand", annonce: "Announced price",
+    scen: "scenario", elec: "electricity", h2: "hydrogen",
+    a_titre: "1. The processes chosen, by CO₂ price",
+    a_aide: "Output in the chosen year, by process, for each CO₂ price (constant from 2026 to 2050, announced from the start); the last bar takes the CO₂ of the scenario that produced the electricity prices. Colour: the process family. Hover over a bar for details.",
+    axe_a: "Mt/yr", axe_co2: "CO₂ price (€/t, constant from 2026)",
+    fam: {"fossile": "fossil", "captage": "with capture", "hydrogène": "hydrogen", "électrique": "electric", "biomasse": "biomass or waste", "recyclage": "recycling"},
+    b_titre: "2. Emissions, and what each avoided tonne costs",
+    b_aide: "Direct emissions of the modelled industry in the chosen year, by CO₂ price, under the four price sets. Abatement cost: extra cost of the fleet excluding the carbon tax (investment, energy, materials), 2026 to 2050, divided by the tonnes avoided over the same period, compared with a zero CO₂ price.",
+    axe_b: "MtCO₂/yr",
+    c_titre: "3. What industry asks of the power system",
+    c_aide: "Electricity bought (the three tariffs together) or hydrogen used, by sector, 2025 to 2050, at the chosen CO₂ price. Industry is a price taker: these TWh did not change the price it pays. This is what case L puts into the French power system.",
+    axe_c_e: "TWh/yr", axe_c_h: "Mt H₂/yr",
+    avia: "with aviation",
+    c_sens: "What if electricity cost 20 € less, or 40 € more?",
+    c_sens_aide: "TYNDP 2026 NT+, the three tariffs shifted by that much every year; CO₂ at 100 and 200 €/t.",
+    th_c: ["CO₂ (€/t)", "price shift (€/MWh)", "electricity 2040 (TWh)", "hydrogen 2040 (Mt)", "emissions 2035 (Mt)", "H₂ steel 2035 (Mt)"],
+    d_titre: "4. What gets locked in: a plant built for too low a price",
+    d_aide: "CO₂ is at the announced price from 2026 to 2034, then 200 €/t from 2035. « Planned »: industry knows it from 2026. « Surprise »: it invested up to 2034 as if the announced price would last (those investments are imposed), then adapts. Thin line: 200 €/t from 2026. The table compares both from 2026 to 2050, and gives the processes built from 2026 to 2034 where they differ most.",
+    s_surprise: "surprise", s_prevu: "planned", s_constant: "200 €/t from 2026",
+    th_d: ["", "planned", "surprise", "gap"],
+    e_titre: "5. The switch price of a plant, and that of the fleet",
+    e_aide: "Economie_routes tool (one plant, its costs and those of the fossil reference, at the case's electricity and gas prices): the CO₂ price that equalises the route and the reference, at the baseload tariff and at the tariff of the cheapest 50 % of hours. Fleet: the first swept price at which the route makes 10 %, then 50 %, of French output in pommes-industry.",
+    th_e: ["product", "route", "plant, baseload (€/t)", "plant, 50 % tariff (€/t)", "fleet: 10 % (€/t)", "fleet: 50 % (€/t)"],
+    jamais: "never (≤ 300)",
+    p_titre: "6. Going further (mini-project leads)",
+    hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact. The « extrait » block recalls values of the pommes-industry dataset.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Electricity: {jeux}. Industry: {extrait} (CC BY 4.0), France extract of commit {src}. Economie_routes tool v{er} ({ercommit}). Computation: pommes {pommes}, HiGHS; {n} solves, {nv} variants, commit {commit}, {date}. Electricity prices are model outputs (steps, floor at 0 €/MWh) and do not move with the swept CO₂ price. Code (MIT) and notebook: folder H_industrie_co2 of the pommes-case-studies repository.",
+  },
+};
+const NOMS = {tyndp2024: "TYNDP 2024", tyndp2026: "TYNDP 2026 NT+", etage1_tyndp2026: {fr: "POMMES sur le TYNDP 2026", en: "POMMES on TYNDP 2026"}, fos_sur_mer: "fos-sur-mer"};
+const JEUX = ["tyndp2026", "tyndp2024", "etage1_tyndp2026", "fos_sur_mer"];
+const FAM = ["fossile", "captage", "biomasse", "hydrogène", "électrique", "recyclage"];
+const FAMCSS = {"fossile": "fossile", "captage": "captage", "hydrogène": "hydrogene", "électrique": "electrique", "biomasse": "biomasse", "recyclage": "recyclage"};
+const PRODS = ["steel_primary", "clinker", "hydrogen", "methanol", "olefins", "melted_flat", "melted_container", "kiln_heat"];
+const SECT = ["acier", "ciment", "verre", "hydrogene", "ammoniac", "methanol", "olefines", "aviation", "autres"];
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", produit: "steel_primary", annee: 2040, jeu: "tyndp2026",
+           co2c: "100", vecteur: "elec", annonce: 50, jeud: "tyndp2026", anneee: 2040};
+const V = D.variantes, AN = D.meta.annees, ia = a => AN.indexOf(a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr = () => S.lang === "fr";
+const nom = j => typeof NOMS[j] === "string" ? NOMS[j] : NOMS[j][S.lang];
+const fmt = (x, d = 0) => x === null || x === undefined || Number.isNaN(x) ? "–" : (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString(fr() ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
+function ticks(max) { const st = [0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(s => max / s <= 6) || 500; const t = []; for (let v = 0; v <= max * 1.0001; v += st) t.push(+v.toFixed(3)); return t; }
+const prodNom = p => D.produits[p][fr() ? 0 : 1];
+const sectNom = s => D.secteurs[s][fr() ? 0 : 1];
+const routeNom = k => k.replace(/_/g, " ").replace(":mode", " · mode ");
+
+// le balayage d'un jeu, trié par prix du CO₂, avec le CO₂ du scénario en dernier
+function balayage(jeu) {
+  const b = V.filter(v => v.famille === "balayage" && v.jeu === jeu);
+  return [...b.filter(v => v.co2_num !== null).sort((a, c) => a.co2_num - c.co2_num), ...b.filter(v => v.co2_num === null)];
+}
+const co2Lbl = v => v.co2_num === null ? T[S.lang].scen : fmt(v.co2_num);
+const serie = (v, k) => (v.series[k] || AN.map(() => 0));
+const tot = (v, k, i) => serie(v, k)[i];
+function partFam(v, p, i) { const out = {}; for (const [k, r] of Object.entries(v.routes[p] || {})) out[r.f] = (out[r.f] || 0) + r.v[i]; return out; }
+
+function routes() {
+  const t = T[S.lang], svg = document.getElementById("routes"); svg.innerHTML = "";
+  const vs = balayage(S.jeu), i = ia(S.annee), W = width(svg), H = 260, L = 44, R2 = 8, top = 10, B = 40;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const totals = vs.map(v => Object.values(v.routes[S.produit] || {}).reduce((s, r) => s + r.v[i], 0) / 1e6);
+  const ymax = Math.max(0.1, ...totals) * 1.08, y = val => top + (H - top - B) * (1 - val / ymax);
+  for (const tk of ticks(ymax)) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(tk), y2: y(tk), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 5, y: y(tk) + 4, "text-anchor": "end", class: "lbl"}, fmt(tk, tk < 1 ? 1 : 0))); }
+  svg.appendChild(el("text", {x: 4, y: top + 2, class: "lbl"}, t.axe_a));
+  const n = vs.length, bw = (W - L - R2) / n;
+  vs.forEach((v, k) => {
+    const x0 = L + k * bw + (k === n - 1 ? 6 : 0), rs = Object.entries(v.routes[S.produit] || {}).sort((a, b) => FAM.indexOf(a[1].f) - FAM.indexOf(b[1].f));
+    let acc = 0; const lignes = [];
+    for (const [key, r] of rs) {
+      const val = r.v[i] / 1e6; if (val <= 1e-4) continue;
+      svg.appendChild(el("rect", {x: x0 + 2, y: y(acc + val), width: Math.max(1, bw - (k === n - 1 ? 8 : 4)), height: Math.max(0, y(acc) - y(acc + val)), fill: css("--f-" + FAMCSS[r.f])}));
+      acc += val; lignes.push(`${routeNom(key)} (${t.fam[r.f]}) : ${fmt(val, 2)} Mt`);
+    }
+    svg.appendChild(el("text", {x: x0 + bw / 2, y: H - B + 16, "text-anchor": "middle", class: "lbl", style: k === n - 1 ? "font-size:10px" : ""}, co2Lbl(v)));
+    const hit = el("rect", {x: x0, y: top, width: bw, height: H - top - B, fill: "transparent"}); svg.appendChild(hit);
+    hover(hit, `<b>${prodNom(S.produit)}, ${S.annee}, CO₂ ${co2Lbl(v)}${v.co2_num !== null ? " €/t" : ""}</b><br>${lignes.join("<br>") || "–"}<br>${fr() ? "émissions de l'industrie" : "industry emissions"} : ${fmt(tot(v, "emissions_t", i) / 1e6, 1)} Mt`);
+  });
+  svg.appendChild(el("text", {x: W - R2, y: H - 6, "text-anchor": "end", class: "lbl"}, t.axe_co2));
+  const presents = new Set(vs.flatMap(v => Object.values(v.routes[S.produit] || {}).map(r => r.f)));
+  document.getElementById("legend_a").innerHTML = FAM.filter(f => presents.has(f)).map(f => `<span><i style="background:${css("--f-" + FAMCSS[f])}"></i>${t.fam[f]}</span>`).join("");
+  // lecture : le premier prix où la part non fossile dépasse la moitié, pour chaque jeu
+  const lignes = JEUX.map(j => {
+    const b = balayage(j).filter(v => v.co2_num !== null);
+    const nf = b.map(v => { const p = partFam(v, S.produit, i), s = Object.values(p).reduce((a, c) => a + c, 0); return s > 0 ? 1 - (p["fossile"] || 0) / s : 0; });
+    const k = nf.findIndex(x => x >= 0.5), k0 = nf[0];
+    const sc = balayage(j).find(v => v.co2_num === null), ps = sc ? partFam(sc, S.produit, i) : {}, ss = Object.values(ps).reduce((a, c) => a + c, 0);
+    const txtk = k < 0 ? (fr() ? "jamais jusqu'à 300 €/t" : "never up to 300 €/t") : k0 >= 0.5 ? (fr() ? "dès 0 €/t" : "from 0 €/t") : (fr() ? `à partir de ${fmt(b[k].co2_num)} €/t` : `from ${fmt(b[k].co2_num)} €/t`);
+    return `<b>${nom(j)}</b> : ${fr() ? "plus de la moitié hors fossile" : "more than half non-fossil"} ${txtk}` + (ss > 0 ? ` ; ${fr() ? "au CO₂ du scénario" : "at the scenario's CO₂"} : ${fmt(100 * (1 - (ps["fossile"] || 0) / ss))} %` : "");
+  });
+  document.getElementById("read_a").innerHTML = `${prodNom(S.produit)}, ${S.annee}.<br>` + lignes.join("<br>");
+}
+
+function emis() {
+  const t = T[S.lang], svg = document.getElementById("emis"); svg.innerHTML = "";
+  const i = ia(S.annee), W = width(svg), H = 230, L = 44, R2 = 12, top = 10, B = 34;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const all = JEUX.flatMap(j => balayage(j).filter(v => v.co2_num !== null).map(v => tot(v, "emissions_t", i) / 1e6));
+  const ymax = Math.max(1, ...all) * 1.08, x = c => L + (W - L - R2) * c / 300, y = val => top + (H - top - B) * (1 - Math.max(0, val) / ymax);
+  for (const tk of ticks(ymax)) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(tk), y2: y(tk), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 5, y: y(tk) + 4, "text-anchor": "end", class: "lbl"}, fmt(tk))); }
+  for (let c = 0; c <= 300; c += 50) svg.appendChild(el("text", {x: x(c), y: H - B + 16, "text-anchor": "middle", class: "lbl"}, c));
+  svg.appendChild(el("text", {x: 4, y: top + 2, class: "lbl"}, t.axe_b));
+  svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.axe_co2));
+  const lignes = [];
+  JEUX.forEach(j => {
+    const b = balayage(j).filter(v => v.co2_num !== null), col = css("--j-" + j);
+    svg.appendChild(el("path", {d: b.map((v, k) => `${k ? "L" : "M"}${x(v.co2_num).toFixed(1)},${y(tot(v, "emissions_t", i) / 1e6).toFixed(1)}`).join(""), fill: "none", stroke: col, "stroke-width": 2.2}));
+    b.forEach(v => { const c = el("circle", {cx: x(v.co2_num), cy: y(tot(v, "emissions_t", i) / 1e6), r: 3.5, fill: col}); svg.appendChild(c);
+      hover(c, `<b>${nom(j)}, ${S.annee}, CO₂ ${fmt(v.co2_num)} €/t</b><br>${fmt(tot(v, "emissions_t", i) / 1e6, 1)} MtCO₂`); });
+    // coût d'abattement moyen 2026-2050 par rapport au CO₂ nul
+    const i0 = ia(2026), cum = (v, k) => serie(v, k).slice(i0).reduce((a, c) => a + c, 0);
+    const z = b[0], ab = b.filter(v => v.co2_num > 0).map(v => {
+      const dE = cum(z, "emissions_t") - cum(v, "emissions_t"), dC = (cum(v, "totex_eur") - cum(v, "cout_co2_eur")) - (cum(z, "totex_eur") - cum(z, "cout_co2_eur"));
+      return {c: v.co2_num, dE, cout: dE > 1e3 ? dC / dE : null}; });
+    const a100 = ab.find(a => a.c === 100), a200 = ab.find(a => a.c === 200);
+    lignes.push(fr() ? `<b>${nom(j)}</b> : à 100 €/t, ${fmt(a100.dE / 1e6)} Mt évitées de 2026 à 2050 pour ${fmt(a100.cout)} €/t en moyenne ; à 200 €/t, ${fmt(a200.dE / 1e6)} Mt pour ${fmt(a200.cout)} €/t.`
+      : `<b>${nom(j)}</b>: at 100 €/t, ${fmt(a100.dE / 1e6)} Mt avoided 2026-2050 at ${fmt(a100.cout)} €/t on average; at 200 €/t, ${fmt(a200.dE / 1e6)} Mt at ${fmt(a200.cout)} €/t.`);
+  });
+  document.getElementById("legend_b").innerHTML = JEUX.map(j => `<span><i style="background:${css("--j-" + j)}"></i>${nom(j)}</span>`).join("");
+  const z = balayage("tyndp2026")[0];
+  document.getElementById("read_b").innerHTML = (fr() ? `Sans prix du CO₂, les émissions passent de ${fmt(tot(z, "emissions_t", ia(2025)) / 1e6, 1)} Mt en 2025 à ${fmt(tot(z, "emissions_t", ia(2050)) / 1e6, 1)} Mt en 2050 (TYNDP 2026 NT+) : la demande écrite dans le jeu baisse (moins de clinker, plus de ferraille), et l'électricité bon marché fait une partie du chemin.<br>`
+    : `Without a CO₂ price, emissions go from ${fmt(tot(z, "emissions_t", ia(2025)) / 1e6, 1)} Mt in 2025 to ${fmt(tot(z, "emissions_t", ia(2050)) / 1e6, 1)} Mt in 2050 (TYNDP 2026 NT+): the demand written in the dataset falls (less clinker, more scrap), and cheap electricity does part of the job.<br>`) + lignes.join("<br>");
+}
+
+function demande() {
+  const t = T[S.lang], svg = document.getElementById("demande"); svg.innerHTML = "";
+  const avia = S.co2c.startsWith("a"), c = avia ? S.co2c.slice(1) : S.co2c;
+  const jeu = avia ? "tyndp2026" : S.jeu;
+  const v = V.find(q => q.famille === (avia ? "aviation" : "balayage") && q.jeu === jeu && (c === "s" ? q.co2_num === null : q.co2_num === +c));
+  if (!v) return;
+  const pre = S.vecteur === "elec" ? "elec_" : "h2_", div = S.vecteur === "elec" ? 1e6 : 1e6;
+  const W = width(svg), H = 240, L = 44, R2 = 8, top = 10, B = 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const tots = AN.map((a, k) => SECT.reduce((s, sc) => s + serie(v, pre + sc)[k], 0) / div);
+  const ymax = Math.max(0.1, ...tots) * 1.08, n = AN.length, bw = (W - L - R2) / n, y = val => top + (H - top - B) * (1 - val / ymax);
+  for (const tk of ticks(ymax)) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(tk), y2: y(tk), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 5, y: y(tk) + 4, "text-anchor": "end", class: "lbl"}, fmt(tk, tk < 1 ? 1 : 0))); }
+  svg.appendChild(el("text", {x: 4, y: top + 2, class: "lbl"}, S.vecteur === "elec" ? t.axe_c_e : t.axe_c_h));
+  AN.forEach((a, k) => {
+    let acc = 0; const lignes = [];
+    for (const sc of SECT) { const val = serie(v, pre + sc)[k] / div; if (val <= 1e-4) continue;
+      svg.appendChild(el("rect", {x: L + k * bw + 1, y: y(acc + val), width: Math.max(1, bw - 2), height: Math.max(0, y(acc) - y(acc + val)), fill: css("--s-" + sc)}));
+      acc += val; lignes.push(`${sectNom(sc)} : ${fmt(val, 2)}`); }
+    if (a % 5 === 0) svg.appendChild(el("text", {x: L + (k + .5) * bw, y: H - 8, "text-anchor": "middle", class: "lbl"}, a));
+    const hit = el("rect", {x: L + k * bw, y: top, width: bw, height: H - top - B, fill: "transparent"}); svg.appendChild(hit);
+    hover(hit, `<b>${a}</b> · ${fmt(acc, 2)} ${S.vecteur === "elec" ? "TWh" : "Mt"}<br>${lignes.join("<br>")}`);
+  });
+  const presents = SECT.filter(sc => serie(v, pre + sc).some(x => x > 1));
+  document.getElementById("legend_c").innerHTML = presents.map(sc => `<span><i style="background:${css("--s-" + sc)}"></i>${sectNom(sc)}</span>`).join("");
+  const e = k => SECT.reduce((s, sc) => s + serie(v, "elec_" + sc)[k], 0) / 1e6, h = k => SECT.reduce((s, sc) => s + serie(v, "h2_" + sc)[k], 0) / 1e6;
+  const tar = k => (tot(v, "achat_electricity_50%_LF", k) + tot(v, "achat_electricity_25%_LF", k)) / 1e6;
+  document.getElementById("read_c").innerHTML = (fr()
+    ? `${nom(jeu)}, CO₂ ${c === "s" ? "du scénario" : c + " €/t"}${avia ? ", avec l'aviation" : ""} : électricité ${fmt(e(ia(2030)))} TWh en 2030, ${fmt(e(ia(2040)))} en 2040, ${fmt(e(ia(2050)))} en 2050, dont ${fmt(tar(ia(2040)))} TWh en 2040 aux tarifs des heures les moins chères (électrolyse et vaporeformage électrifié : la seule flexibilité du modèle) ; hydrogène ${fmt(h(ia(2030)), 2)} Mt en 2030, ${fmt(h(ia(2040)), 2)} en 2040, ${fmt(h(ia(2050)), 2)} en 2050.`
+    : `${nom(jeu)}, CO₂ ${c === "s" ? "of the scenario" : c + " €/t"}${avia ? ", with aviation" : ""}: electricity ${fmt(e(ia(2030)))} TWh in 2030, ${fmt(e(ia(2040)))} in 2040, ${fmt(e(ia(2050)))} in 2050, of which ${fmt(tar(ia(2040)))} TWh in 2040 at the cheapest-hours tariffs (electrolysis and electrified steam reforming: the model's only flexibility); hydrogen ${fmt(h(ia(2030)), 2)} Mt in 2030, ${fmt(h(ia(2040)), 2)} in 2040, ${fmt(h(ia(2050)), 2)} in 2050.`);
+  const sens = V.filter(q => q.famille === "electricite" || (q.famille === "balayage" && q.jeu === "tyndp2026" && [100, 200].includes(q.co2_num)))
+    .sort((a, b) => a.co2_num - b.co2_num || a.delta_elec - b.delta_elec);
+  const acier = q => { const r = q.routes.steel_primary || {}; return Object.entries(r).filter(([k, x]) => x.f === "hydrogène").reduce((s, [k, x]) => s + x.v[ia(2035)], 0) / 1e6; };
+  document.getElementById("tab_c").innerHTML = `<thead><tr>${t.th_c.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>` + sens.map(q =>
+    `<tr><td class="num">${fmt(q.co2_num)}</td><td class="num">${q.delta_elec > 0 ? "+" : ""}${fmt(q.delta_elec)}</td><td class="num">${fmt(SECT.reduce((s, sc) => s + serie(q, "elec_" + sc)[ia(2040)], 0) / 1e6)}</td><td class="num">${fmt(SECT.reduce((s, sc) => s + serie(q, "h2_" + sc)[ia(2040)], 0) / 1e6, 2)}</td><td class="num">${fmt(tot(q, "emissions_t", ia(2035)) / 1e6, 1)}</td><td class="num">${fmt(acier(q), 1)}</td></tr>`).join("") + "</tbody>";
+}
+
+function verrou() {
+  const t = T[S.lang], svg = document.getElementById("verrou"); svg.innerHTML = "";
+  const r = D.verrou.find(q => q.jeu === S.jeud && q.annonce === S.annonce);
+  if (!r) return;
+  const W = width(svg), H = 220, L = 44, R2 = 8, top = 10, B = 26, n = AN.length;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const ymax = Math.max(1, ...r.emissions_surprise, ...r.emissions_prevu) / 1e6 * 1.08;
+  const x = k => L + (W - L - R2) * k / (n - 1), y = val => top + (H - top - B) * (1 - Math.max(0, val) / ymax);
+  for (const tk of ticks(ymax)) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(tk), y2: y(tk), class: "grid"}));
+    svg.appendChild(el("text", {x: L - 5, y: y(tk) + 4, "text-anchor": "end", class: "lbl"}, fmt(tk))); }
+  AN.forEach((a, k) => { if (a % 5 === 0) svg.appendChild(el("text", {x: x(k), y: H - 8, "text-anchor": "middle", class: "lbl"}, a)); });
+  const ks = ia(D.meta.annee_saut);
+  svg.appendChild(el("line", {x1: x(ks), x2: x(ks), y1: top, y2: H - B, stroke: css("--muted"), "stroke-dasharray": "3 3"}));
+  svg.appendChild(el("text", {x: x(ks) + 4, y: top + 10, class: "lbl"}, `${fmt(D.meta.co2_saut)} €/t`));
+  svg.appendChild(el("text", {x: 4, y: top + 2, class: "lbl"}, t.axe_b));
+  for (const [k, w] of [["constant", 1.2], ["prevu", 2.4], ["surprise", 2.4]]) {
+    const s = r["emissions_" + k];
+    svg.appendChild(el("path", {d: s.map((val, j) => `${j ? "L" : "M"}${x(j).toFixed(1)},${y(val / 1e6).toFixed(1)}`).join(""), fill: "none", stroke: css("--" + k), "stroke-width": w, "stroke-dasharray": k === "constant" ? "4 3" : ""}));
+  }
+  const hit = el("rect", {x: L, y: top, width: W - L - R2, height: H - top - B, fill: "transparent"}); svg.appendChild(hit);
+  hit.addEventListener("pointermove", e => { const bx = hit.getBoundingClientRect(), j = Math.max(0, Math.min(n - 1, Math.round((e.clientX - bx.left) / bx.width * (n - 1))));
+    tip.innerHTML = `<b>${AN[j]}</b><br>${t.s_prevu} : ${fmt(r.emissions_prevu[j] / 1e6, 1)} Mt<br>${t.s_surprise} : ${fmt(r.emissions_surprise[j] / 1e6, 1)} Mt<br>${t.s_constant} : ${fmt(r.emissions_constant[j] / 1e6, 1)} Mt`;
+    tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  document.getElementById("legend_d").innerHTML = [["prevu", t.s_prevu], ["surprise", t.s_surprise], ["constant", t.s_constant]].map(([k, l]) => `<span><i style="background:${css("--" + k)}"></i>${l}</span>`).join("");
+  const rows = [
+    [fr() ? `émissions ${r.annee_co2}-2050 (Mt)` : `emissions ${r.annee_co2}-2050 (Mt)`, r.emissions_prevu_Mt, r.emissions_surprise_Mt, 1],
+    [fr() ? `coût du parc ${r.annee_co2}-2050, taxe carbone comprise (Md€)` : `fleet cost ${r.annee_co2}-2050, carbon tax included (bn€)`, r.cout_prevu_Md, r.cout_surprise_Md, 1],
+    [fr() ? `dont hors taxe carbone (Md€)` : `of which excluding the carbon tax (bn€)`, r.cout_hors_co2_prevu_Md, r.cout_hors_co2_surprise_Md, 1],
+    ...r.construits.map(c => [(fr() ? "construit 2026-2034 : " : "built 2026-2034: ") + `${routeNom(c.techno)} (${sectNom(c.secteur)}, ${t.fam[c.famille]}), Mt/an`, c.prevu / 1e6, c.surprise / 1e6, 2]),
+  ];
+  document.getElementById("tab_d").innerHTML = `<thead><tr>${t.th_d.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(([l, a, b, d]) => `<tr><td>${l}</td><td class="num">${fmt(a, d)}</td><td class="num">${fmt(b, d)}</td><td class="num">${b - a > 0 ? "+" : ""}${fmt(b - a, d)}</td></tr>`).join("") + "</tbody>";
+  const dE = r.emissions_surprise_Mt - r.emissions_prevu_Mt, dC = r.cout_surprise_Md - r.cout_prevu_Md;
+  document.getElementById("read_d").innerHTML = fr()
+    ? `${nom(S.jeud)}, ${fmt(S.annonce)} €/t annoncés : la surprise émet ${fmt(dE, 1)} Mt de CO₂ de plus de ${r.annee_co2} à 2050 et coûte ${fmt(dC, 1)} Md€ de plus, taxe carbone comprise. ` +
+      (Math.abs(dE) < 1 ? `Au prix annoncé, le parc avait déjà fait l'essentiel : il n'y a presque rien à verrouiller.` :
+      `Deux mécanismes : pommes-industry plafonne la construction annuelle de certains procédés (les fours à clinker avec captage : 3,2 Mt/an de plus chaque année au plus), si bien que ce qui n'est pas commencé avant le saut se rattrape en plusieurs années ; et les usines construites pour le prix annoncé (ici, du méthanol au gaz) restent à payer quand elles ne servent plus. L'acier, lui, bascule d'un coup en ${r.annee_saut} : rien ne plafonne la construction de fours à réduction directe dans le jeu, et un haut fourneau arrêté ne coûte que son annuité.`)
+    : `${nom(S.jeud)}, ${fmt(S.annonce)} €/t announced: the surprise emits ${fmt(dE, 1)} Mt more CO₂ from ${r.annee_co2} to 2050 and costs ${fmt(dC, 1)} bn€ more, carbon tax included. ` +
+      (Math.abs(dE) < 1 ? `At the announced price, the fleet had already done most of the work: there is almost nothing to lock in.` :
+      `Two mechanisms: pommes-industry caps the yearly construction of some processes (clinker kilns with capture: at most 3.2 Mt/yr more each year), so what has not started before the jump takes several years to catch up; and the plants built for the announced price (here, gas-based methanol) must still be paid for when they are no longer used. Steel, by contrast, switches at once in ${r.annee_saut}: nothing caps the construction of direct reduction shafts in the dataset, and an idle blast furnace only costs its annuity.`);
+}
+
+function compare() {
+  const t = T[S.lang];
+  const rows = D.comparaison.filter(r => r.jeu === S.jeue && r.annee === S.anneee);
+  const v = c => c === null ? t.jamais : fmt(c);
+  const b = c => c === null ? "–" : c < 0 ? (fr() ? `< 0 (${fmt(c)})` : `< 0 (${fmt(c)})`) : c > 1000 ? "> 1 000" : fmt(c);
+  document.getElementById("tab_e").innerHTML = `<thead><tr>${t.th_e.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${prodNom(r.produit)}</td><td>${fr() ? r.libelle_fr : r.libelle_en}</td><td class="num">${b(r.bascule)}</td><td class="num">${b(r.bascule_50)}</td><td class="num">${v(r.parc_entree)}</td><td class="num">${v(r.parc_majorite)}</td></tr>`).join("") + "</tbody>";
+  const g = (p, rt) => rows.find(r => r.produit === p && r.route === rt);
+  const h2 = g("steel_primary", "dri_h2_eaf"), ccs = g("steel_primary", "bf_bof_ccs"), oxy = g("clinker", "oxy_ccs");
+  if (!h2) { document.getElementById("read_e").innerHTML = ""; return; }
+  document.getElementById("read_e").innerHTML = fr()
+    ? `Acier : l'outil donne ${b(h2.bascule)} €/t pour le DRI à l'hydrogène au tarif continu (${fmt(h2.elec)} €/MWh), ${b(h2.bascule_50)} au tarif des heures creuses (${fmt(h2.elec_50)} €/MWh) ; le parc en fait la moitié de son acier primaire ${h2.parc_majorite === null ? "jamais jusqu'à 300 €/t" : "dès " + fmt(h2.parc_majorite) + " €/t"}. Écarts à expliquer : 51 kg d'H₂ par tonne dans pommes-industry contre 80 dans l'outil, hydrogène aussi tiré de la biomasse, CAPEX, et surtout le parc qui renouvelle ses hauts fourneaux à la fin de leur vie au lieu de les remplacer d'un coup. Ciment : oxycombustion avec captage à ${b(oxy.bascule)} €/t dans l'outil, ${v(oxy.parc_majorite)} pour la moitié du clinker du parc.`
+    : `Steel: the tool gives ${b(h2.bascule)} €/t for hydrogen DRI at the baseload tariff (${fmt(h2.elec)} €/MWh), ${b(h2.bascule_50)} at the off-peak tariff (${fmt(h2.elec_50)} €/MWh); the fleet makes half its primary steel that way ${h2.parc_majorite === null ? "never up to 300 €/t" : "from " + fmt(h2.parc_majorite) + " €/t"}. Gaps to explain: 51 kg of H₂ per tonne in pommes-industry against 80 in the tool, hydrogen also drawn from biomass, CAPEX, and above all the fleet renewing its blast furnaces at the end of their life instead of replacing them at once. Cement: oxyfuel with capture at ${b(oxy.bascule)} €/t in the tool, ${v(oxy.parc_majorite)} for half the fleet's clinker.`;
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  const js = JEUX.map(j => [j, nom(j)]);
+  seg("produit", "produit", PRODS.map(p => [p, prodNom(p)]));
+  seg("annee", "annee", [2030, 2035, 2040, 2050].map(a => [a, String(a)]));
+  seg("annee_b", "annee", [2030, 2035, 2040, 2050].map(a => [a, String(a)]));
+  seg("jeu", "jeu", js); seg("jeu_c", "jeu", js);
+  seg("co2_c", "co2c", [["0", "0"], ["100", "100"], ["200", "200"], ["300", "300"], ["s", t.scen], ["a0", `0, ${t.avia}`], ["a200", `200, ${t.avia}`]]);
+  seg("vecteur", "vecteur", [["elec", t.elec], ["h2", t.h2]]);
+  seg("annonce", "annonce", [0, 50, 100].map(a => [a, `${a} €/t`]));
+  seg("jeu_d", "jeud", ["tyndp2026", "tyndp2024"].map(j => [j, nom(j)]));
+  seg("annee_e", "anneee", [[2030, "2030"], [2040, "2040"]]);
+  seg("jeu_e", "jeue", js);
+  routes(); emis(); demande(); verrou(); compare(); hyp();
+  const m = D.meta, jeux = JEUX.map(j => `${m.jeux[j].attribution || nom(j)} (${m.jeux[j].licence})`).join(" ; ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{extrait}", m.extrait.attribution)
+    .replace("{src}", m.extrait.source.commit.slice(0, 7)).replace("{er}", m.economie_routes.version).replace("{ercommit}", m.economie_routes.commit)
+    .replace("{pommes}", (m.versions || {}).pommes).replace("{n}", m.n_resolutions).replace("{nv}", V.length)
+    .replace("{commit}", m.commit_grille).replace("{date}", m.date)}</p>`;
+}
+S.jeue = "tyndp2026";
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

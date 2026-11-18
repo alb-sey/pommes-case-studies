@@ -1,0 +1,173 @@
+{
+  "name": "pommes-case-studies-industrie",
+  "description": "Extrait France du jeu de données de pommes-industry (pas annuel 2015-2050), pour le cas H. Lecteur : H_industrie_co2/model.py. Construit par data/construire_industrie.py.",
+  "source": {
+    "depot": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/pommes-industry",
+    "commit": "a4f6270cb2aa16f4b25fc70275ee4b99a0ee9ae6",
+    "branche": "cours-es-2026",
+    "sources_par_fichier": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/pommes-industry/-/blob/a4f6270cb2aa16f4b25fc70275ee4b99a0ee9ae6/data/SOURCES.md"
+  },
+  "licence": "CC-BY-4.0",
+  "attribution": "« pommes-industry, M. Berchiche, Q. Raillard--Cazanove, O. Pechak, R. Girard, MINES Paris – PSL (PERSEE), 2026 », d'après Q. Raillard--Cazanove, A. Rogeau, R. Girard, « Decarbonisation modelling for key industrial sectors focusing on process changes in a cost-optimised pathway », Applied Energy 382 (2025) 125206, doi:10.1016/j.apenergy.2024.125206",
+  "non_recopies": [
+    "biomass_availability.csv",
+    "electricity_tariffs_etage1.csv",
+    "transport_*.csv (module de transport coupé)"
+  ],
+  "resources": [
+    {
+      "name": "config",
+      "type": "industrie",
+      "path": "config.yaml",
+      "sha256": "02d9710648568390c65e3540d6183972ef47e7478cb1c0478fe6d64d3881bffc"
+    },
+    {
+      "name": "availability",
+      "type": "industrie",
+      "path": "availability.csv",
+      "sha256": "6c8d27c725e3e6a52d4ca048a2120f53a17aec40d68f87e9de799e5e57e6a5cc",
+      "rows": 0
+    },
+    {
+      "name": "calendar",
+      "type": "industrie",
+      "path": "calendar.csv",
+      "sha256": "cc43b98260e1c2720030c4d81a78a84edeaa8f0fff0969104d611ad238014cea",
+      "rows": 36
+    },
+    {
+      "name": "carbon",
+      "type": "industrie",
+      "path": "carbon.csv",
+      "sha256": "b9f30812d51f260ca3aa67b8c80a798ec4ea599663d87c38095910e7e996034c",
+      "rows": 36
+    },
+    {
+      "name": "combined",
+      "type": "industrie",
+      "path": "combined.csv",
+      "sha256": "4ef1ed822e8467977dd75e2822dfd604dbe4046b1f312e80def112d86bbbf82d",
+      "rows": 1116
+    },
+    {
+      "name": "combined_factor",
+      "type": "industrie",
+      "path": "combined_factor.csv",
+      "sha256": "ff57923659ab593b0cec7bc8494d79d90521256f1ab8d56698e080586bee680f",
+      "rows": 1022
+    },
+    {
+      "name": "combined_operation",
+      "type": "industrie",
+      "path": "combined_operation.csv",
+      "sha256": "f843e3b2ddaf69ce14fba7870fc514cfa681f7dfe57cb2d2f24647b272e0aa6a",
+      "rows": 7236
+    },
+    {
+      "name": "combined_operation_fixed_cost",
+      "type": "industrie",
+      "path": "combined_operation_fixed_cost.csv",
+      "sha256": "0b9d58671fe611300ea9aca0d65a3723cca134acb07eb26b09d60eed1c009439",
+      "rows": 1116
+    },
+    {
+      "name": "conversion_factor",
+      "type": "industrie",
+      "path": "conversion_factor.csv",
+      "sha256": "5c4a0262226a8e463f7e7c8fd359cc3c450a83b329719147b0c411ba9df7cf77",
+      "rows": 305
+    },
+    {
+      "name": "conversion_investment",
+      "type": "industrie",
+      "path": "conversion_investment.csv",
+      "sha256": "a6613616b7d24907beab2657367fa50b152bab22ff5ffa5df9552d47f0fa6ac2",
+      "rows": 3024
+    },
+    {
+      "name": "conversion_operation",
+      "type": "industrie",
+      "path": "conversion_operation.csv",
+      "sha256": "b442614b14d81f59e7258e1dcb3f8634b9fb91fa33c700a6103a6d2ee5d2ec92",
+      "rows": 3024
+    },
+    {
+      "name": "demand",
+      "type": "industrie",
+      "path": "demand.csv",
+      "sha256": "5bced6dd0a15e1feeb441fa1a61b6acfbc7030b0010b571881e3a00b977dadab",
+      "rows": 576
+    },
+    {
+      "name": "eco",
+      "type": "industrie",
+      "path": "eco.csv",
+      "sha256": "37c0e327073e9d155ff5d09fee3bc0761adb5b7907a205d8c9b05a25023139ea",
+      "rows": 1
+    },
+    {
+      "name": "import_hourly",
+      "type": "industrie",
+      "path": "import_hourly.csv",
+      "sha256": "8d07f9935b8199a6a25f7cc4dc7d9cb380466f6da59a52fb7bf786a6fb6e3f6c",
+      "rows": 504
+    },
+    {
+      "name": "import_yearly",
+      "type": "industrie",
+      "path": "import_yearly.csv",
+      "sha256": "79a36a34b1cb1d002d8a1e93bf22dcfc3f83c9e2f6627676336977ac6d18751c",
+      "rows": 1656,
+      "modification": "plafond d'import d'hydrogène mis à 0 sur 20 années (chiffres d'une campagne d'étude)"
+    },
+    {
+      "name": "load_shedding",
+      "type": "industrie",
+      "path": "load_shedding.csv",
+      "sha256": "e6daf873d92033b44743aecdd602cc65a9f7462807cc8859a917e692f6c08cd2",
+      "rows": 1656
+    },
+    {
+      "name": "spillage",
+      "type": "industrie",
+      "path": "spillage.csv",
+      "sha256": "b1ec76a185aebb56b683b6f566247a23c1e89d51191946d9bcb2a72284ce2e90",
+      "rows": 1692
+    },
+    {
+      "name": "storage_description",
+      "type": "industrie",
+      "path": "storage_description.csv",
+      "sha256": "9096eb1e833cf8be51e2aeed9c8924292367fec290e0e59a855c428ed388335d",
+      "rows": 0
+    },
+    {
+      "name": "storage_factor",
+      "type": "industrie",
+      "path": "storage_factor.csv",
+      "sha256": "da90208c6fd64cbf5808bdb38cb2fb6ba9d6f04f687fd11c3c5e3f5937db800a",
+      "rows": 0
+    },
+    {
+      "name": "storage_investment",
+      "type": "industrie",
+      "path": "storage_investment.csv",
+      "sha256": "8e1f0c0d7ed9a8f922155eba8072fb4f3b2ce1a34f7e5a4f5888c0f710b46ac3",
+      "rows": 0
+    },
+    {
+      "name": "storage_operation",
+      "type": "industrie",
+      "path": "storage_operation.csv",
+      "sha256": "9b1a27b48816891fa615b8d25b6a314efb68fc1ad1f4f3c32725058d41815507",
+      "rows": 0
+    },
+    {
+      "name": "time_step_duration",
+      "type": "industrie",
+      "path": "time_step_duration.csv",
+      "sha256": "272b374b191f80aa548bfc8be280cbac1287e2ae3f323b739ed7cbb288e2ab25",
+      "rows": 1
+    }
+  ]
+}
