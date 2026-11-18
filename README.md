@@ -18,6 +18,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
+| [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
 
 Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
@@ -92,7 +93,7 @@ l'exécution et aucun jeton n'est demandé (seul le jeu de prix `papier_tyndp` s
 
 ## Le système électrique français
 
-Les cas qui dispatchent la France (B, C) lisent [`data/systeme/`](data/systeme/) : séries horaires, parc, combustibles,
+Les cas qui dispatchent la France (B, C, L) lisent [`data/systeme/`](data/systeme/) : séries horaires, parc, combustibles,
 capacités d'échange, flotte de VE et COP des pompes à chaleur du TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0), pour 2030,
 2035 et 2040 et les trois années météo publiées de chacune (1,9 Mo ; `data/construire_systeme.py` les refait).
 
@@ -122,7 +123,8 @@ Le coût d'une année est l'objectif complet : `bilan` donne `cout_systeme_meur`
 l'objectif mais que pommes ne compte pas. Une flotte de VE non pilotée a deux profils (`Flotte.profil`) : le profil
 « Fixed » du TYNDP, ou la recharge à l'arrivée des mêmes voitures que la flotte pilotée (`recharge_arrivee` : chacune
 charge dès qu'elle se branche, à la puissance de sa borne) ; `recharge_fixe` en met plusieurs dans une résolution.
-`recharge_peak_hook` rend unique la pointe d'une recharge pilotée (la plus basse à coût minimal).
+`recharge_peak_hook` rend unique la pointe d'une recharge pilotée (la plus basse à coût minimal). `ajouts=` (avec
+`ressources=`) pose des composants en plus dans la zone France : les blocs d'industrie flexible du cas L.
 
 ## La France et ses voisins (multi-nœuds)
 
@@ -192,6 +194,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | la France et six voisins, 2035, une année météo (cas F) | 3,2 M colonnes | 25 à 35 s (≈ 5 Go de mémoire) |
 | idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 190 s (≈ 12 Go de mémoire) |
 | la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 27 s |
+| la France de 2035, 3 années météo, 0 à 12 GW d'industrie ruban ou flexible (cas L) | 1,1 à 1,2 M colonnes | 6 à 9 s |
 
 Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
 sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
@@ -502,6 +505,14 @@ cas.
     partout, GIEC vérifié, ETS2 en 2028, limites (année type, demande sans saison, heures à 3 000 €/MWh : 12-14 % du
     coût du tout électrique, sans effet sur les verdicts centraux). Grille de 23 résolutions (418 sites, 20 min) au
     commit `b90675d`, sur un arbre propre ; versions dans `meta` et le pied de page ; test analytique de la variante.
+- 18/11/2026 — Cas L (vague 2, point de départ d'un mini-projet) : [`L_industrie_flexible/`](L_industrie_flexible/), de 0 à
+  12 GW moyens d'industrie électrifiée dans la France de 2035 (`systeme_fr`, voisins au prix horaire), en ruban ou
+  flexible : électrolyse 2 × le ruban avec réservoir de 24 h ou demande annuelle, chaudière hybride gaz ou chaudière
+  2 × le ruban avec stockage de chaleur de 12 h (coûts des cas D et E). `systeme_fr.france_model` prend `ajouts=` et
+  `ressources=`. Grille de 29 résolutions (5 min) au commit `11437cc`, sur un arbre propre. Les heures sous 10 €/MWh
+  fondent (421 → ≈ 20 avec 12 GW flexibles), mais la valeur par MWh flexible baisse à peine avec la taille (le 12e GW
+  vaut 93 à 95 % du premier MW) : elle tient au plateau du nucléaire qui module à 15,6 €/MWh et aux voisins inertes.
+  Page, notebook, carte, test analytique ; la boucle H ↔ L reste une piste de mini-projet.
 
 ## Licence
 
