@@ -17,6 +17,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
+| [`H_industrie_co2/`](H_industrie_co2/) | À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ? (vague 2 : point de départ d'un mini-projet) |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
 
@@ -195,6 +196,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | idem, 3 années météo empilées (cas F) | 9,6 M colonnes | 100 à 190 s (≈ 12 Go de mémoire) |
 | la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 27 s |
 | la France de 2035, 3 années météo, 0 à 12 GW d'industrie ruban ou flexible (cas L) | 1,1 à 1,2 M colonnes | 6 à 9 s |
+| l'industrie française au pas annuel 2015-2050 (cas H, pommes-industry), une variante / 7 empilées | 34 000 / 238 000 variables | ≈ 5 s / 76 s (dont 27 s de construction) |
 
 Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
 sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
@@ -513,6 +515,15 @@ cas.
   fondent (421 → ≈ 20 avec 12 GW flexibles), mais la valeur par MWh flexible baisse à peine avec la taille (le 12e GW
   vaut 93 à 95 % du premier MW) : elle tient au plateau du nucléaire qui module à 15,6 €/MWh et aux voisins inertes.
   Page, notebook, carte, test analytique ; la boucle H ↔ L reste une piste de mini-projet.
+- 18/11/2026 — Cas H (vague 2, point de départ d'un mini-projet) : [`H_industrie_co2/`](H_industrie_co2/),
+  pommes-industry réduit à la France (extrait versionné `data/industrie/`, CC BY 4.0 ; plafonds d'import d'H₂ d'une
+  campagne non publiée mis à zéro), pas annuel 2015-2050 ; une variante = une zone (CO₂ par zone), électricité en trois
+  tarifs annuels et gaz tirés des quatre jeux publiés ; balayage du CO₂ 0-300 €/t, aviation, prix de l'électricité,
+  verrouillage (investissements imposés jusqu'en 2034) ; prix de bascule de l'outil Economie_routes aux prix du cas.
+  Grille de 12 résolutions (83 variantes, ≈ 5 min sur 4 cœurs) au commit `39d9e99`, sur un arbre propre. L'acier
+  primaire bascule à 125-150 €/t en 2030, 50-100 €/t en 2040 ; le verrouillage (200 €/t dès 2035 après 0 ou 50
+  annoncés) coûte 14 à 26 Mt, surtout par le plafond de construction des fours à clinker avec captage. Page, notebook,
+  carte, tests (`tests/test_cas_h.py`).
 
 ## Licence
 
@@ -520,4 +531,5 @@ Code : MIT (voir `LICENSE`). Données : le système français et les sept zones 
 (`data/systeme/datapackage.json`, `data/europe/datapackage.json`, « TYNDP 2026 Scenarios ») ; la licence de chaque jeu de prix est dans `data/prix/datapackage.json`
 (CC BY 4.0 pour les jeux TYNDP et POMMES, attribution à reproduire ; MIT pour fos-sur-mer) ; celle de chaque
 profil météo dans `data/meteo/datapackage.json` (CC BY 4.0 : TYNDP 2026, Copernicus ; courbe de puissance IEA
-sous Apache-2.0).
+sous Apache-2.0) ; l'extrait France de pommes-industry (`data/industrie/`, cas H) est sous CC BY 4.0, attribution dans son
+`datapackage.json`.
