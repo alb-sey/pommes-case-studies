@@ -62,10 +62,40 @@ def test_supplement_et_conversion_gw():
     assert B.supplement_gw({"elec_acier": 1e6}, {"elec_acier": 2e6}) == 0.0   # borné à zéro
 
 
-def test_delta_retour():
-    """Convention retour : delta_elec = prix payé dans L − (tarif du jeu + réseau)."""
-    assert proche(B.delta_retour(60.0, 50.0, 6.0), 4.0)
-    assert proche(B.delta_retour(42.0, 50.0, 6.0), -14.0)
+def test_tarifs_equivalents():
+    """Les trois équivalents des tarifs de H sur une courbe de prix : moyenne, 50 % et 25 % d'heures les moins chères."""
+    import numpy as np
+    p = np.arange(8, 0, -1, dtype=float)          # 8 heures : 8, 7, …, 1 €/MWh
+    e = B.tarifs_equivalents(p)
+    assert proche(e["tarif_moyen"], 4.5) and proche(e["tarif_50"], 2.5) and proche(e["tarif_25"], 1.5)
+
+
+def test_deltas_retour():
+    """Convention retour (18/11/2026) : un écart par tarif, celui que la demande ajoutée provoque dans L ; nul à 0 GW."""
+    ref = {"tarif_moyen": 49.71, "tarif_50": 24.67, "tarif_25": 14.47}      # L à 0 GW, 2035 (préparation du 18/11)
+    gw = {"tarif_moyen": 50.12, "tarif_50": 25.48, "tarif_25": 15.21}       # L à 1,58 GW (100 €/t, itération 1)
+    assert B.deltas_retour(ref, ref) == dict.fromkeys(B.EQUIVALENTS, 0.0)
+    d = B.deltas_retour(gw, ref)
+    assert set(d) == set(B.EQUIVALENTS)
+    assert proche(d["electricity"], 0.41, 1e-6) and proche(d["electricity_50%_LF"], 0.81, 1e-6)
+    assert proche(d["electricity_25%_LF"], 0.74, 1e-6)
+    t = B.ligne_deltas(d, {"electricity": 57.48, "electricity_50%_LF": 26.29, "electricity_25%_LF": 16.33})
+    assert proche(t["tarif_h_25"], 16.33 + 0.74, 1e-6)
+
+
+def test_prix_variante_un_ecart_par_tarif():
+    """Cas H : un delta_elec en dict ajoute à chaque tarif son propre écart, réseau gardé ; un float, le même aux trois."""
+    M = B.Mh()
+    p24 = {r: 50.0 for r in M.TARIFS} | {"methane": 400.0}
+    base = M.prix_variante(M.Variante("a"), p24)
+    d = {"electricity": 1.0, "electricity_50%_LF": 2.0, "electricity_25%_LF": 3.0}
+    q = M.prix_variante(M.Variante("b", delta_elec=d), p24)
+    t = M.tarifs_jeu("tyndp2026").loc[B.ANNEE]
+    for r in M.TARIFS:
+        assert proche(base[r][B.ANNEE], float(t[r]) + M.V("reseau"))           # réseau compté
+        assert proche(q[r][B.ANNEE] - base[r][B.ANNEE], d[r])
+    f = M.prix_variante(M.Variante("c", delta_elec=2.0), p24)
+    assert all(proche(f[r][B.ANNEE] - base[r][B.ANNEE], 2.0) for r in M.TARIFS)
 
 
 def test_france_ruban_analytique():
@@ -81,15 +111,23 @@ def test_france_ruban_analytique():
 
 
 def test_results_de_la_boucle_si_present():
-    """S'il est là, le results.json de la boucle est lisible, borné à 30 résolutions, et porte les deux tables."""
+    """S'il est là, le results.json de la boucle est lisible, borné à 50 résolutions, et porte ses trois tables ; écarts
+    nuls à CO₂ nul et tarifs de H jamais sous le réseau."""
     f = REPO / "boucle_HL" / "results.json"
     if not f.exists():
         return
     r = read_results(f)
-    assert r["meta"]["n_resolutions"] <= 30
-    assert r["meta"]["iterations"] >= 1 and r["meta"]["annee"] == 2035
-    aller, retour = r["tables"]["aller"], r["tables"]["retour"]
-    assert aller and retour
+    assert r["meta"]["n_resolutions"] <= 50
+    assert r["meta"]["iterations"] >= 3 and r["meta"]["annee"] == 2035
+    aller, retour, conv = r["tables"]["aller"], r["tables"]["retour"], r["tables"]["convergence"]
+    assert aller and retour and conv
+    assert {row["iteration"] for row in conv} == set(range(1, r["meta"]["iterations"] + 1))
+    for row in retour:
+        if row["co2"] == 0:
+            assert row["delta_elec"] == row["delta_elec_50"] == row["delta_elec_25"] == 0.0
+        assert min(row["tarif_h"], row["tarif_h_50"], row["tarif_h_25"]) >= r["meta"]["reseau"]
+    for row in aller:
+        assert row["tarif_25"] <= row["tarif_50"] <= row["tarif_moyen"]
     assert {row["iteration"] for row in aller} == set(range(1, r["meta"]["iterations"] + 1))
     assert any(row["iteration"] == 0 for row in retour)            # la référence (grille de H) est dedans
     for row in aller:

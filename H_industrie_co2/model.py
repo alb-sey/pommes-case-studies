@@ -189,7 +189,7 @@ class Variante:
     jeu: str = "tyndp2026"
     co2: float | str | dict = 0.0
     aviation: bool = False
-    delta_elec: float = 0.0  # €/MWh ajoutés aux trois tarifs (sensibilité au prix de l'électricité)
+    delta_elec: float | dict = 0.0  # €/MWh ajoutés aux trois tarifs ; {tarif: €/MWh} : un écart par tarif (boucle H ↔ L)
     figer: dict | None = None  # investissements imposés : {"conversion"|"combined": DataFrame(techno, year_inv, valeur)}
     famille: str = ""
     infos: dict = field(default_factory=dict)
@@ -215,12 +215,20 @@ class Variante:
         return "scénario" if self.co2 == "scenario" else " → ".join(f"{p:g} ({a})" for a, p in sorted(self.co2.items()))
 
 
+def deltas_elec(v: Variante) -> dict[str, float]:
+    """L'écart (€/MWh) ajouté à chacun des trois tarifs : le même pour un float, tarif par tarif pour un dict."""
+    if isinstance(v.delta_elec, dict):
+        return {r: float(v.delta_elec.get(r, 0.0)) for r in TARIFS}
+    return dict.fromkeys(TARIFS, float(v.delta_elec))
+
+
 def prix_variante(v: Variante, extrait_2024: dict[str, float]) -> dict[str, dict[int, float]]:
     """Prix d'achat de la variante, aux unités du modèle : électricité €/MWh (gros + réseau), gaz €/t."""
     t = tarifs_jeu(v.jeu)
     reseau, pci = V("reseau"), V("pci_methane")
     ancre = DEBUT - 1
-    out = {r: etaler({int(a): float(p) + reseau + v.delta_elec for a, p in t[r].items()},
+    d = deltas_elec(v)
+    out = {r: etaler({int(a): float(p) + reseau + d[r] for a, p in t[r].items()},
                      (ancre, extrait_2024[r])) for r in TARIFS}
     out["methane"] = etaler({a: g * pci for a, g in combustibles(v.jeu, "gaz").items()},
                             (ancre, extrait_2024["methane"]))
@@ -407,7 +415,9 @@ def lire_solution(model, mp, zones: dict[str, Variante]) -> dict[str, pd.DataFra
 
     infos = pd.DataFrame([{"zone": z, "etiquette": v.etiquette, "jeu": v.jeu, "co2": v.co2_libelle(),
                            "co2_num": float(v.co2) if isinstance(v.co2, (int, float)) else None,
-                           "aviation": v.aviation, "delta_elec": v.delta_elec, "famille": v.famille,
+                           "aviation": v.aviation, "delta_elec": deltas_elec(v)["electricity"],
+                           "delta_elec_50": deltas_elec(v)["electricity_50%_LF"],
+                           "delta_elec_25": deltas_elec(v)["electricity_25%_LF"], "famille": v.famille,
                            "fige_jusqua": (v.figer or {}).get("jusqua"), **v.infos} for z, v in zones.items()])
     return {"variantes": infos, "series": series, "routes": routes, "investissements": invest}
 

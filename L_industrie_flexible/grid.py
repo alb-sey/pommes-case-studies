@@ -82,6 +82,21 @@ def valeurs(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def couts_flexibilite(df: pd.DataFrame, tailles) -> dict[str, dict[str, dict[str, float]]]:
+    """Coût annuel des équipements de chaque configuration flexible à chaque taille (M€/an, ``model.cout_flexibilite``),
+    la cavité de l'électrolyse annuelle à la taille du tampon que la solution demande (moyenne des trois années météo,
+    pente centrale) : le même chiffre que ``cout_flex_meur`` de la table ``france``, en moyenne."""
+    out: dict[str, dict[str, dict[str, float]]] = {}
+    for c in M.FLEXIBLES:
+        out[c] = {}
+        for g in tailles:
+            d = df[(df.config == c) & (df.gw == g) & (df.pente == M.PENTE)]
+            if d.empty:
+                continue
+            out[c][f"{g:g}"] = M.cout_flexibilite(c, g, float(d.tampon_gwh_h2.mean()) * 1e3)
+    return out
+
+
 PRIX_0GW: dict[str, np.ndarray] = {}  # prix horaire du modèle à 0 GW, pente calée, par année météo
 
 
@@ -141,7 +156,7 @@ def main(rapide: bool = False) -> None:
     write_results(out, {"france": fr.to_dict("records"), "prix": prix.to_dict("records")}, s1 + s2,
                   solveur="HiGHS", rapide=rapide, annee=M.ANNEE, prix_bas=M.PRIX_BAS, pente=M.PENTE,
                   pente_forte=M.PENTE_FORTE, surdimensionnement=M.K, cout_vapeur_gaz=M.cout_vapeur_gaz(),
-                  cout_flexibilite={c: {f"{g:g}": M.cout_flexibilite(c, g) for g in TAILLES} for c in M.FLEXIBLES},
+                  cout_flexibilite=couts_flexibilite(fr, TAILLES if not rapide else (TAILLE_PENTE,)),
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
                             "linopy": version("linopy"), "highspy": version("highspy")},
                   jeux={j: {"titre": jeux[j].meta.get("titre"), "licence": jeux[j].meta.get("licence"),

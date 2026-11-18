@@ -10,17 +10,19 @@ perimetre:
     on lit dans `H_industrie_co2/results.json` la demande d'électricité de l'industrie française en 2035 (séries
     `elec_<secteur>`, MWh), on en déduit le supplément à ajouter à la France de base du cas L (convention
     `convention_supplement` ci-dessous) et on le passe en GW moyens (`M.france(config, twh / 8.76)`), en ruban et en
-    flexible (électrolyse à demande annuelle, chaudière hybride). Retour (L → H) : le prix payé par l'industrie dans L
-    est renvoyé au cas H comme un écart sur ses trois tarifs annuels (`delta_elec`, convention `convention_retour`), et
-    H refait son choix de procédés. Deux itérations disent si la boucle converge. Cas d'école, pas une prévision.
+    flexible (électrolyse à demande annuelle, chaudière hybride). Retour (L → H) : chacun des trois tarifs annuels de H
+    (toutes les heures, 50 % et 25 % d'heures les moins chères) reçoit l'écart que la demande ajoutée provoque sur son
+    équivalent calculé dans L (`delta_elec`, un écart par tarif, convention `convention_retour`), et H refait son choix
+    de procédés. Trois itérations disent si la boucle converge. Cas d'école, pas une prévision.
   en: >-
     A first round trip between the two wave-2 industry cases. Outward (H → L): for each CO₂ price tested, the French
     industry electricity demand in 2035 is read from `H_industrie_co2/results.json` (series `elec_<sector>`, MWh), the
     supplement to add to the base France of case L is derived from it (convention `convention_supplement` below) and
     passed in average GW (`M.france(config, twh / 8.76)`), flat and flexible (annual-demand electrolysis, hybrid
-    boiler). Return (L → H): the price paid by industry in L is sent back to case H as an offset on its three annual
-    tariffs (`delta_elec`, convention `convention_retour`), and H redoes its process choice. Two iterations tell
-    whether the loop converges. A textbook case, not a forecast.
+    boiler). Return (L → H): each of H's three annual tariffs (all hours, cheapest 50 % and 25 % of hours) receives the
+    shift that the added demand causes on its equivalent computed in L (`delta_elec`, one offset per tariff, convention
+    `convention_retour`), and H redoes its process choice. Three iterations tell whether the loop converges. A textbook
+    case, not a forecast.
 
 boucle:
   - {id: jeu, nom: jeu de prix de la boucle, valeur: tyndp2026, unite: "-",
@@ -31,11 +33,11 @@ boucle:
      source: "choix du cas : trois points du balayage du cas H (hypotheses.yaml de H, id co2_balayage)", statut: choix du cas}
   - {id: configs, nom: configurations du cas L testées, valeur: [rigide, electrolyse_annuelle, chaudiere_hybride], unite: "-",
      source: "choix du cas : le ruban, plus une part flexible électrolyse (demande annuelle, la borne haute) et une part flexible chaudière (hybride gaz)", statut: choix du cas}
-  - {id: config_retour, nom: configuration dont le prix payé par l'industrie est renvoyé à H, valeur: electrolyse_annuelle, unite: "-",
-     source: "choix du cas : la flexibilité de l'électrolyse est celle que le cas H approche déjà avec ses tarifs à 50 % et 25 % d'heures les moins chères", statut: choix du cas,
-     remarque: "le ruban paie le prix moyen (prix_paye_ind = prix_moyen) ; les deux sont dans la table « aller »"}
-  - {id: iterations, nom: nombre d'itérations H → L → H, valeur: 2, unite: "-",
-     source: "choix du cas : assez pour voir si la boucle converge, assez court pour tenir sur un portable", statut: choix du cas}
+  - {id: config_retour, nom: configuration de L dont la courbe de prix horaires donne les écarts renvoyés à H, valeur: electrolyse_annuelle, unite: "-",
+     source: "choix du cas : la configuration la plus flexible, celle qui déforme le moins la courbe des prix (l'électrolyse remplit les heures bon marché) ; le ruban la déforme davantage", statut: choix du cas,
+     remarque: "les trois tarifs équivalents de chaque configuration sont dans la table « aller » (tarif_moyen, tarif_50, tarif_25) : un retour sur le ruban est une piste"}
+  - {id: iterations, nom: nombre d'itérations H → L → H, valeur: 3, unite: "-",
+     source: "choix du cas : assez pour voir si la boucle converge (table « convergence »), assez court pour tenir sur un portable ; `--iterations` pour en faire plus", statut: choix du cas}
   - {id: kwh_par_gw_an, nom: énergie annuelle d'un GW moyen, valeur: 8.76, unite: TWh/an par GW,
      formule: "8 760 h × 1 GW = 8,76 TWh/an", source: "calculé", statut: calculé}
   - {id: convention_supplement, nom: "convention aller — supplément d'électricité ajouté à la France de base de L", valeur: "somme des séries elec_<secteur> du cas H à l'année et au CO₂ testés, MOINS la même somme au CO₂ nul (variante de référence)",
@@ -43,9 +45,10 @@ boucle:
      source: "choix du cas. La demande native du TYNDP 2026 NT+ 2035 de L contient déjà la consommation électrique de base de l'industrie — approximée par celle du cas H à CO₂ nul (17,4 TWh en 2035, jeu tyndp2026) — et ses 8 GW d'électrolyseurs (≈ 35 TWh sous 42 €/MWh, hypotheses.yaml de L, id valeur_h2) restent dans le modèle de L : on n'ajoute que l'écart au-delà de cette base, ce qui évite de compter deux fois. Le niveau absolu de la demande native du TYNDP n'est pas recalé sur celui de H (piste de raffinement). GW = supplément en TWh ÷ 8,76.",
      statut: choix du cas,
      remarque: "à CO₂ nul le supplément est nul par construction : la boucle ne touche pas à la France de base de L dans ce cas"}
-  - {id: convention_retour, nom: "convention retour — prix renvoyé au cas H", valeur: "delta_elec = prix payé par l'industrie dans L (moyenne des trois années météo, configuration config_retour) − (tarif 'electricity' du jeu à l'année + réseau)",
+  - {id: convention_retour, nom: "convention retour — écarts renvoyés au cas H, un par tarif", valeur: "delta_r = tarif_r de L avec les GW ajoutés − tarif_r de L à 0 GW ajouté, pour r = toutes les heures, 50 % et 25 % d'heures les moins chères (courbe des prix horaires français de config_retour, moyenne des trois années météo)",
      unite: €/MWh,
-     source: "choix du cas. Le cas H ajoute `reseau` (TURPE 7 HTB, 6 €/MWh) et `delta_elec` aux trois tarifs annuels tirés du jeu (model.prix_variante) : ce delta rend son tarif continu égal au prix payé par l'industrie dans L. Le cas L compte l'énergie seule (ni TURPE ni taxes), d'où le retrait du réseau.",
-     statut: choix du cas}
-  - {id: tarif_reference, nom: "tarif continu du jeu à l'année de la boucle, hors réseau (lu par boucle.py)", valeur: "tarif 'electricity' de H.tarifs_jeu(jeu) à l'année", unite: €/MWh,
-     source: "calculé (moyenne des 8 760 h de la série centrale, années météo moyennées) ; le réseau (reseau) est retiré dans la convention retour", statut: calculé}
+     source: "choix du cas (décision du 18/11/2026, rubrique Tranché du plan du cours). Le cas H ajoute `reseau` (TURPE 7 HTB, 6 €/MWh) et un écart à chacun de ses trois tarifs annuels (model.prix_variante, delta_elec en dict) ; chaque tarif de L est calculé comme le tarif de H qui lui correspond (H.tarifs_jeu : moyenne de toutes les heures, des 50 % et des 25 % les moins chères). Seul l'effet de la demande ajoutée revient à H, en miroir de l'aller qui n'envoie que l'écart au CO₂ nul : le réseau reste compté, les tarifs des heures bon marché gardent leur propre écart (la flexibilité n'est pas comptée deux fois), et à CO₂ nul (0 GW ajouté) les écarts sont nuls par construction. L'écart calculé en 2035 s'applique à toutes les années 2030-2050 de H.",
+     statut: choix du cas,
+     remarque: "remplace la convention du 18/11/2026 (commit 686ffbc) : delta = prix payé par l'électrolyse flexible − (tarif continu + réseau), ajouté aux trois tarifs, qui effaçait le réseau, rendait négatifs les tarifs des 50 % et 25 % d'heures (−5,7 et −15,7 €/MWh à 100 €/t) et renvoyait déjà −7,8 €/MWh à CO₂ nul. Variante possible : la convention « niveau » (tarif de H = tarif de L + réseau), qui mêle l'écart entre L et le modèle du jeu TYNDP (−1,8 / +4,4 / +4,1 €/MWh à 0 GW en 2035) à l'effet de la boucle."}
+  - {id: tarifs_h, nom: "les trois tarifs de H à l'année de la boucle, réseau compris, sans écart (lus par boucle.py)", valeur: "H.tarifs_jeu(jeu) à l'année + reseau", unite: €/MWh,
+     source: "calculé (série centrale du jeu, années météo moyennées) : 57,48 / 26,29 / 16,33 €/MWh en 2035 (tyndp2026) ; sert à la table « retour » (tarif_h, tarif_h_50, tarif_h_25)", statut: calculé}
