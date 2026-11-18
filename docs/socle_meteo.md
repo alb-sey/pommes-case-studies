@@ -48,7 +48,7 @@ Or les prix des cas (`tyndp2026`, `etage1_tyndp2026`) sont calculés sur les sc�
 | C (thermosensibilité) | FR, 30 WS | FR, 30 WS (pondérée population) | nuage etage1 FR (30 WS) |
 | D, E (sites) | PV FR du WS du prix, à la place de PVGIS TMY | — | prix tyndp2026 / etage1 |
 | F (interconnexion) | FR + voisins, 3 WS | — | prix tyndp2026 / etage1 |
-| G (100 % EnR) | PECD 2026, 4 pays ; d'autres WS par `construire_meteo.py` | jusqu'en 2040 | prix endogènes |
+| G (100 % EnR) | PECD 2026, 30 WS × 4 pays en 2040 (fait le 19/11 : DE, ES, IT rejoignent FR) | jusqu'en 2040 | prix endogènes |
 | I (e-kérosène) | PV et éolien FR du WS du prix | — | prix tyndp2026 / etage1 |
 | J (H₂ ailleurs) | ERA5, 4 sites, 2015-2024 | T2m (rendement PV) | sans prix |
 
@@ -60,11 +60,12 @@ Or les prix des cas (`tyndp2026`, `etage1_tyndp2026`) sont calculés sur les sc�
 
 | fichier | lignes | taille | contenu |
 |---|---|---|---|
-| `pecd2026.parquet` | 1 445 400 | 7,80 Mo | 165 séries de 8 760 h : FR 30 WS × 2030/2035/2040 + 3 WS en 2050 ; DE, BE, ES, IT, CH, GB 3 WS × 4 années |
+| `pecd2026.parquet` | 2 154 960 | 11,86 Mo | 246 séries de 8 760 h : FR 30 WS × 2030/2035/2040 + 3 WS en 2050 ; DE, ES, IT 30 WS en 2040 (cas G, 19/11) + 3 WS × 2030/2035/2050 ; BE, CH, GB 3 WS × 4 années |
 | `sites_era5.parquet` | 350 400 | 2,03 Mo | 4 sites × 10 ans × 8 760 h |
 | `courbes_puissance.csv` | 54 points | 1,2 ko | turbine de référence IEA-3.4-130-RWT (Apache-2.0) |
 
-- **Taille totale** : `data/meteo/` pèse 10 Mo, sous le budget de 15 Mo.
+- **Taille totale** : `data/meteo/` pèse 14 Mo (11,9 Mo pour `pecd2026` depuis le 19/11 : les 30 WS de 2040 de DE, ES
+  et IT ont rejoint ceux de FR pour le cas G ; le budget de 15 Mo du socle est tenu).
 - **Reconstruction** : refaire les deux jeux donne des SHA-256 identiques (vérifié).
 - **Sources** : celles de chaque jeu ont leur empreinte dans `datapackage.json` (`sha256_sources`).
 

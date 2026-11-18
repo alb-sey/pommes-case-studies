@@ -1,0 +1,61 @@
+# Carte du cas G (vague 2) — déplacée de docs/cartes/G.yaml par la session qui construit le cas. Format : _gabarit/card.yaml.
+id: G
+etat: prêt
+vague: 2
+niveau: avancé
+duree_tp_h: 12
+titre:
+  fr: "Un mix presque 100 % renouvelable passe-t-il une semaine sans vent ?"
+  en: "Does a near-100 % renewable mix get through a windless week?"
+question:
+  fr: >-
+    En hiver, une semaine froide, sombre et sans vent peut tomber sur toute l'Europe à la fois. Un système électrique
+    presque entièrement renouvelable la passe-t-il, avec quels stockages, quelles interconnexions et combien de
+    combustible pilotable (hydrogène, biométhane) ?
+  en: >-
+    In winter, a cold, dark, windless week can hit the whole of Europe at once. Does an almost entirely renewable
+    power system get through it, with which storage, which interconnections and how much dispatchable fuel
+    (hydrogen, biomethane)?
+resume:
+  fr: >-
+    Un modèle pommes de quatre pays (Espagne, France, Italie, Allemagne) au parc « presque 100 % renouvelable »
+    (thermique et nucléaire retirés, renouvelables recalés), rejoué sur les 30 années météo de 2040 du TYNDP 2026 :
+    la pire semaine de chaque année est détectée sur les profils de vent et de soleil, puis relue dans le dispatch
+    (délestage). Le cas dit si la semaine sans vent passe, et ce qui la couvre — batteries, STEP, lacs,
+    interconnexions, ou turbine à hydrogène.
+  en: >-
+    A four-country pommes model (Spain, France, Italy, Germany) with a "near-100 % renewable" fleet (thermal and
+    nuclear removed, renewables rescaled), replayed over the 30 weather years of TYNDP 2026 for 2040: the worst
+    week of each year is detected on the wind and solar profiles, then read back in the dispatch (load shedding).
+    The case says whether the windless week gets through, and what covers it — batteries, pumped hydro, lakes,
+    interconnections, or a hydrogen turbine.
+on_apprend:
+  fr:
+    - "dimensionner un système par optimisation sur plusieurs années météo"
+    - "repérer une période de « Dunkelflaute » et lire ce qui la couvre"
+    - "arbitrer entre stockage court, stockage long, interconnexion et combustible de secours"
+  en:
+    - "size a system by optimisation over several weather years"
+    - "spot a “Dunkelflaute” period and read what covers it"
+    - "trade off short storage, long storage, interconnection and backup fuel"
+prerequis:
+  fr: "Python et pandas ; à l'aise avec les modèles pommes (cas A ou F déjà faits)."
+  en: "Python and pandas; comfortable with pommes models (case A or F already done)."
+perimetre:
+  fr: "Quatre pays modélisés (FR, DE, ES, IT) en 2040, parc du TYNDP 2026 NT+ rendu ~100 % EnR ; Belgique, Suisse et Grande-Bretagne à leurs flux du TYNDP imposés ; système électrique seul, transport entre pays sans pertes ; 30 années météo rejouées ; calcul de quelques minutes par lot d'années."
+  en: "Four modelled countries (FR, DE, ES, IT) in 2040, TYNDP 2026 NT+ fleet made ~100 % renewable; Belgium, Switzerland and Great Britain at their imposed TYNDP flows; power system only, lossless transport between countries; 30 weather years replayed; a few minutes of computing per batch of years."
+prix:
+  fr: "Pas de prix exogène : le modèle calcule ses propres prix (duaux de l'équilibre de chaque pays)."
+  en: "No exogenous price: the model computes its own prices (duals of each country's balance)."
+point_de_depart:
+  fr: "Le notebook « 100 % renouvelable » de l'édition 2025 (`legacy_tp2025/notebooks/100_renewable_energy.ipynb`, quatre pays) ; facteurs de charge du PECD du TYNDP 2026 (`data/meteo`, 30 WS × 4 pays en 2040) ; détection de la pire semaine sur fenêtre de 168 h, méthode Morin et al. 2025 (DOI 10.1016/j.renene.2025.123392)."
+  en: "The 2025 “100 % renewable” notebook (`legacy_tp2025/notebooks/100_renewable_energy.ipynb`, four countries); TYNDP 2026 PECD capacity factors (`data/meteo`, 30 WS × 4 countries in 2040); worst-week detection over a 168 h window, method of Morin et al. 2025 (DOI 10.1016/j.renene.2025.123392)."
+pistes_mini_projet:
+  fr:
+    - "Combien d'années météo faut-il pour que le dimensionnement ne bouge plus ?"
+    - "Garder du nucléaire ou des turbines à gaz décarboné : que vaut un gigawatt pilotable pendant la pire semaine ?"
+    - "Pilotage de la demande (VE, chauffage) pendant la semaine sans vent"
+  en:
+    - "How many weather years are needed before the sizing stops moving?"
+    - "Keeping nuclear or decarbonised gas turbines: what is a dispatchable gigawatt worth during the worst week?"
+    - "Demand response (EVs, heating) during the windless week"

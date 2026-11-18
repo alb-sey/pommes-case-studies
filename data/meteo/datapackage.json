@@ -6,9 +6,9 @@
       "name": "pecd2026",
       "type": "meteo",
       "path": "pecd2026.parquet",
-      "sha256": "02feadeeace1d5d960a9e2996632350e11406e1a23d6103c81c3859d7cc56a93",
-      "rows": 1445400,
-      "construit": "2026-11-11",
+      "sha256": "21727ab355fcc7c9eedfeae6fc3c1be410a8c0bcb213029f9d95ae63150c601f",
+      "rows": 2154960,
+      "construit": "2026-11-18",
       "script": "data/construire_meteo.py",
       "titre": "Facteurs de charge PECD 2026 (TYNDP 2026) et température pondérée population (PECD v4.2), par zone et scénario météo",
       "colonnes": {
@@ -128,7 +128,7 @@
       },
       "ws_modele": "WS = 30·k + 10·m + j + 1 : k année cible (2030, 2035, 2040, 2050), m modèle (CMR5, ECE3, MEHR), j année simulée moins (année cible − 5). Exemple : WS037 = CMR5, 2036.",
       "heure_0": "1er janvier 00:00 du calendrier du PECD (8 760 h ; année bissextile : 29 février gardé, 31 décembre coupé) ; même indexation horaire que le modèle de marché du TYNDP 2026, qui a produit les prix tyndp2026 sur ces profils. Fuseau non indiqué par l'ENTSO-E (UTC pour le PECD v4.2).",
-      "traitements": "FR : 30 WS en 2030, 2035, 2040, 3 WS pondérés en 2050 ; voisins : 3 WS pondérés. Italie = zone Nord (ITN1), toutes années ; GB = UK00. Facteurs de charge arrondis à 1e-3, température à 0,1 °C. Profil absent du PECD = colonne vide (aucun profil de substitution).",
+      "traitements": "FR : 30 WS en 2030, 2035, 2040, 3 WS pondérés en 2050 ; DE, ES, IT : 30 WS en 2040 (cas G), 3 WS pondérés sinon ; BE, CH, GB : 3 WS pondérés. Italie = zone Nord (ITN1), toutes années ; GB = UK00. Facteurs de charge arrondis à 1e-3, température à 0,1 °C. Profil absent du PECD = colonne vide (aucun profil de substitution).",
       "absents": {
         "BE 2030": [
           "pv"

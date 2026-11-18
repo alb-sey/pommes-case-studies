@@ -11,9 +11,10 @@ est ``pommes_cases.meteo``.
 publié avec les scénarios TYNDP 2026 (ENTSO-E & ENTSOG, version provisoire du 10/06/2026, CC BY 4.0), aux mêmes
 scénarios météo (WS) que les prix ``tyndp2026`` et ``etage1_tyndp2026`` ; température pondérée par la population
 du PECD v4.2 (Copernicus C3S, ``sis-energy-pecd``) pour le même modèle climatique et la même année que chaque WS.
-France : les 30 WS de 2030, 2035 et 2040, les 3 WS pondérés de 2050 ; DE, BE, ES, IT, CH, GB : les 3 WS pondérés
-de chaque année cible (tableau 36 de la méthodologie du TYNDP 2026). Pas de température en 2050 (fenêtre
-2045-2054 absente du PECD v4.2 téléchargé).
+France : les 30 WS de 2030, 2035 et 2040, les 3 WS pondérés de 2050 ; DE, ES et IT : les 30 WS de 2040 (cas G,
+multi-pays) et les 3 WS pondérés des autres années ; BE, CH, GB : les 3 WS pondérés de chaque année cible
+(tableau 36 de la méthodologie du TYNDP 2026). Pas de température en 2050 (fenêtre 2045-2054 absente du PECD v4.2
+téléchargé).
 
 **sites** : ERA5 horaire (Copernicus C3S, ``reanalysis-era5-single-levels-timeseries``) aux quatre sites du cas J,
 2015-2024, converti en facteurs de charge : PV par pvlib (décomposition d'Erbs, transposition de Hay-Davies, modèle
@@ -86,7 +87,9 @@ POIDS = {
     2040: {"WS065": 0.20, "WS071": 0.40, "WS077": 0.40},
     2050: {"WS091": 0.23, "WS092": 0.57, "WS106": 0.20},
 }
-TOUS_WS_FR = (2030, 2035, 2040)            # années où la France a ses 30 WS (comme le nuage de prix d'etage1)
+TOUS_WS = {("FR", 2030), ("FR", 2035), ("FR", 2040), ("DE", 2040), ("ES", 2040), ("IT", 2040)}
+# (zone, année) où les 30 WS sont extraits : la France en 2030/2035/2040 (comme le nuage de prix d'etage1) et les
+# trois autres pays du cas G (100 % EnR multi-pays) en 2040.
 DEBUT = {2030: 1, 2035: 31, 2040: 61, 2050: 91}
 MODELES = ("CMR5", "ECE3", "MEHR")
 T_VAR = "population_weighted_temperature"
@@ -120,7 +123,7 @@ def construire_pecd2026(args) -> None:
     sys.path.insert(0, str(args.tyndp2026_code))
     from tyndp2026.pecd import read_pecd   # lecteur du paquet tyndp2026 : contrôle en-têtes, calendrier, bornes
 
-    voulu = {ty: {z: (list(POIDS[ty]) if (z != "FR" or ty not in TOUS_WS_FR) else None) for z in ZONES}
+    voulu = {ty: {z: (None if (z, ty) in TOUS_WS else list(POIDS[ty])) for z in ZONES}
              for ty in POIDS}
     trames, sha_t = [], {}
     for ty, par_zone in voulu.items():
@@ -185,7 +188,8 @@ def construire_pecd2026(args) -> None:
         "heure_0": "1er janvier 00:00 du calendrier du PECD (8 760 h ; année bissextile : 29 février gardé, 31 décembre "
                    "coupé) ; même indexation horaire que le modèle de marché du TYNDP 2026, qui a produit les prix "
                    "tyndp2026 sur ces profils. Fuseau non indiqué par l'ENTSO-E (UTC pour le PECD v4.2).",
-        "traitements": "FR : 30 WS en 2030, 2035, 2040, 3 WS pondérés en 2050 ; voisins : 3 WS pondérés. Italie = "
+        "traitements": "FR : 30 WS en 2030, 2035, 2040, 3 WS pondérés en 2050 ; DE, ES, IT : 30 WS en 2040 (cas G), "
+                       "3 WS pondérés sinon ; BE, CH, GB : 3 WS pondérés. Italie = "
                        "zone Nord (ITN1), toutes années ; GB = UK00. Facteurs de charge arrondis à 1e-3, "
                        "température à 0,1 °C. Profil absent du PECD = colonne vide (aucun profil de substitution).",
         "absents": manquants,

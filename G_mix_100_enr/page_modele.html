@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas G — un mix ~100 % EnR passe-t-il une semaine sans vent ?</title>
+<!-- Page « jouer » du cas G : autonome (aucune ressource distante), FR/EN par ?lang=en, lisible à 360 px.
+     build_page.py remplace le marqueur de données. -->
+<style>
+:root { --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --danger: #c0392b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; }
+}
+:root[data-theme="dark"] { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; }
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 6px 0 10px; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang, select { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+h2 { font-size: 1.05rem; margin: 4px 0 10px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: right; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); }
+tr.worst td { font-weight: 600; }
+.verdict { font-size: 15px; line-height: 1.55; }
+.verdict b { color: var(--danger); }
+svg { width: 100%; height: auto; display: block; }
+.legend { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+details summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><span class="kicker" data-t="kicker"></span><button class="lang" id="lang" type="button"></button></div>
+  <h1 data-t="titre"></h1>
+  <p><span class="badge" data-t="ecole"></span> <span class="badge" data-t="prix"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="verdict_h"></h2>
+  <p class="verdict" id="verdict"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="scan_h"></h2>
+  <p class="note" data-t="scan_note"></p>
+  <div class="tablewrap"><table id="scan"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="leviers_h"></h2>
+  <p class="note" data-t="leviers_note"></p>
+  <div class="tablewrap"><table id="leviers"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="semaine_h"></h2>
+  <p class="note"><span data-t="semaine_note"></span> <select id="variante"></select></p>
+  <svg id="chart" viewBox="0 0 880 300" role="img"></svg>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="mix_h"></h2>
+  <div class="tablewrap"><table id="mix"></table></div>
+</section>
+
+<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas G (vague 2)",
+    lang: "English",
+    titre: "Un mix presque 100 % renouvelable passe-t-il une semaine sans vent ?",
+    ecole: "Cas d'école, pas une prévision",
+    prix: "Prix calculés par le modèle (pas de jeu de prix exogène)",
+    verdict_h: "Le verdict",
+    verdict: "Le parc ~100 % EnR de base ne passe pas la semaine sans vent de {ws} (semaine {sem} de l'année) : résidu détecté {residu} GWh, délestage {shed_sem} GWh cette semaine-là ({max} GW au pire), {shed_an} GWh sur l'année entière. Sur les 3 années publiées pondérées, le délestage est de {base3} GWh/an ; avec une turbine à H₂ de secours dans chacun des quatre pays, {h2} GWh/an (pire année : {h2pire} GWh contre {basepire} en base). Voir les leviers ci-dessous.",
+    scan_h: "Les 30 années météo de 2040",
+    scan_note: "Par année météo (WS), parc ~100 % EnR de base : pire semaine détectée sur les profils vent/soleil, délestage de la pire semaine et de l'année (le modèle couvre le reste par lacs, STEP, batteries et effacements). Tri : pire semaine d'abord.",
+    leviers_h: "Ce qui fait passer la semaine sans vent",
+    leviers_note: "Chaque levier rejoué sur les 3 années publiées (pondérées comme le TYNDP) et sur la pire année du scan.",
+    semaine_h: "La pire semaine, heure par heure",
+    semaine_note: "Deux semaines autour de la pire semaine de la pire année",
+    mix_h: "Le parc ~100 % EnR par pays",
+    hyp: "Hypothèses : valeur, unité, source, statut",
+    th_scan: ["année météo", "pire semaine", "résidu détecté (GWh)", "délesté cette semaine (GWh)", "délesté max (GW)", "délesté sur l'année (GWh)", "prix max FR (€/MWh)", "coût (M€/an)"],
+    th_lev: ["levier", "délesté 3 WS pondéré (GWh/an)", "max (GW)", "coût (M€/an)", "pire année : délesté (GWh)", "dont pire semaine (GWh)"],
+    th_mix: ["pays", "facteur EnR", "demande (TWh)", "EnR dispo (TWh)", "lacs (TWh)", "PV (GW)", "éolien T (GW)", "éolien M (GW)", "batt. (GWh)", "STEP (GW)"],
+    th_hyp: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, commit {commit}, {date}. Profils météo PECD du TYNDP 2026 et parc TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0).",
+    levier: {base: "parc de base", vre_x2: "EnR ×2 (surdimensionné)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
+             step_x4: "énergie STEP ×4", h2_secours: "turbine H₂ 5 GW/pays", nuc_fr: "+10 GW nucléaire FR",
+             ntc_plus: "+2 GW d'interconnexion FR", sans_stockage: "sans batteries ni STEP"},
+    legende: {demande: "demande (4 pays, GW)", enr: "production EnR (GW)", lac: "lacs + STEP + batteries (GW)", def: "délestage (GW)"}
+  },
+  en: {
+    kicker: "POMMES case study · case G (wave 2)",
+    lang: "Français",
+    titre: "Does a near-100 % renewable mix get through a windless week?",
+    ecole: "A textbook case, not a forecast",
+    prix: "Prices computed by the model (no exogenous price set)",
+    verdict_h: "The verdict",
+    verdict: "The base ~100 % RES fleet does not get through the windless week of {ws} (week {sem} of the year): detected residual {residu} GWh, {shed_sem} GWh shed that week ({max} GW at worst), {shed_an} GWh over the whole year. Over the 3 published years weighted as the TYNDP, shedding is {base3} GWh/yr; with a backup H₂ turbine in each of the four countries, {h2} GWh/yr (worst year: {h2pire} GWh vs {basepire} in the base). See the levers below.",
+    scan_h: "The 30 weather years of 2040",
+    scan_note: "Per weather year (WS), base ~100 % renewable fleet: worst week detected on the wind/solar profiles, load shed in the worst week and over the year (the model covers the rest with lakes, pumped hydro, batteries and demand response). Sorted by worst week first.",
+    leviers_h: "What gets the windless week through",
+    leviers_note: "Each lever replayed over the 3 published years (weighted as the TYNDP) and over the worst year of the scan.",
+    semaine_h: "The worst week, hour by hour",
+    semaine_note: "Two weeks around the worst week of the worst year",
+    mix_h: "The ~100 % renewable fleet by country",
+    hyp: "Assumptions: value, unit, source, status",
+    th_scan: ["weather year", "worst week", "detected residual (GWh)", "shed that week (GWh)", "max shed (GW)", "shed over the year (GWh)", "max FR price (€/MWh)", "cost (M€/yr)"],
+    th_lev: ["lever", "shed 3 WS weighted (GWh/yr)", "max (GW)", "cost (M€/yr)", "worst year: shed (GWh)", "of which worst week (GWh)"],
+    th_mix: ["country", "RES factor", "demand (TWh)", "RES available (TWh)", "lakes (TWh)", "PV (GW)", "onshore wind (GW)", "offshore wind (GW)", "batt. (GWh)", "PSH (GW)"],
+    th_hyp: ["assumption", "value", "unit", "source", "status"],
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, commit {commit}, {date}. Weather profiles PECD and TYNDP 2026 NT+ fleet (ENTSO-E & ENTSOG, CC BY 4.0).",
+    levier: {base: "base fleet", vre_x2: "RES ×2 (oversized)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
+             step_x4: "PSH energy ×4", h2_secours: "H₂ turbine 5 GW/country", nuc_fr: "+10 GW nuclear FR",
+             ntc_plus: "+2 GW FR interconnection", sans_stockage: "no batteries, no PSH"},
+    legende: {demande: "demand (4 countries, GW)", enr: "RES generation (GW)", lac: "lakes + PSH + batteries (GW)", def: "load shedding (GW)"}
+  },
+};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", variante: "base"};
+const fmt = (x, d=0) => x === null || x === undefined ? "—" : Number(x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-US",
+  {maximumFractionDigits: d, minimumFractionDigits: d});
+function table(id, head, rows) {
+  document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r._cls || ""}">${r._cells.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+function render_verdict() {
+  const t = T[S.lang], scan = D.tables.scan, pire = scan[0];
+  const v = D.tables.variantes.find(r => r.variante === "base");
+  const h2 = D.tables.variantes.find(r => r.variante === "h2_secours") || v;
+  document.getElementById("verdict").innerHTML = t.verdict
+    .replace("{ws}", pire.ws).replace("{sem}", pire.semaine_pire + 1)
+    .replace("{residu}", fmt(pire.residu_detecte_gwh)).replace("{shed_sem}", fmt(pire.semaine_pire_gwh))
+    .replace("{shed_an}", fmt(pire.defaillance_gwh)).replace("{max}", fmt(pire.defaillance_max_gw, 0))
+    .replace("{base3}", fmt(v.defaillance_gwh_3ws)).replace("{h2}", fmt(h2.defaillance_gwh_3ws))
+    .replace("{h2pire}", fmt(h2.defaillance_gwh_pire)).replace("{basepire}", fmt(v.defaillance_gwh_pire));
+}
+function render_scan() {
+  const t = T[S.lang];
+  table("scan", t.th_scan, D.tables.scan.map((r, i) => ({_cls: i === 0 ? "worst" : "", _cells: [
+    r.ws, r.semaine_pire + 1, fmt(r.residu_detecte_gwh), fmt(r.semaine_pire_gwh), fmt(r.defaillance_max_gw),
+    fmt(r.defaillance_gwh), fmt(r.prix_max_fr), fmt(r.cout_meur)]})));
+}
+function render_leviers() {
+  const t = T[S.lang];
+  table("leviers", t.th_lev, D.tables.variantes.map(r => ({_cells: [
+    t.levier[r.variante] || r.variante, fmt(r.defaillance_gwh_3ws), fmt(r.defaillance_max_gw_3ws),
+    fmt(r.cout_meur_3ws), fmt(r.defaillance_gwh_pire), fmt(r.semaine_pire_gwh)]})));
+}
+function render_mix() {
+  const t = T[S.lang];
+  table("mix", t.th_mix, D.tables.mix.map(r => ({_cells: [
+    r.zone, fmt(r.facteur_echelle, 2), fmt(r.demande_twh, 0), fmt(r.enr_twh, 0), fmt(r.lac_twh, 0),
+    fmt(r.pv_gw + r.pv_toiture_gw, 0), fmt(r.eolien_terrestre_gw, 0), fmt(r.eolien_mer_gw, 0),
+    fmt(r.batterie_gwh, 0), fmt(r.step_gw, 0)]})));
+}
+function render_chart() {
+  const t = T[S.lang], ext = D.tables.extraits.find(e => e.variante === S.variante) || D.tables.extraits[0];
+  const n = ext.demande_gw.length, W = 880, H = 300, ml = 46, mr = 8, mt = 10, mb = 24;
+  const X = i => ml + (W - ml - mr) * i / (n - 1), Y = v => mt + (H - mt - mb) * (1 - v / ymax);
+  const all = [...ext.demande_gw, ...ext.enr_gw, ...ext.lac_gw, ...ext.step_gw, ...ext.batterie_gw];
+  const ymax = Math.max(10, ...ext.demande_gw, ...ext.defaillance_gw) * 1.05;
+  const line = a => a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const bars = ext.defaillance_gw.map((v, i) => v > 0.05
+    ? `<rect x="${(X(i) - 1.6).toFixed(1)}" y="${Y(v).toFixed(1)}" width="3.2" height="${(Y(0) - Y(v)).toFixed(1)}" fill="var(--danger)"/>` : "").join("");
+  document.getElementById("chart").innerHTML =
+    `<line x1="${ml}" y1="${Y(0)}" x2="${W - mr}" y2="${Y(0)}" stroke="var(--line)"/>` +
+    [0.25, 0.5, 0.75, 1].map(f => `<line x1="${ml}" y1="${Y(ymax * f)}" x2="${W - mr}" y2="${Y(ymax * f)}" stroke="var(--line)" stroke-dasharray="3 4"/>
+      <text x="4" y="${Y(ymax * f) + 4}" font-size="10" fill="var(--muted)">${fmt(ymax * f, 0)}</text>`).join("") +
+    bars +
+    `<path d="${line(ext.demande_gw)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` +
+    `<path d="${line(ext.enr_gw)}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>` +
+    `<path d="${line(ext.lac_gw.map((v, i) => v + ext.step_gw[i] + ext.batterie_gw[i]))}" fill="none" stroke="#2a9d8f" stroke-width="1.4"/>` +
+    `<text x="${ml}" y="${H - 6}" font-size="10" fill="var(--muted)">${t.semaine_note} — ${ext.variante}</text>`;
+  document.getElementById("legend").innerHTML =
+    `<span style="--c:var(--ink)">${t.legende.demande}</span><span style="--c:var(--accent)">${t.legende.enr}</span>
+     <span style="--c:#2a9d8f">${t.legende.lac}</span><span style="--c:var(--danger)">${t.legende.def}</span>`;
+}
+function render() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("lang").textContent = t.lang;
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  const sel = document.getElementById("variante");
+  sel.innerHTML = D.tables.extraits.map(e => `<option value="${e.variante}"${e.variante === S.variante ? " selected" : ""}>${t.levier[e.variante] || e.variante}</option>`).join("");
+  render_verdict(); render_scan(); render_leviers(); render_mix(); render_chart();
+  table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
+  const m = D.meta;
+  document.getElementById("pied").textContent = t.pied.replace("{pommes}", m.versions.pommes).replace("{craft}", m.versions.pommes_craft)
+    .replace("{linopy}", m.versions.linopy).replace("{highs}", m.versions.highspy)
+    .replace("{n}", m.n_resolutions).replace("{commit}", m.commit).replace("{date}", m.date);
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr"; render(); };
+document.getElementById("variante").onchange = e => { S.variante = e.target.value; render_chart(); };
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+# Hypothèses du cas G « Un mix ~100 % EnR passe-t-il une semaine sans vent ? » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris · choix du cas · mémoire.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    Quatre pays modélisés (France, Allemagne, Espagne, Italie) en 2040, parc du TYNDP 2026 NT+ rendu « ~100 % EnR » :
+    thermique et nucléaire retirés, renouvelables recalés pour couvrir la demande annuelle. Belgique, Suisse et
+    Grande-Bretagne à leurs flux du TYNDP imposés. Dispatch heure par heure rejoué sur les 30 années météo (WS) de
+    2040 ; pour un WS hors des trois publiés, demande, flux et lacs sont la moyenne horaire des WS publiés. Pas de
+    réseau intérieur, ni réserves, ni aléas ; prévision parfaite de l'année. Un cas d'école, pas une prévision.
+  en: >-
+    Four modelled countries (France, Germany, Spain, Italy) in 2040, TYNDP 2026 NT+ fleet made "~100 % renewable":
+    thermal and nuclear removed, renewables rescaled to cover the annual demand. Belgium, Switzerland and Great
+    Britain at their imposed TYNDP flows. Hourly dispatch replayed over the 30 weather years (WS) of 2040; for a WS
+    outside the three published ones, demand, flows and lakes are the hourly average of the published WS. No internal
+    grid, no reserves, no outages; perfect foresight over the year. A textbook case, not a forecast.
+
+cadre:
+  - {id: annee, nom: année cible, valeur: 2040, unite: "-",
+     source: "TYNDP 2026 NT+ : parc, demande, VE, 30 WS de 2040 dans data/europe et data/meteo", statut: choix du cas,
+     remarque: "2030 et 2035 ont aussi leurs 30 WS pour la France ; changer cette valeur suffit (les voisins n'ont leurs 30 WS qu'en 2040)"}
+  - {id: zones, nom: pays modélisés, valeur: "FR, DE, ES, IT ; BE, CH, GB à flux imposés", unite: "-",
+     source: "les quatre pays du notebook « 100 % renouvelable » de l'édition 2025 ; brique pommes_cases.europe (7 zones)", statut: choix du cas}
+  - {id: parc, nom: parc de départ, valeur: "TYNDP 2026 NT+ 2040 (capacités installées, combustibles, NTC)", unite: "-",
+     source: "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, version provisoire du 10/06/2026, CC BY 4.0 : data/europe/eu_parc.parquet", statut: vérifié}
+  - {id: defaillance, nom: coût de l'énergie non servie, valeur: 3000, unite: €/MWh,
+     source: "plafond des prix du TYNDP 2024 (data/prix/README.md) ; brique europe (DEFAILLANCE), test d'égalité", statut: choix du cas}
+  - {id: valeur_h2, nom: valeur de l'hydrogène (turbines de secours), valeur: 60, unite: €/MWh H2,
+     source: "calée comme dans les cas B et C sur le TYNDP 2026 NT+ 2035 (prix TYNDP 2035 : 58 €/MWh) ; brique europe (VALEUR_H2), test d'égalité", statut: calculé}
+  - {id: poids_ws, nom: poids des 3 WS publiés de 2040, valeur: "WS065 0,20 · WS071 0,40 · WS077 0,40", unite: "-",
+     source: "tableau 36 de la méthodologie du TYNDP 2026 (data/meteo/datapackage.json, poids_meteo)", statut: vérifié,
+     remarque: "le scan des 30 WS tourne à poids égaux (1/30) : on lit un bilan par année, pas une moyenne pondérée"}
+
+mix:
+  - {id: mix, nom: parc « ~100 % EnR », valeur: "thermique (th:*:mw), nucléaire et électrolyse à 0 ; renouvelables × facteur d'échelle ; lacs, STEP, batteries, effacements du TYNDP conservés", unite: "-",
+     source: "choix du cas, d'après le notebook « 100 % renouvelable » de 2025 (pas de nucléaire, pas de fossile) ; système électrique seul (pas de demande d'hydrogène interne)", statut: choix du cas}
+  - {id: marge, nom: marge d'énergie au-dessus de la demande annuelle moyenne, valeur: 0.10, unite: "-",
+     source: "choix du cas : couvre écrêtement et pertes de stockage sur une année centrale", statut: choix du cas}
+  - {id: echelle_fr, nom: facteur d'échelle des renouvelables, France, valeur: 1.9182, unite: "-",
+     formule: "(demande annuelle moyenne × (1 + marge) − lacs) / (Σ capacités VRE du TYNDP × Σ facteurs de charge du WS central)",
+     source: "model.facteur_echelle (un test vérifie l'égalité)", statut: calculé}
+  - {id: echelle_de, nom: facteur d'échelle, Allemagne, valeur: 0.8430, unite: "-", formule: "idem", source: "model.facteur_echelle", statut: calculé}
+  - {id: echelle_es, nom: facteur d'échelle, Espagne, valeur: 0.8938, unite: "-", formule: "idem", source: "model.facteur_echelle", statut: calculé}
+  - {id: echelle_it, nom: facteur d'échelle, Italie, valeur: 2.1627, unite: "-", formule: "idem", source: "model.facteur_echelle", statut: calculé}
+
+stockage:
+  - {id: rendement_step, nom: rendement d'un cycle STEP, valeur: 0.75, unite: "-",
+     source: "brique europe (RENDEMENT_STEP), test d'égalité", statut: repris}
+  - {id: rendement_batterie, nom: rendement d'un cycle de batterie, valeur: 0.9, unite: "-",
+     source: "brique europe (RENDEMENT_BATTERIE), test d'égalité", statut: repris}
+  - {id: hurdle, nom: coût de transport par MWh (départage les flux), valeur: 0.01, unite: €/MWh,
+     source: "brique europe (HURDLE), test d'égalité", statut: choix du cas}
+
+leviers:
+  - {id: batterie_x, nom: multiplicateur des batteries (GW et GWh), valeur: [2, 4], unite: "-",
+     source: "balayé ; parc TYNDP 2040 : batterie ×1 en base", statut: choix du cas}
+  - {id: step_x, nom: multiplicateur de l'énergie STEP, valeur: 4, unite: "-",
+     source: "balayé ; énergie STEP du TYNDP 2040 ×4 en variante", statut: choix du cas}
+  - {id: h2_secours_gw_par_pays, nom: turbine de secours à H₂ par pays, valeur: 5, unite: GW,
+     source: "variante ; combustible H₂ à valeur_h2 (60 €/MWh)", statut: choix du cas}
+  - {id: rendement_h2_secours, nom: rendement de la turbine à H₂ de secours, valeur: 0.5, unite: MWh élec/MWh H2,
+     source: "turbine à hydrogène du TYNDP 2026 (rendement ~0,5) ; ordre de grandeur", statut: repris}
+  - {id: nuc_fr_gw, nom: nucléaire rajouté en France, valeur: 10, unite: GW,
+     source: "variante (disponibilité = enveloppe hebdomadaire du TYNDP 2040, comme la brique)", statut: choix du cas}
+  - {id: ntc_plus_gw, nom: capacité ajoutée sur chaque frontière de la France, valeur: 2, unite: GW,
+     source: "variante, d'après le golfe de Gascogne (2,2 GW, cas F)", statut: choix du cas}
+  - {id: sans_stockage, nom: variante « sans stockage court », valeur: "batteries et STEP à 0", unite: "-",
+     source: "pour montrer ce que couvre le stockage court", statut: choix du cas}
+
+detection:
+  - {id: fenetre_h, nom: fenêtre de détection de la pire semaine, valeur: 168, unite: h,
+     source: "une semaine, comme les budgets hebdomadaires des lacs de la brique europe", statut: choix du cas}
+  - {id: methode, nom: méthode de détection, valeur: "fenêtre de 168 h de plus fort résidu (demande − EnR − lacs) agrégé sur les 4 pays",
+     unite: "-",
+     source: "méthode des sécheresses d'énergie renouvelable (RES droughts), Morin et al. 2025, Renewable Energy, DOI 10.1016/j.renene.2025.123392 ; model.residu / model.pire_semaine",
+     statut: repris}

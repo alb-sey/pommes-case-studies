@@ -18,6 +18,8 @@ PV, éolien (facteurs de charge du PECD 2026 au même WS), lacs (énergie de cha
 effacements par bande de prix, électrolyseurs en tranches qui achètent sous leur seuil de prix (courbe de demande lue
 dans les sorties du TYNDP), défaillance à 3 000 €/MWh ;
 le reste (demande, recharge des VE, pompes à chaleur, fil de l'eau, autres productions) est pris tel quel dans le TYNDP.
+Un WS hors des trois publiés par le TYNDP (scan des 30 WS, cas G) : facteurs de charge du PECD de ce WS, demande,
+flux et lacs remplacés par la moyenne horaire des WS publiés (noté dans ``model.meta["ws_moyenne_horaire"]``).
 
 Usage (voir le cas F) :
 
@@ -96,21 +98,35 @@ def ntc_tyndp(annee: int) -> dict[tuple[str, str], float]:
 
 def horaire(annee: int, meteo: str, zone: str) -> pd.DataFrame:
     h = _lire("eu_horaire")
-    h = h[(h.annee == annee) & (h.meteo == meteo) & (h.zone == zone)].sort_values("hour")
-    if len(h) != N_HOURS:
-        raise KeyError(f"eu_horaire : rien pour {zone} {annee} {meteo} ; WS publiés : {ws_publies(annee)}")
-    return h
+    sel = h[(h.annee == annee) & (h.meteo == meteo) & (h.zone == zone)].sort_values("hour")
+    if sel.empty:
+        # WS hors des trois publiés (ex. scan des 30 WS du cas G) : moyenne heure par heure des WS publiés de la zone
+        g = h[(h.annee == annee) & (h.zone == zone)]
+        if g.empty:
+            raise KeyError(f"eu_horaire : rien pour {zone} {annee} ; WS publiés : {ws_publies(annee)}")
+        cols = [c for c in g.columns if c not in ("annee", "meteo", "zone", "hour")]
+        sel = g.groupby("hour", sort=True)[cols].mean().reset_index()
+    if len(sel) != N_HOURS:
+        raise KeyError(f"eu_horaire : {len(sel)} heures pour {zone} {annee} {meteo} au lieu de {N_HOURS} ; "
+                       f"WS publiés : {ws_publies(annee)}")
+    return sel
 
 
 def flux_tyndp(annee: int, meteo: str, de: str, vers: str) -> np.ndarray:
-    """Flux horaire du TYNDP de ``de`` vers ``vers`` (MW, < 0 dans l'autre sens ; 0 sans liaison)."""
+    """Flux horaire du TYNDP de ``de`` vers ``vers`` (MW, < 0 dans l'autre sens ; 0 sans liaison).
+
+    WS hors des trois publiés : moyenne heure par heure des WS publiés de l'année."""
     f = _lire("eu_flux")
-    f = f[(f.annee == annee) & (f.meteo == meteo)].sort_values("hour")
+    sel = f[(f.annee == annee) & (f.meteo == meteo)].sort_values("hour")
+    if sel.empty:
+        g = f[f.annee == annee]
+        cols = [c for c in g.columns if c not in ("annee", "meteo", "hour")]
+        sel = g.groupby("hour", sort=True)[cols].mean().reset_index()
     a, b = sorted((de, vers))
     col = f"{a}>{b}"
-    if col not in f:
+    if col not in sel.columns:
         return np.zeros(N_HOURS)
-    x = f[col].to_numpy(float)
+    x = sel[col].to_numpy(float)
     return x if a == de else -x
 
 
@@ -148,6 +164,8 @@ def entrees(annee: int, meteo: str, zone: str, statuts: dict[str, str]) -> Entre
         env = w.groupby("semaine").nucleaire_max.max().sort_index().to_numpy(float)
         dispo = np.clip(np.repeat(env, 168)[:N_HOURS] / cap, 0, 1)
     lac = w[w.meteo == meteo].sort_values("semaine").lac_mwh.to_numpy(float)
+    if len(lac) == 0:  # WS hors des trois publiés : énergie hebdomadaire moyenne des WS publiés
+        lac = w.groupby("semaine")["lac_mwh"].mean().sort_index().to_numpy(float)
     return EntreesZone(demande_nette=dem, cf={k: np.nan_to_num(m[k].to_numpy(float)) for k in VRE},
                        nucleaire_dispo=dispo, lac_hebdo=lac)
 
@@ -216,7 +234,7 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
            prix_gaz: float | None = None,
            prix_co2: float | None = None, ve=None, folder: Path | None = None,
            rendement_step: float = RENDEMENT_STEP, rendement_batterie: float = RENDEMENT_BATTERIE,
-           hurdle: float = HURDLE) -> EnergyModel:
+           hurdle: float = HURDLE, achat_h2: float | None = None) -> EnergyModel:
     """Le modèle multi-nœuds de ``annee``, une année d'exploitation par WS de ``ws`` (1, 2…).
 
     ``statuts`` : ``{zone: "modele" | "prix" | "fixe"}`` (défaut : les sept modélisées). ``prix`` : prix des zones au
@@ -228,7 +246,9 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
     ``(Flotte, année des profils)`` de :mod:`pommes_cases.systeme_fr` — la recharge des voitures françaises du TYNDP est
     retirée de la demande et remplacée par cette flotte, naturelle ou pilotée (cas B face à des voisins modélisés).
     ``rendement_step``, ``rendement_batterie`` : rendements d'un cycle ; ``hurdle`` : coût par MWh transporté (€/MWh),
-    qui départage les flux de sens opposés.
+    qui départage les flux de sens opposés. ``achat_h2`` : si donné, les zones modélisées peuvent importer de
+    l'hydrogène à ce prix (€/MWh H₂) — pour une turbine de secours à hydrogène dont le combustible est exogène
+    (cas G) ; sinon l'hydrogène ne peut que sortir (vente à 0) ou être produit par les électrolyseurs.
     """
     st = {z: "modele" for z in ZONES} | (statuts or {})
     modelees = [z for z in ZONES if st[z] == "modele"]
@@ -298,7 +318,10 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
                     # l'hydrogène produit sort par ``vente_h2`` à prix nul
                     a.add_component(_fixe(f"electrolyse_{k}", p["capacite_electrolyse"] * part, variable_cost=-seuil,
                                           factor={ELEC: -1.0, H2: p["rendement_electrolyse"]}))
-            a.add_component(NetImport(name="vente_h2", resource=H2, export_price=0.0, max_yearly_energy_import=0.0))
+            if achat_h2 is None:
+                a.add_component(NetImport(name="vente_h2", resource=H2, export_price=0.0, max_yearly_energy_import=0.0))
+            else:  # achat d'hydrogène exogène (turbine de secours du cas G)
+                a.add_component(NetImport(name="vente_h2", resource=H2, import_price=float(achat_h2), export_price=0.0))
             a.add_component(NetImport(name="import_elec", resource=ELEC, max_yearly_energy_import=0.0,
                                       max_yearly_energy_export=0.0))
             if pilotee and z == "FR":
@@ -327,7 +350,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
             lk.add_transport_technology(tt)
             liens[(de, vers)] = float(mw)
     model.meta = {"annee": annee, "ws": dict(zip(year_ops, ws)), "statuts": st, "entrees": entrees_z, "liens": liens, "lacs": lacs,
-                  "prix_exogenes": prix or {}, "poids": _poids(annee, ws)}
+                  "prix_exogenes": prix or {}, "poids": _poids(annee, ws),
+                  "ws_moyenne_horaire": [w for w in ws if w not in ws_publies(annee)]}
     return model
 
 

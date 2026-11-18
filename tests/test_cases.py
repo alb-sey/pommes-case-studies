@@ -407,6 +407,55 @@ def test_industrie_flexible_analytique():
                1000 * M.V("chaud_rendement") * (M.annuite(M.V("gaz_invest"), M.V("gaz_duree")) + M.V("gaz_fixe"))) < 1e-3
 
 
+def test_mix_100_enr_echelle_detection_et_hypotheses():
+    """Cas G : le facteur d'échelle couvre la demande annuelle moyenne + marge (WS central), le parc ~100 % EnR
+    annule thermique, nucléaire et électrolyse, les hypothèses lues sont les constantes de la brique europe, et la
+    détection de la pire semaine retrouve la bonne fenêtre sur un résidu synthétique."""
+    M = _modele("G_mix_100_enr")
+    E = M.E
+    st = M.statuts()
+    ws0 = M.ws_central()
+    for z in M.ZONES_G:
+        s = M.facteur_echelle(z)
+        assert abs(s - float(M.H.value(f"echelle_{z.lower()}"))) < 1e-3, z
+        ez = E.entrees(M.ANNEE, ws0, z, st)
+        caps = M.capacites(z)
+        enr = sum(caps[f"capacite_{t}"] * ez.cf[t].sum() for t in E.VRE if caps.get(f"capacite_{t}", 0) > 0)
+        lac = float(np.mean([E.entrees(M.ANNEE, w, z, st).lac_hebdo.sum() for w in E.ws_publies(M.ANNEE)]))
+        dem = float(np.mean([E.entrees(M.ANNEE, w, z, st).demande_nette.sum() for w in E.ws_publies(M.ANNEE)]))
+        assert enr + lac >= (1 + M.V("marge")) * dem - 1e-6 * dem, z
+        assert caps["capacite_nucleaire"] == 0 and caps["capacite_electrolyse"] == 0
+        assert all(v == 0 for k, v in caps.items() if k.startswith("th:") and k.endswith(":mw"))
+    r = np.zeros(8760)
+    r[10 * 168:11 * 168] = 100.0
+    k, v = M.pire_semaine(r)
+    assert k == 10 and abs(v - 100 * 168) < 1e-6
+    assert (M.V("rendement_step"), M.V("rendement_batterie"), M.V("hurdle"), M.V("valeur_h2"), M.V("defaillance")) == (
+        E.RENDEMENT_STEP, E.RENDEMENT_BATTERIE, E.HURDLE, E.VALEUR_H2, E.DEFAILLANCE)
+
+
+def test_mix_100_enr_delestage_analytique():
+    """Cas G : France seule modélisée, tout le parc à zéro sauf le délestage — l'énergie délestée est exactement la
+    demande nette de l'année. ≈ 15 s."""
+    M = _modele("G_mix_100_enr")
+    E = M.E
+    from pommes_cases.solve import solve_with_extra_constraints
+    st = E.statuts("FR", autres="fixe")
+    p = M.capacites("FR")
+    for k in list(p):
+        if k.startswith(("th:", "dsr:", "ely:")):
+            p[k] = 0.0
+    for t in E.VRE:
+        p[f"capacite_{t}"] = 0.0
+    p.update({k: 0.0 for k in ("capacite_nucleaire", "capacite_lac", "capacite_step", "capacite_step_pompe",
+                               "energie_step", "capacite_batterie", "capacite_batterie_gwh", "capacite_electrolyse")})
+    m = E.modele("test_G", M.ANNEE, ["WS071"], statuts=st, capacites={"FR": p})
+    lp = solve_with_extra_constraints(m, E.hooks(m))
+    shed = float(lp.solution["operation_load_shedding_power"].sel(resource=E.ELEC, area="FR").sum())
+    dem = E.entrees(M.ANNEE, "WS071", "FR", st).demande_nette.sum()
+    assert abs(shed - dem) < 1e-6 * dem, (shed, dem)
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

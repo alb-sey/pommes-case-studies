@@ -489,7 +489,7 @@
  },
  {
   "id": "G",
-  "etat": "prévu",
+  "etat": "prêt",
   "vague": 2,
   "niveau": "avancé",
   "duree_tp_h": 12,
@@ -502,8 +502,8 @@
    "en": "In winter, a cold, dark, windless week can hit the whole of Europe at once. Does an almost entirely renewable power system get through it, with which storage, which interconnections and how much dispatchable fuel (hydrogen, biomethane)?"
   },
   "resume": {
-   "fr": "À construire pendant la semaine : un modèle pommes de quatre pays (Espagne, France, Italie, Allemagne) qui dimensionne renouvelables, batteries, stockage de long terme et interconnexions, rejoué sur plusieurs années météo pour trouver la plus mauvaise semaine et ce qu'elle coûte.",
-   "en": "To build during the week: a four-country pommes model (Spain, France, Italy, Germany) that sizes renewables, batteries, long-duration storage and interconnections, replayed over several weather years to find the worst week and what it costs."
+   "fr": "Un modèle pommes de quatre pays (Espagne, France, Italie, Allemagne) au parc « presque 100 % renouvelable » (thermique et nucléaire retirés, renouvelables recalés), rejoué sur les 30 années météo de 2040 du TYNDP 2026 : la pire semaine de chaque année est détectée sur les profils de vent et de soleil, puis relue dans le dispatch (délestage). Le cas dit si la semaine sans vent passe, et ce qui la couvre — batteries, STEP, lacs, interconnexions, ou turbine à hydrogène.",
+   "en": "A four-country pommes model (Spain, France, Italy, Germany) with a \"near-100 % renewable\" fleet (thermal and nuclear removed, renewables rescaled), replayed over the 30 weather years of TYNDP 2026 for 2040: the worst week of each year is detected on the wind and solar profiles, then read back in the dispatch (load shedding). The case says whether the windless week gets through, and what covers it — batteries, pumped hydro, lakes, interconnections, or a hydrogen turbine."
   },
   "on_apprend": {
    "fr": [
@@ -522,16 +522,16 @@
    "en": "Python and pandas; comfortable with pommes models (case A or F already done)."
   },
   "perimetre": {
-   "fr": "Quatre pays, système électrique seul, modèle de transport entre pays ; temps de calcul de plusieurs minutes par année météo.",
-   "en": "Four countries, power system only, transport model between countries; computing time of several minutes per weather year."
+   "fr": "Quatre pays modélisés (FR, DE, ES, IT) en 2040, parc du TYNDP 2026 NT+ rendu ~100 % EnR ; Belgique, Suisse et Grande-Bretagne à leurs flux du TYNDP imposés ; système électrique seul, transport entre pays sans pertes ; 30 années météo rejouées ; calcul de quelques minutes par lot d'années.",
+   "en": "Four modelled countries (FR, DE, ES, IT) in 2040, TYNDP 2026 NT+ fleet made ~100 % renewable; Belgium, Switzerland and Great Britain at their imposed TYNDP flows; power system only, lossless transport between countries; 30 weather years replayed; a few minutes of computing per batch of years."
   },
   "prix": {
-   "fr": "Pas de prix exogène : le modèle dimensionne et calcule ses propres prix.",
-   "en": "No exogenous price: the model sizes the system and computes its own prices."
+   "fr": "Pas de prix exogène : le modèle calcule ses propres prix (duaux de l'équilibre de chaque pays).",
+   "en": "No exogenous price: the model computes its own prices (duals of each country's balance)."
   },
   "point_de_depart": {
-   "fr": "Le notebook « 100 % renouvelable » de l'édition 2025 (quatre pays, remis en marche) ; facteurs de charge du PECD du TYNDP 2026 (data/meteo, construire_meteo.py pour d'autres scénarios météo) à la place de ceux de l'ERAA 2024.",
-   "en": "The 2025 “100 % renewable” notebook (four countries, back in working order); TYNDP 2026 PECD capacity factors (data/meteo, construire_meteo.py for other weather scenarios) instead of the ERAA 2024 ones."
+   "fr": "Le notebook « 100 % renouvelable » de l'édition 2025 (`legacy_tp2025/notebooks/100_renewable_energy.ipynb`, quatre pays) ; facteurs de charge du PECD du TYNDP 2026 (`data/meteo`, 30 WS × 4 pays en 2040) ; détection de la pire semaine sur fenêtre de 168 h, méthode Morin et al. 2025 (DOI 10.1016/j.renene.2025.123392).",
+   "en": "The 2025 “100 % renewable” notebook (`legacy_tp2025/notebooks/100_renewable_energy.ipynb`, four countries); TYNDP 2026 PECD capacity factors (`data/meteo`, 30 WS × 4 countries in 2040); worst-week detection over a 168 h window, method of Morin et al. 2025 (DOI 10.1016/j.renene.2025.123392)."
   },
   "pistes_mini_projet": {
    "fr": [
@@ -545,6 +545,7 @@
     "Demand response (EVs, heating) during the windless week"
    ]
   },
+  "dossier": "G_mix_100_enr",
   "fichiers": {
    "page": null,
    "notebook": null

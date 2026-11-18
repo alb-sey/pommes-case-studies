@@ -39,14 +39,16 @@ def test_format_et_bornes():
 
 
 def test_couverture():
-    """France : 30 WS de 2030 à 2040, 3 en 2050 ; voisins : les 3 WS pondérés de chaque année."""
+    """France : 30 WS de 2030 à 2040, 3 en 2050 ; DE, ES, IT : 30 WS en 2040 (cas G), 3 WS pondérés sinon ;
+    BE, CH, GB : les 3 WS pondérés de chaque année."""
+    tous_ws = {("FR", 2030), ("FR", 2035), ("FR", 2040), ("DE", 2040), ("ES", 2040), ("IT", 2040)}
     for annee in ANNEES:
         poids = ws_poids(annee)
         assert np.isclose(sum(poids.values()), 1.0)
         for zone in ZONES:
             ws = meteos(zone, annee)
-            if zone == "FR" and annee != 2050:
-                assert len(ws) == 30 and set(poids) <= set(ws)
+            if (zone, annee) in tous_ws:
+                assert len(ws) == 30 and set(poids) <= set(ws), (zone, annee, len(ws))
             else:
                 assert ws == sorted(poids), (zone, annee, ws)
     assert load_meteo("FR", 2050)["temperature"].null_count() == 8760          # pas de température en 2050
