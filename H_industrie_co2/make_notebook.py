@@ -36,10 +36,11 @@ starting point: the groups build the rest during the week.
 price sets; (4) emissions and abatement cost; (5) what industry asks of the power system; (6) lock-in; (7) plant
 versus fleet: Economie_routes against the model; (8) what the dataset gets wrong, and leads.
 
-The heavy computations are done by `grid.py` (12 solves, 76 variants, ≈ 4 min on 4 cores) and stored in
+The heavy computations are done by `grid.py` (12 solves, 83 variants, ≈ 5 min on 4 cores) and stored in
 `results.json`; this notebook re-solves one point live (≈ 15 s) and reads the rest."""),
-C("""import json, logging, sys
+C("""import json, logging, os, sys
 from pathlib import Path
+os.environ["TQDM_DISABLE"] = "1"         # linopy's progress bars
 logging.disable(logging.WARNING)
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 HERE = Path.cwd() if (Path.cwd() / "model.py").exists() else Path.cwd() / "H_industrie_co2"
@@ -125,8 +126,10 @@ pd.DataFrame({(NAMES[j], y): {M.PRODUITS[p][1]: first_price(j, p, y) for p in pr
               for j in SETS for y in (2030, 2040)}).T"""),
 M("""**Reading.** The table gives the first swept CO₂ price at which more than half of the product is made outside the
 fossil family. Steel moves first to capture on the blast furnace, then to hydrogen direct reduction; clinker moves to
-oxyfuel with capture. Most switches happen **between 50 and 125 €/t**, earlier in 2040 than in 2030 (cheaper
-electricity in the cheapest hours, plants at the end of their life). The price set matters most for hydrogen.
+oxyfuel with capture. Most switches happen **between 50 and 150 €/t**, earlier in 2040 than in 2030 (cheaper
+electricity in the cheapest hours, plants at the end of their life, and a yearly cap on new kilns with capture that
+keeps clinker fossil until after 2030 even at 300 €/t). Methanol stays « fossil » here: its electrified steam reformer
+(eSMR) still burns natural gas as feedstock. The price set matters most for hydrogen.
 
 ## 4. Emissions and abatement cost"""),
 C("""fig, ax = plt.subplots(figsize=(6.5, 3.4))
@@ -174,15 +177,15 @@ CO₂ is at the announced price from 2026 to 2034, then jumps to 200 €/t in 20
 start. *Surprise*: the investments of 2015-2034 are those of the sweep at the announced price (imposed through the
 investment bounds of `combined.csv` and `conversion_investment.csv`, see `model.investissements`), then the fleet
 adapts."""),
-C("""i0 = YEARS.index(2035)
+C("""i0 = YEARS.index(2026)
 rows = []
 for jeu in ("tyndp2026", "tyndp2024"):
     for a in (0, 50, 100):
         s, p = V[f"{jeu}|surprise_{a}"], V[f"{jeu}|prevu_{a}"]
         c = lambda v, k: sum(v["series"][k][i0:])
         rows.append({"set": NAMES[jeu], "announced": a,
-                     "extra CO₂ 2035-2050 (Mt)": (c(s, "emissions_t") - c(p, "emissions_t")) / 1e6,
-                     "extra cost 2035-2050 (bn€)": (c(s, "totex_eur") - c(p, "totex_eur")) / 1e9})
+                     "extra CO₂ 2026-2050 (Mt)": (c(s, "emissions_t") - c(p, "emissions_t")) / 1e6,
+                     "extra cost 2026-2050 (bn€)": (c(s, "totex_eur") - c(p, "totex_eur")) / 1e9})
 pd.DataFrame(rows).round(1)"""),
 C("""fig, ax = plt.subplots(figsize=(6.5, 3.2))
 for k, st in (("prevu", "-"), ("surprise", "--")):
@@ -190,9 +193,13 @@ for k, st in (("prevu", "-"), ("surprise", "--")):
 ax.plot(YEARS, np.array(V["tyndp2026|co2_200"]["series"]["emissions_t"]) / 1e6, ":", label="200 €/t from 2026")
 ax.axvline(2035, color="grey", lw=0.8); ax.set_ylabel("MtCO₂"); ax.legend(frameon=False)
 ax.set_title("TYNDP 2026 NT+, 50 €/t announced, 200 €/t from 2035")"""),
-M("""The surprise run keeps emitting after 2035: blast furnaces and kilns built or rebuilt in 2026-2034 for the low
-price last 20 to 25 years, and the model keeps running what it has already paid for when capture or a refit is
-cheaper than a new plant.
+M("""Where does the lock come from in this model? Steel switches at once in 2035 in both runs: nothing caps the
+construction of direct reduction shafts in the dataset, and an idle blast furnace only costs its annuity. The extra
+emissions come from **build-rate caps** (at most 3.2 Mt/yr of new clinker kilns with capture each year: the planned
+run starts building them before 2035, the surprise run only after, and the old kilns emit meanwhile). The extra cost
+is almost all **carbon tax** paid on those tonnes: excluding the tax, the surprise costs the fleet less than 1 bn€ more
+over 2026-2050. With 100 €/t announced, the fleet had already moved and much less is locked in. A model without build-rate caps understates lock-in; a model that cannot
+retire a plant early overstates it.
 
 ## 7. Plant versus fleet: Economie_routes against the model
 

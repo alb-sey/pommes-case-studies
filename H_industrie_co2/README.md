@@ -61,7 +61,7 @@ résolution empile plusieurs variantes, et son objectif est la somme des leurs (
 
 ```bash
 python H_industrie_co2/grid.py --rapide          # TYNDP 2026, CO₂ 0, 100, 200 : une résolution, 15 s
-python H_industrie_co2/grid.py --workers 4       # la grille : 5 min 20 s sur 4 cœurs (15 min de calcul, ≈ 2,3 Go par cœur)
+python H_industrie_co2/grid.py --workers 4       # la grille : ≈ 5 min sur 4 cœurs (≈ 14 min de calcul, ≈ 2,3 Go par cœur)
 python H_industrie_co2/build_page.py             # → page.html (1,4 Mo)
 python H_industrie_co2/make_notebook.py && jupyter nbconvert --to notebook --execute --inplace H_industrie_co2/notebook.ipynb
 python tests/test_cas_h.py                       # 23 s
@@ -83,8 +83,10 @@ de variantes : au-delà de 7 par résolution, mieux vaut paralléliser).
   POMMES, de 8 à 9 Mt sous TYNDP 2024 et fos-sur-mer.
 - **Électricité** (TYNDP 2026 NT+) : 12 TWh en 2030 à CO₂ nul, 26 en 2040 ; 58 TWh en 2040 à 100 €/t, 49-52 à 200-300 ;
   jusqu'à 95 TWh sous les autres jeux ; hydrogène ≈ 1 Mt/an dès 100 €/t en 2040. Avec l'aviation, 94-96 TWh en 2050.
-- **Verrouillage** (CO₂ annoncé à 0 ou 50 €/t, 200 €/t dès 2035, investissements jusqu'en 2034 imposés) : ≈ 20 Mt de CO₂
-  et 2-3 Md€ de plus de 2026 à 2050 (TYNDP 2026 NT+) ; rien à verrouiller si 100 €/t était annoncé.
+- **Verrouillage** (CO₂ annoncé à 0 ou 50 €/t, 200 €/t dès 2035, investissements jusqu'en 2034 imposés) : 14 à 26 Mt de
+  CO₂ et ≈ 2,4 Md€ de plus de 2026 à 2050 (TYNDP 2026 NT+ et TYNDP 2024), presque tout en taxe carbone (hors taxe,
+  l'écart est inférieur à 1 Md€) ; 3,5 à 8 Mt si 100 €/t étaient annoncés. Le verrou vient du plafond de construction
+  annuel des fours à clinker avec captage ; l'acier bascule d'un coup (construction de DRI non plafonnée).
 - **Usine contre parc** : l'outil donne 140-210 €/t pour le DRI à l'hydrogène, le parc en fait la moitié de son acier
   dès 75-125 €/t (51 kg d'H₂ par tonne au lieu de 80, hydrogène tiré aussi de la biomasse, heures creuses).
 
