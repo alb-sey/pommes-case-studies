@@ -181,7 +181,7 @@ def test_hydrogene_reformeur_et_regle():
     s = _SerieFixe(M.central("tyndp2026", 2030), np.where((h >= 8) & (h < 20), 120.0, 50.0))
     df, _ = M.resoudre([M.Site(c, c, s) for c in ("reformeur", "rfnbo_mensuelle", "rfnbo_horaire")])
     r = df.set_index("config").cout_kg
-    smr = (100 * 40_000 + 100 * 8760 * 1.31 * (33.2 + 97.5 * 0.202)) / (100 * 8760 * 30)
+    smr = (100 * M.V("smr_fixe") + 100 * 8760 * M.V("smr_gaz") * (33.2 + 97.5 * M.V("facteur_co2_gaz"))) / (100 * 8760 * 30)
     assert abs(r["reformeur"] - smr) < 1e-6, (r["reformeur"], smr)
     assert r["rfnbo_mensuelle"] <= r["rfnbo_horaire"] + 1e-6, r.to_dict()
     regle = df[df.config.str.startswith("rfnbo")]

@@ -149,8 +149,11 @@ Coût de l'hydrogène (€/kg), série centrale de chaque jeu, 2030 (`results.js
 - **Prix de modèle** : plancher à 0 €/MWh (pas de prix négatif), plafond de défaillance (3 000 €/MWh pour TYNDP 2024
   et fos-sur-mer, 2 778 dans la série centrale 2040 du TYNDP 2026) dont dépend une part de la valeur du stockage ;
   **prévision parfaite** de l'année : le stockage sait quand viendront les heures chères.
-- **Coût fixe du reformeur gardé** (40 k€/MW/an) : statut « mémoire » (ratio d'exploitation de l'AIE appliqué à
-  l'investissement du TYNDP) ; pommes-tyndp donne 144 k€/MW/an, source non retrouvée, soit 0,40 €/kg de plus pour le
-  reformeur : assez pour renverser le verdict de 2040 sous fos-sur-mer (0,07 €/kg d'avance). Une étude à part.
+- **Coût fixe du reformeur gardé** (42,5 k€/MW/an = 5 %/an × 850 k€/MW_H2 du TYNDP 2024) : ratio AIE lu dans les annexes
+  « Hypothèses » du *Global Hydrogen Review* 2023, 2024 et 2026 (OPEX annuel du reformage = 5 % du CAPEX/an) ; fourchette
+  sourcée 37,4–42,5 k€/MW/an (IEAGHG 2017-02, rapport technique 2017-02 : ≈ 4,4 % du TPC/an, à AIE 5 %). Hors fourchette,
+  non retenu : 144 k€/MW/an (16,9 %/an), le `fixed_cost` du SMR dans les entrées PLEXOS du TYNDP 2024 (scénario Global
+  Ambition, `conversion_op1.csv` de pommes-tyndp, CC BY 4.0), soit 0,40 €/kg de plus pour le reformeur : assez pour
+  renverser le verdict de 2040 sous fos-sur-mer (0,07 €/kg d'avance). Étude du 18/11/2026.
 - Sans tarif d'acheminement ni aide à l'hydrogène bas carbone ; sans canalisation jusqu'à la cavité. Les prix
   fos-sur-mer et TYNDP 2024 n'ont pas la météo des profils PV et éolien (PECD 2026, année par défaut).

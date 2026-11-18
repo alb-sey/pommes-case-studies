@@ -24,7 +24,7 @@ COLONNES = ("jeu", "scenario", "annee", "meteo", "config", "groupe", "famille", 
 def main(rapide: bool = False) -> None:
     res = read_results(M.ICI / ("results_rapide.json" if rapide else "results.json"))
     data = {
-        "meta": {**res["meta"], **meta(M.ICI)} | {"commit_grille": res["meta"]["commit"]},
+        "meta": {**res["meta"], **meta(M.ICI), "smr_fixe_mw_an": float(M.V("smr_fixe"))} | {"commit_grille": res["meta"]["commit"]},
         "perimetre": M.H.perimetre,
         "hyp": M.H.table(),
         "tables": {"sites": [{k: r.get(k) for k in COLONNES} for r in res["tables"]["sites"]]},

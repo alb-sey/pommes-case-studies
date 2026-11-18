@@ -236,8 +236,10 @@ electrolyser without storage (4.70 against 4.91 €/kg) only thanks to those hou
 * **The PPA cap** (2 × consumption) and its price (the higher of full cost and market value) are choices of the case;
   the cost of hourly matching depends on the cap (section 8).
 * **Model prices**: floor at 0 €/MWh, scarcity cap up to 3,000 €/MWh (section 8); **perfect foresight** of the year.
-* **Fixed cost of the kept reformer** (40 k€/MW/yr): status "memory"; pommes-tyndp gives 144 k€/MW/yr (source not
-  found), i.e. 0.40 €/kg more for the reformer — enough to flip the 2040 verdict under fos-sur-mer (0.07 €/kg).
+* **Fixed cost of the kept reformer** (42.5 k€/MW/yr = 5 %/yr of the 850 k€/MW_H2 TYNDP CAPEX): IEA ratio, read in the
+  assumptions annexes of the Global Hydrogen Review 2023, 2024 and 2026 (sourced range 37.4–42.5 k€/MW/yr, from IEAGHG
+  2017-02 to IEA); the TYNDP 2024 PLEXOS inputs give 144 k€/MW/yr (16.9 %/yr, outside the literature, not retained),
+  i.e. 0.40 €/kg more for the reformer — enough to flip the 2040 verdict under fos-sur-mer (0.07 €/kg).
 * No grid tariff, taxes or subsidy; no pipeline to the cavern; TYNDP 2024 and fos-sur-mer prices do not have the
   weather of the PV and wind profiles."""),
 M("""## To go further (mini-project leads)

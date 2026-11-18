@@ -55,10 +55,11 @@ reformeur:
   - {id: smr_co2, nom: émissions par MWh d'H₂, valeur: 0.265, unite: tCO2/MWh_H2,
      formule: "1,31 × 0,202 : tout le carbone du méthane (charge et combustible) part en CO₂", source: model, statut: calculé,
      remarque: "pommes-tyndp donne 0,28"}
-  - {id: smr_fixe, nom: coût fixe d'un reformeur existant gardé, valeur: 40000, unite: €/MW_H2/an,
-     formule: "≈ 4,7 % par an d'un investissement de 850 k€/MW_H2",
-     source: "ratio d'exploitation de l'AIE (Global Hydrogen Review, hypothèses) appliqué à l'investissement du TYNDP (pommes-tyndp, conversion_inv1.csv, smr)",
-     statut: mémoire, remarque: "pommes-tyndp donne 144 000 €/MW/an, source primaire non retrouvée : à vérifier"}
+  - {id: smr_fixe, nom: coût fixe d'un reformeur existant gardé, valeur: 42500, unite: €/MW_H2/an,
+     formule: "5 %/an × 850 000 €/MW_H2 (investissement SMR du TYNDP 2024)",
+     source: "AIE, Global Hydrogen Review 2023, 2024 et 2026, annexe « Hypothèses », tableau « Production pathways — Hydrogen » : reformage du gaz naturel sans CCUS, OPEX annuel = 5 % du CAPEX/an (lu dans les trois annexes le 18/11/2026 : GHR24AssumptionsAnnex.pdf p. 5, GlobalHydrogenReview2026_AssumptionsAnnex p. 6) ; CAPEX appliqué : TYNDP 2024 via pommes-tyndp (conversion_inv1.csv, smr)",
+     statut: calculé,
+     remarque: "unité existante gardée en appoint : capital amorti, on paie l'OPEX fixe complet (personnel, maintenance, assurance, taxes) tant qu'elle doit rester disponible — IEAGHG 2017-02 le compte en entier, pas de coût de standby réduit dans les sources publiques. Fourchette sourcée : 4,4 %/an (IEAGHG, rapport technique 2017-02, cas de base 100 000 Nm³/h ≈ 300 MW_H2, TPC 170,95 M€ : maintenance 1,5 % + assurance 0,5 % + taxes 0,5 % du TPC/an + 38 personnes × 60 k€/an + overhead 30 %) à 5 %/an (AIE), soit 37 400–42 500 €/MW_H2/an sur le CAPEX du TYNDP. Hors fourchette, non retenu : 144 000 €/MW/an (16,9 %/an), fixed_cost du SMR dans les entrées PLEXOS du TYNDP 2024 (scénario Global Ambition, conversion_op1.csv de pommes-tyndp, publié CC BY 4.0 sur 2024-data.entsos-tyndp-scenarios.eu) — borne haute gardée en variante analytique sur la page (≈ 0,40 €/kg de plus pour 100 MW gardés). Étude du 18/11/2026."}
   - {id: smr_min, nom: charge minimale, valeur: 0.15, unite: "-", source: "pommes-tyndp : conversion_op1.csv, smr (must_run)", statut: repris}
   - {id: smr_rampe, nom: rampe horaire, valeur: 0.29, unite: "fraction de la capacité par heure", source: "pommes-tyndp : conversion_op1.csv, smr",
      statut: repris}

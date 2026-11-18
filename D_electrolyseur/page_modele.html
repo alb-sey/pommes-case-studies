@@ -196,7 +196,7 @@ const LIMITES = {
     "Part de RED III : un objectif <b>national</b> (art. 22 bis de la directive 2023/2413), appliqué ici au site ; l'hydrogène intermédiaire des carburants classiques (raffineries) est hors du calcul : l'archétype est plutôt une usine d'ammoniac ou de méthanol. L'objectif de 2035 (60 %) est gardé en 2040.",
     "<b>Plafond du PPA</b> : 2 fois la consommation de l'électrolyseur, choix du cas ; il est atteint sous la règle horaire, et le coût de l'horaire en dépend (section 3). Prix du PPA : le plus haut de son coût complet et de la valeur de marché de sa production ; sous la règle mensuelle, la taille du PPA est la plus petite qui respecte la règle (frais de 10 €/MW/an).",
     "Prix de modèle : <b>plancher à 0 €/MWh</b> (jamais de prix négatif) et <b>plafond de défaillance</b> (jusqu'à 3 000 €/MWh) : une part de la valeur du stockage vient de ces heures (section 3). <b>Prévision parfaite</b> de l'année : le stockage sait quand viendront les heures chères.",
-    "Coût fixe du reformeur gardé : 40 k€/MW/an, statut <b>« mémoire »</b> (ratio d'exploitation de l'AIE appliqué à l'investissement du TYNDP) ; pommes-tyndp donne 144 k€/MW/an, source non retrouvée : {smr} €/kg de plus pour le reformeur, plus que son avance sur l'électrolyseur avec cavité en 2040 sous {jeux_smr}. Une étude à part.",
+    "Coût fixe du reformeur gardé : 42,5 k€/MW/an = 5 %/an du CAPEX de 850 k€/MW_H2 (ratio AIE, <i>Global Hydrogen Review</i>, annexe hypothèses — lu dans les annexes 2023, 2024 et 2026 ; fourchette sourcée 37,4–42,5 k€/MW/an, IEAGHG 2017-02 à AIE) ; les entrées PLEXOS du TYNDP 2024 donnent 144 k€/MW/an (16,9 %/an, hors littérature, non retenu) : {smr} €/kg de plus pour le reformeur, plus que son avance sur l'électrolyseur avec cavité en 2040 sous {jeux_smr}.",
     "Sans tarif d'acheminement (TURPE), taxes ni aide à l'hydrogène bas carbone ; sans canalisation jusqu'à la cavité ; prix TYNDP 2024 et fos-sur-mer : météo des prix ≠ météo du PV et de l'éolien.",
   ],
   en: [
@@ -204,7 +204,7 @@ const LIMITES = {
     "RED III share: a <b>national</b> target (art. 22a of Directive 2023/2413), applied here to the site; intermediate hydrogen for conventional fuels (refineries) is outside the calculation: the archetype is rather an ammonia or methanol plant. The 2035 target (60 %) is kept in 2040.",
     "<b>PPA cap</b>: 2 times the electrolyser's consumption, a choice of the case; it binds under the hourly rule, and the cost of hourly matching depends on it (section 3). PPA price: the higher of its full cost and the market value of its output; under the monthly rule the PPA is the smallest that meets the rule (a 10 €/MW/yr fee).",
     "Model prices: <b>floor at 0 €/MWh</b> (never negative) and <b>scarcity cap</b> (up to 3,000 €/MWh): part of the storage value comes from those hours (section 3). <b>Perfect foresight</b> over the year: the storage knows when the dear hours will come.",
-    "Fixed cost of the kept reformer: 40 k€/MW/yr, status <b>“memory”</b> (IEA operating ratio applied to the TYNDP investment); pommes-tyndp gives 144 k€/MW/yr, source not found: {smr} €/kg more for the reformer, more than its lead over the electrolyser with cavern in 2040 under {jeux_smr}. A separate study.",
+    "Fixed cost of the kept reformer: 42.5 k€/MW/yr = 5 %/yr of the 850 k€/MW_H2 CAPEX (IEA ratio, <i>Global Hydrogen Review</i> assumptions annex — read in the 2023, 2024 and 2026 annexes; sourced range 37.4–42.5 k€/MW/yr, IEAGHG 2017-02 to IEA); the TYNDP 2024 PLEXOS inputs give 144 k€/MW/yr (16.9 %/yr, outside the literature, not retained): {smr} €/kg more for the reformer, more than its lead over the electrolyser with cavern in 2040 under {jeux_smr}.",
     "No grid tariff, taxes or low-carbon hydrogen support; no pipeline to the cavern; TYNDP 2024 and fos-sur-mer prices: price weather ≠ PV and wind weather.",
   ],
 };
@@ -221,7 +221,7 @@ const COUL2 = {electrolyseur: 0, electrolyseur_cavite: 2, rfnbo_mensuelle: 6, rf
                reformeur: 1, hybride: 3, rfnbo_red3_mensuelle: 6, rfnbo_red3_horaire: 7};
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030, capex: "annee", prix: "central", annee2: 2030, part: "100"};
 const R = D.tables.sites;
-const KG_SMR = (144000 - 40000) / (8760 * D.meta.kg_par_mwh);  // €/kg : coût fixe du reformeur, pommes-tyndp contre le cas
+const KG_SMR = (144000 - D.meta.smr_fixe_mw_an) / (8760 * D.meta.kg_par_mwh);  // €/kg : coût fixe du reformeur, entrée PLEXOS TYNDP 2024 (144 k€/MW/an) contre le cas (hypotheses.yaml)
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
 const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
