@@ -17,6 +17,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`D_electrolyseur/`](D_electrolyseur/) | Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ? |
 | [`E_vapeur/`](E_vapeur/) | Vapeur à 180 °C : tout électrifier, garder le gaz, ou les deux ? |
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
+| [`G_mix_100_enr/`](G_mix_100_enr/) | Un mix ~100 % EnR passe-t-il une semaine sans vent ? (vague 2 : point de départ d'un mini-projet) |
 | [`H_industrie_co2/`](H_industrie_co2/) | À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ? (vague 2 : point de départ d'un mini-projet) |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
@@ -49,9 +50,9 @@ prix horaire ; flotte de voitures électriques naturelle ou pilotée ; voir plus
 
 Chaque cas a une carte (question, modèle, jeux de prix, ce qu'on apprend, niveau, durée, pistes de mini-projet,
 FR/EN) : `card.yaml` dans son dossier, ou `docs/cartes/<id>.yaml` tant que le cas n'a pas de dossier au gabarit
-(cas 0, et B à J). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
+(cas 0, I et J). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
 site où les participants choisissent leurs cas et les supports du cours. Vague 1 (0, A à F) : construits avant le
-cours ; vague 2 (G à J) : annoncés, à construire en mini-projet.
+cours ; vague 2 (G, H, K, L construits, I et J annoncés) : points de départ de mini-projets.
 
 ## Les prix horaires
 
@@ -78,7 +79,8 @@ leurs prix** :
   terrestre et éolien en mer, par zone et par scénario météo (WS). Ces WS sont ceux des prix `tyndp2026` et
   `etage1_tyndp2026`.
 - **PECD v4.2** (Copernicus, CC BY 4.0). Il donne la température pondérée par la population des mêmes WS.
-- **Couverture.** La France a ses 30 WS en 2030, 2035 et 2040. Les voisins ont les 3 WS pondérés du TYNDP.
+- **Couverture.** La France a ses 30 WS en 2030, 2035 et 2040 ; DE, ES et IT ont leurs 30 WS en 2040 (cas G,
+  18/11/2026) ; les autres voisins ont les 3 WS pondérés du TYNDP.
 - **Cas J.** ERA5 (Copernicus, CC BY 4.0) aux quatre sites du cas, 2015-2024, converti en facteurs de charge.
 
 ```python
@@ -554,6 +556,22 @@ cas.
   fixe SMR. Grille relancée sur `200d45e` en worktree (30 résolutions, 166 sites, 1 720 s sur 6 cœurs) : écart uniforme
   +0,0095 €/kg sur les configurations qui gardent le reformeur, aucun verdict ne change. Figures, page (arbre propre,
   `b924b4b`), notebook exécuté, README du cas, test analytique lit `smr_fixe` au lieu de 40 000 en dur.
+
+- 18/11/2026 — **Cas G (vague 2) : un mix ~100 % EnR passe-t-il une semaine sans vent ?**
+  [`G_mix_100_enr/`](G_mix_100_enr/), commits `1aefe59` à `f6d57e4`, pas de push. Socle météo étendu : les 30 WS de
+  2040 extraits pour DE, ES, IT (`pecd2026.parquet` 11,9 Mo, 246 séries ; `data/meteo/` 14 Mo). `pommes_cases/europe.py`
+  : repli moyenne horaire (demande, flux, lacs) pour un WS hors des trois publiés, noté dans `model.meta`, et
+  paramètre `achat_h2` (achat d'hydrogène exogène). Le cas : 4 pays modélisés (FR, DE, ES, IT ; BE, CH, GB à flux
+  imposés), parc TYNDP 2026 NT+ 2040 rendu ~100 % EnR (thermique, nucléaire, électrolyse à 0 ; EnR recalés par pays :
+  FR 1,92, DE 0,84, ES 0,89, IT 2,16), pire semaine détectée sur les profils PECD (fenêtre 168 h, méthode Morin et
+  al. 2025, DOI 10.1016/j.renene.2025.123392) et retrouvée dans le délestage du modèle ; grille de 21 résolutions en
+  worktree au commit du code (1 106 s) : scan des 30 WS de 2040 + 9 leviers × (3 WS publiés + pire année). Page FR/EN
+  autonome 154 ko, vérifiée à 390 px (Chrome sans tête, iframe 390 px) et reconstruite sur l'arbre propre ; notebook
+  exécuté (une année résolue en direct, 8 s) ; figures FR/EN ; carte déplacée de `docs/cartes/G.yaml` (`etat: prêt`) ;
+  tests 22/22 dont `test_mix_100_enr_*`. **Verdict** : le parc de base ne passe pas — 107,7 TWh/an délestés (3 WS
+  pondérés ; médiane du scan 124 TWh), pire année WS076 semaine 1 (20,4 TWh délestés cette semaine, 140 GW au pire) ;
+  batteries ×4 → 77,3, STEP ×4 → 97,2, +2 GW FR → 97,9 TWh/an (le stockage court et l'interconnexion aident peu) ;
+  EnR ×2 → 11,2 et turbine H₂ 5 GW/pays → 54,5 TWh/an.
 
 ## Licence
 
