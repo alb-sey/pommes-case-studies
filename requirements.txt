@@ -16,7 +16,7 @@ hdf5plugin==7.1.0
 h5netcdf==1.8.2
 
 # L'assistant en langage naturel (Python >= 3.12) : un seul environnement pour le cours
-pommes-assistant[all]==0.5.1
+pommes-assistant[all]==0.5.2
 
 # Données d'offre et de demande (ENTSO-E, ERAA, profils de charge)
 supplyforge==0.1.5
