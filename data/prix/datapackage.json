@@ -91,7 +91,7 @@
       "attribution": "© 2025 PERSEE – MINES Paris – PSL (MIT) ; Jodry et al., Energy Policy 2026, https://doi.org/10.1016/j.enpol.2026.115258",
       "commit": "8ce2846",
       "meteo_defaut": "inconnue",
-      "heure_0": "heure 1 du fichier source",
+      "heure_0": "heure 1 du fichier source ; fuseau non documenté par l'étude source",
       "traitements": "électricité seule ; l'étude source fixe le prix d'export à 0, ici export = import (le lecteur renvoie le même prix aux deux).",
       "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (14 à 17 h par an au plafond ; 15 à 24 h à 1 000 €/MWh ou plus) ; année météo et modèle d'origine des prix non documentés dans l'étude source ; la série 2020 est identique dans les 6 variantes."
     },
@@ -105,8 +105,9 @@
       "script": "data/construire_prix.py",
       "titre": "Statistiques annuelles des prix day-ahead observés 2019-2025 et monotone en 101 points (m000 = maximum, m100 = minimum)",
       "source": "ENTSO-E Transparency Platform (prix day-ahead, A44), dédoublonné ; heures manquantes complétées par Energy-Charts (Fraunhofer ISE, CC BY 4.0)",
-      "licence": "statistiques dérivées, publiées sans les séries horaires",
-      "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)"
+      "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)",
+      "traitements": "année civile en heure de Paris, 29 février retiré (8 760 h) ; DE = DE-LU, IT = Italie Nord ; pas de GB ; heures manquantes complétées par Energy-Charts. Les décomptes publiés ailleurs peuvent différer (FR 2024 : 352 h négatives ici, ≈ 359 souvent citées).",
+      "conditions": "statistiques dérivées, publiées sans les séries horaires : les prix day-ahead (12.1.D) ne sont pas dans la liste des données d'ENTSO-E réutilisables librement (data/prix/README.md)"
     },
     {
       "name": "papier_tyndp",
@@ -173,9 +174,12 @@
         "CH": "CH00",
         "GB": "UK00"
       },
-      "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées)",
+      "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées) ; fuseau non précisé par la source",
       "traitements": "364 jours publiés : le 31 décembre recopie le 30. Italie = zone Nord (ITN1) ; GB = UK00.",
-      "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030 ; 42 h à 1 000 €/MWh ou plus en NT 2040, dont 17 à 3 000 et 25 à ≈ 2 130 ; aucune en DE et GA)."
+      "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030 ; 42 h à 1 000 €/MWh ou plus en NT 2040, dont 17 à 3 000 et 25 à ≈ 2 130 ; aucune en DE et GA).",
+      "licence_url": "https://2024.entsos-tyndp-scenarios.eu/download/",
+      "licence_releve": "« all data that is published in the Visualisation Platform and Data files are released under a Creative Commons Attribution 4.0 International License », attribution « TYNDP 2024 Scenarios » (page de téléchargement, relue le 18/11/2026)",
+      "version": "MMStandardOutputFile, version 2.5 (v40) selon la page de téléchargement ; fichiers lus au plus tard le 06/11/2026 (date de construction)"
     },
     {
       "name": "tyndp2026",
@@ -228,9 +232,11 @@
         "CH": "CH00",
         "GB": "UK00"
       },
-      "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00)",
+      "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00) ; fuseau non précisé par la source",
       "traitements": "Italie = zone Nord (ITN1) en 2030-2040, nœud unique IT en 2050 ; GB = UK00. Poids des années météo : tableau 36 du rapport de méthodologie.",
-      "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR, CH, ES)."
+      "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR, CH, ES).",
+      "licence_url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence_releve": "« all data that is published in the Visualisation Platform and Data files are released under a Creative Commons Attribution 4.0 International License », attribution « TYNDP 2026 Scenarios » (page de téléchargement, relue le 18/11/2026) ; jeu présenté comme brouillon (Draft Version, June 2026)"
     }
   ]
 }

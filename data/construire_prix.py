@@ -129,6 +129,8 @@ def sans_29_fevrier(s: pd.Series) -> pd.Series:
 
 # ------------------------------------------------------------------ TYNDP 2024 (PLEXOS, ENTSO-E)
 T24_URL = "https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-outputs/"
+# Licence des sorties du TYNDP : la phrase des pages de téléchargement, relue le 18/11/2026.
+LICENCE_TYNDP = "« all data that is published in the Visualisation Platform and Data files are released under a Creative Commons Attribution 4.0 International License », attribution « {a} » (page de téléchargement, relue le 18/11/2026)"
 T24_NT = "MMStandardOutputFile_NT{y}_Plexos_CY2009_2.5_v40.xlsx"
 T24_SIMULATIONS = ([("NT", y, 2009) for y in (2030, 2040)]
                    + [(s, y, cy) for s in ("DE", "GA") for y in (2035, 2040, 2050) for cy in (1995, 2008, 2009)])
@@ -222,10 +224,14 @@ def construire_tyndp2024(args) -> None:
         "attribution": "TYNDP 2024 Scenarios, ENTSO-E & ENTSOG, CC BY 4.0",
         "meteo_defaut": "CY2009",
         "zones_source": T24_NODES,
-        "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées)",
+        "licence_url": "https://2024.entsos-tyndp-scenarios.eu/download/",
+        "licence_releve": LICENCE_TYNDP.format(a="TYNDP 2024 Scenarios"),
+        "version": "MMStandardOutputFile, version 2.5 (v40) selon la page de téléchargement ; fichiers lus au plus "
+                   f"tard le {dt.date.today():%d/%m/%Y} (date de construction)",
+        "heure_0": "1er janvier 00:00 du calendrier du modèle (PLEXOS, 8 736 h publiées) ; fuseau non précisé par la source",
         "traitements": "364 jours publiés : le 31 décembre recopie le 30. Italie = zone Nord (ITN1) ; GB = UK00.",
-        "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030, 42 h en "
-                     "NT 2040, aucune en DE et GA).",
+        "artefacts": "plancher à 0 €/MWh, plafond de défaillance à 3 000 €/MWh (FR : 2 h en NT 2030 ; 42 h à "
+                     "1 000 €/MWh ou plus en NT 2040, dont 17 à 3 000 et 25 à ≈ 2 130 ; aucune en DE et GA).",
     }
     desc = {"NT": "National Trends (politiques nationales), 2030 et 2040, année climatique 2009",
             "DE": "Distributed Energy (décentralisé), 2035-2050, années climatiques 1995, 2008, 2009",
@@ -270,11 +276,14 @@ def construire_tyndp2026(args) -> None:
         "meteo_defaut": meteo_defaut(T26_POIDS),
         "poids_meteo": {str(y): p for y, p in T26_POIDS.items()},
         "zones_source": {z: "/".join(n) for z, n in T26_NODES.items()},
-        "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00)",
+        "licence_url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+        "licence_releve": LICENCE_TYNDP.format(a="TYNDP 2026 Scenarios") + " ; jeu présenté comme brouillon (Draft "
+                          "Version, June 2026)",
+        "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00) ; fuseau non précisé par la source",
         "traitements": "Italie = zone Nord (ITN1) en 2030-2040, nœud unique IT en 2050 ; GB = UK00. Poids des "
                        "années météo : tableau 36 du rapport de méthodologie.",
         "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : "
-                     "heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR).",
+                     "heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR, CH, ES).",
     }
     desc = {"NT+": "National Trends+ : scénario central du TYNDP 2026, 3 années météo pondérées par année cible"}
     ecrire_jeu(pd.concat(frames), "tyndp2026", PUBLIC, meta, desc)
@@ -371,10 +380,11 @@ def construire_fos(args) -> None:
         "attribution": "© 2025 PERSEE – MINES Paris – PSL (MIT) ; Jodry et al., Energy Policy 2026, https://doi.org/10.1016/j.enpol.2026.115258",
         "commit": git_commit(src),
         "meteo_defaut": "inconnue",
-        "heure_0": "heure 1 du fichier source",
+        "heure_0": "heure 1 du fichier source ; fuseau non documenté par l'étude source",
         "traitements": "électricité seule ; l'étude source fixe le prix d'export à 0, ici export = import "
                        "(le lecteur renvoie le même prix aux deux).",
-        "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (15 à 24 h par an) ; année météo et modèle "
+        "artefacts": "plancher à 0 €/MWh, plafond à 3 000 €/MWh (14 à 17 h par an au plafond ; 15 à 24 h à "
+                     "1 000 €/MWh ou plus) ; année météo et modèle "
                      "d'origine des prix non documentés dans l'étude source ; la série 2020 est identique dans les "
                      "6 variantes.",
     }
@@ -431,7 +441,8 @@ def construire_historique(args) -> None:
         "licence": HIST_LICENCE,
         "meteo_defaut": None,
         "heure_0": "1er janvier 00:00, heure de Paris",
-        "traitements": "année civile en heure de Paris, 29 février retiré ; DE = DE-LU, IT = Italie Nord ; pas de GB.",
+        "traitements": "année civile en heure de Paris, 29 février retiré (8 760 h) ; DE = DE-LU, IT = Italie Nord ; "
+                       "pas de GB ; heures manquantes complétées par Energy-Charts.",
         "artefacts": "prix de marché : négatifs possibles (plancher -500 €/MWh), plafond d'harmonisation "
                      "européen (+4 000 puis +5 000 €/MWh) jamais atteint ici.",
     }
@@ -446,8 +457,11 @@ def construire_historique(args) -> None:
              "rows": len(st), "construit": dt.date.today().isoformat(), "script": "data/construire_prix.py",
              "titre": "Statistiques annuelles des prix day-ahead observés 2019-2025 et monotone en 101 points "
                       "(m000 = maximum, m100 = minimum)",
-             "source": meta["source"], "licence": "statistiques dérivées, publiées sans les séries horaires",
-             "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)"}
+             "source": meta["source"], "attribution": "ENTSO-E Transparency Platform ; Energy-Charts (Fraunhofer ISE)",
+             "traitements": meta["traitements"] + " Les décomptes publiés ailleurs peuvent différer (FR 2024 : "
+                            "352 h négatives ici, ≈ 359 souvent citées).",
+             "conditions": "statistiques dérivées, publiées sans les séries horaires : les prix day-ahead (12.1.D) ne "
+                           "sont pas dans la liste des données d'ENTSO-E réutilisables librement (data/prix/README.md)"}
     pkg["resources"] = sorted([r for r in pkg["resources"] if r["name"] != entry["name"]] + [entry],
                               key=lambda r: r["name"])
     pkg_path.write_text(json.dumps(pkg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

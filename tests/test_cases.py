@@ -359,6 +359,32 @@ def test_acierie_flexibilite_analytique():
     assert M.seuil_hydrogene(33.2, 97.5, 2030) > 10
 
 
+def test_prix_pourquoi_hypotheses_lues():
+    """Cas 0 : les valeurs de lecture de hypotheses.yaml suivent leurs sources (cas D, data/europe), et un levier se
+    recalcule depuis les Parquet."""
+    import pandas as pd
+
+    H0 = load_hypotheses(REPO / "00_prix" / "hypotheses.yaml")
+    HD = load_hypotheses(REPO / "D_electrolyseur" / "hypotheses.yaml")
+    for k in ("gaz_tyndp2024_2030", "co2_tyndp2024_2030", "gaz_tyndp2026_2030", "co2_tyndp2026_2030",
+              "gaz_tyndp2026_2040", "co2_tyndp2026_2040"):
+        assert H0.value(k) == HD.value(k), k
+    parc = pd.read_parquet(REPO / "data" / "europe" / "eu_parc.parquet").query("annee == 2030")
+    v = lambda z, c: float(parc[(parc.zone == z) & (parc.cle == c)].valeur.iloc[0])  # noqa: E731
+    assert sorted(H0.value("rendements_ccgt")) == sorted(
+        round(v("FR", f"th:gas_ccgt_{n}:rendement"), 2) for n in ("present_1", "present_2", "new"))
+    assert abs(H0.value("facteur_co2_gaz") - v("FR", "th:gas_ccgt_new:co2")) < 1e-4
+    assert abs(H0.value("variable_ccgt") - v("FR", "th:gas_ccgt_new:variable")) < 1e-9
+    nuc = v("EU", "prix_nucleaire") / v("EU", "rendement_nucleaire") + v("EU", "variable_nucleaire")
+    assert abs(H0.value("cout_nucleaire") - nuc) < 0.01
+    sys.path.insert(0, str(REPO / "00_prix"))
+    import analyse
+
+    p = analyse.pourquoi((2030,)).set_index("levier")
+    assert abs(p.loc["meteo", "bas"] - 37.8) < 0.05 and abs(p.loc["meteo", "haut"] - 64.2) < 0.05
+    assert abs(p.loc["modele", "haut"] - 57.5) < 0.05 and p.loc["defaillance", "n"] == 2
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

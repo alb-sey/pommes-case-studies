@@ -1,6 +1,7 @@
 """Cas 0 — construit ``page.html``, la page « jouer » : un fichier autonome (JS pur, données embarquées, FR/EN
 par ``?lang=en``) qui s'ouvre hors ligne. Pas d'optimisation : les chiffres sont ceux d'``analyse.py``
-(indicateurs, séries centrales, artefacts), calculés pour chaque zone des jeux publiés.
+(indicateurs, séries centrales, artefacts, pour chaque zone des jeux publiés ; leviers et paliers de la section
+« Pourquoi », pour la France).
 
     python 00_prix/build_page.py            # data/prix/ → page.html
 """
@@ -61,11 +62,17 @@ def donnees(liste: list[str]) -> dict:
     pkg = json.loads((prices.PRICE_DIRS[0] / "datapackage.json").read_text(encoding="utf-8"))
     hmeta = next(r for r in pkg["resources"] if r["name"] == "historique_stats")
     carte = yaml.safe_load((A.REPO / "docs" / "cartes" / "0.yaml").read_text(encoding="utf-8"))
+    arrondi = lambda df: [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
+                           if not (isinstance(v, float) and np.isnan(v))} for r in df.to_dict("records")]
     return {
         "meta": {**meta(A.ICI), "jeux": jeux, "historique": hmeta["attribution"],
-                 "bas": LOW, "plafond": SCARCITY, "zones": zones},
+                 "bas": LOW, "plafond": SCARCITY, "zones": zones, "gaz_bas": A.H.value("gaz_bas"),
+                 "gaz_haut": A.H.value("gaz_haut"), "nucleaire": A.H.value("cout_nucleaire")},
         "carte": {k: carte[k] for k in ("question", "perimetre")},
         "series": series, "monotones": monos, "artefacts": arts, "historique": hist,
+        "pourquoi": arrondi(A.pourquoi()), "ponderees": arrondi(A.moyennes_ponderees()),
+        "paliers": arrondi(A.paliers()), "ccgt": {str(k): round(v, 2) for k, v in A.couts_ccgt().items()},
+        "hyp": A.H.table(),
     }
 
 

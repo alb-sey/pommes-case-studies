@@ -14,9 +14,10 @@ appel ; ensuite tout marche hors ligne). Un fichier Parquet par jeu, au format l
 | `hour` | 0 à 8 759 ; l'heure 0 est la première de l'année (fuseau : champ `heure_0` du datapackage) |
 | `price` | €/MWh, arrondi au centime |
 
-`datapackage.json` donne pour chaque jeu sa source, sa licence, l'attribution à reproduire, son empreinte
-SHA-256, l'année météo par défaut, les poids des années météo quand ils existent, les traitements et les
-artefacts connus. Le lecteur `pommes_cases/prices.py` refuse un fichier dont l'empreinte diffère.
+`datapackage.json` donne pour chaque jeu sa source, sa licence (pour les jeux du TYNDP : la page qui la donne,
+`licence_url`, et la phrase relue, `licence_releve`), l'attribution à reproduire, son empreinte SHA-256, l'année
+météo par défaut, les poids des années météo quand ils existent, l'heure 0 et son fuseau quand la source le dit, les
+traitements et les artefacts connus. Le lecteur `pommes_cases/prices.py` refuse un fichier dont l'empreinte diffère.
 
 ```python
 from pommes_cases.prices import load_prices, net_import_prices
@@ -58,13 +59,23 @@ Le cas [`00_prix`](../../00_prix/) les compte et les imprime pour chaque jeu.
 
 ## Refaire les jeux
 
-`data/construire_prix.py` refait chaque jeu depuis sa source et met à jour `datapackage.json` et
+`data/construire_prix.py` refait les jeux depuis leurs sources et met à jour `datapackage.json` et
 `scenarios.csv` (dépendances en plus : `pyxlsb`, `openpyxl` ; le paquet
 [`tyndp2026`](https://git.persee.minesparis.psl.eu/energy-alternatives/tyndp2026) pour convertir les tableaux
-horaires du TYNDP 2026) :
+horaires du TYNDP 2026). Ce qui se refait vraiment depuis une source publique :
+
+| jeu | depuis le clone et le web | ce qui manque |
+|---|---|---|
+| `tyndp2024` | oui : `--telecharger` lit les classeurs d'ENTSO-E | — |
+| `tyndp2026` | à moitié : la version provisoire de juin 2026 peut changer ou disparaître, et les empreintes de ses tableaux sources ne sont pas gardées | les tableaux horaires du brouillon, convertis par `tyndp2026 hourly` |
+| `etage1_tyndp2026` | oui : le jeu energycommons est publié, empreinte de chaque fichier source dans le datapackage (`sha256_sources`) | — |
+| `fos_sur_mer` | oui, depuis le dépôt de l'étude (adresse et commit dans le datapackage) | — |
+| `papier_tyndp` | non : extrait hors du dépôt, des sorties de calcul de l'article (en préparation) | les sorties de calcul |
+| `historique_stats.csv` | non : construit depuis une table horaire nettoyée qu'on ne publie pas | chacun refait les séries avec `data/telecharger_historique.py` et son jeton, sans garantie d'obtenir les mêmes heures comblées |
+
 
 ```bash
-python data/construire_prix.py tyndp2024 --telecharger      # ≈ 1,2 Go depuis ENTSO-E, ≈ 15 min de lecture
+python data/construire_prix.py tyndp2024 --telecharger      # ≈ 2 Go depuis ENTSO-E, ≈ 15 min de lecture
 python data/construire_prix.py tyndp2026 --source <sortie de `tyndp2026 hourly`>
 python data/construire_prix.py etage1 --source <etage1-tyndp2026/2026.10.1-draft>
 python data/construire_prix.py fos --source <clone de fos-sur-mer>

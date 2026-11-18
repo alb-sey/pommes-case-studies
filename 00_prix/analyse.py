@@ -1,11 +1,13 @@
-"""Cas 0 — les jeux de prix divergent : indicateurs par jeu, artefacts, figure.
+"""Cas 0 — les jeux de prix divergent : indicateurs par jeu, artefacts, et pourquoi ils divergent ; figures.
 
 Lit les quatre jeux de référence de ``data/prix/`` (et, avec ``locaux=True``, les autres jeux présents : papier_tyndp,
 ceux de ``data/prix_locaux/``), calcule pour une zone (la France par défaut) les indicateurs de chaque série
-(moyenne, écart-type, heures < 5 €/MWh, heures au plafond) et trace la figure « les jeux de prix divergent ». La page
-« jouer » (``build_page.py``) reprend ces fonctions pour toutes les zones.
+(moyenne, écart-type, heures < 5 €/MWh, heures au plafond) et trace la figure « les jeux de prix divergent ». La section
+« Pourquoi » (:func:`pourquoi`, :func:`paliers`) compare, sans optimisation, des séries qui ne diffèrent que par une
+hypothèse : météo, gaz, demande, trajectoire française, modèle, heures de défaillance ; ses valeurs de lecture sont dans
+``hypotheses.yaml``. La page « jouer » (``build_page.py``) reprend ces fonctions.
 
-    python 00_prix/analyse.py            # figures/divergence_{fr,en}.png, jeux de référence seulement
+    python 00_prix/analyse.py            # figures/divergence_{fr,en}.png et pourquoi_{fr,en}.png, jeux de référence
 """
 
 from __future__ import annotations
@@ -22,9 +24,11 @@ ICI = Path(__file__).resolve().parent
 REPO = ICI.parent
 sys.path.insert(0, str(REPO))
 from pommes_cases import prices  # noqa: E402
+from pommes_cases.hypotheses import load_hypotheses  # noqa: E402
 from pommes_cases.prices import CENTRAL  # noqa: E402  (un jeu local donne sa série centrale dans son datapackage)
 from pommes_cases.price_stats import LOW, SCARCITY, artefacts, describe_artefacts, indicators  # noqa: E402
 
+H = load_hypotheses(ICI / "hypotheses.yaml")
 PUBLICS = ["tyndp2024", "tyndp2026", "etage1_tyndp2026", "fos_sur_mer"]
 ZONE = "FR"
 
@@ -197,6 +201,147 @@ def figure(liste: list[str], lang: str = "en", annees_mono=(2030, 2040)) -> plt.
     return fig
 
 
+# --------------------------------------------------------------------------- pourquoi divergent-ils ?
+
+E1 = "etage1_tyndp2026"
+
+
+def _moyenne(jeu: str, scenario: str, annee: int, meteo: str | None, zone: str = ZONE) -> float:
+    return float(prices.load_prices(jeu, scenario, zone, annee, meteo)["import_price"].mean())
+
+
+def _contexte(hyp: str, gaz: float, demande: float) -> str:
+    """Nom d'un contexte du jeu POMMES : ``tyndp_g30-d1000`` (hypothèses, gaz en €/MWh, demande en ‰)."""
+    return f"{hyp}_g{gaz:g}-d{round(1000 * demande):04d}"
+
+
+def pourquoi(annees=(2030, 2040)) -> pd.DataFrame:
+    """Ce qui fait bouger le prix moyen français, levier par levier, toutes choses égales par ailleurs.
+
+    Une ligne par levier et par année : le prix moyen de la série « basse » et de la série « haute » (€/MWh), l'écart,
+    et ce qui reste fixé. Toutes les séries sont publiées dans ``data/prix`` : rien n'est recalculé.
+    """
+    g_bas, g_haut, g_d = (float(H.value(k)) for k in ("gaz_bas", "gaz_haut", "gaz_demande"))
+    e = float(H.value("demande_ecart"))
+    df = prices.read_set(E1)
+    rows = []
+    for a in annees:
+        ws = H.value(f"meteo_{a}")
+        nu = df[(df.zone == ZONE) & (df.scenario == "nuage_gtyndp-d1000") & (df.annee == a)]
+        m = nu.groupby("meteo").price.mean()
+        rows.append({"levier": "meteo", "annee": a, "bas": m.min(), "haut": m.max(), "n": len(m),
+                     "bas_de": m.idxmin(), "haut_de": m.idxmax(), "fixe": "POMMES, gaz du TYNDP, demande 100 %"})
+        rows.append({"levier": "gaz", "annee": a, "bas": _moyenne(E1, _contexte("tyndp", g_bas, 1), a, ws),
+                     "haut": _moyenne(E1, _contexte("tyndp", g_haut, 1), a, ws), "bas_de": f"{g_bas:g} €/MWh",
+                     "haut_de": f"{g_haut:g} €/MWh", "fixe": f"POMMES, demande 100 %, {ws}"})
+        rows.append({"levier": "demande", "annee": a, "bas": _moyenne(E1, _contexte("tyndp", g_d, 1 - e), a, ws),
+                     "haut": _moyenne(E1, _contexte("tyndp", g_d, 1 + e), a, ws),
+                     "milieu": _moyenne(E1, _contexte("tyndp", g_d, 1), a, ws), "bas_de": f"{100 * (1 - e):g} %",
+                     "haut_de": f"{100 * (1 + e):g} %", "fixe": f"POMMES, gaz {g_d:g} €/MWh, {ws}"})
+        rows.append({"levier": "trajectoire", "annee": a, "bas": _moyenne(E1, _contexte("ppe", g_d, 1), a, ws),
+                     "haut": _moyenne(E1, _contexte("tyndp", g_d, 1), a, ws), "bas_de": "PPE", "haut_de": "TYNDP",
+                     "fixe": f"POMMES, gaz {g_d:g} €/MWh, demande 100 %, {ws}"})
+        rows.append({"levier": "modele", "annee": a, "bas": _moyenne(E1, "nuage_gtyndp-d1000", a, ws),
+                     "haut": _moyenne("tyndp2026", "NT+", a, ws), "bas_de": "POMMES", "haut_de": "TYNDP 2026 (PLEXOS)",
+                     "fixe": f"hypothèses du TYNDP 2026 NT+, gaz et CO₂ du TYNDP, {ws}"})
+        c = central("tyndp2024", a)
+        v = prices.load_prices("tyndp2024", c[0], ZONE, a, c[1])["import_price"].to_numpy()
+        k = v >= SCARCITY
+        rows.append({"levier": "defaillance", "annee": a, "bas": float(v[~k].mean()), "haut": float(v.mean()),
+                     "n": int(k.sum()), "ecart_type": float(v.std()), "ecart_type_sans": float(v[~k].std()),
+                     "bas_de": f"sans les heures ≥ {SCARCITY:g}", "haut_de": "série complète",
+                     "fixe": f"TYNDP 2024, {c[0]} {a}, {c[1]}"})
+    out = pd.DataFrame(rows)
+    out["ecart"] = out.haut - out.bas
+    return out
+
+
+def moyennes_ponderees(annees=(2030, 2035, 2040)) -> pd.DataFrame:
+    """Prix moyen français pondéré par les poids officiels des 3 années météo (TYNDP 2026 et POMMES au gaz du TYNDP),
+    à côté de la série de l'année météo par défaut."""
+    sets = prices.price_sets()
+    rows = []
+    for jeu, sc in (("tyndp2026", "NT+"), (E1, "nuage_gtyndp-d1000")):
+        poids = sets[jeu].meta["poids_meteo"]
+        for a in annees:
+            p = poids[str(a)]
+            rows.append({"jeu": jeu, "annee": a, "ponderee": sum(w * _moyenne(jeu, sc, a, ws) for ws, w in p.items()),
+                         "defaut": _moyenne(jeu, sc, a, sets[jeu].default_meteo(a)), "meteo_defaut": sets[jeu].default_meteo(a)})
+    return pd.DataFrame(rows)
+
+
+def paliers(annee: int = 2030) -> pd.DataFrame:
+    """Le palier thermique principal de la série centrale de chaque jeu et le rendement qu'il suppose.
+
+    Palier = prix le plus fréquent (au dixième d'euro) entre 60 et 150 €/MWh. Pour une centrale au gaz,
+    palier = (gaz + facteur × CO₂) / rendement + coût variable : le rendement implicite se lit à l'envers, avec le gaz
+    et le CO₂ du scénario qui a produit les prix (``hypotheses.yaml``).
+    """
+    f, var = float(H.value("facteur_co2_gaz")), float(H.value("variable_ccgt"))
+    combustibles = {"tyndp2024": "tyndp2024", "fos_sur_mer": "tyndp2024", "tyndp2026": "tyndp2026", E1: "tyndp2026"}
+    rows = []
+    for jeu in PUBLICS:
+        c = central(jeu, annee)
+        v = np.round(prices.load_prices(jeu, c[0], ZONE, annee, c[1])["import_price"].to_numpy(), 1)
+        s = pd.Series(v[(v >= 60) & (v <= 150)]).value_counts()
+        gaz, co2 = (float(H.value(f"{x}_{combustibles[jeu]}_{annee}")) for x in ("gaz", "co2"))
+        cout = gaz + f * co2
+        rows.append({"jeu": jeu, "annee": annee, "gaz": gaz, "co2": co2, "combustible_co2": cout,
+                     "palier": float(s.index[0]), "heures": int(s.iloc[0]),
+                     "rendement_implicite": cout / (float(s.index[0]) - var),
+                     "nucleaire_h": int((np.abs(v - float(H.value("cout_nucleaire"))) < 0.05).sum())})
+    return pd.DataFrame(rows)
+
+
+def couts_ccgt(annee: int = 2030) -> dict[float, float]:
+    """Coût marginal d'un cycle combiné français du TYNDP 2026 (€/MWh), pour chacun de ses rendements."""
+    cout = float(H.value(f"gaz_tyndp2026_{annee}")) + float(H.value("facteur_co2_gaz")) * float(H.value(f"co2_tyndp2026_{annee}"))
+    return {float(r): cout / float(r) + float(H.value("variable_ccgt")) for r in H.value("rendements_ccgt")}
+
+
+LEVIERS = ["meteo", "gaz", "demande", "trajectoire", "modele", "defaillance"]
+TEXTS_P = {
+    "fr": {"titre": "Pourquoi les prix français divergent : un levier à la fois",
+           "x": "prix moyen français (€/MWh)",
+           "meteo": "météo : 30 années (POMMES)", "gaz": "gaz : 15 → 65 €/MWh (POMMES)",
+           "demande": "demande : −7,5 % → +7,5 % (POMMES)", "trajectoire": "trajectoire : PPE → TYNDP (POMMES)",
+           "modele": "modèle : POMMES → TYNDP 2026", "defaillance": "TYNDP 2024 sans → avec ses heures ≥ 1 000 €/MWh",
+           "note": "Chaque barre relie deux séries publiées qui ne diffèrent que par ce levier ; le reste est fixé (gaz 30 €/MWh "
+                   "pour la demande et la trajectoire, météo par défaut du TYNDP 2026). Aucune optimisation."},
+    "en": {"titre": "Why French prices diverge: one lever at a time",
+           "x": "French mean price (€/MWh)",
+           "meteo": "weather: 30 years (POMMES)", "gaz": "gas: 15 → 65 €/MWh (POMMES)",
+           "demande": "demand: −7.5 % → +7.5 % (POMMES)", "trajectoire": "trajectory: PPE → TYNDP (POMMES)",
+           "modele": "model: POMMES → TYNDP 2026", "defaillance": "TYNDP 2024 without → with its hours ≥ 1,000 €/MWh",
+           "note": "Each bar joins two published series that differ by this lever only; everything else is fixed (gas 30 €/MWh "
+                   "for demand and trajectory, TYNDP 2026 default weather year). No optimisation."},
+}
+
+
+def figure_pourquoi(lang: str = "en", p: pd.DataFrame | None = None) -> plt.Figure:
+    """Une barre par levier, de la série basse à la série haute, 2030 et 2040."""
+    T = TEXTS_P[lang]
+    p = pourquoi() if p is None else p
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True, constrained_layout=True)
+    couleur = {2030: "#2a78d6", 2040: "#eb6834"}
+    for ax, a in zip(axes, (2030, 2040)):
+        for i, lv in enumerate(LEVIERS):
+            r = p[(p.levier == lv) & (p.annee == a)].iloc[0]
+            ax.plot([r.bas, r.haut], [i, i], color=couleur[a], lw=6, solid_capstyle="round", alpha=0.85)
+            ax.text(r.bas - 1.5, i, f"{r.bas:.0f}", ha="right", va="center", fontsize=9)
+            ax.text(r.haut + 1.5, i, f"{r.haut:.0f}", ha="left", va="center", fontsize=9)
+        ax.set_yticks(range(len(LEVIERS)), [T[lv] for lv in LEVIERS])
+        ax.set_xlim(0, 135)
+        ax.set_title(str(a), loc="left", fontweight="bold")
+        ax.set_xlabel(T["x"])
+        ax.grid(axis="x", color="#e5e5e0", lw=0.8)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].invert_yaxis()
+    fig.suptitle(T["titre"], x=0.01, ha="left", fontsize=13, fontweight="bold")
+    fig.text(0.01, -0.04, T["note"], fontsize=8.5, color="#5f5e5a")
+    return fig
+
+
 if __name__ == "__main__":
     locaux = "--locaux" in sys.argv
     sortie = (REPO / "interne" / "figures") if locaux else (ICI / "figures")
@@ -206,3 +351,7 @@ if __name__ == "__main__":
         f = figure(liste, lang)
         f.savefig(sortie / f"divergence_{lang}.png", dpi=150, bbox_inches="tight")
         print(sortie / f"divergence_{lang}.png")
+    p = pourquoi()
+    for lang in ("fr", "en"):
+        figure_pourquoi(lang, p).savefig(sortie / f"pourquoi_{lang}.png", dpi=150, bbox_inches="tight")
+        print(sortie / f"pourquoi_{lang}.png")

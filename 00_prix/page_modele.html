@@ -31,6 +31,7 @@ header .top { display: flex; justify-content: space-between; align-items: center
 .kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
 h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
 h2 { font-size: 1.15rem; margin: 0 0 6px; }
+h3 { font-size: 1rem; margin: 16px 0 4px; }
 p { margin: 0 0 10px; }
 .lead { font-size: 1.05rem; }
 .note { color: var(--muted); font-size: 14px; }
@@ -46,6 +47,8 @@ section.card { background: var(--surface); border: 1px solid var(--line); border
 .seg button.absent { color: var(--muted); text-decoration: line-through; }
 #choix { position: sticky; top: 0; z-index: 2; margin-top: 0; box-shadow: 0 2px 6px rgb(0 0 0 / 6%); }
 #choix .controls { margin: 0; }
+@media (max-width: 520px) { #choix { position: static; box-shadow: none; } }
+#t_pq td small, #t_pal td small { color: var(--muted); }
 .readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
 svg { display: block; width: 100%; max-width: 100%; }
 svg text { fill: var(--ink); font-size: 12px; }
@@ -121,6 +124,20 @@ footer p { margin: 0 0 6px; }
   <div class="tablewrap"><table id="t_art"></table></div>
 </section>
 
+<section class="card" id="pourquoi">
+  <h2 data-t="p_titre"></h2>
+  <p class="note" data-t="p_aide"></p>
+  <div class="controls"><label><span data-t="annee"></span><span class="seg" data-ctl="pq_annee"></span></label></div>
+  <svg id="g_pq" viewBox="0 0 640 300" role="img"></svg>
+  <div class="legend" id="legend_p"></div>
+  <ul id="read_p"></ul>
+  <h3 data-t="pal_titre"></h3>
+  <p class="note" data-t="pal_aide"></p>
+  <div class="tablewrap"><table id="t_pal"></table></div>
+  <p class="note" id="read_pal"></p>
+  <details><summary data-t="h_titre"></summary><p class="note" data-t="h_aide"></p><div class="tablewrap"><table id="t_hyp"></table></div></details>
+</section>
+
 <section class="card">
   <h2 data-t="c_titre"></h2>
   <ul id="consequences"></ul>
@@ -155,7 +172,17 @@ const T = {
     a_titre: "3. Les artefacts de chaque jeu",
     a_aide: "Un prix de modèle est un coût marginal : il prend peu de valeurs (les coûts des filières), s'arrête à 0 €/MWh quand on écrête des renouvelables (jamais de prix négatif, à un artefact de −0,01 €/MWh près) et monte au coût de défaillance quand la demande n'est pas servie. Série centrale de chaque jeu, pour la zone et l'année choisies ; « part des 5 paliers » : la part des heures passées sur ses cinq prix les plus fréquents.",
     th_art: ["jeu", "prix distincts", "part des 5 paliers", "h à 0 €/MWh (±0,5)", "max. (€/MWh)"], paliers: "paliers les plus fréquents",
-    c_titre: "4. Ce que ça change pour les autres cas",
+    p_titre: "4. Pourquoi divergent-ils ? Un levier à la fois",
+    p_aide: "France, prix moyen. Chaque barre relie deux séries publiées qui ne diffèrent que par ce levier : le jeu POMMES publie 30 années météo au même gaz, 11 prix du gaz à la même demande, trois niveaux de demande, deux trajectoires françaises, et partage hypothèses, gaz, CO₂ et années météo avec le TYNDP 2026. Aucune optimisation : on compare des séries déjà calculées.",
+    leviers: {meteo: "météo : 30 années (POMMES)", gaz: "gaz : 15 → 65 €/MWh (POMMES)", demande: "demande : −7,5 % → +7,5 % (POMMES)",
+              trajectoire: "trajectoire : PPE → TYNDP (POMMES)", modele: "modèle : POMMES → TYNDP 2026", defaillance: "TYNDP 2024 : sans → avec ses heures ≥ 1 000 €/MWh"},
+    axe_p: "prix moyen français (€/MWh)", fixe: "fixé",
+    pal_titre: "Les paliers de 2030 : le gaz et le CO₂ de chaque jeu",
+    pal_aide: "Un prix de modèle prend le coût de la centrale marginale. Pour une centrale au gaz : palier = (gaz + facteur × CO₂) / rendement + coût variable. Palier principal = prix le plus fréquent entre 60 et 150 €/MWh de la série centrale de 2030 ; rendement implicite : la formule lue à l'envers, avec le gaz et le CO₂ du scénario.",
+    th_pal: ["jeu", "gaz (€/MWh)", "CO₂ (€/t)", "gaz + CO₂ (€/MWh de gaz)", "palier principal (€/MWh)", "rendement implicite", "heures au palier nucléaire"],
+    h_titre: "Hypothèses de lecture : valeur, unité, source, statut", h_aide: "Lues par analyse.py (hypotheses.yaml) : elles disent quelles séries on compare et avec quels gaz, CO₂ et rendements.",
+    th_hyp: ["hypothèse", "valeur", "unité", "source", "statut"],
+    c_titre: "5. Ce que ça change pour les autres cas",
     consequences: [
       "Chaque cas donne son verdict <b>sous plusieurs jeux de prix</b>. Un verdict qui bascule d'un jeu à l'autre est le message, pas un défaut.",
       "Un revenu calculé sur un prix de modèle doit dire combien il doit aux <b>heures au plafond</b> : quelques heures à 3 000 €/MWh pèsent autant que des mois de prix modérés. Donnez-le avec et sans elles.",
@@ -183,7 +210,17 @@ const T = {
     a_titre: "3. The artefacts of each set",
     a_aide: "A model price is a marginal cost: it takes few values (the costs of the technologies), stops at 0 €/MWh when renewables are curtailed (never negative, bar a −0.01 €/MWh numerical artefact) and jumps to the cost of lost load when demand is not served. Central series of each set, for the chosen zone and year; “share of the 5 steps”: the share of hours spent on its five most frequent prices.",
     th_art: ["set", "distinct prices", "share of the 5 steps", "h at 0 €/MWh (±0.5)", "max. (€/MWh)"], paliers: "most frequent steps",
-    c_titre: "4. What it means for the other cases",
+    p_titre: "4. Why do they diverge? One lever at a time",
+    p_aide: "France, mean price. Each bar joins two published series that differ by this lever only: the POMMES set publishes 30 weather years at the same gas price, 11 gas prices at the same demand, three demand levels, two French trajectories, and shares assumptions, gas, CO₂ and weather years with TYNDP 2026. No optimisation: series already computed are compared.",
+    leviers: {meteo: "weather: 30 years (POMMES)", gaz: "gas: 15 → 65 €/MWh (POMMES)", demande: "demand: −7.5 % → +7.5 % (POMMES)",
+              trajectoire: "trajectory: PPE → TYNDP (POMMES)", modele: "model: POMMES → TYNDP 2026", defaillance: "TYNDP 2024: without → with its hours ≥ 1,000 €/MWh"},
+    axe_p: "French mean price (€/MWh)", fixe: "fixed",
+    pal_titre: "The steps of 2030: the gas and CO₂ of each set",
+    pal_aide: "A model price takes the cost of the marginal plant. For a gas plant: step = (gas + factor × CO₂) / efficiency + variable cost. Main step = most frequent price between 60 and 150 €/MWh of the central 2030 series; implied efficiency: the formula read backwards, with the scenario's gas and CO₂.",
+    th_pal: ["set", "gas (€/MWh)", "CO₂ (€/t)", "gas + CO₂ (€/MWh of gas)", "main step (€/MWh)", "implied efficiency", "hours on the nuclear step"],
+    h_titre: "Reading assumptions: value, unit, source, status", h_aide: "Read by analyse.py (hypotheses.yaml): which series are compared, with which gas, CO₂ and efficiencies.",
+    th_hyp: ["assumption", "value", "unit", "source", "status"],
+    c_titre: "5. What it means for the other cases",
     consequences: [
       "Every case gives its verdict <b>under several price sets</b>. A verdict that flips from one set to another is the message, not a defect.",
       "A revenue computed on a model price must say how much of it comes from <b>hours at the cap</b>: a few hours at 3,000 €/MWh weigh as much as months of moderate prices. Give it with and without them.",
@@ -211,7 +248,7 @@ const INDIC = {
 };
 const JEUX = Object.keys(D.meta.jeux), N8760 = 8760;
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
-           zone: "FR", annee: 2030, jeu: "tyndp2026", obs: 2024, echelle: "300", indic: "h_bas"};
+           zone: "FR", annee: 2030, jeu: "tyndp2026", obs: 2024, echelle: "300", indic: "h_bas", pq_annee: 2030};
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const col = j => css("--c-" + j);
 const fmt = (x, d = 0) => x.toLocaleString(S.lang === "fr" ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
@@ -381,6 +418,62 @@ function artefacts() {
   document.getElementById("t_art").innerHTML = head + "<tbody>" + (body || `<tr><td colspan="5">${S.lang === "fr" ? "Aucune série centrale ici." : "No central series here."}</td></tr>`) + "</tbody>";
 }
 
+const LEVIERS = ["meteo", "gaz", "demande", "trajectoire", "modele", "defaillance"];
+function pq(lv, a) { return D.pourquoi.find(r => r.levier === lv && r.annee === a); }
+function pourquoi() {
+  const t = T[S.lang], fr = S.lang === "fr", svg = document.getElementById("g_pq"); svg.innerHTML = "";
+  const a = S.pq_annee, W = width(svg), narrow = W < 520, rowH = narrow ? 44 : 34, top = 8;
+  const L = narrow ? 8 : 250, R2 = 28, H = top + rowH * LEVIERS.length + 30, xmax = 130;
+  const x = v => L + (W - L - R2) * v / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  for (let v = 0; v <= xmax; v += 20) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 28, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 14, "text-anchor": "middle", class: "lbl"}, fmt(v)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H - 1, "text-anchor": "end", class: "lbl"}, t.axe_p));
+  const c = css("--accent");
+  LEVIERS.forEach((lv, i) => {
+    const r = pq(lv, a), y = top + i * rowH + (narrow ? 30 : rowH / 2);
+    svg.appendChild(el("text", narrow ? {x: L, y: y - 14, class: "lbl"} : {x: L - 10, y: y + 4, "text-anchor": "end"}, t.leviers[lv]));
+    svg.appendChild(el("line", {x1: x(r.bas), x2: x(r.haut), y1: y, y2: y, stroke: c, "stroke-width": 7, "stroke-linecap": "round"}));
+    svg.appendChild(el("text", {x: x(r.bas) - 7, y: y + 4, "text-anchor": "end"}, fmt(r.bas)));
+    svg.appendChild(el("text", {x: x(r.haut) + 7, y: y + 4}, fmt(r.haut)));
+  });
+  document.getElementById("legend_p").textContent = fr
+    ? "Gaz 30 €/MWh pour la demande et la trajectoire ; année météo par défaut du TYNDP 2026 (WS003 en 2030, WS071 en 2040) hors météo."
+    : "Gas 30 €/MWh for demand and trajectory; TYNDP 2026 default weather year (WS003 in 2030, WS071 in 2040) except for weather.";
+  const g = lv => pq(lv, a), p = D.ponderees.filter(r => r.annee === a), pt = j => p.find(r => r.jeu === j);
+  const m = g("meteo"), gz = g("gaz"), d = g("demande"), tr = g("trajectoire"), mo = g("modele"), df = g("defaillance");
+  const pente = gz.ecart / (D.meta.gaz_haut - D.meta.gaz_bas);
+  const L1 = fr ? [
+    `<b>Météo</b> : ${fmt(m.bas)} à ${fmt(m.haut)} €/MWh sur ${m.n} années météo (POMMES, gaz du TYNDP). Une série à une seule année météo est un tirage ; pondérer les 3 années du TYNDP par leurs poids officiels donne ${fmt(pt("tyndp2026").ponderee, 1)} €/MWh au TYNDP 2026 (${fmt(pt("tyndp2026").defaut, 1)} à l'année par défaut) et ${fmt(pt("etage1_tyndp2026").ponderee, 1)} à POMMES.`,
+    `<b>Gaz</b> de ${D.meta.gaz_bas} à ${D.meta.gaz_haut} €/MWh : ${fmt(gz.bas)} → ${fmt(gz.haut)} €/MWh, soit ${fmt(pente, 2)} €/MWh d'électricité par €/MWh de gaz.`,
+    `<b>Demande</b> ±7,5 % : ${fmt(d.bas)} → ${fmt(d.haut)} €/MWh autour de ${fmt(d.milieu)}. +7,5 % ajoute plus que −7,5 % n'enlève : la demande en plus crée des heures de défaillance et efface des heures quasi gratuites.`,
+    `<b>Trajectoire française</b> (PPE au lieu du TYNDP) : ${fmt(tr.bas)} contre ${fmt(tr.haut)} €/MWh.`,
+    `<b>Modèle</b>, à hypothèses, gaz, CO₂ et météo égaux : POMMES ${fmt(mo.bas, 1)}, TYNDP 2026 ${fmt(mo.haut, 1)} €/MWh, ${fmt(mo.ecart, 1)} €/MWh d'écart. Le jeu papier_tyndp décompose cet écart, levier d'exploitation par levier (mini-projet).`,
+    `<b>Heures de défaillance</b> : les ${df.n} heures à 1 000 €/MWh ou plus du TYNDP 2024 (NT ${a}) pèsent ${fmt(df.ecart, 1)} €/MWh de sa moyenne (${fmt(df.haut, 1)} → ${fmt(df.bas, 1)}) ; écart-type ${fmt(df.ecart_type)} → ${fmt(df.ecart_type_sans)} €/MWh.`,
+  ] : [
+    `<b>Weather</b>: ${fmt(m.bas)} to ${fmt(m.haut)} €/MWh over ${m.n} weather years (POMMES, TYNDP gas). A single-weather-year series is one draw; weighting the 3 TYNDP years by their official weights gives ${fmt(pt("tyndp2026").ponderee, 1)} €/MWh for TYNDP 2026 (${fmt(pt("tyndp2026").defaut, 1)} at the default year) and ${fmt(pt("etage1_tyndp2026").ponderee, 1)} for POMMES.`,
+    `<b>Gas</b> from ${D.meta.gaz_bas} to ${D.meta.gaz_haut} €/MWh: ${fmt(gz.bas)} → ${fmt(gz.haut)} €/MWh, i.e. ${fmt(pente, 2)} €/MWh of electricity per €/MWh of gas.`,
+    `<b>Demand</b> ±7.5 %: ${fmt(d.bas)} → ${fmt(d.haut)} €/MWh around ${fmt(d.milieu)}. +7.5 % adds more than −7.5 % removes: the extra demand creates scarcity hours and removes near-free ones.`,
+    `<b>French trajectory</b> (PPE instead of TYNDP): ${fmt(tr.bas)} against ${fmt(tr.haut)} €/MWh.`,
+    `<b>Model</b>, at equal assumptions, gas, CO₂ and weather: POMMES ${fmt(mo.bas, 1)}, TYNDP 2026 ${fmt(mo.haut, 1)} €/MWh, ${fmt(mo.ecart, 1)} €/MWh apart. The papier_tyndp set takes this gap apart, one operating lever at a time (mini-project).`,
+    `<b>Scarcity hours</b>: the ${df.n} hours at 1,000 €/MWh or more of TYNDP 2024 (NT ${a}) weigh ${fmt(df.ecart, 1)} €/MWh of its mean (${fmt(df.haut, 1)} → ${fmt(df.bas, 1)}); standard deviation ${fmt(df.ecart_type)} → ${fmt(df.ecart_type_sans)} €/MWh.`,
+  ];
+  document.getElementById("read_p").innerHTML = L1.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("t_pal").innerHTML = `<thead><tr>${t.th_pal.map((h, i) => `<th class="${i ? "n" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.paliers.map(r => `<tr><td>${COURT[r.jeu]}</td><td class="n">${fmt(r.gaz, 1)}</td><td class="n">${fmt(r.co2, 1)}</td><td class="n">${fmt(r.combustible_co2, 1)}</td>` +
+      `<td class="n">${fmt(r.palier, 1)} <small>(${fmt(r.heures)} h)</small></td><td class="n">${fmt(r.rendement_implicite, 2)}</td><td class="n">${fmt(r.nucleaire_h)}</td></tr>`).join("") + "</tbody>";
+  const r24 = D.paliers.find(r => r.jeu === "tyndp2024"), r26 = D.paliers.find(r => r.jeu === "tyndp2026");
+  const pc = (u, v) => fmt(100 * (u / v - 1)), pcC = pc(r26.combustible_co2, r24.combustible_co2), pcP = pc(r26.palier, r24.palier);
+  const cc = Object.entries(D.ccgt).sort((u, v) => v[0] - u[0]).map(([r, v]) => `${fmt(v, 1)} €/MWh (${fr ? "rendement" : "efficiency"} ${fmt(+r, 2)})`).join(", ");
+  document.getElementById("read_pal").innerHTML = fr
+    ? `Les cycles combinés français du TYNDP 2026 coûtent ${cc} selon leur rendement : ce sont les paliers de ce jeu. Le TYNDP 2024 paie le gaz moins cher et le CO₂ plus cher : le gaz + CO₂ du TYNDP 2026 coûte ${pcC} % de plus, son palier ${pcP} % de plus seulement, parce que les rendements implicites diffèrent (${fmt(r24.rendement_implicite, 2)} contre ${fmt(r26.rendement_implicite, 2)}). Celui de POMMES, au-dessus de tout cycle combiné français, n'en est pas un (non identifié ici). Palier nucléaire : ${fmt(D.meta.nucleaire, 2)} €/MWh, commun au TYNDP 2026 et à POMMES.`
+    : `The French combined cycles of TYNDP 2026 cost ${cc} by efficiency: these are the steps of that set. TYNDP 2024 pays cheaper gas and dearer CO₂: the gas + CO₂ of TYNDP 2026 costs ${pcC} % more, its step only ${pcP} % more, because the implied efficiencies differ (${fmt(r24.rendement_implicite, 2)} against ${fmt(r26.rendement_implicite, 2)}). POMMES' step, above every French combined cycle, is not one of them (not identified here). Nuclear step: ${fmt(D.meta.nucleaire, 2)} €/MWh, shared by TYNDP 2026 and POMMES.`;
+  document.getElementById("t_hyp").innerHTML = `<thead><tr>${t.th_hyp.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+}
+
 function tout() {
   const t = T[S.lang];
   const cell = (rs, c, k, dd = 0) => `${c ? `<b>${fmt(c[k], dd)}</b>` : "–"}<br><small>[${fmt(Math.min(...rs.map(r => r[k])), dd)} – ${fmt(Math.max(...rs.map(r => r[k])), dd)}]</small>`;
@@ -413,15 +506,17 @@ function render() {
   seg("echelle", "echelle", [["300", t.e300], ["tout", t.etout]]);
   seg("indic", "indic", Object.entries(INDIC[S.lang]).map(([k, v]) => [k, v[0]]));
   document.getElementById("consequences").innerHTML = t.consequences.map(c => `<li>${c}</li>`).join("");
-  monotone(); strip(); artefacts(); tout();
-  const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution} (${D.meta.jeux[j].licence})`).join(" ; ");
+  seg("pq_annee", "pq_annee", [[2030, "2030"], [2040, "2040"]]);
+  monotone(); strip(); artefacts(); pourquoi(); tout();
+  const jeux = JEUX.map(j => { const m = D.meta.jeux[j], cc = (m.licence || "").replace(/-/g, " ").replace("CC BY 4.0", "CC BY 4.0");
+    return m.attribution.includes(cc) ? m.attribution : `${m.attribution} (${m.licence})`; }).join(" ; ");
   document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{hist}", D.meta.historique)
     .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date).replace("{plafond}", fmt(D.meta.plafond))}</p>`;
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
   const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
-let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { monotone(); strip(); }, 150); });
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { monotone(); strip(); pourquoi(); }, 150); });
 render();
 </script>
 </body>

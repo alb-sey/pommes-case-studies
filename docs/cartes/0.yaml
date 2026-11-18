@@ -21,21 +21,24 @@ resume:
   fr: >-
     Pas d'optimisation : une lecture comparée des jeux de prix du dépôt pour la France — moyenne, écart-type, heures
     à prix nul et au plafond, monotones 2030 et 2040 — et des artefacts propres à chaque modèle (prix en paliers,
-    plancher à 0, plafond de défaillance). Le cas qui ouvre la semaine : on y apprend à lire ce que les autres cas
-    utilisent.
+    plancher à 0, plafond de défaillance) ; puis pourquoi ils divergent, un levier à la fois (météo, gaz, demande,
+    trajectoire française, modèle, heures de défaillance), en comparant des séries publiées qui ne diffèrent que
+    par ce levier. Le cas qui ouvre la semaine : on y apprend à lire ce que les autres cas utilisent.
   en: >-
     No optimisation: a side-by-side reading of the repository's price sets for France — mean, standard deviation,
     zero-price and scarcity hours, 2030 and 2040 duration curves — and of each model's own artefacts (stepped
-    prices, floor at 0, scarcity cap). The case that opens the week: it teaches how to read what the other cases use.
+    prices, floor at 0, scarcity cap); then why they diverge, one lever at a time (weather, gas, demand, French
+    trajectory, model, scarcity hours), by comparing published series that differ by that lever only. The case that
+    opens the week: it teaches how to read what the other cases use.
 on_apprend:
   fr:
     - "lire un jeu de prix horaires : monotone, dispersion, heures à prix presque nul (sous 5 €/MWh), heures à 1 000 €/MWh ou plus"
     - "pourquoi un prix de modèle n'est pas un prix observé : paliers, plancher, plafond, météo d'une seule année"
-    - "ce qui fait diverger deux scénarios : prix du gaz et du CO₂, parc, demande, année météo"
+    - "ce qui fait diverger deux scénarios, chiffré levier par levier : météo, prix du gaz et du CO₂, demande, trajectoire française, modèle"
   en:
     - "read an hourly price set: duration curve, spread, near-zero-price hours (below 5 €/MWh), hours at 1,000 €/MWh or more"
     - "why a model price is not an observed price: steps, floor, cap, a single weather year"
-    - "what makes two scenarios diverge: gas and CO₂ prices, fleet, demand, weather year"
+    - "what makes two scenarios diverge, quantified lever by lever: weather, gas and CO₂ prices, demand, French trajectory, model"
 prerequis:
   fr: "Python et pandas (ou polars) de base."
   en: "Basic Python and pandas (or polars)."
@@ -50,12 +53,12 @@ point_de_depart:
   en: "The Parquet extracts in data/prix/ and the repository's load_prices reader."
 pistes_mini_projet:
   fr:
-    - "Décomposer la divergence : quelle part vient du gaz et du CO₂, quelle part du parc, quelle part de la météo ?"
+    - "Expliquer les 21 €/MWh entre le TYNDP 2026 et POMMES en 2040 avec le jeu papier_tyndp (un levier d'exploitation à la fois)"
     - "Mettre en regard les prix observés 2019-2025 : quelle année ressemble à quel scénario ?"
     - "Produire son propre jeu de prix avec un modèle pommes multi-nœuds (voir le cas F) et le comparer aux autres"
     - "Les voisins : les écarts de prix entre la France et l'Allemagne, l'Espagne ou l'Italie changent-ils de signe d'un jeu à l'autre ?"
   en:
-    - "Decompose the divergence: how much comes from gas and CO₂, how much from the fleet, how much from weather?"
+    - "Explain the 21 €/MWh between TYNDP 2026 and POMMES in 2040 with the papier_tyndp set (one operating lever at a time)"
     - "Set observed 2019-2025 prices alongside: which year looks like which scenario?"
     - "Produce one's own price set with a multi-node pommes model (see case F) and compare it with the others"
     - "Neighbours: do the price spreads between France and Germany, Spain or Italy change sign from one set to the next?"

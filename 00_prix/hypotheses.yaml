@@ -1,0 +1,72 @@
+# Hypothèses du cas 0 « Les scénarios de prix : pourquoi divergent-ils ? » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Lu par analyse.py (H.value("<id>")) : la section « Pourquoi » du notebook et de la page en sort. Le cas n'optimise
+# rien : ces valeurs servent à lire les jeux de prix, pas à les refaire.
+
+perimetre:
+  fr: >-
+    France, prix horaires de modèle 2030 et 2040 des quatre jeux de référence du dépôt (TYNDP 2024, TYNDP 2026 NT+
+    provisoire, POMMES sur le TYNDP 2026, fos-sur-mer), comparés aux statistiques des prix observés 2019-2025. Pas
+    d'optimisation : la section « Pourquoi » compare des séries déjà calculées qui ne diffèrent que par une
+    hypothèse (météo, gaz, demande, trajectoire française, modèle). Prix de modèle : plancher à 0 €/MWh, plafond de défaillance,
+    prévision parfaite. Un cas d'école, pas une prévision.
+  en: >-
+    France, 2030 and 2040 hourly model prices from the repository's four reference sets (TYNDP 2024, draft TYNDP 2026
+    NT+, POMMES on TYNDP 2026, fos-sur-mer), compared with statistics of observed 2019-2025 prices. No optimisation:
+    the "Why" section compares series already computed that differ by one assumption only (weather, gas, demand,
+    French trajectory, model). Model prices: floor at 0 €/MWh, scarcity cap, perfect foresight. A textbook case, not a forecast.
+
+lecture:
+  - {id: seuil_bas, nom: seuil des heures à prix presque nul, valeur: 5, unite: €/MWh,
+     source: "pommes_cases/price_stats.py (LOW) : sous les coûts variables de toute centrale thermique", statut: choix du cas}
+  - {id: seuil_plafond, nom: seuil des heures de défaillance, valeur: 1000, unite: €/MWh,
+     source: "pommes_cases/price_stats.py (SCARCITY) : le TYNDP 2026 n'a pas de plafond fixe (heures de défaillance de 1 000 à 2 864 €/MWh)",
+     statut: choix du cas}
+
+leviers:  # « toutes choses égales par ailleurs » : deux séries du même jeu qui ne diffèrent que par ce levier
+  - {id: meteo_series, nom: "météo : séries comparées", valeur: "nuage_gtyndp-d1000, 30 années météo", unite: "-",
+     source: "lu dans data/prix (etage1_tyndp2026, scenarios.csv) : POMMES, hypothèses du TYNDP 2026, gaz du TYNDP, demande 100 %, les 30 années météo (WS) de chaque année cible",
+     statut: vérifié}
+  - {id: gaz_bas, nom: "gaz : prix bas du balayage", valeur: 15, unite: €/MWh (PCI),
+     source: "lu dans data/prix (etage1_tyndp2026, contexte tyndp_g15-d1000)", statut: vérifié}
+  - {id: gaz_haut, nom: "gaz : prix haut du balayage", valeur: 65, unite: €/MWh (PCI),
+     source: "lu dans data/prix (etage1_tyndp2026, contexte tyndp_g65-d1000)", statut: vérifié}
+  - {id: gaz_demande, nom: "demande : prix du gaz du balayage", valeur: 30, unite: €/MWh (PCI),
+     source: "lu dans data/prix (etage1_tyndp2026, contextes tyndp_g30-d0925, -d1000, -d1075)", statut: vérifié}
+  - {id: demande_ecart, nom: "demande : écart au TYNDP 2026 NT+", valeur: 0.075, unite: "± (part de la demande d'électricité)",
+     source: "lu dans data/prix (etage1_tyndp2026, contextes d0925 et d1075 : 92,5 % et 107,5 % de la demande)", statut: vérifié}
+  - {id: meteo_2030, nom: "année météo des comparaisons à une météo, 2030", valeur: WS003, unite: "-",
+     source: "lu dans data/prix/datapackage.json (meteo_defaut du TYNDP 2026 : le WS de plus grand poids, 0,63)", statut: vérifié}
+  - {id: meteo_2040, nom: "année météo des comparaisons à une météo, 2040", valeur: WS071, unite: "-",
+     source: "lu dans data/prix/datapackage.json (meteo_defaut du TYNDP 2026 : poids 0,40, à égalité avec WS077)", statut: vérifié}
+  - {id: trajectoire_series, nom: "trajectoire française : séries comparées", valeur: "ppe_g30-d1000 contre tyndp_g30-d1000", unite: "-",
+     source: "lu dans data/prix (etage1_tyndp2026, scenarios.csv) : même modèle, même gaz (30 €/MWh), même contexte de demande, même météo ; « ppe » : les hypothèses du TYNDP avec la trajectoire française de la programmation pluriannuelle de l'énergie (présentation du jeu : https://www.energy-alternatives.eu/cas/etage1-tyndp2026.html)",
+     statut: vérifié, remarque: "ce que la trajectoire change (parc, demande) n'est pas détaillé dans scenarios.csv : le levier est la trajectoire, pas le seul parc"}
+
+paliers:  # le palier d'une centrale au gaz : (gaz + facteur × CO₂) / rendement + coût variable
+  - {id: gaz_tyndp2024_2030, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 22.6, unite: €/MWh (PCI),
+     formule: "6,289 €/GJ × 3,6",
+     source: "ENTSO-E, « 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx », feuille Matrix 2024 (même ligne que dans D_electrolyseur/hypotheses.yaml)",
+     statut: vérifié}
+  - {id: co2_tyndp2024_2030, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 113.4, unite: €/t, source: idem, statut: vérifié}
+  - {id: gaz_tyndp2026_2030, nom: "gaz, TYNDP 2026 NT+ (et POMMES au gaz du TYNDP), 2030", valeur: 33.2, unite: €/MWh (PCI),
+     formule: "9,234 €/GJ × 3,6",
+     source: "ENTSO-E, TYNDP2026Scenarios_Fuel_CO2_Prices.xlsx, feuille NT ; aussi lu dans data/europe/eu_parc (prix_gaz 33,24)",
+     statut: vérifié}
+  - {id: co2_tyndp2026_2030, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 97.5, unite: €/t,
+     source: "idem ; lu dans data/europe/eu_parc (prix_co2 97,47)", statut: vérifié}
+  - {id: gaz_tyndp2026_2040, nom: "gaz, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 37.3, unite: €/MWh (PCI),
+     formule: "10,363 €/GJ × 3,6", source: "idem", statut: vérifié}
+  - {id: co2_tyndp2026_2040, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 297.5, unite: €/t, source: "idem", statut: vérifié}
+  - {id: facteur_co2_gaz, nom: émissions des centrales au gaz du TYNDP 2026, valeur: 0.2052, unite: tCO2/MWh (PCI),
+     source: "lu dans data/europe/eu_parc (th:gas_ccgt_*:co2, FR, 2030) : TYNDP 2026 Scenarios, PEMMDB", statut: vérifié}
+  - {id: rendements_ccgt, nom: rendements des cycles combinés au gaz français du TYNDP 2026, valeur: [0.56, 0.58, 0.60], unite: MWh élec / MWh PCI,
+     source: "lu dans data/europe/eu_parc (th:gas_ccgt_present_1, _present_2, _new : rendement, FR, 2030)", statut: vérifié}
+  - {id: variable_ccgt, nom: coût variable hors combustible des cycles combinés, valeur: 1.6, unite: €/MWh élec,
+     source: "lu dans data/europe/eu_parc (th:gas_ccgt_*:variable, FR, 2030)", statut: vérifié,
+     remarque: "les paliers observés du TYNDP 2026 sont ≈ 0,6 €/MWh au-dessus : écart non éclairci"}
+  - {id: cout_nucleaire, nom: coût variable du nucléaire (TYNDP 2026 et POMMES), valeur: 15.63, unite: €/MWh élec,
+     formule: "2,19 €/MWh de combustible / 0,33 + 9 €/MWh",
+     source: "lu dans data/europe/eu_parc (prix_nucleaire, rendement_nucleaire, variable_nucleaire) : TYNDP 2026 Scenarios, CommonData",
+     statut: calculé}
