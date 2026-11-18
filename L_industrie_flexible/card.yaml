@@ -66,13 +66,13 @@ point_de_depart:
   en: "The French-system block of cases B and C (pommes_cases.systeme_fr) and the electrolysis and boiler blocks of cases D and E, costs taken from their assumptions."
 pistes_mini_projet:
   fr:
-    - "La boucle H ↔ L : prendre la demande d'électricité de l'industrie que le cas H donne pour un prix du CO₂, la passer dans L, renvoyer le prix moyen obtenu dans H (un aller-retour, puis voir si la boucle converge)"
+    - "La boucle H ↔ L : prendre la demande d'électricité de l'industrie que le cas H donne pour un prix du CO₂, la passer dans L, renvoyer le prix moyen obtenu dans H (un aller-retour, puis voir si la boucle converge) ; un premier aller-retour est calculé dans boucle_HL/ (point de départ)"
     - "Laisser pommes dimensionner le surdimensionnement et les stockages : quelle flexibilité le système choisit-il, et à quelle taille cesse-t-elle de se payer ?"
     - "Contraindre la modulation du nucléaire (minimum technique, coût de modulation) : la valeur du n-ième GW tient-elle encore ?"
     - "Faire réagir les voisins (multi-nœuds du cas F) et compter les émissions évitées hors de France"
     - "Un mélange réaliste d'électrolyse, de chaudières et de procédés rigides à la demande d'un scénario (SNBC 3, RTE), avec le TURPE et les taxes du cas E"
   en:
-    - "The H ↔ L loop: take the electricity demand of industry that case H gives for a CO₂ price, run it through L, send the average price back to H (one round trip, then see whether the loop converges)"
+    - "The H ↔ L loop: take the electricity demand of industry that case H gives for a CO₂ price, run it through L, send the average price back to H (one round trip, then see whether the loop converges); a first round trip is computed in boucle_HL/ (starting point)"
     - "Let pommes size the oversizing and the storage: what flexibility does the system choose, and at which size does it stop paying?"
     - "Constrain nuclear modulation (minimum load, modulation cost): does the value of the n-th GW still hold?"
     - "Make neighbours react (multi-node model of case F) and count emissions avoided outside France"

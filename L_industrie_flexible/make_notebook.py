@@ -164,7 +164,29 @@ M("""With a slope four times steeper, France is more alone: the cheap hours are 
 published price sets, the first MW is worth **far more or far less depending on the set** (the tank: 10 to 30 €/MWh)
 than it loses with size here: the price scenario matters more than the size, in this model.
 
-## 5. Going further (mini-projects)
+## 5. The H ↔ L loop: a first round trip
+
+Case H (the other wave-2 industry case) gives, for a CO₂ price, the electricity demand of French industry — but facing
+annual prices, without supply-demand balance. Here it is put into this France of 2035, in average GW (TWh ÷ 8.76),
+flat or flexible; the price paid by industry comes back into H as a `delta_elec` offset, and H redoes its process
+choice. `boucle_HL/boucle.py` runs it (two iterations, CO₂ 0/100/200 €/t, TYNDP 2026); the conventions — only the
+increment beyond H's zero-CO₂ demand is added, so the TYNDP native demand and its 8 GW of electrolysers already in
+this model are not counted twice — are in `boucle_HL/hypotheses.yaml`."""),
+C("""B = read_results(HERE.parent / "boucle_HL" / "results.json")
+A = pd.DataFrame(B["tables"]["aller"])
+R = pd.DataFrame(B["tables"]["retour"])
+R["steel_families"] = R.familles_steel.map(lambda d: ", ".join(f"{k} {v:.0%}" for k, v in sorted(d.items())))
+print("Outward H → L (average of the three weather years):")
+print(A.round(2).to_string(index=False))
+print("\\nReturn L → H (iteration 0 = case H's grid, no return):")
+print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))"""),
+M("""Read off the two tables: at each CO₂ price, how many average GW does H's industry ask for, what price does the system
+reach and what does the industry pay (flat against flexible), what offset goes back to H, and do the processes, the
+electricity demand and the emissions of H move — and does a second iteration move anything more? (The answer at the
+time of writing is in `boucle_HL/README.md` and on the page; groups extend: other price sets, a realistic mix, more
+iterations.)
+
+## 6. Going further (mini-projects)
 
 * **The H ↔ L loop.** Case H gives, for a CO₂ price, the electricity demand of French industry (annual prices, no
   supply-demand balance). Put it here (`M.france(config, twh / 8.76)`), read the average price and the price paid by

@@ -600,7 +600,7 @@
   },
   "pistes_mini_projet": {
    "fr": [
-    "La boucle H ↔ L : la demande d'électricité de H entre dans la France du cas L, le prix qui en sort revient dans H ; jusqu'où la boucle déplace-t-elle les bascules ?",
+    "La boucle H ↔ L : la demande d'électricité de H entre dans la France du cas L, le prix qui en sort revient dans H ; jusqu'où la boucle déplace-t-elle les bascules ? Un premier aller-retour est calculé dans boucle_HL/ (point de départ)",
     "Le prix de l'électricité qui fait basculer : à CO₂ donné, à quel tarif l'acier passe-t-il du captage à l'hydrogène ?",
     "Captage contre hydrogène : encadrer le coût du transport et du stockage du CO₂ (20 à 120 €/t) et le gisement de biomasse, et voir qui gagne",
     "Corriger le jeu là où il est fragile : déchets municipaux sans plafond pour la chaleur du four à clinker, méthanol et oléfines, 51 ou 80 kg d'hydrogène par tonne d'acier",
@@ -608,7 +608,7 @@
     "Un corridor d'importation d'hydrogène, ou le mécanisme d'ajustement carbone aux frontières : produire en France ou importer ?"
    ],
    "en": [
-    "The H ↔ L loop: H's electricity demand goes into case L's France, the resulting price comes back into H; how far does the loop shift the switches?",
+    "The H ↔ L loop: H's electricity demand goes into case L's France, the resulting price comes back into H; how far does the loop shift the switches? A first round trip is computed in boucle_HL/ (starting point)",
     "The electricity price that tips the balance: at a given CO₂ price, at what tariff does steel move from capture to hydrogen?",
     "Capture versus hydrogen: bracket the cost of CO₂ transport and storage (20 to 120 €/t) and the biomass resource, and see who wins",
     "Fix the dataset where it is fragile: uncapped municipal waste for clinker kiln heat, methanol and olefins, 51 or 80 kg of hydrogen per tonne of steel",
@@ -868,14 +868,14 @@
   },
   "pistes_mini_projet": {
    "fr": [
-    "La boucle H ↔ L : prendre la demande d'électricité de l'industrie que le cas H donne pour un prix du CO₂, la passer dans L, renvoyer le prix moyen obtenu dans H (un aller-retour, puis voir si la boucle converge)",
+    "La boucle H ↔ L : prendre la demande d'électricité de l'industrie que le cas H donne pour un prix du CO₂, la passer dans L, renvoyer le prix moyen obtenu dans H (un aller-retour, puis voir si la boucle converge) ; un premier aller-retour est calculé dans boucle_HL/ (point de départ)",
     "Laisser pommes dimensionner le surdimensionnement et les stockages : quelle flexibilité le système choisit-il, et à quelle taille cesse-t-elle de se payer ?",
     "Contraindre la modulation du nucléaire (minimum technique, coût de modulation) : la valeur du n-ième GW tient-elle encore ?",
     "Faire réagir les voisins (multi-nœuds du cas F) et compter les émissions évitées hors de France",
     "Un mélange réaliste d'électrolyse, de chaudières et de procédés rigides à la demande d'un scénario (SNBC 3, RTE), avec le TURPE et les taxes du cas E"
    ],
    "en": [
-    "The H ↔ L loop: take the electricity demand of industry that case H gives for a CO₂ price, run it through L, send the average price back to H (one round trip, then see whether the loop converges)",
+    "The H ↔ L loop: take the electricity demand of industry that case H gives for a CO₂ price, run it through L, send the average price back to H (one round trip, then see whether the loop converges); a first round trip is computed in boucle_HL/ (starting point)",
     "Let pommes size the oversizing and the storage: what flexibility does the system choose, and at which size does it stop paying?",
     "Constrain nuclear modulation (minimum load, modulation cost): does the value of the n-th GW still hold?",
     "Make neighbours react (multi-node model of case F) and count emissions avoided outside France",

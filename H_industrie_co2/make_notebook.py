@@ -19,7 +19,7 @@ less. This case runs **pommes-industry** (public model, code MIT, data CC BY 4.0
 
 **The question.** From what CO₂ price does the French fleet move to capture, hydrogen or electricity, product by
 product and year by year? What does it then ask of the power system? And what does a plant built in 2030 for too low
-a CO₂ price impose until 2050?
+a CO₂ price impose until 2050? (Section 8 sends that electricity demand into case L and brings the price back.)
 
 **The way in (N0-N2): the Economie_routes tool** (https://www.robingirard.eu/IndustryDecarbonisation.html). It costs
 one plant per route and gives the *switch price*: the CO₂ price at which the route matches the fossil reference.
@@ -34,7 +34,8 @@ starting point: the groups build the rest during the week.
 
 **Plan.** (1) the data and the prices; (2) one solve live, two CO₂ prices stacked; (3) what switches, under four
 price sets; (4) emissions and abatement cost; (5) what industry asks of the power system; (6) lock-in; (7) plant
-versus fleet: Economie_routes against the model; (8) what the dataset gets wrong, and leads.
+versus fleet: Economie_routes against the model; (8) the H ↔ L loop, a first round trip; (9) what the dataset gets
+wrong, and leads.
 
 The heavy computations are done by `grid.py` (12 solves, 83 variants, ≈ 5 min on 4 cores) and stored in
 `results.json`; this notebook re-solves one point live (≈ 15 s) and reads the rest."""),
@@ -228,7 +229,28 @@ steel (reduction only, electric heating, Vogl et al. 2018) where the tool counts
 hydrogen); the model draws part of its hydrogen from biomass gasification with capture and from off-peak electrolysis;
 CAPEX differ; and the fleet renews blast furnaces at the end of their life rather than replacing them all at once.
 
-## 8. What the dataset gets wrong, and leads
+## 8. The H ↔ L loop: a first round trip
+
+**The limit this section attacks**: the electricity prices of this case are model outputs and do not move with the
+swept CO₂ price. The loop closes that: the industry electricity demand read above (`elec_<sector>` series, 2035) goes
+into case L's France of 2035 — in average GW (TWh ÷ 8.76), flat or flexible — which redoes the supply-demand balance;
+the price paid by industry there comes back here as a `delta_elec` offset on the three annual tariffs, and the process
+choice is redone. `boucle_HL/boucle.py` runs it (two iterations, CO₂ 0/100/200 €/t); conventions (what is *not* counted
+twice: the TYNDP native demand and its 8 GW of electrolysers are already in L's base, only the increment beyond H's
+zero-CO₂ demand is added) are in `boucle_HL/hypotheses.yaml`."""),
+C("""B = read_results(HERE.parent / "boucle_HL" / "results.json")
+A = pd.DataFrame(B["tables"]["aller"])
+R = pd.DataFrame(B["tables"]["retour"])
+R["steel_families"] = R.familles_steel.map(lambda d: ", ".join(f"{k} {v:.0%}" for k, v in sorted(d.items())))
+print("Outward H → L (average of the three weather years):")
+print(A.round(2).to_string(index=False))
+print("\\nReturn L → H (iteration 0 = this case's grid, no return):")
+print(R.drop(columns=["familles_steel", "familles_clinker"]).round(2).to_string(index=False))"""),
+M("""Read off the two tables: does the round trip move the processes, the electricity demand and the emissions, and does
+a second iteration move anything more? (The answer at the time of writing is in `boucle_HL/README.md` and on the page;
+groups extend: other price sets, a realistic mix of electrolysis, boilers and rigid processes, more iterations.)
+
+## 9. What the dataset gets wrong, and leads
 
 Reading a model's data critically is part of the job. Visible in the results:
 

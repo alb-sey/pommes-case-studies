@@ -18,6 +18,9 @@ from pommes_cases.card import load_card
 from pommes_cases.page import meta, render_page
 from pommes_cases.results import read_results
 
+sys.path.insert(0, str(M.REPO / "boucle_HL"))
+import boucle as B  # noqa: E402  (léger : les modèles des cas H et L y sont chargés paresseusement)
+
 SEUIL_ENTREE, SEUIL_MAJORITE = 0.10, 0.50
 
 
@@ -111,6 +114,7 @@ def main(rapide: bool = False) -> None:
         "variantes": variantes,
         "comparaison": comparaison(variantes, annees, er) if not rapide else [],
         "verrou": verrouillage(variantes, annees) if not rapide else [],
+        "boucle": B.lire_resultats(rapide),
     }
     out = M.ICI / ("page_rapide.html" if rapide else "page.html")
     size = render_page(M.ICI / "page_modele.html", data, out)

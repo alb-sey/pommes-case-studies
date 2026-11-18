@@ -19,6 +19,9 @@ import model as M
 from pommes_cases.page import meta, render_page
 from pommes_cases.results import read_results
 
+sys.path.insert(0, str(M.REPO / "boucle_HL"))
+import boucle as B  # noqa: E402  (léger : les modèles des cas H et L y sont chargés paresseusement)
+
 FRANCE = ("config", "gw", "pente", "ws", "cout_objectif_meur", "prix_moyen", "prix_pondere", "heures_prix_bas",
           "heures_sous_20", "heures_au_dessus_100", "prix_p10", "prix_p50", "prix_p90", "prix_ecart_type",
           "prix_1000h_moins_cheres", "ecretement_twh", "defaillance_gwh", "pointe_totale_gw", "ind_pointe_gw", "ind_twh",
@@ -52,6 +55,7 @@ def main(rapide: bool = False) -> None:
         "hyp": M.H.table(),
         "tables": {"france": [{k: r.get(k) for k in FRANCE} for r in t["france"]], "prix": t["prix"]},
         "b": comparaison_b(),
+        "boucle": B.lire_resultats(rapide),
         "params": {"k": M.K, "reservoir_h": M.V("reservoir_heures"), "stockage_h": M.V("stockage_heures"),
                    "elec_conso": M.V("elec_conso"), "prix_gaz": parc["prix_gaz"], "prix_co2": parc["prix_co2"],
                    "vapeur_gaz": M.cout_vapeur_gaz(), "bascule_elec": M.cout_vapeur_gaz() * M.V("chaud_rendement"),
