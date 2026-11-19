@@ -754,8 +754,8 @@
   },
   "dossier": "J_h2_ailleurs",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "J_h2_ailleurs/page.html",
+   "notebook": "J_h2_ailleurs/notebook.ipynb"
   }
  },
  {
