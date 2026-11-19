@@ -48,7 +48,7 @@ flotte:
      statut: calculé, remarque: "solution admissible de la flotte pilotée (0 h hors de l'enveloppe des voitures branchées ; état de charge de la flotte dans une amplitude de 6,4 kWh par voiture, sous la fenêtre de 16 kWh) : le gain contre elle est ce que le pilotage seul rapporte"}
   - {id: naturelle, nom: "référence 2 : profil « Fixed » du TYNDP (non piloté)", valeur: "pic à 13 h, 42 % de l'énergie entre 10 h et 16 h", unite: "-",
      source: "TYNDP 2026 NT+, sorties horaires : recharge « Street Fixed » + « Prosumer Fixed » (identique pour les 3 WS), mise à l'énergie de la flotte ; lu dans data/systeme/fr_horaire (ve_fixe)",
-     statut: calculé, remarque: "des heures creuses tarifaires plutôt que « chacun branche en rentrant » ; pas la même flotte que la pilotée : il sort 372 h de l'enveloppe de ses voitures branchées et demande un état de charge qui varie de 792 GWh, contre une fenêtre de 265 GWh"}
+     statut: calculé, remarque: "des heures creuses tarifaires plutôt que « chacun branche en rentrant » ; pas la même flotte que la pilotée : il sort 43 h de l'enveloppe de ses voitures branchées et demande un état de charge qui varie de 860 GWh, contre une fenêtre de 265 GWh"}
   - {id: part_pilotee, nom: part de la flotte pilotée, valeur: 100, unite: "%",
      source: "choix du cas : toute la flotte pilotée, ou aucune ; le TYNDP 2026 n'en pilote que 15 % en 2035 (EV_FLEX_SHARE.xlsx, FR00 ; lu dans data/systeme/fr_parc, ve_part_flexible)",
      statut: choix du cas, remarque: "« 16,6 millions de voitures pilotées » est la taille de la flotte du TYNDP, pas sa part pilotée"}

@@ -26,7 +26,7 @@ with two unmanaged references of the *same energy*, which do not stand for the s
   every evening);
 * **the TYNDP 2026 “Fixed” profile**: the scenario's unmanaged charging (peak at 1 pm, 42 % of its energy between 10 am
   and 4 pm: tariff off-peak hours rather than “everyone plugs in when getting home”). Not the same fleet: it leaves the
-  envelope of the smart fleet's plugged-in cars for 372 hours.
+  envelope of the smart fleet's plugged-in cars for 43 hours.
 
 Three steps: (1) one car facing the hourly prices of the published sets — it does not move the price; (2) 0 to 33
 million cars inside the dispatch of France in 2035 — the fleet sets the price; (3) the same in RTE's N03 mix in 2050,
@@ -98,9 +98,9 @@ print(f"share of the bill saved: median {part.median():.0%}, correlation {np.cor
       f"coefficient of variation of the hourly price")"""),
 M("""Smart charging saves a car **tens of euros a year** — about a third of its charging bill at wholesale price against
 the TYNDP profile, nearly half against charging on arrival. The gain *in euros* follows mostly the **level** of prices
-(correlation 0.86 with the average price, almost none with the number of very cheap hours); the **share** of the bill
+(correlation 0.87 with the average price, almost none with the number of very cheap hours); the **share** of the bill
 saved follows their **shape** (their hourly variability). fos-sur-mer gives the largest gains among the central series;
-the POMMES set ranges from 10 € (gas at 15 €/MWh) to 176 € (gas at 65 €/MWh): the level again."""),
+the POMMES set ranges from 11 € (gas at 15 €/MWh) to 171 € (gas at 65 €/MWh): the level again."""),
 M("""## 3. Millions of cars in the 2035 system
 
 Now the fleet is inside the French system of 2035 (`pommes_cases.systeme_fr`): TYNDP 2026 fleet (63 GW of nuclear,
@@ -125,25 +125,25 @@ G = ["heures_prix_bas", "prix_paye_ve", "recharge_pointe_gw", "defaillance_gwh",
      "gain_tyndp", "gain_eur_mwh_tyndp", "economie_facture_tyndp", "gain_arrivee", "defaillance_evitee_arrivee"]
 Fr[G] = Fr[G].astype(float)
 Fr[Fr.pente == RES["meta"]["pente"]].groupby(["millions", "recharge"])[G].mean()"""),
-M("""**The cheap hours melt away.** Without EVs, France has about 590 hours below 10 €/MWh in 2035; about 300 remain with
-16.6 million smart cars, 70 to 140 with 33 million.
+M("""**The cheap hours melt away.** Without EVs, France has about 590 hours below 10 €/MWh in 2035; about 275 remain with
+16.6 million smart cars, 34 to 98 with 33 million.
 
-**Against the TYNDP profile, the value for the system drops by 13 %** from 8 to 33 million cars (51 → 44 € per car and
-per year, 17.5 → 15.2 €/MWh), **the bill saving by 26 %** (49 → 36 €): the smart fleet raises the price of the hours
-it charges in (28 → 36 €/MWh), so drivers see less and less of the value. The cars take the place of exports
-(95 → 63 TWh) and call in imports (15 → 48 TWh); electrolysis gives up almost nothing (36.4 → 33.8 TWh).
+**Against the TYNDP profile, the value for the system drops by 14 %** from 8 to 33 million cars (49 → 42 € per car and
+per year, 16.7 → 14.6 €/MWh), **the bill saving by 26 %** (46 → 34 €): the smart fleet raises the price of the hours
+it charges in (29 → 36 €/MWh), so drivers see less and less of the value. The cars take the place of exports
+(95 → 64 TWh) and call in imports (15 → 46 TWh); electrolysis gives up almost nothing (36.4 → 34.0 TWh).
 
 **Against charging on arrival, smart charging is worth far more**, because the 2035 fleet of plants cannot serve such an
-evening charging peak: 86 € at 8 million cars (no load shedding), 131 € at 16.6 million of which 40 € of avoided load
-shedding, 855 € at 33 million of which 746 € (8.2 TWh shed a year, 78 GW of charging at 5 pm). Without the avoided load
-shedding, 86 to 109 €.
+evening charging peak: 101 € at 8 million cars (0.01 TWh shed), 172 € at 16.6 million of which 70 € of avoided load
+shedding (0.4 TWh), 1,067 € at 33 million of which 953 € (10.5 TWh shed a year, 78 GW of charging at 5 pm). Without the
+avoided load shedding, 96 to 114 €.
 
 How deep the neighbours are matters. With exchanges four times shallower (1 €/MWh per GW instead of 0.25), the fleet
 moves the French price more:"""),
 C("""Fr.groupby(["pente", "millions", "recharge"])[["heures_prix_bas", "prix_paye_ve", "gain_tyndp"]].mean().unstack("pente").rename(
     columns=lambda c: f"slope {c:g} €/MWh per GW" if isinstance(c, float) else c)"""),
 M("""**The smart fleet creates its own peak** — not a scarcity peak, a *charging* peak: the plugged-in cars charge
-together in the cheapest hours (48 GW at least for 16.6 million cars, the lowest among the least-cost solutions,
+together in the cheapest hours (50 GW at least for 16.6 million cars, the lowest among the least-cost solutions,
 against 25 GW for the TYNDP profile). The power system is happy with it; the distribution grid would not be — a
 mini-project.
 
@@ -160,9 +160,9 @@ consistent; neighbours at their TYNDP 2040 price, 39 GW of exchange capacity."""
 C("""N3 = pd.DataFrame(RES["tables"]["n03"])
 N3[["ws", "recharge", "gain_tyndp", "defaillance_evitee_tyndp", "gain_arrivee", "prix_moyen", "heures_prix_bas",
     "prix_paye_ve", "recharge_pointe_gw", "defaillance_gwh", "import_twh", "nucleaire_twh"]]"""),
-M("""Against the TYNDP profile, smart charging is worth more in N03 (62 to 83 € per car, of which up to 20 € of avoided
-load shedding) — more variable renewables, fewer flexible plants. Against charging on arrival, this N03 sheds 12 to
-13 TWh a year: the gain then says only that. Take all this as an order of magnitude: this N03 imports well over 100 TWh a year, because its nuclear availability (the TYNDP 2040 production
+M("""Against the TYNDP profile, smart charging is worth more in N03 (64 to 82 € per car, of which up to 20 € of avoided
+load shedding) — more variable renewables, fewer flexible plants. Against charging on arrival, this N03 sheds 14 to
+16 TWh a year: the gain then says only that. Take all this as an order of magnitude: this N03 imports well over 100 TWh a year, because its nuclear availability (the TYNDP 2040 production
 envelope) and its 2050 demand are not calibrated on RTE's. Calibrating them is a mini-project.
 
 ## 5. Going further (mini-projects)
@@ -171,7 +171,7 @@ envelope) and its 2050 demand are not calibrated on RTE's. Calibrating them is a
 * **Off-peak tariff vs dynamic price**: charge on a fixed 22:00-06:00 window and compare with the two references.
 * **Part of the fleet smart-charged**: the TYNDP smart-charges 15 % of the fleet in 2035, the case all or nothing.
 * **The battery window**: 8 kWh (one day), 55 kWh (TYNDP's whole flexible battery): `hypotheses.yaml`, `fenetre`.
-* **Distribution grid**: what does a 48 GW charging peak mean for local transformers?
+* **Distribution grid**: what does a 50 GW charging peak mean for local transformers?
 
 **Left out**: charging at work (only 10 % of cars are plugged in on weekdays from 6 am to 3 pm), prices below 0 €/MWh
 (free curtailment) or above 3,000 €/MWh (load shedding), a demand that reacts, neighbours whose fleet reacts (the
