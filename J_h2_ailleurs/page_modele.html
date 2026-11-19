@@ -421,7 +421,7 @@ function wacc() {
   const W = width(svg), Lm = 40, Rm = 74, top = 22, B = 46, H = 290;
   const all = SITES.flatMap(s => ws.map(w => get(s, w).cout));
   const ymin = Math.floor(Math.min(...all)), ymax = Math.ceil(Math.max(...all));
-  const x = w => Lm + (W - Lm - Rm) * (w - 0.04) / 0.08, y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
+  const x = w => Lm + (W - Lm - Rm) * (w - 0.03) / 0.09, y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   for (let v = ymin; v <= ymax; v += 1) { svg.appendChild(el("line", {x1: Lm, x2: W - Rm, y1: y(v), y2: y(v), class: "grid"})); svg.appendChild(el("text", {x: Lm - 5, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
   ws.forEach(w => svg.appendChild(el("text", {x: x(w), y: H - 26, "text-anchor": "middle", class: "lbl"}, pct(w))));
