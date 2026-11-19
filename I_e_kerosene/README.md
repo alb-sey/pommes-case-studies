@@ -48,16 +48,23 @@ empreintes de `model.py`, `grid.py`, `hypotheses.yaml` sans « + modifs ».
 - Grille (`grid.py`, 22 résolutions ≤ 30) : familles `co2` (2030/2040 × 4 jeux × 3 origines), `heures` (2030 × 4 jeux),
   `regle` (2030 mensuelle + horaire × 4 jeux ; 2040 horaire × 4 jeux), `meteo` (TYNDP 2026 2030, deux autres années).
 
-## Résultats clés (TYNDP 2026 NT+, 2030, CO₂ cimenterie, série centrale)
+## Résultats clés (séries centrales, CO₂ cimenterie sauf mention)
 
-- Usine de base en ruban, sans règle : **3,04 €/L** (3 802 €/t) — électricité 2 078 €/t (55 %), électrolyseur
-  815, CO₂ 443, synthèse 437 (annuités 8 % comprises) ; réservoir nul (le ruban n'en a pas besoin).
-- Heures libres : 3,00 €/L (facteur de charge 0,80, prix payé 47,3 contre 57,5 €/MWh) ; au plus 50 % des heures :
-  3,17 €/L ; 25 % : 3,87 €/L — l'optimum est ≈ 80 % des heures, le ruban imposé coûte ≈ 1,5 % de plus.
-- Règle horaire (PPA 1 133 MW PV + 2 385 MW éolien, réservoir 6 713 MWh, plafond du PPA atteint à 2,0 ×) :
-  **3,17 €/L**, soit **+0,13 €/L (+4 %)** contre le ruban sans règle ; la corrélation mensuelle coûte moins.
-- CO₂ : cimenterie 3,04 €/L, biogénique ≈ 2,9 €/L, DAC sur place 3,22 €/L (à 57 €/MWh d'électricité moyenne).
-- Référence : kérosène fossile EASA 2025 = 640 €/t = 0,51 €/L.
+- **Coût du litre, usine de base en ruban sans règle** : **3,00–3,12 €/L en 2030** selon les quatre jeux (TYNDP 2026
+  NT+ : 3,04 €/L = 3 802 €/t — électricité 2 078 €/t (55 %), électrolyseur 815, CO₂ 443, synthèse 437, annuités 8 %
+  comprises ; réservoir nul) ; **2,33–2,75 €/L en 2040**. Kérosène fossile de référence (EASA 2025) : 0,51 €/L.
+- **Levier heures (2030)** : profil libre, l'optimum est ≈ 80 % des heures à pleine puissance (3,00 €/L au TYNDP
+  2026, prix payé 47,3 contre 57,5 €/MWh en ruban) ; au plus 50 % des heures : 3,17–3,34 €/L ; 25 % : 3,87–4,04 €/L.
+  Le ruban imposé coûte donc ≈ 1–4 % de plus que le libre, et concentrer plus que ça coûte cher en investissement.
+- **Levier règle RFNBO (2030)** : corrélation mensuelle ≈ sans règle (3,00–3,12 €/L) ; **horaire 3,15–3,24 €/L, soit
+  +0,11 à +0,13 €/L (+4 %)** — PPA de 0,4–1,1 GW de PV et 2,2–2,7 GW d'éolien, réservoir 6,2–7,0 GWh, plafond du PPA
+  atteint (2,0 × la consommation de l'électrolyseur), part RFNBO 1,0, 1 788–2 520 h de clause de prix bas. En 2040 au
+  CO₂ de 297,5 €/t (TYNDP 2026), le seuil de la clause monte à 107 €/MWh (7 160 h exemptées) : la règle ne mord
+  presque plus (2,74 €/L, réservoir 18,6 GWh).
+- **Origine du CO₂ (2030)** : cimenterie 3,00–3,12 €/L, biogénique 2,81–2,93 (−0,19 €/L), captage dans l'air sur place
+  3,17–3,31 €/L (DAC de 63 t/h + tampon de 40 kt, +0,18 €/L au TYNDP 2026 où l'électricité moyenne est 57,5 €/MWh).
+- **Année météo** (TYNDP 2026 2030) : WS021 3,18 €/L (horaire 3,45) contre WS029 2,98 (3,12) — l'année météo pèse
+  autant que le jeu de prix.
 
 Voir `results.json` (familles `co2`, `heures`, `regle`, `meteo`) et la page pour tous les jeux et les deux années.
 
