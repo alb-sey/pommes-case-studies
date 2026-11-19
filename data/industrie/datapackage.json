@@ -4,7 +4,7 @@
   "source": {
     "depot": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/pommes-industry",
     "commit": "a4f6270cb2aa16f4b25fc70275ee4b99a0ee9ae6",
-    "branche": "cours-es-2026",
+    "branche": "main",
     "sources_par_fichier": "https://git.persee.minesparis.psl.eu/energy-alternatives/pommes_studies/pommes-industry/-/blob/a4f6270cb2aa16f4b25fc70275ee4b99a0ee9ae6/data/SOURCES.md"
   },
   "licence": "CC-BY-4.0",

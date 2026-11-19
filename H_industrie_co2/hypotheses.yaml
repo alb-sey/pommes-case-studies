@@ -28,7 +28,7 @@ perimetre:
 
 modele:
   - {id: extrait, nom: données du modèle, valeur: "pommes-industry, extrait France (data/industrie/)", unite: "-",
-     source: "pommes-industry, commit a4f6270 (branche cours-es-2026), données CC BY 4.0 ; sources fichier par fichier dans data/SOURCES.md du dépôt ; extrait construit par data/construire_industrie.py",
+     source: "pommes-industry, commit a4f6270 (branche main), données CC BY 4.0 ; sources fichier par fichier dans data/SOURCES.md du dépôt ; extrait construit par data/construire_industrie.py",
      statut: repris,
      remarque: "des valeurs du jeu ne sont pas sourcées (modes des technologies combinées, CAPEX de l'électrolyseur, plusieurs prix d'import) : publiées comme hypothèses des auteurs"}
   - {id: annees, nom: horizon et pas, valeur: "2015-2050, annuel", unite: "-", source: "config.yaml de pommes-industry", statut: repris,
