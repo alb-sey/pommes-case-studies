@@ -80,19 +80,21 @@ def main(rapide: bool = False, workers: int = 1) -> None:
     res = pd.concat(rows, ignore_index=True)
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     era5 = meteo_sets()["sites_era5"]
+    meta = dict(solveur="HiGHS", rapide=rapide,
+                versions={p: version(p) for p in ("pommes", "pommes_craft", "linopy", "highspy")},
+                meteo={"jeu": "sites_era5", "titre": era5.meta.get("titre"), "licence": era5.meta.get("licence"),
+                       "attribution": era5.meta.get("attribution"), "sha256": era5.sha256[:12]},
+                annee_ref=M.ANNEE_REF, annees_meteo=list(M.ANNEES_METEO), taux=M.V("taux"),
+                demande_mw_h2=M.demande_h2(), fer_t_h=M.fer_horaire(),
+                empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
+                            for f in ("model.py", "grid.py", "hypotheses.yaml")})
+    tables = {"sites": res.to_dict("records")}
+    write_results(out, tables, solves, **meta)  # d'abord les résolutions : un échec de la suite ne les perd pas
     livr = M.livraison(res)
-    tables = {"sites": res.to_dict("records"), "livraison": livr.to_dict("records")}
-    if (res.produit == "fer").any() and (res.site != "france").any() and not rapide:
+    tables["livraison"] = livr.to_dict("records")
+    if (res.produit == "fer").any() and not rapide:
         tables["fer_livre"] = M.fer_livre(res, livr).to_dict("records")
-    write_results(out, tables, solves,
-                  solveur="HiGHS", rapide=rapide,
-                  versions={p: version(p) for p in ("pommes", "pommes_craft", "linopy", "highspy")},
-                  meteo={"jeu": "sites_era5", "titre": era5.meta.get("titre"), "licence": era5.meta.get("licence"),
-                         "attribution": era5.meta.get("attribution"), "sha256": era5.sha256[:12]},
-                  annee_ref=M.ANNEE_REF, annees_meteo=list(M.ANNEES_METEO), taux=M.V("taux"),
-                  demande_mw_h2=M.demande_h2(), fer_t_h=M.fer_horaire(),
-                  empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
-                              for f in ("model.py", "grid.py", "hypotheses.yaml")})
+    write_results(out, tables, solves, **meta)
     print(f"{out.name} : {len(solves)} résolutions, {len(res)} sites, {time.perf_counter() - t0:.0f} s")
 
 

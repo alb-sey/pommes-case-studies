@@ -357,7 +357,7 @@ def livraison(res: pd.DataFrame) -> pd.DataFrame:
                 key = (r.famille, r.meteo, r.wacc)
                 if chaine == "ammoniac" and key in fr.index:
                     f = fr.loc[key]
-                    ref = float(f.cout + synthese_france(f.cout_elec, f.wacc, niveau))
+                    ref = float(f.cout + synthese_france(f.cout_elec, r.wacc, niveau))
                 rows.append({"site": r.site, "famille": r.famille, "meteo": r.meteo, "wacc": r.wacc, "chaine": chaine,
                              "niveau": niveau, **p, "total": p["production"] + p["conversion"] + p["transport"]
                              + p["reconversion"], "ref_france": ref})
