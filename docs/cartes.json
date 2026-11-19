@@ -687,8 +687,8 @@
   },
   "dossier": "I_e_kerosene",
   "fichiers": {
-   "page": null,
-   "notebook": null
+   "page": "I_e_kerosene/page.html",
+   "notebook": "I_e_kerosene/notebook.ipynb"
   }
  },
  {

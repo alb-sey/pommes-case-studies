@@ -346,13 +346,13 @@ function regle() {
   }).filter(Boolean);
   table("tab_r", t.th_r, rows.map(q => [D.meta.jeux_noms[q.j],
     fr() ? "mois / heure" : "month / hour",
-    fmt(q.h.r.cout_l, 2), fmt(q.h.r.cout_l - (q.b ? q.b.r.cout_l : q.h.r.cout_l), 2),
-    fmt(q.h.r.pv_mw), fmt(q.h.r.eolien_mw), fmt(q.h.r.reservoir_mwh),
-    q.h.r.heures_prix_bas === null ? "–" : fmt(q.h.r.heures_prix_bas), fmt(q.h.r.seuil_prix_bas, 1), fmt(q.h.r.ppa_sur_conso, 2)]));
+    fmt(q.h.cout_l, 2), fmt(q.h.cout_l - (q.b ? q.b.cout_l : q.h.cout_l), 2),
+    fmt(q.h.pv_mw), fmt(q.h.eolien_mw), fmt(q.h.reservoir_mwh),
+    q.h.heures_prix_bas === null ? "–" : fmt(q.h.heures_prix_bas), fmt(q.h.seuil_prix_bas, 1), fmt(q.h.ppa_sur_conso, 2)]));
   const q = rows.find(x => x.j === S.jeu);
   document.getElementById("read_r").innerHTML = !q ? "" : (fr()
-    ? `${D.meta.jeux_noms[q.j]} ${S.annee} : sous la règle horaire, l'usine construit ${fmt(q.h.r.pv_mw)} MW de PV et ${fmt(q.h.r.eolien_mw)} MW d'éolien (PPA plafonné à ${fmt(q.h.r.ppa_sur_conso, 2)} × la consommation de l'électrolyseur), un réservoir de ${fmt(q.h.r.reservoir_mwh)} MWh, et ${fmt(q.h.r.heures_prix_bas)} heures de prix bas (seuil ${fmt(q.h.r.seuil_prix_bas, 1)} €/MWh) échappent à la corrélation. Coût : ${fmt(q.h.r.cout_l, 2)} €/L contre ${fmt(q.b ? q.b.r.cout_l : NaN, 2)} €/L sans règle (${fmt(q.m ? q.m.r.cout_l : NaN, 2)} €/L au mois).`
-    : `${D.meta.jeux_noms[q.j]} ${S.annee}: under the hourly rule, the plant builds ${fmt(q.h.r.pv_mw)} MW of PV and ${fmt(q.h.r.eolien_mw)} MW of wind (PPA capped at ${fmt(q.h.r.ppa_sur_conso, 2)} × the electrolyser's consumption), a ${fmt(q.h.r.reservoir_mwh)} MWh tank, and ${fmt(q.h.r.heures_prix_bas)} low-price hours (threshold ${fmt(q.h.r.seuil_prix_bas, 1)} €/MWh) escape matching. Cost: ${fmt(q.h.r.cout_l, 2)} €/L against ${fmt(q.b ? q.b.r.cout_l : NaN, 2)} €/L with no rule (${fmt(q.m ? q.m.r.cout_l : NaN, 2)} €/L monthly).`);
+    ? `${D.meta.jeux_noms[q.j]} ${S.annee} : sous la règle horaire, l'usine construit ${fmt(q.h.pv_mw)} MW de PV et ${fmt(q.h.eolien_mw)} MW d'éolien (PPA plafonné à ${fmt(q.h.ppa_sur_conso, 2)} × la consommation de l'électrolyseur), un réservoir de ${fmt(q.h.reservoir_mwh)} MWh, et ${fmt(q.h.heures_prix_bas)} heures de prix bas (seuil ${fmt(q.h.seuil_prix_bas, 1)} €/MWh) échappent à la corrélation. Coût : ${fmt(q.h.cout_l, 2)} €/L contre ${fmt(q.b ? q.b.cout_l : NaN, 2)} €/L sans règle (${fmt(q.m ? q.m.cout_l : NaN, 2)} €/L au mois).`
+    : `${D.meta.jeux_noms[q.j]} ${S.annee}: under the hourly rule, the plant builds ${fmt(q.h.pv_mw)} MW of PV and ${fmt(q.h.eolien_mw)} MW of wind (PPA capped at ${fmt(q.h.ppa_sur_conso, 2)} × the electrolyser's consumption), a ${fmt(q.h.reservoir_mwh)} MWh tank, and ${fmt(q.h.heures_prix_bas)} low-price hours (threshold ${fmt(q.h.seuil_prix_bas, 1)} €/MWh) escape matching. Cost: ${fmt(q.h.cout_l, 2)} €/L against ${fmt(q.b ? q.b.cout_l : NaN, 2)} €/L with no rule (${fmt(q.m ? q.m.cout_l : NaN, 2)} €/L monthly).`);
 }
 
 function origines() {

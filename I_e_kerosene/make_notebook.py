@@ -98,10 +98,12 @@ M("""## 3. The hours lever: how many hours does the plant run?
 Annual delivery fixed at 100 kt; the hourly profile is free (`libre`) or capped at 75 / 50 / 25 % of the hours at full
 power (`h75`, `h50`, `h25`); `base` is the flat plant. Family `heures`, 2030:"""),
 C("""h = RES[(RES.famille == "heures") & (RES.annee == 2030)]
-piv = h.pivot(index="jeu", columns="config", values="cout_l")[["base", "libre", "h75", "h50", "h25"]].loc[JEUX]
+piv = h.pivot(index="jeu", columns="config", values="cout_l")[["libre", "h75", "h50", "h25"]].loc[JEUX]
+piv.insert(0, "base (flat)", RES[(RES.famille == "co2") & (RES.config == "base") & (RES.co2 == "cimenterie")
+                                 & (RES.annee == 2030)].set_index("jeu").cout_l.loc[JEUX])
 ax = piv.plot(marker="o", figsize=(7, 3.4))
 ax.set_ylabel("€/L"); ax.set_yscale("log"); ax.legend(frameon=False, title="profile")
-fc = h[h.jeu == "tyndp2026"].set_index("config").facteur_charge_ft[["base", "libre", "h75", "h50", "h25"]]
+fc = h[h.jeu == "tyndp2026"].set_index("config").facteur_charge_ft[["libre", "h75", "h50", "h25"]]
 pd.DataFrame({"cout_l": piv.loc["tyndp2026"], "load factor": fc}).round(3)"""),
 M("""Running flat is not optimal: the free profile runs ≈ 80 % of the hours at 1.25 × the flat capacity and buys its
 electricity ≈ 10 €/MWh cheaper — but capping the hours below that (50 %, 25 %) costs more in capex than it saves in
