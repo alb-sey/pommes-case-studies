@@ -41,7 +41,7 @@ flotte:
      statut: vérifié}
   - {id: profils, nom: profils de conduite et de connexion, valeur: "24 h, semaine et week-end", unite: "-",
      source: "TYNDP 2026, DRIVING_PROFILES.xlsx et AVAILABILITY_PROFILES.xlsx (domicile et voirie, moitié navetteurs moitié non : répartition non publiée)",
-     statut: repris, remarque: "calendrier : le 1er janvier est un vendredi (le TYNDP ne donne pas de calendrier)"}
+     statut: repris, remarque: "calendrier : le 1er janvier est un lundi (déduit de la demande native du TYNDP, qui a ses deux jours les plus bas de la semaine aux indices 5 et 6 ; pommes_cases.systeme_fr._jour0_donnees)"}
   - {id: arrivee, nom: "référence 1 : recharge à l'arrivée", valeur: "pic à 17 h, 71 % de l'énergie entre 17 h et 23 h (2035)", unite: "-",
      formule: "4 groupes (domicile ou voirie × navetteurs ou non) ; arrivées = hausses de la part branchée d'une heure à l'autre ; l'énergie de conduite d'une journée (5 h → 5 h) partagée également entre ses arrivées ; chaque cohorte charge à pleine puissance (7,4 kW, voirie 8 kW) jusqu'à l'avoir rendue",
      source: "pommes_cases.systeme_fr.recharge_arrivee, sur les profils du TYNDP lus dans data/systeme/fr_ve_profils",

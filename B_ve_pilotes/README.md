@@ -193,5 +193,5 @@ sous-estiment les heures à prix nul. Le message — la flotte remplit les heure
   autrement à la flotte française (la variante multi-nœuds, ci-dessus, le montre : le gain y est ≈ 15 % plus bas).
 - Le modèle a moins d'heures à prix bas que le TYNDP lui-même (452 heures sous 10 €/MWh avec la flotte du TYNDP au profil
   Fixed, contre 786 dans les prix du TYNDP 2026 de 2035) : il sous-estime la valeur des heures à prix nul.
-- Pas de V2G ni de tarif d'acheminement ; le calendrier (le 1er janvier est un vendredi) et la répartition navetteurs /
-  non-navetteurs ne sont pas publiés par le TYNDP. N03 : voir ci-dessus.
+- Pas de V2G ni de tarif d'acheminement ; le jour de la semaine du 1er janvier (un lundi, déduit de la demande native
+  du TYNDP) et la répartition navetteurs / non-navetteurs ne sont pas publiés par le TYNDP. N03 : voir ci-dessus.

@@ -179,9 +179,35 @@ class Flotte:
                    rendement=p["ve_rendement_charge"], pilotee=pilotee, profil=profil)
 
 
-def _calendrier(jour0: int = 4) -> tuple[np.ndarray, np.ndarray]:
-    """(heure du jour, week-end) des 8 760 h ; ``jour0`` : jour de la semaine du 1er janvier (0 = lundi ; 4 = vendredi,
-    comme 2027 ou 2038). Le TYNDP ne donne pas de calendrier ; la convention ne change que l'ordre des jours."""
+def _jour0_donnees() -> int:
+    """Le jour de la semaine du 1er janvier de l'année du TYNDP, déduit de sa demande native.
+
+    Le TYNDP ne publie pas de calendrier, mais sa demande en a un : pour chaque année cible et chaque WS publié,
+    la demande découpée en 52 semaines de 7 jours a ses deux jours les plus bas aux indices 5 et 6 (samedi et
+    dimanche), donc l'année du TYNDP commence un lundi et ``jour0 = 0``. Levé si un WS contredit les autres, ou si
+    le week-end n'est pas deux jours consécutifs.
+    """
+    paires = set()
+    for annee in sorted(_lire("fr_horaire").annee.unique()):
+        for w in ws_publies(annee):
+            d = horaire(annee, w)["demande_native"].to_numpy(float)
+            by = [d[:364 * 24].reshape(52, 7, 24)[:, j].mean() for j in range(7)]
+            paires.add(frozenset(sorted(range(7), key=lambda j: by[j])[:2]))
+    if len(paires) != 1:
+        raise SystemeIntegrityError(f"fr_horaire : week-ends incohérents entre WS : {sorted(map(sorted, paires))}")
+    paire, = paires
+    samedis = [j for j in paire if (j + 1) % 7 in paire]  # le samedi est le jour suivi du dimanche
+    if len(samedis) != 1:
+        raise SystemeIntegrityError(f"fr_horaire : le week-end de la demande n'est pas deux jours consécutifs : {sorted(paire)}")
+    return (5 - samedis[0]) % 7
+
+
+def _calendrier(jour0: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """(heure du jour, week-end) des 8 760 h ; ``jour0`` : jour de la semaine du 1er janvier (0 = lundi).
+    Par défaut, le jour de départ déduit de la demande native du TYNDP (:func:`_jour0_donnees`) : pour chaque année
+    et chaque WS publiés, les deux jours les plus bas de la semaine sont les indices 5 et 6, l'année du TYNDP commence
+    un lundi (contrôlé par ``test_calendrier_tyndp``) — les week-ends de la conduite et des branchements des VE
+    tombent alors sur ceux de la demande, des prix des voisins et du profil « Fixed »."""
     h = np.arange(N_HOURS)
     return h % 24, ((h // 24 + jour0) % 7) >= 5
 

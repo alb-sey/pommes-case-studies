@@ -225,6 +225,33 @@ def test_recharge_a_l_arrivee():
     assert 16 <= d["arrivee"]["heure_pic"] <= 20 and d["tyndp"]["heure_pic"] == 13
 
 
+def test_calendrier_tyndp():
+    """Le calendrier de ``_calendrier`` est celui des données du TYNDP : pour chaque année et chaque WS publiés,
+    la demande native découpée en 52 semaines de 7 jours a ses deux jours les plus bas aux indices 5 et 6 (samedi,
+    dimanche) — l'année du TYNDP commence un lundi. Le profil « Fixed » des VE a son motif de week-end (ses deux jours
+    les plus hauts) aux mêmes indices. Le ``jour0`` par défaut de ``_calendrier`` est le jour de départ déduit des
+    données (:func:`systeme_fr._jour0_donnees`) : les week-ends de la conduite et des branchements des VE tombent
+    alors sur ceux de la demande, des prix des voisins et du profil Fixed."""
+    import inspect
+
+    from pommes_cases import systeme_fr as S
+
+    annees = sorted(set(S._lire("fr_horaire").annee.unique()))
+    for annee in annees:
+        for w in S.ws_publies(annee):
+            d = S.horaire(annee, w)["demande_native"].to_numpy(float)
+            by = [d[:364 * 24].reshape(52, 7, 24)[:, j].mean() for j in range(7)]
+            assert set(sorted(range(7), key=lambda j: by[j])[:2]) == {5, 6}, (annee, w, by)
+        nat = S.horaire(annee).groupby("hour")["ve_fixe"].mean().to_numpy(float)  # identique pour les 3 WS
+        by = [nat[:364 * 24].reshape(52, 7, 24)[:, j].mean() for j in range(7)]
+        assert set(sorted(range(7), key=lambda j: by[j])[-2:]) == {5, 6}, (annee, by)
+    jours = np.arange(S.N_HOURS) // 24
+    _, we = S._calendrier()
+    assert (we == (jours % 7 >= 5)).all()  # le week-end du calendrier = celui de la demande native
+    assert S._jour0_donnees() == 0
+    assert inspect.signature(S._calendrier).parameters["jour0"].default == S._jour0_donnees()
+
+
 def test_thermosensibilite_demande_reconstruite():
     """Cas C : la régression retrouve l'énergie annuelle des 3 années météo publiées à 1 TWh près ; le COP du TYNDP
     croît avec la température ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""

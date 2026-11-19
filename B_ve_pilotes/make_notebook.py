@@ -74,7 +74,7 @@ arr = S.recharge_naturelle(M.flotte(2035, 16.6e6, False, "arrivee"), 2035)
 ax.plot(h / 24, pr["naturelle"][h] / pr["naturelle"].max(), label="TYNDP Fixed profile (normalised)")
 ax.plot(h / 24, arr[h] / arr.max(), label="charging on arrival (normalised)")
 ax.plot(h / 24, pr["conduite"][h] / pr["conduite"].max(), label="driving (normalised)")
-ax.set(xlabel="days (Friday to Thursday)", title="One week of the fleet's profiles")
+ax.set(xlabel="days (Monday to Sunday)", title="One week of the fleet's profiles")
 ax.legend(frameon=False, fontsize=8);
 pd.DataFrame({k: v for k, v in M.diagnostic_references(2035).items() if isinstance(v, dict)})"""),
 M("""## 2. One car facing the published prices
