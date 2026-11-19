@@ -1,0 +1,203 @@
+# Hypothèses du cas J « Produire l'hydrogène ou le fer réduit ailleurs dans le monde ? ». Valeur, unité, source,
+# statut. Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris
+# (valeur d'une source secondaire ou d'un autre modèle, source primaire non relue) · choix du cas (paramètre, pas un
+# fait) · mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    Un site isolé, sans réseau, alimenté par ses propres panneaux solaires et éoliennes, avec des batteries, un
+    électrolyseur et des réservoirs d'hydrogène : tout est dimensionné par pommes au moindre coût annuel pour livrer
+    de l'hydrogène en ruban (ou, en variante, du fer préréduit d'un four à cuve à l'hydrogène). Quatre sites (France,
+    Maroc, Chili, Australie), facteurs de charge horaires ERA5 2015-2024 figés dans le dépôt ; une année météo par
+    résolution, connue d'avance (prévision parfaite). Mêmes coûts d'équipement partout (millésime 2030 du TYNDP 2024),
+    seul le coût du capital change d'un pays à l'autre. Le transport jusqu'à Rotterdam est compté à part, par des
+    coûts unitaires publiés, pas optimisé. Pas de terrain, de raccordement, d'eau, de taxes ni de subvention ; pas
+    d'indisponibilité des équipements. Un cas d'école, pas une prévision.
+  en: >-
+    An isolated site, with no grid, powered by its own solar panels and wind turbines, with batteries, an electrolyser
+    and hydrogen tanks: all sized by pommes at least annual cost to deliver flat hydrogen (or, as a variant, direct
+    reduced iron from a hydrogen shaft furnace). Four sites (France, Morocco, Chile, Australia), ERA5 2015-2024 hourly
+    capacity factors frozen in the repository; one weather year per solve, known in advance (perfect foresight). Same
+    equipment costs everywhere (2030 vintage of TYNDP 2024); only the cost of capital changes between countries.
+    Transport to Rotterdam is counted separately, from published unit costs, not optimised. No land, grid
+    connection, water, taxes or subsidy; no equipment outage. A textbook case, not a forecast.
+
+site:
+  - {id: demande, nom: livraison d'hydrogène, valeur: 100, unite: MW_H2 (PCI) en ruban, equivalent: "≈ 26,3 kt/an",
+     source: "site archétype, comme le cas D", statut: choix du cas,
+     remarque: "le modèle est linéaire : le coût par kg ne dépend pas de la taille du site"}
+  - {id: kg_par_mwh, nom: hydrogène par MWh (PCI), valeur: 30.0, unite: kg/MWh, formule: "3 600 MJ/MWh ÷ 120 MJ/kg",
+     source: "directive (UE) 2018/2001, annexe III (120 MJ/kg, pouvoir calorifique inférieur), comme les cas D et K",
+     statut: vérifié}
+  - {id: sites, nom: sites, valeur: "france (Aude, 43,00 N 3,00 E) ; maroc (28,50 N 10,00 O) ; chili (Atacama, 23,75 S 67,50 O) ; australie (26,00 S 137,25 E)",
+     unite: "-", source: "sites de l'édition 2025 (choisis sur le Global Wind Atlas et le Global Solar Atlas), points de grille ERA5 les plus proches : data/meteo/README.md",
+     statut: choix du cas}
+  - {id: annees_meteo, nom: années météo, valeur: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024], unite: "-",
+     source: "data/meteo/sites_era5.parquet (Copernicus C3S, ERA5 hourly time-series, CC BY 4.0)", statut: vérifié}
+  - {id: annee_ref, nom: année météo des variantes, valeur: 2019, unite: "-",
+     source: "choix du cas : une année ordinaire aux quatre sites (facteurs de charge proches de leur moyenne 2015-2024, data/meteo/README.md)",
+     statut: choix du cas, remarque: "les variantes (WACC, technologies, réseau, fer) sont calculées sur cette seule année"}
+  - {id: annee_couts, nom: millésime des coûts, valeur: 2030, unite: "-", source: "coûts du TYNDP 2024 pour une mise en service en 2030, comme les cas D et K",
+     statut: choix du cas}
+
+renouvelable:
+  - {id: pv_invest, nom: PV au sol — investissement, valeur: 376200, unite: €/MW, source: "TYNDP 2024 via pommes-tyndp : conversion_inv1.csv, solar_pv, 2030 (comme le cas D)",
+     statut: repris}
+  - {id: pv_fixe, nom: PV au sol — coût fixe, valeur: 9405, unite: €/MW/an, source: "conversion_op1.csv, solar_pv", statut: repris}
+  - {id: pv_duree, nom: PV au sol — durée de vie, valeur: 40, unite: ans, source: "conversion_inv1.csv, solar_pv", statut: repris}
+  - {id: eol_invest, nom: éolien terrestre — investissement, valeur: 1029600, unite: €/MW, source: "conversion_inv1.csv, wind_onshore, 2030 (comme le cas D)", statut: repris}
+  - {id: eol_fixe, nom: éolien terrestre — coût fixe, valeur: 12474, unite: €/MW/an, source: "conversion_op1.csv, wind_onshore", statut: repris}
+  - {id: eol_duree, nom: éolien terrestre — durée de vie, valeur: 30, unite: ans, source: "conversion_inv1.csv, wind_onshore", statut: repris}
+  - {id: profil_pv, nom: facteur de charge du PV, valeur: "fc_pv de sites_era5", unite: "-",
+     source: "data/meteo : pvlib sur le rayonnement et la température ERA5, panneaux fixes inclinés, 10 % de pertes du système (data/construire_meteo.py)",
+     statut: calculé}
+  - {id: profil_eolien, nom: facteur de charge brut de l'éolien, valeur: "fc_eolien de sites_era5", unite: "-",
+     source: "data/meteo : vent ERA5 à 100 m sur la courbe de puissance de la turbine IEA-3.4-130-RWT, sans lissage, densité, sillage ni indisponibilité",
+     statut: calculé, remarque: "brut, plutôt haut : d'où pertes_eolien"}
+  - {id: pertes_eolien, nom: pertes du parc éolien (sillage, disponibilité, électriques), valeur: 0.189, unite: "fraction du productible brut",
+     source: "NREL, 2022 Cost of Wind Energy Review (Stehly et al., NREL/PR-6A20-88335), diapositives 26 et 59 : éolien terrestre de référence, pertes totales 18,9 % (facteur de charge brut 57,7 % → net 46,8 %), https://www.osti.gov/servlets/purl/2278805",
+     statut: vérifié, remarque: "16,7 % dans la référence 2015 du même rapport ; la conversion ERA5 n'a ni lissage de la courbe ni correction de densité de l'air (sensible au Chili, à 4 000 m) : le net reste plutôt haut"}
+
+batterie:
+  - {id: bat_rendement, nom: rendement aller-retour, valeur: 0.91, unite: "MWh rendu / MWh soutiré",
+     source: "TYNDP 2024, millésime 2030, via pommes-tyndp : storage_factor.csv, battery (comme le cas A)", statut: repris}
+  - {id: bat_puissance, nom: investissement — puissance, valeur: 192000, unite: €/MW, source: "pommes-tyndp : storage_inv1.csv, battery, 2030 (comme le cas A)", statut: repris}
+  - {id: bat_energie, nom: investissement — énergie, valeur: 171000, unite: €/MWh, source: "idem", statut: repris}
+  - {id: bat_fixe, nom: coût fixe d'exploitation, valeur: 17912, unite: €/MW/an,
+     source: "ENTSO-E & ENTSOG, TYNDP 2024 Scenarios, Final Supply Inputs (03/11/2023), feuille 2.1, « Utility-Scale Battery Storage - 4Hr », Fixed O&M 2030 (relu par le cas A)",
+     statut: repris, remarque: "pommes-tyndp donne 650 €/MW/an, sans source (cas A) ; on garde la valeur du document"}
+  - {id: bat_duree, nom: durée de vie, valeur: 25, unite: ans, source: "pommes-tyndp : storage_inv1.csv, battery (comme le cas A)", statut: repris}
+
+electrolyseur:
+  - {id: elec_invest, nom: investissement, mise en service 2030, valeur: 3393000, unite: €/MW_H2,
+     equivalent: "1 961 €/kW électrique (÷ 1,73)",
+     source: "TYNDP 2024 (ENTSO-E), données de scénario, extraites par pommes-tyndp (PERSEE) : conversion_inv1.csv, electrolysis_2030 (comme les cas D et K)",
+     statut: repris}
+  - {id: elec_conso, nom: électricité par MWh d'H₂, valeur: 1.73, unite: MWh_e/MWh_H2, equivalent: "rendement 58 % (PCI), 57,7 kWh/kg",
+     source: "idem : conversion_factor.csv, electrolysis_2030", statut: repris}
+  - {id: elec_fixe, nom: coût fixe d'exploitation, valeur: 12000, unite: €/MW_H2/an, source: "idem : conversion_op1.csv", statut: repris}
+  - {id: elec_duree, nom: durée de vie, valeur: 20, unite: ans, source: "idem", statut: repris}
+  - {id: elec_min, nom: charge minimale, valeur: 0, unite: "-", source: "comme le cas D : l'électrolyseur peut s'arrêter (le TYNDP impose 20 %)",
+     statut: choix du cas, remarque: "une charge minimale demanderait des batteries la nuit : piste de mini-projet"}
+
+reservoir:
+  - {id: res_energie, nom: réservoirs sous pression — investissement par MWh, valeur: 10700, unite: €/MWh_H2,
+     source: "TYNDP 2024 via pommes-tyndp : storage_inv1.csv, h2_tank, 2030 (comme les cas D et K)", statut: repris}
+  - {id: res_puissance, nom: réservoirs — investissement par MW (compression), valeur: 69000, unite: €/MW_H2, source: idem, statut: repris}
+  - {id: res_fixe_energie, nom: réservoirs — coût fixe par MWh, valeur: 450, unite: €/MWh_H2/an, source: "storage_op.csv, h2_tank", statut: repris}
+  - {id: res_fixe_puissance, nom: réservoirs — coût fixe par MW, valeur: 2930, unite: €/MW_H2/an, source: idem, statut: repris}
+  - {id: res_compression, nom: réservoirs — électricité de compression, valeur: 0.0512, unite: MWh_e/MWh_H2 injecté,
+     source: "storage_factor.csv, h2_tank", statut: repris}
+  - {id: res_duree, nom: réservoirs — durée de vie, valeur: 30, unite: ans, source: "storage_inv1.csv, h2_tank", statut: repris}
+  - {id: sto_pertes, nom: pertes à l'injection, valeur: 1.02, unite: MWh_H2 soutiré / MWh_H2 restitué, source: "storage_factor.csv, h2_tank",
+     statut: repris}
+
+finance:
+  - {id: taux, nom: coût du capital de référence, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D, E et K ; l'AIE prend 9 % partout pour ses cartes de coût de l'hydrogène (Global Hydrogen Review 2024, fig. 3.13, p. 84)",
+     statut: choix du cas, remarque: "même taux aux quatre sites dans la famille de référence : seuls la météo et le transport séparent les pays"}
+  - {id: wacc_variantes, nom: coûts du capital balayés, valeur: [0.04, 0.06, 0.10, 0.12], unite: "-",
+     source: "pistes de la carte : de 4 % à 12 % selon le pays ; IRENA (2022), Global hydrogen trade – Part III, p. 37 : plages de 6-11 % et 7-12 % selon les pays (sans et avec prime de risque technologique)",
+     statut: choix du cas}
+  - {id: wacc_france, nom: "coût du capital observé, PV au sol, France", valeur: 0.034, unite: "- (nominal, après impôt)",
+     source: "IRENA (2023), The cost of financing for renewable power, fig. 3, p. 11 (enquête auprès d'investisseurs, 2019-2021), https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2023/May/IRENA_The_cost_of_financing_renewable_power_2023.pdf",
+     statut: lu sur figure, remarque: "éolien terrestre 3,0 % (fig. 4) ; le rapport est incohérent pour l'Allemagne (texte 1,4 %, carte 2,2 %) : valeurs de la carte à prendre avec prudence"}
+  - {id: wacc_maroc, nom: "coût du capital observé, PV au sol, Maroc", valeur: 0.091, unite: "- (nominal, après impôt)", source: "idem, fig. 3, p. 11", statut: lu sur figure,
+     remarque: "moyenne Moyen-Orient et Afrique : 8,7 % (p. 10, vérifié)"}
+  - {id: wacc_chili, nom: "coût du capital observé, PV au sol, Chili", valeur: 0.057, unite: "- (nominal, après impôt)", source: "idem, fig. 3, p. 11", statut: lu sur figure,
+     remarque: "éolien terrestre 6,3 % (fig. 4)"}
+  - {id: wacc_australie, nom: "coût du capital observé, PV au sol, Australie", valeur: 0.046, unite: "- (nominal, après impôt)", source: "idem, fig. 3, p. 11", statut: lu sur figure,
+     remarque: "taux d'avant la remontée des taux de 2022 et pour du PV, technologie mûre : un projet d'hydrogène paierait davantage (prime de risque technologique d'IRENA 2022 Part III ; l'AIE, GHR 2024 p. 281 : un écart de 6 points coûte ≈ 1 $/kg)"}
+
+reseau:
+  - {id: reseau_prix, nom: prix de l'électricité du réseau local (variante), valeur: [30, 60, 90], unite: €/MWh,
+     source: "variante du cas : prix plat, sans limite de puissance ni coût de raccordement", statut: choix du cas,
+     remarque: "borne haute de ce que vaut le réseau ; l'hydrogène fait avec n'est plus renouvelable au sens du règlement délégué (UE) 2023/1184 sauf contrat ou mix très renouvelable"}
+
+fer:
+  # Fer préréduit (DRI) d'un four à cuve à l'hydrogène, par tonne de DRI. Source principale : Verpoort et al. (2024),
+  # « Impact of global heterogeneity of renewable energy supply on heavy industrial production and green value
+  # chains », Nature Energy 9:491-503, DOI 10.1038/s41560-024-01492-z, informations supplémentaires (SI).
+  - {id: fer_production, nom: production de fer préréduit (variante), valeur: 1.0, unite: Mt/an en ruban, equivalent: "≈ 114 t/h, ≈ 57 kt d'H₂ par an",
+     source: "ordre de grandeur des projets : un four à cuve produit 1 à 2,5 Mt/an (le cas K prend 2 Mt d'acier) ; le modèle est linéaire, le coût par tonne n'en dépend pas",
+     statut: choix du cas}
+  - {id: h2_par_t_dri, nom: hydrogène par tonne de DRI, valeur: 1.9, unite: MWh_H2 (PCI)/t, equivalent: "57 kg/t",
+     source: "Verpoort et al. (2024), SI, tableau S7 (technologie 2040)", statut: vérifié,
+     remarque: "Vogl, Åhman & Nilsson (2018), J. Cleaner Production 203:736-745, DOI 10.1016/j.jclepro.2018.08.279, p. 739 : 51 kg par tonne d'acier liquide sans les pertes, ≈ 48 kg/t de DRI ; Devlin et al. (2023) 48 kg/t ; le cas K prend 80 kg/t d'acier (Benavides 2024, l'hydrogène porte aussi le réchauffage)"}
+  - {id: elec_dri, nom: électricité par tonne de DRI (four et chauffage du gaz réducteur), valeur: 1.06, unite: MWh_e/t,
+     formule: "0,1 MWh d'électricité + 0,96 MWh de chaleur supposée fournie par un réchauffeur électrique de rendement 1",
+     source: "Verpoort et al. (2024), SI, tableau S7 : électricité 0,1 MWh/t, chaleur 0,96 MWh/t dont 0,43 MWh de gaz qui apporte le carbone",
+     statut: calculé, remarque: "plutôt haut : Vogl et al. (2018, fig. 2) comptent 0,30 MWh de chauffage et 0,04 MWh pour le four par tonne d'acier ; un DRI sans carbone se passe des 0,43 MWh de gaz, mais doit être carburé au four électrique"}
+  - {id: four_invest, nom: four à cuve — investissement, valeur: 321, unite: €/(t/an),
+     source: "Verpoort et al. (2024), SI, tableau S7 (technologie 2040)", statut: vérifié,
+     remarque: "Vogl et al. (2018), p. 741 : 230 €/t de capacité annuelle (base Midrex au gaz) ; Devlin et al. (2023) : 310 $/(t/an)"}
+  - {id: four_fixe, nom: four à cuve — coût fixe d'exploitation, valeur: 0.03, unite: "fraction de l'investissement par an",
+     source: "Vogl et al. (2018), p. 739 : 3 % de l'investissement par an, réfractaires compris", statut: vérifié,
+     remarque: "Devlin et al. (2023) : 2 %"}
+  - {id: four_duree, nom: four à cuve — durée de vie, valeur: 20, unite: ans, source: "Vogl et al. (2018), p. 739 : 20 ans", statut: vérifié}
+  - {id: four_min, nom: "four à cuve — charge minimale (variante modulable)", valeur: 0.5, unite: "fraction de sa capacité",
+     source: "hypothèse du cas : aucune source publiée sur la modulation d'un four à cuve à l'hydrogène", statut: choix du cas,
+     remarque: "variante « stock » : le four se module entre la moitié et sa pleine capacité (que pommes choisit), un stock de fer lisse la livraison"}
+  - {id: stock_fer_invest, nom: stock de fer préréduit — investissement, valeur: 10, unite: €/t de capacité,
+     source: "hypothèse du cas, sans source : une aire de stockage ; le fer briqueté à chaud (HBI) est fait pour être stocké et transporté en vrac",
+     statut: choix du cas, remarque: "même à 10 fois plus, un stock de fer reste bien moins cher qu'un réservoir d'hydrogène (≈ 20 000 € par tonne d'hydrogène stockée, soit ≈ 1 100 € par tonne de DRI équivalente)"}
+  - {id: stock_fer_duree, nom: stock de fer — durée de vie, valeur: 20, unite: ans, source: "comme le four", statut: choix du cas}
+  - {id: boulettes_t, nom: boulettes de minerai par tonne de DRI, valeur: 1.4, unite: t/t, source: "Verpoort et al. (2024), SI, tableau S7", statut: vérifié,
+     remarque: "Vogl et al. (2018) : 1,504 t par tonne d'acier liquide"}
+  - {id: boulettes_prix, nom: prix des boulettes de qualité réduction directe, valeur: 100, unite: €/t,
+     source: "Vogl et al. (2018), p. 739 : 100 €/t (prix de marché 2015-2018 et prime de boulette)", statut: vérifié,
+     remarque: "même prix partout, rendu au port du pays d'origine (choix du cas) : il ne départage pas les routes ; seul le tonnage à transporter change (1,4 t de boulettes ou 1 t de fer)"}
+  - {id: rechauffage_hbi, nom: réchauffage du fer importé froid, valeur: 0.159, unite: MWh/t,
+     source: "Vogl et al. (2018) : un HBI froid coûte 159 kWh/t de plus au four électrique ; repris par Verpoort et al. (2024), SI, tableau S7", statut: vérifié}
+
+transport:
+  # Coût livré à Rotterdam : calculé par model.livraison, pas optimisé. Chaînes d'IRENA (2022), « Global hydrogen trade
+  # to meet the 1.5 °C climate goal – Part II: Technology review of hydrogen carriers »,
+  # https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2022/Apr/IRENA_Global_Trade_Hydrogen_2022.pdf,
+  # paramètres de 2030, bas (optimiste) et haut (pessimiste) ; navires et gazoducs d'après les pentes de ses figures.
+  - {id: usd_eur, nom: taux de change, valeur: 0.92, unite: €/$, source: "ordre de grandeur (BCE, moyenne 2023 ≈ 1,08 $/€)", statut: mémoire}
+  - {id: prix_elec_europe, nom: prix de l'électricité en Europe (four, craquage, réchauffage), valeur: 57.5, unite: €/MWh,
+     formule: "moyenne des 8 760 prix de la série centrale TYNDP 2026 NT+, France, 2030 (WS003)",
+     source: "data/prix (ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, CC BY 4.0), lu par pommes_cases.prices.load_prices", statut: calculé}
+  - {id: wacc_europe, nom: coût du capital en Europe (four, craquage), valeur: 0.08, unite: "-", source: "comme taux", statut: choix du cas}
+  - {id: nh3_capex, nom: synthèse d'ammoniac — investissement (bas, haut), valeur: [987, 1974], unite: "$/kW d'ammoniac (PCI)",
+     source: "IRENA (2022) Part II, tableau 6.3, p. 131, 2030", statut: vérifié}
+  - {id: nh3_om, nom: synthèse d'ammoniac — coût fixe, valeur: 0.02, unite: "fraction de l'investissement par an", source: "idem", statut: vérifié}
+  - {id: nh3_rendement, nom: synthèse d'ammoniac — rendement (PCI), valeur: 0.88, unite: "-", source: "idem (88 % bas, 87 % haut)", statut: vérifié}
+  - {id: nh3_elec, nom: synthèse d'ammoniac — électricité, valeur: 4.3, unite: kWh/kg H2, source: "idem", statut: vérifié,
+     remarque: "payée au coût moyen de l'électricité du site (choix du cas : la synthèse tourne en ruban, comme la livraison d'hydrogène)"}
+  - {id: craquage_capex, nom: craquage de l'ammoniac — investissement (bas, haut), valeur: [783, 1525], unite: "$/kW d'H₂", source: "idem", statut: vérifié}
+  - {id: craquage_elec, nom: craquage — électricité, valeur: 2.0, unite: kWh/kg H2, source: "idem", statut: vérifié}
+  - {id: craquage_chaleur, nom: craquage — chaleur (bas, haut), valeur: [11.2, 16.8], unite: kWh/kg H2, source: "idem", statut: vérifié,
+     remarque: "fournie ici en brûlant une partie de l'ammoniac arrivé : 34 à 50 % d'hydrogène en plus à produire et à transporter (IRENA, p. 22 : le craquage consomme 13 à 34 % de l'énergie de l'hydrogène)"}
+  - {id: craquage_recuperation, nom: craquage — hydrogène récupéré, valeur: 0.98, unite: "-", source: "idem", statut: vérifié}
+  - {id: lh2_capex, nom: liquéfaction — investissement (bas, haut), valeur: [1861, 3684], unite: "$/kW d'H₂", source: "idem", statut: vérifié}
+  - {id: lh2_elec, nom: liquéfaction — électricité (bas, haut), valeur: [8.0, 9.0], unite: kWh/kg H2, source: "idem", statut: vérifié}
+  - {id: lh2_regaz_elec, nom: regazéification — électricité (bas, haut), valeur: [0.6, 0.9], unite: kWh/kg H2, source: "idem", statut: vérifié}
+  - {id: lh2_evaporation, nom: évaporation de l'hydrogène liquide en mer, valeur: 0.0015, unite: "par jour", source: "IRENA (2022) Part II, p. 117", statut: vérifié}
+  - {id: vitesse_navire, nom: vitesse des navires, valeur: 15, unite: nœuds, source: "ordre de grandeur d'un transporteur de gaz ou de vrac", statut: mémoire}
+  - {id: conversion_om_duree, nom: durée de vie des usines de conversion, valeur: 25, unite: ans, source: "hypothèse du cas", statut: choix du cas}
+  - {id: navire_nh3, nom: navire d'ammoniac, valeur: 0.005, unite: "$/kg H₂ par 1 000 km",
+     formule: "(0,78 − 0,65) $/kg entre 1 000 et 25 000 km", source: "IRENA (2022) Part II, fig. 6.4, p. 122 (2050, scénario optimiste)", statut: lu sur figure,
+     remarque: "pente de 2050 appliquée en 2030 : le navire pèse peu, d'autres sources le chiffrent plus haut"}
+  - {id: navire_lh2, nom: navire d'hydrogène liquide, valeur: 0.028, unite: "$/kg H₂ par 1 000 km",
+     formule: "(1,27 − 0,59) $/kg entre 1 000 et 25 000 km", source: "idem, fig. 6.4", statut: lu sur figure}
+  - {id: gazoduc, nom: gazoduc d'hydrogène neuf, valeur: 0.16, unite: "$/kg H₂ par 1 000 km",
+     formule: "0,16 $/kg à 1 000 km, 1,62 à 10 000 km", source: "IRENA (2022) Part II, fig. 6.7, p. 126 (2050, scénario optimiste, 1,5 Mt/an)", statut: lu sur figure,
+     remarque: "gazoduc reconverti : ≈ 0,08 ; le gazoduc est le moins cher jusqu'à ≈ 4 000 km (p. 125) ; sert aussi du site au port"}
+  - {id: fret_vrac, nom: fret vrac (boulettes, fer briqueté) — affrètement hors carburant, valeur: 0.0008, unite: "$/t par km",
+     source: "Devlin et al. (2023), Nature Communications 14:2578, DOI 10.1038/s41467-023-38123-2, SI, tableau S12 (Panamax)", statut: vérifié}
+  - {id: fret_port, nom: fret vrac — manutention portuaire, valeur: 7, unite: "$/t par chargement ou déchargement", source: "idem", statut: vérifié}
+  - {id: fret_carburant, nom: fret vrac — carburant, valeur: 0.22, unite: t d'ammoniac par mille nautique, source: "idem, au prix de l'ammoniac de 713 $/t en 2030", statut: vérifié}
+  - {id: fret_nh3_prix, nom: prix de l'ammoniac carburant, 2030, valeur: 713, unite: $/t, source: "idem", statut: vérifié}
+  - {id: fret_cargaison, nom: cargaison d'un Panamax, valeur: 70000, unite: t, source: "ordre de grandeur (Panamax : 65 à 80 kt de port en lourd)", statut: mémoire}
+  - {id: fret_rail, nom: rail du site au port, valeur: 0.024, unite: "$/t par km", source: "Devlin et al. (2023), SI, tableau S12", statut: vérifié,
+     remarque: "Verpoort et al. (2024), SI, tableau S8 : 20 €/t pour le fret maritime du DRI en 2040 (5 €/t en 2016, CNUCED), tout compris"}
+  - {id: distances_mer, nom: distance maritime jusqu'à Rotterdam, valeur: {maroc: 3200, chili: 12950, australie: 20110}, unite: km,
+     formule: "maroc : Agadir → Ouessant 1 136 + Ouessant → Rotterdam 444 milles, + ≈ 146 depuis Tan-Tan ; chili : Antofagasta → Panama 2 140 + Panama → Ouessant 4 374 + 444, + ≈ 30 depuis Mejillones ; australie : Port Adelaide → cap Leeuwin 1 165 + Leeuwin → Port-Saïd 6 389 + Port-Saïd → Gibraltar 1 943 + Gibraltar → Ouessant 918 + 444 ; 1 mille = 1,852 km",
+     source: "NGA, Pub. 151 Distances Between Ports (tronçons lus pp. 12, 15, 31, 86, 92, 104, 118)", statut: calculé}
+  - {id: distances_terre, nom: distance du site au port, valeur: {france: 0, maroc: 110, chili: 295, australie: 990}, unite: km,
+     formule: "à vol d'oiseau, du point ERA5 au port de la distance maritime : Tan-Tan (28,44 N 11,10 O), Antofagasta (23,65 S 70,40 O), Port Adelaide (34,85 S 138,50 E) ; la France consomme sur place", source: "coordonnées des sites et des ports", statut: calculé,
+     remarque: "le point chilien est sur l'Altiplano, près de la frontière argentine : la route réelle est plus longue"}
+  - {id: gazoduc_longueur, nom: longueur d'un gazoduc Maroc → Rotterdam, valeur: 3200, unite: km,
+     source: "hypothèse du cas : comme la route maritime depuis Tan-Tan (à vol d'oiseau : 2 900 km)", statut: choix du cas,
+     remarque: "seul le Maroc a une route terrestre plausible vers l'Europe ; le Chili et l'Australie n'ont que le navire"}

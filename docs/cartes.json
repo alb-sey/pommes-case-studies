@@ -688,7 +688,7 @@
  },
  {
   "id": "J",
-  "etat": "prévu",
+  "etat": "prêt",
   "vague": 2,
   "niveau": "intermédiaire",
   "duree_tp_h": 12,
@@ -697,53 +697,62 @@
    "en": "Produce hydrogen or reduced iron elsewhere in the world?"
   },
   "question": {
-   "fr": "Une usine isolée, alimentée par ses propres éoliennes et panneaux solaires, doit livrer de l'hydrogène — ou du fer réduit — en continu. Où dans le monde est-ce le moins cher, et que pèsent le soleil, le vent, le stockage et le transport jusqu'en Europe ?",
-   "en": "An off-grid plant, powered by its own wind turbines and solar panels, must deliver hydrogen — or reduced iron — continuously. Where in the world is it cheapest, and what do sun, wind, storage and transport to Europe weigh?"
+   "fr": "Une usine isolée, alimentée par ses propres éoliennes et panneaux solaires, doit livrer de l'hydrogène — ou du fer réduit — en continu. Où dans le monde est-ce le moins cher, et que pèsent le soleil, le vent, le stockage, le coût du capital et le transport jusqu'en Europe ?",
+   "en": "An off-grid plant, powered by its own wind turbines and solar panels, must deliver hydrogen — or reduced iron — continuously. Where in the world is it cheapest, and what do sun, wind, storage, the cost of capital and transport to Europe weigh?"
   },
   "resume": {
-   "fr": "À construire pendant la semaine : un modèle pommes de site autonome (PV, éolien, batteries, électrolyseur, stockage d'hydrogène) dimensionné pour plusieurs sites du monde à partir de leurs facteurs de charge horaires ; on compare le coût de l'hydrogène livré en ruban, puis du fer réduit.",
-   "en": "To build during the week: an off-grid pommes site model (PV, wind, batteries, electrolyser, hydrogen storage) sized for several sites worldwide from their hourly capacity factors; one compares the cost of flat-delivered hydrogen, then of reduced iron."
+   "fr": "Un modèle pommes de site autonome, point de départ d'un mini-projet : PV, éolien, batteries, électrolyseur et réservoirs d'hydrogène dimensionnés au moindre coût pour livrer 100 MW d'hydrogène en ruban, sur quatre sites (France, Maroc, Chili, Australie) et dix années météo ERA5 ; en variantes, un four à cuve qui fait du fer préréduit, le coût du capital de 4 à 12 % ou celui de chaque pays, ce que le site peut construire, un réseau local d'appoint. Le transport jusqu'à Rotterdam (gazoduc, ammoniac, hydrogène liquide, fer) est compté après coup. La page montre le coût de l'hydrogène et du fer, sa décomposition, ce qui dimensionne le stockage, et lequel voyage le mieux.",
+   "en": "An off-grid pommes site model, the starting point of a mini-project: PV, wind, batteries, electrolyser and hydrogen tanks sized at least cost to deliver 100 MW of flat hydrogen, at four sites (France, Morocco, Chile, Australia) over ten ERA5 weather years; as variants, a shaft furnace making direct reduced iron, a cost of capital from 4 to 12 % or each country's own, what the site may build, a local grid as backup. Transport to Rotterdam (pipeline, ammonia, liquid hydrogen, iron) is counted afterwards. The page shows the cost of hydrogen and iron, its breakdown, what sizes the storage, and which one travels best."
   },
   "on_apprend": {
    "fr": [
     "dimensionner un système autonome sur des facteurs de charge horaires",
     "la complémentarité du solaire et de l'éolien, et ce qu'elle fait gagner en stockage",
-    "ce qu'un coût de production ne dit pas : transport, coût du capital local, risque"
+    "ce qu'un coût de production ne dit pas : transport, coût du capital local, année météo",
+    "pourquoi le fer voyage mieux que l'hydrogène"
    ],
    "en": [
     "size an off-grid system on hourly capacity factors",
     "the complementarity of solar and wind, and what it saves in storage",
-    "what a production cost does not say: transport, local cost of capital, risk"
+    "what a production cost does not say: transport, local cost of capital, weather year",
+    "why iron travels better than hydrogen"
    ]
   },
   "prerequis": {
-   "fr": "Python et pandas de base.",
-   "en": "Basic Python and pandas."
+   "fr": "Python et pandas de base ; avoir fait le cas D aide.",
+   "en": "Basic Python and pandas; having done case D helps."
   },
   "perimetre": {
-   "fr": "Sites autonomes, sans réseau ; facteurs de charge ERA5 2015-2024 des quatre sites figés dans le dépôt (data/meteo), aucun jeton ni téléchargement à l'exécution.",
-   "en": "Off-grid sites, no grid; ERA5 2015-2024 capacity factors of the four sites frozen in the repository (data/meteo), no token and no download at run time."
+   "fr": "Sites autonomes, sans réseau (sauf la variante d'appoint) ; facteurs de charge ERA5 2015-2024 des quatre sites figés dans le dépôt (data/meteo), aucun jeton ni téléchargement à l'exécution ; mêmes coûts d'équipement partout (TYNDP 2024, 2030) ; transport compté par des coûts unitaires publiés (IRENA 2022, Devlin 2023), pas optimisé ; ni terrain, ni eau, ni taxes.",
+   "en": "Off-grid sites, no grid (except the backup variant); ERA5 2015-2024 capacity factors of the four sites frozen in the repository (data/meteo), no token and no download at run time; same equipment costs everywhere (TYNDP 2024, 2030); transport counted from published unit costs (IRENA 2022, Devlin 2023), not optimised; no land, water or taxes."
   },
   "prix": {
-   "fr": "Pas de prix de l'électricité : le site produit la sienne. Coûts d'investissement et coût du capital par pays en hypothèses.",
-   "en": "No electricity price: the site produces its own. Investment costs and cost of capital by country as assumptions."
+   "fr": "Pas de prix de l'électricité : le site produit la sienne (réseau d'appoint à 30, 60 ou 90 €/MWh en variante). Coûts d'investissement du TYNDP 2024 ; coût du capital de 4 à 12 %, ou celui de chaque pays (IRENA 2023).",
+   "en": "No electricity price: the site produces its own (backup grid at 30, 60 or 90 €/MWh as a variant). TYNDP 2024 investment costs; cost of capital from 4 to 12 %, or each country's own (IRENA 2023)."
   },
   "point_de_depart": {
-   "fr": "Le notebook « localisation de la production d'hydrogène » de l'édition 2025 remis en marche sans jeton sur les profils ERA5 du dépôt (renewables.ninja abandonné).",
-   "en": "The 2025 “hydrogen production location” notebook back in working order without a token, on the repository's ERA5 profiles (renewables.ninja dropped)."
+   "fr": "Le notebook « localisation de la production d'hydrogène » de l'édition 2025, refait au gabarit sur les profils ERA5 du dépôt (renewables.ninja abandonné), avec le four à cuve du cas K et les coûts des cas A et D.",
+   "en": "The 2025 “hydrogen production location” notebook, rebuilt on the template with the repository's ERA5 profiles (renewables.ninja dropped), with the shaft furnace of case K and the costs of cases A and D."
   },
   "pistes_mini_projet": {
    "fr": [
-    "Raccorder le site à un réseau local pour compléter : à quel prix cela vaut-il le coup ?",
-    "Coût du capital : la même usine au Chili, au Maroc et en France avec un WACC de 4 % à 12 %",
-    "Exporter de l'hydrogène, de l'ammoniac ou du fer réduit : lequel voyage le mieux ?"
+    "Raccorder le site à un réseau local en comptant le raccordement et la règle de l'hydrogène renouvelable : à quel prix cela vaut-il encore le coup ?",
+    "Coût du capital : ajouter une prime de risque propre à l'hydrogène et au pays, et voir si le classement des sites tient",
+    "Exporter de l'hydrogène, de l'ammoniac ou du fer : refaire la chaîne avec les terminaux, le stockage au port et un navire dimensionné",
+    "Dimensionner sur dix années météo à la fois plutôt qu'une : que coûte de tenir la pire ?",
+    "Une cavité saline au lieu des réservoirs, un électrolyseur moins cher (millésime 2040) : qu'est-ce qui change de place ?",
+    "Calibrer les facteurs de charge (densité de l'air à 4 000 m au Chili, sillage) et essayer d'autres sites"
    ],
    "en": [
-    "Connect the site to a local grid to top up: at what price is it worth it?",
-    "Cost of capital: the same plant in Chile, Morocco and France with a WACC from 4 % to 12 %",
-    "Export hydrogen, ammonia or reduced iron: which travels best?"
+    "Connect the site to a local grid counting the connection and the renewable hydrogen rule: at what price is it still worth it?",
+    "Cost of capital: add a hydrogen- and country-specific risk premium, and see whether the ranking of sites holds",
+    "Export hydrogen, ammonia or iron: redo the chain with terminals, port storage and a sized ship",
+    "Size over ten weather years at once rather than one: what does holding the worst one cost?",
+    "A salt cavern instead of tanks, a cheaper electrolyser (2040 vintage): what moves?",
+    "Calibrate the capacity factors (air density at 4,000 m in Chile, wakes) and try other sites"
    ]
   },
+  "dossier": "J_h2_ailleurs",
   "fichiers": {
    "page": null,
    "notebook": null

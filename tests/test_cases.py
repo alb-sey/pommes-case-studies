@@ -456,6 +456,35 @@ def test_mix_100_enr_delestage_analytique():
     assert abs(shed - dem) < 1e-6 * dem, (shed, dem)
 
 
+def test_h2_ailleurs_analytique():
+    """Cas J, vent constant (facteur de charge net 0,4), pas de soleil : rien à stocker. L'électrolyseur tourne en ruban
+    (100 MW_H2) et l'éolien couvre juste sa consommation ; le coût par kg est la somme des deux annuités et coûts fixes,
+    à 4 % et à 12 %. Avec le réseau à 5 €/MWh et rien d'autre à construire, l'électrolyseur achète tout au réseau. Fer
+    en ruban : le four ajoute son annuité par tonne, l'hydrogène et l'électricité qu'il consomme suivent la même chaîne.
+    ≈ 20 s."""
+    M = _modele("J_h2_ailleurs")
+    V, a, d = M.V, 0.4, M.demande_h2()
+    M.profils = lambda site, meteo: {"pv": np.zeros(8760), "eolien": np.full(8760, a)}
+    sites = [M.Site("vent4", "maroc", techs=("eolien",), wacc=0.04), M.Site("vent12", "maroc", techs=("eolien",), wacc=0.12),
+             M.Site("reseau", "maroc", techs=(), reseau=5.0),
+             M.Site("fer", "maroc", techs=("eolien",), produit="fer", wacc=0.04)]
+    df, _ = M.resoudre(sites)
+    r = df.set_index("config")
+    elec = lambda w: V("elec_invest") * M.annuite(w, V("elec_duree")) + V("elec_fixe")  # €/MW_H2/an
+    eol = lambda w: V("eol_invest") * M.annuite(w, V("eol_duree")) + V("eol_fixe")  # €/MW/an
+    for w, n in ((0.04, "vent4"), (0.12, "vent12")):
+        attendu = d * (elec(w) + V("elec_conso") / a * eol(w)) / M.kg_par_an()
+        assert abs(r.loc[n, "cout"] - attendu) < 1e-6 * attendu, (n, r.loc[n, "cout"], attendu)
+        assert abs(r.loc[n, "electrolyseur_mw_h2"] - d) < 1e-6 and r.loc[n, "reservoir_mwh"] < 1e-6
+    attendu = d * (elec(0.08) + V("elec_conso") * 8760 * 5.0) / M.kg_par_an()
+    assert abs(r.loc["reseau", "cout"] - attendu) < 1e-6 * attendu, (r.loc["reseau", "cout"], attendu)
+    q = M.fer_horaire()
+    h2, e = q * V("h2_par_t_dri"), q * V("elec_dri")
+    four = V("four_invest") * (M.annuite(0.04, V("four_duree")) + V("four_fixe"))  # €/t
+    attendu = four + (h2 * elec(0.04) + (h2 * V("elec_conso") + e) / a * eol(0.04)) / (q * 8760)
+    assert abs(r.loc["fer", "cout"] - attendu) < 1e-6 * attendu, (r.loc["fer", "cout"], attendu)
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
