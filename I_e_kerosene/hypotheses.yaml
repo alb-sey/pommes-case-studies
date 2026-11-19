@@ -1,0 +1,171 @@
+# Hypothèses du cas I « e-kérosène en France : l'électricité, les heures ou la règle ? »
+# Valeur, unité, source, statut. Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur
+# figure · repris (valeur d'une source secondaire ou d'un autre modèle, source primaire non relue) · choix du cas
+# (paramètre, pas un fait) · mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+# Les briques reprises du cas D (électrolyseur, réservoir d'H₂, PPA, règle RFNBO) gardent les mêmes sources et les
+# mêmes valeurs que D_electrolyseur/hypotheses.yaml ; le code de la règle est importé de D_electrolyseur/model.py.
+
+perimetre:
+  fr: >-
+    Une usine archétype en France produit de l'e-kérosène (Fischer-Tropsch) : électricité au prix horaire d'un jeu de
+    prix publié, électrolyseur, réservoir d'hydrogène, source de CO₂ (biogénique, cimenterie, ou captage dans l'air),
+    synthèse. Tout est dimensionné par pommes au moindre coût annuel (annuités à 8 %, exploitation, achats). Trois
+    leviers sont balayés : le jeu de prix (séries centrales 2030 et 2040 de quatre jeux publiés), les heures de
+    fonctionnement (usine en ruban, ou production annuelle minimale à 75, 50 ou 25 % répartie librement sur les
+    heures les moins chères), et la règle RFNBO du règlement délégué (UE) 2023/1184 (sans règle, corrélation mensuelle,
+    horaire — code repris du cas D). Sous la règle, un PPA (PV + éolien terrestre, profils PECD) est dimensionné par
+    pommes, payé au plus haut du coût complet et de la valeur de marché, plafonné à 2 fois la consommation de
+    l'électrolyseur. Pas de tarif de réseau, pas de taxes, pas de subvention ; CO₂ payé à l'achat (captage +
+    transport-stockage) ou produit sur place par DAC ; plancher de prix à 0 €/MWh ; prévision parfaite de l'année.
+    Un cas d'école, pas une prévision.
+  en: >-
+    An archetype plant in France makes e-kerosene (Fischer-Tropsch): electricity at the hourly price of a published
+    price set, electrolyser, hydrogen tank, a CO₂ source (biogenic, cement plant, or direct air capture), synthesis.
+    Everything is sized by pommes at least annual cost (annuities at 8 %, operation, purchases). Three levers are
+    swept: the price set (central 2030 and 2040 series of four published sets), the operating hours (plant flat, or
+    a minimum annual production at 75, 50 or 25 % spread freely over the cheapest hours), and the RFNBO rule of
+    Delegated Regulation (EU) 2023/1184 (no rule, monthly matching, hourly — code imported from case D). Under the
+    rule, a PPA (PV + onshore wind, PECD profiles) is sized by pommes, paid at the higher of full cost and market
+    value, capped at twice the electrolyser's consumption. No grid tariff, no taxes, no subsidy; CO₂ is bought
+    (capture + transport-storage) or made on site by DAC; price floor at 0 €/MWh; perfect foresight over the year.
+    A textbook case, not a forecast.
+
+site:
+  - {id: demande_kt, nom: production d'e-kérosène du site, valeur: 100, unite: kt/an, equivalent: "11,4 t/h en ruban",
+     source: "choix du cas, ordre de grandeur de l'obligation française de carburants de synthèse de 2030 : 1,2 % en moyenne 2030-2031 de ≈ 6,7 Mt de kérosène (soutes internationales France 2024 : 80,2 TWh, SDES SY032TFR)",
+     statut: choix du cas,
+     remarque: "le modèle est linéaire : le coût par litre ne dépend pas de la taille du site (seuls des plafonds le feraient)"}
+  - {id: soutes_fr_2024_twh, nom: soutes internationales France 2024 (kérosène), valeur: 80.2, unite: TWh,
+     source: "SDES, bilan énergétique de la France 2024, produits raffinés aériens + maritimes + biokérosène (SY032TFR), cité par le Cerveau (CLM-energy-taxes-soutes-internationales-2024, vérifié)",
+     statut: vérifié, remarque: "≈ 6,7 Mt de kérosène (11,94 kWh/kg) : la base de l'obligation ReFuelEU"}
+  - {id: refueleu_synthese_2030, nom: part minimale de carburants de synthèse dans l'aviation (moyenne 2030-2031), valeur: 0.012, unite: "-",
+     source: "règlement (UE) 2023/2405 (ReFuelEU Aviation), annexe I, point b) : 1,2 % en moyenne sur 2030-2031 (au moins 0,7 % chaque année), 2 % sur 2032-2034, 5 % dès 2035, 10 % en 2040, 35 % en 2050",
+     statut: vérifié}
+  - {id: densite_kerosene, nom: masse volumique du kérosène, valeur: 0.8, unite: kg/L,
+     source: "choix du cas (JET A : 0,775-0,84 kg/L) ; 1 t = 1 250 L, 1 L = 9,6 kWh (PCI)", statut: choix du cas}
+  - {id: pci_kerosene_mj, nom: pouvoir calorifique inférieur du kérosène, valeur: 43.2, unite: MJ/kg,
+     source: "Concawe/LBST/Aramco 2024 (eSAF), 43,2 GJ/t, repris par le Cerveau (CLM-saf-concawe-esaf-ft-importe-57-7)",
+     statut: repris}
+  - {id: kg_par_mwh, nom: hydrogène par MWh (PCI), valeur: 30.0, unite: kg/MWh, formule: "3 600 MJ/MWh ÷ 120 MJ/kg",
+     source: "directive (UE) 2018/2001, annexe III, remplacée par la directive (UE) 2023/2413, art. 1(3) — même entrée que le cas D, texte relu le 17/11/2026",
+     statut: vérifié}
+
+synthese:
+  - {id: choix_ft, nom: voie de synthèse retenue, valeur: "Fischer-Tropsch direct (FT)", unite: "-",
+     source: "choix du cas, argumenté : voie directe, une seule étape de synthèse, certifiée ASTM pour le carburéacteur ; la voie méthanol (MeTJ) ajoute une étape de méthanol (CAPEX 3 000 €/t/an, 0,58 t H₂, 4,12 t CO₂, 0,06 MWh par t de kérosène — mêmes sources) pour 0,04 t de H₂ et 0,31 t de CO₂ de moins par tonne",
+     statut: choix du cas}
+  - {id: h2_par_t, nom: hydrogène par tonne de kérosène (FT), valeur: 0.62, unite: t H₂/t,
+     source: "pommes-industry (dépôt public, données CC BY 4.0), branche SAF : data/conversion_factor.csv, Fischer_Tropsch, valeur révisée le 2026-09 (SAF.md point 1, citant Schemme 2020 pour le CAPEX)",
+     statut: repris}
+  - {id: co2_par_t, nom: CO₂ par tonne de kérosène (FT), valeur: 4.43, unite: t CO₂/t, source: "idem (SAF.md point 1)", statut: repris}
+  - {id: ft_elec_mwh, nom: électricité de la synthèse par tonne de kérosène (hors électrolyse), valeur: 0.38, unite: MWh/t,
+     source: "idem", statut: repris,
+     remarque: "la littérature (Concawe/LBST 2024, dossier e-fuels) compte ≈ 12 kWh/kg de plus pour la RWGS ; la synthèse hors électrolyse est donc sous-estimée ici (limite)"}
+  - {id: ft_invest, nom: investissement de la synthèse FT, valeur: 2875, unite: "€/t/an",
+     source: "pommes-industry, data/conversion_investment.csv, FR, Fischer_Tropsch, 2030 (durée de vie 20 ans, taux 8 %) ; révision citant Schemme 2020 (SAF.md point 1)", statut: repris}
+  - {id: ft_fixe, nom: coût fixe de la synthèse FT, valeur: 144, unite: "€/t/an",
+     source: "pommes-industry, data/conversion_operation.csv, FR, Fischer_Tropsch, 2030 (≈ 5 %/an du CAPEX)", statut: repris}
+  - {id: ft_duree, nom: durée de vie de la synthèse FT, valeur: 20, unite: ans, source: "idem", statut: repris}
+
+electrolyseur:  # mêmes valeurs et mêmes sources que le cas D
+  - {id: elec_invest_2030, nom: investissement, mise en service 2030, valeur: 3393000, unite: €/MW_H2,
+     source: "TYNDP 2024 (ENTSO-E) via pommes-tyndp : conversion_inv1.csv, electrolysis_2030 — comme D_electrolyseur/hypotheses.yaml", statut: repris}
+  - {id: elec_invest_2040, nom: investissement, mise en service 2040, valeur: 2081000, unite: €/MW_H2,
+     source: "idem, electrolysis_2040", statut: repris}
+  - {id: elec_conso_2030, nom: électricité par MWh d'H₂, 2030, valeur: 1.73, unite: MWh_e/MWh_H2, source: "idem, conversion_factor.csv", statut: repris}
+  - {id: elec_conso_2040, nom: électricité par MWh d'H₂, 2040, valeur: 1.63, unite: MWh_e/MWh_H2, source: "idem", statut: repris}
+  - {id: elec_fixe, nom: coût fixe d'exploitation, valeur: 12000, unite: €/MW_H2/an, source: "idem, conversion_op1.csv", statut: repris}
+  - {id: elec_duree, nom: durée de vie, valeur: 20, unite: ans, source: "idem", statut: repris}
+
+stockage_h2:  # mêmes valeurs que le cas D
+  - {id: res_energie, nom: réservoirs sous pression — investissement par MWh, valeur: 10700, unite: €/MWh_H2,
+     source: "TYNDP 2024 via pommes-tyndp : storage_inv1.csv, h2_tank, 2030 — comme le cas D", statut: repris}
+  - {id: res_puissance, nom: réservoirs — investissement par MW (compression), valeur: 69000, unite: €/MW_H2, source: "idem", statut: repris}
+  - {id: res_fixe_energie, nom: réservoirs — coût fixe par MWh, valeur: 450, unite: €/MWh_H2/an, source: "storage_op.csv", statut: repris}
+  - {id: res_fixe_puissance, nom: réservoirs — coût fixe par MW, valeur: 2930, unite: €/MW_H2/an, source: "idem", statut: repris}
+  - {id: res_compression, nom: électricité de compression, valeur: 0.0512, unite: MWh_e/MWh_H2 injecté, source: "storage_factor.csv, h2_tank", statut: repris}
+  - {id: sto_pertes, nom: pertes à l'injection, valeur: 1.02, unite: MWh_H2 soutiré / MWh_H2 restitué, source: "storage_factor.csv", statut: repris}
+  - {id: res_duree, nom: réservoirs — durée de vie, valeur: 30, unite: ans, source: "storage_inv1.csv", statut: repris}
+
+co2:
+  - {id: captage_co2_biogenique, nom: coût de captage du CO₂ biogénique (fumées d'éthanol, de biogaz), valeur: 30, unite: "$/t CO₂ (2019)",
+     source: "AIE, CCUS in Clean Energy Transitions (2020), fig. 3.4 : 25-35 $/t pour NH₃/éthanol/EO, compression incluse ; lu via le Cerveau (filière co2-capture, vérifié)", statut: lu sur figure}
+  - {id: captage_co2_cimenterie, nom: coût de captage du CO₂ de cimenterie, valeur: 90, unite: "$/t CO₂ (2019)",
+     source: "idem, fig. 3.4 : 60-120 $/t pour le ciment (valeur médiane)", statut: lu sur figure}
+  - {id: change_usd, nom: change dollar 2019, valeur: 0.89, unite: "€/$",
+     source: "BCE, moyenne annuelle 2019 (1 EUR = 1,1195 USD)", statut: lu sur figure}
+  - {id: co2_transport_stockage, nom: transport et stockage du CO₂, valeur: 20, unite: €/t CO₂,
+     source: "AIE 2020, repris dans le cas K (co2_transport_stockage)", statut: repris}
+  - {id: prix_co2_biogenique, nom: prix d'achat du CO₂ biogénique (captage + transport-stockage), valeur: 46.7, unite: €/t CO₂,
+     formule: "30 × 0,89 + 20", source: "calculé depuis les trois entrées ci-dessus", statut: calculé}
+  - {id: prix_co2_cimenterie, nom: prix d'achat du CO₂ de cimenterie, valeur: 100.1, unite: €/t CO₂,
+     formule: "90 × 0,89 + 20", source: "calculé depuis les entrées ci-dessus", statut: calculé}
+  - {id: dac_invest, nom: captage dans l'air (DAC) — investissement, valeur: 378, unite: "€/t CO₂/an",
+     source: "pommes-industry, data/conversion_investment.csv, FR, DAC, 2030 (durée 30 ans) ; mêmes valeurs que le notebook 2025 (legacy_tp2025, e_fuels_pathways)", statut: repris,
+     remarque: "borne haute publique : ETC, CCUS Technical Annex (nov. 2022), Exhibit 10 : 1 469 $/t/an de CAPEX pour le DAC (lu sur figure, non retenu ici)"}
+  - {id: dac_fixe, nom: DAC — coût fixe, valeur: 13.98, unite: "€/t CO₂/an", source: "pommes-industry, conversion_operation.csv, FR, DAC", statut: repris}
+  - {id: dac_duree, nom: DAC — durée de vie, valeur: 30, unite: ans, source: "pommes-industry, conversion_investment.csv", statut: repris}
+  - {id: dac_elec, nom: DAC — électricité, valeur: 1.458, unite: MWh_e/t CO₂,
+     source: "pommes-industry, data/conversion_factor.csv, DAC (procédé basse température) ; idem notebook 2025", statut: repris}
+  - {id: stock_co2_invest, nom: réservoir tampon de CO₂ (variante DAC) — investissement par tonne de capacité, valeur: 100, unite: €/t,
+     source: "choix du cas (ordre de grandeur d'un stockage tampon de CO₂ liquéfié)", statut: choix du cas}
+  - {id: co2_origine_2041, nom: origine du CO₂ admise pour un RFNBO à partir de 2041, valeur: "biogénique ou atmosphérique uniquement",
+     unite: "-",
+     source: "règlement délégué (UE) 2023/1185, annexe partie A, points 10-11 (JO L 157 du 20/06/2023) : le CO₂ fossile d'une activité SEQE incorporé dans un carburant ne compte comme émission évitée que s'il l'a été avant 2036 (combustion pour électricité) ou 2041 (autres cas) — texte relu le 25/10/2026 (SAF.md point 9, pommes-industry)",
+     statut: vérifié, remarque: "limite du cas : en 2040, le CO₂ de cimenterie est encore admis ici ; à partir de 2041 il ne compterait plus pour le sous-mandat de synthèse de ReFuelEU"}
+
+ppa:  # mêmes valeurs et mêmes sources que le cas D
+  - {id: pv_invest, nom: PV au sol — investissement, valeur: 376200, unite: €/MW, source: "TYNDP 2024 via pommes-tyndp, conversion_inv1.csv, solar_pv, 2030 — comme le cas D", statut: repris}
+  - {id: pv_fixe, nom: PV au sol — coût fixe, valeur: 9405, unite: €/MW/an, source: "conversion_op1.csv", statut: repris}
+  - {id: pv_duree, nom: PV au sol — durée de vie, valeur: 40, unite: ans, source: "conversion_inv1.csv", statut: repris}
+  - {id: eol_invest, nom: éolien terrestre — investissement, valeur: 1029600, unite: €/MW, source: "conversion_inv1.csv, wind_onshore, 2030", statut: repris}
+  - {id: eol_fixe, nom: éolien terrestre — coût fixe, valeur: 12474, unite: €/MW/an, source: "conversion_op1.csv", statut: repris}
+  - {id: eol_duree, nom: éolien terrestre — durée de vie, valeur: 30, unite: ans, source: "conversion_inv1.csv", statut: repris}
+  - {id: profils, nom: facteurs de charge du PPA, valeur: "PV au sol et éolien terrestre de France", unite: "-",
+     source: "lu dans data/meteo (PECD du TYNDP 2026), au scénario météo de la série de prix", statut: vérifié}
+  - {id: ppa, nom: forme et prix du contrat, valeur: "pay-as-produced : le site achète toute la production (imposée, must_run = 1) et revend au prix horaire ce qu'il n'utilise pas",
+     unite: "-", source: "prix du MWh = le plus haut du coût complet (annuité + coût fixe) et de la valeur de marché de la production dans la série de prix — convention du cas D, retenue le 11/11/2026",
+     statut: choix du cas}
+  - {id: ppa_volume_max, nom: volume maximal du PPA, valeur: 2.0, unite: "× l'électricité consommée par l'électrolyseur sur l'année",
+     source: "convention du cas D", statut: choix du cas}
+  - {id: ppa_epsilon, nom: frais de contrat du PPA, valeur: 10, unite: €/MW/an, source: "convention du cas D", statut: choix du cas}
+
+regle:
+  - {id: correlation, nom: corrélation temporelle, valeur: "même mois civil jusqu'au 31/12/2029 ; même heure dès le 01/01/2030",
+     unite: "-", source: "règlement délégué (UE) 2023/1184, art. 6 (JO L 157 du 20/06/2023, p. 11), texte officiel relu le 11/11/2026 — le crochet qui l'écrit est importé de D_electrolyseur/model.py (crochet_regle)",
+     statut: vérifié}
+  - {id: seuil_fixe, nom: seuil fixe de la clause de prix bas, valeur: 20, unite: €/MWh,
+     source: "2023/1184, art. 6, dernier alinéa (corrélation « toujours réputée respectée » si prix ≤ 20 €/MWh ou < 0,36 × quota)", statut: vérifié}
+  - {id: seuil_quota, nom: facteur du quota dans la clause, valeur: 0.36, unite: tCO₂/MWh, source: "2023/1184, art. 6", statut: vérifié}
+  - {id: part_rfnbo, nom: part de l'hydrogène qui doit être RFNBO, valeur: 1.0, unite: "-",
+     source: "règlement (UE) 2023/2405 (ReFuelEU) : le sous-mandat de « carburants de synthèse » ne compte que des RFNBO au sens du règlement délégué (UE) 2023/1184 (art. 2) — un e-kérosène « renouvelable » est à 100 % d'hydrogène renouvelable ; la part de RED III (42 % en 2030) du cas D vise l'hydrogène de l'industrie, pas l'aviation",
+     statut: vérifié}
+  - {id: simplification, nom: ce que le modèle simplifie, valeur: "hydrogène stocké compté comme produit ; pas d'additionnalité (art. 4(2), zone < 18 gCO₂e/MJ) ; clause de prix bas appliquée aux deux règles ; objectif appliqué au site ; corrélation géographique = PPA en France",
+     unite: "-", source: "2023/1184, art. 4(2), 5, 6, 7 — comme le cas D", statut: choix du cas}
+
+finance:
+  - {id: taux, nom: taux d'actualisation / financement, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D, E, J, K", statut: choix du cas}
+
+gaz_et_co2:  # mêmes valeurs et mêmes sources que le cas D (prix du scénario qui a produit la série)
+  - {id: facteur_co2_gaz, nom: émissions de la combustion du gaz naturel, valeur: 0.202, unite: tCO2/MWh (PCI),
+     formule: "56,1 tCO2/TJ × 3,6 GJ/MWh",
+     source: "Lignes directrices 2006 du GIEC, vol. 2, tableaux 2.2 et 2.3 : 56 100 kg CO₂/TJ sur PCI", statut: vérifié}
+  - {id: gaz_tyndp2024_2030, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 22.6, unite: €/MWh (PCI),
+     source: "ENTSO-E, 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx, feuille Matrix 2024 : 6,289 €/GJ — comme le cas D", statut: vérifié}
+  - {id: gaz_tyndp2024_2040, nom: "gaz, TYNDP 2024 (et fos-sur-mer), 2040", valeur: 20.3, unite: €/MWh (PCI), source: "idem : 5,653 €/GJ", statut: vérifié}
+  - {id: co2_tyndp2024_2030, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 113.4, unite: €/t, source: "idem", statut: vérifié}
+  - {id: co2_tyndp2024_2040, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2040", valeur: 147, unite: €/t, source: "idem", statut: vérifié}
+  - {id: gaz_fos_cher_2030, nom: "gaz, fos-sur-mer, variantes « gaz cher », 2030", valeur: 30.4, unite: €/MWh,
+     source: "fos-sur-mer, data/import_hourly_3.1.csv et _3.2.csv — comme le cas D", statut: vérifié}
+  - {id: gaz_fos_cher_2040, nom: "gaz, fos-sur-mer, variantes « gaz cher », 2040", valeur: 36.1, unite: €/MWh, source: "idem", statut: vérifié}
+  - {id: gaz_tyndp2026_2030, nom: "gaz, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 33.2, unite: €/MWh (PCI),
+     source: "ENTSO-E, TYNDP2026Scenarios_Fuel_CO2_Prices.xlsx, feuille NT : 9,234 €/GJ — comme le cas D", statut: vérifié}
+  - {id: gaz_tyndp2026_2040, nom: "gaz, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 37.3, unite: €/MWh (PCI), source: "idem : 10,363 €/GJ", statut: vérifié}
+  - {id: co2_tyndp2026_2030, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2030", valeur: 97.5, unite: €/t, source: "idem", statut: vérifié}
+  - {id: co2_tyndp2026_2040, nom: "CO₂, TYNDP 2026 NT+ (et POMMES), 2040", valeur: 297.5, unite: €/t, source: "idem", statut: vérifié}
+
+prix:
+  - {id: jeux, nom: jeux de prix, valeur: "TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026, fos-sur-mer (séries centrales FR, 2030 et 2040)", unite: €/MWh (8 760 h),
+     source: "data/prix/datapackage.json (source, licence, empreinte de chaque jeu) — comme le cas D", statut: vérifié}
+  - {id: ref_easa_2025, nom: prix de référence EASA 2025 (comparaison sur la page), valeur: "kérosène fossile 640 €/t ; carburants de synthèse 7 520 €/t (estimation back-up)", unite: €/t,
+     source: "EASA, 2025 Aviation Fuels Reference Prices for ReFuelEU Aviation, tableau 1 (2026) — cité par le Cerveau (CLM-saf-easa-prix-reference-2025, vérifié)", statut: vérifié}

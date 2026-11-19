@@ -19,6 +19,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
 | [`G_mix_100_enr/`](G_mix_100_enr/) | Un mix ~100 % EnR passe-t-il une semaine sans vent ? (vague 2 : point de départ d'un mini-projet) |
 | [`H_industrie_co2/`](H_industrie_co2/) | À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ? (vague 2 : point de départ d'un mini-projet) |
+| [`I_e_kerosene/`](I_e_kerosene/) | e-kérosène en France : l'électricité, les heures ou la règle ? (vague 2 : point de départ d'un mini-projet) |
 | [`J_h2_ailleurs/`](J_h2_ailleurs/) | Produire l'hydrogène ou le fer réduit ailleurs dans le monde ? (vague 2 : point de départ d'un mini-projet) |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |

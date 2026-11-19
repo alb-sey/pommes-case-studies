@@ -625,7 +625,7 @@
  },
  {
   "id": "I",
-  "etat": "prévu",
+  "etat": "prêt",
   "vague": 2,
   "niveau": "avancé",
   "duree_tp_h": 12,
@@ -638,8 +638,8 @@
    "en": "Airlines will have to blend synthetic fuel, made from hydrogen and CO₂. Produced in France, what does a litre of e-kerosene cost, and what weighs most: the electricity price, the number of hours the plant runs, or the EU rules on where the electricity comes from?"
   },
   "resume": {
-   "fr": "À construire pendant la semaine : une chaîne pommes électricité → électrolyse → synthèse (Fischer-Tropsch ou méthanol), avec stockages intermédiaires et source de CO₂, électricité au prix horaire des jeux publiés ; on lit le coût du carburant et sa décomposition.",
-   "en": "To build during the week: a pommes chain electricity → electrolysis → synthesis (Fischer-Tropsch or methanol), with intermediate storage and a CO₂ source, electricity at the hourly price of the published sets; one reads the fuel cost and its breakdown."
+   "fr": "Une usine archétype en France produit 100 kt/an d'e-kérosène par Fischer-Tropsch : électricité au prix horaire des jeux publiés, électrolyseur, réservoir d'hydrogène, CO₂ biogénique, de cimenterie ou capté dans l'air, synthèse. Les trois leviers de la question sont balayés : le jeu de prix (2030 et 2040), les heures de fonctionnement (ruban, libre, ou au plus 75 / 50 / 25 % des heures à pleine puissance), et la règle RFNBO (sans règle, corrélation mensuelle ou horaire, code repris du cas D). La page lit le coût du litre et sa décomposition.",
+   "en": "An archetype plant in France makes 100 kt/yr of e-kerosene by Fischer-Tropsch: electricity at the hourly price of the published sets, electrolyser, hydrogen tank, biogenic, cement-plant or direct-air-captured CO₂, synthesis. The three levers of the question are swept: the price set (2030 and 2040), the operating hours (flat, free, or at most 75 / 50 / 25 % of the hours at full power), and the RFNBO rule (no rule, monthly or hourly matching, code reused from case D). The page reads the cost per litre and its breakdown."
   },
   "on_apprend": {
    "fr": [
@@ -666,21 +666,26 @@
    "en": "French prices from the published sets; price of biogenic or captured CO₂ as an assumption."
   },
   "point_de_depart": {
-   "fr": "Le notebook « filières e-fuels » de l'édition 2025.",
-   "en": "The 2025 “e-fuels pathways” notebook."
+   "fr": "Le notebook « filières e-fuels » de l'édition 2025, le volet SAF de pommes-industry (procédés et coûts publics), et le code de la règle RFNBO du cas D.",
+   "en": "The 2025 “e-fuels pathways” notebook, the SAF branch of pommes-industry (public processes and costs), and the RFNBO rule code of case D."
   },
   "pistes_mini_projet": {
    "fr": [
-    "Corrélation mensuelle contre horaire : ce que coûte le passage de 2030",
+    "La voie méthanol (MeTJ) au lieu du Fischer-Tropsch direct : que change le choix de la synthèse ?",
     "Produire en France ou importer d'un pays au soleil abondant (voir le cas J)",
-    "D'où vient le CO₂ : biogénique, cimenterie, captage dans l'air — et à quel prix ?"
+    "La règle de 2041 sur l'origine du CO₂ (biogénique ou atmosphérique seulement) : à quelle date le CO₂ de cimenterie ne compte-t-il plus ?",
+    "Un électrolyseur surdimensionné qui ne tourne que sous la règle horaire, avec une cavité saline (cas D) : que vaut le stockage long ?",
+    "Le plafond du PPA (2 × la consommation) est atteint sous la règle horaire : le baisser à 1,5 ou le monter à 3 change-t-il le coût de la règle ?"
    ],
    "en": [
-    "Monthly versus hourly matching: what the 2030 switch costs",
+    "The methanol route (MeTJ) instead of direct Fischer-Tropsch: what does the choice of synthesis change?",
     "Produce in France or import from a sunny country (see case J)",
-    "Where the CO₂ comes from: biogenic, cement plant, direct air capture — and at what price?"
+    "The 2041 rule on the origin of CO₂ (biogenic or atmospheric only): from what date does cement-plant CO₂ no longer count?",
+    "An oversized electrolyser running only under the hourly rule, with a salt cavern (case D): what is long-duration storage worth?",
+    "The PPA cap (2 × consumption) is reached under the hourly rule: does lowering it to 1.5 or raising it to 3 change the cost of the rule?"
    ]
   },
+  "dossier": "I_e_kerosene",
   "fichiers": {
    "page": null,
    "notebook": null

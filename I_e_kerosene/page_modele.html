@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-kérosène en France</title>
+<meta name="description" content="Cas d'étude POMMES : une usine en France produit de l'e-kérosène (Fischer-Tropsch) à partir d'électricité, d'hydrogène et de CO₂ ; coût du litre selon le prix de l'électricité, les heures de fonctionnement et la règle RFNBO.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --zero: #1f1e1b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 300px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+h3 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span><span class="badge" data-t="vague"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="c_titre"></h2>
+  <p class="note" data-t="c_aide"></p>
+  <div class="controls">
+    <label><span data-t="annee"></span><span class="seg" data-ctl="annee"></span></label>
+    <label><span data-t="co2o"></span><span class="seg" data-ctl="co2o"></span></label>
+  </div>
+  <svg id="cout" role="img"></svg>
+  <div class="legend" id="legend_c"></div>
+  <div class="readout" id="read_c"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_c"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <p class="note" data-t="l_aide"></p>
+  <div class="controls">
+    <label><span data-t="jeu"></span><span class="seg" data-ctl="jeu"></span></label>
+  </div>
+  <svg id="leviers" role="img"></svg>
+  <div class="legend" id="legend_l"></div>
+  <div class="readout" id="read_l"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_l"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="r_titre"></h2>
+  <p class="note" data-t="r_aide"></p>
+  <div class="tablewrap"><table id="tab_r"></table></div>
+  <div class="readout" id="read_r"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="o_titre"></h2>
+  <p class="note" data-t="o_aide"></p>
+  <svg id="origines" role="img"></svg>
+  <div class="readout" id="read_o"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_o"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="d_titre"></h2>
+  <p class="note" data-t="d_aide"></p>
+  <div class="controls">
+    <label><span data-t="config"></span><span class="seg" data-ctl="config"></span></label>
+  </div>
+  <div class="tablewrap"><table id="tab_d"></table></div>
+  <div class="readout" id="read_d"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="p_titre"></h2>
+  <ul id="pistes"></ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hyp_titre"></summary>
+    <p class="note" data-t="hyp_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas I", lang: "English",
+    titre: "e-kérosène en France : l'électricité, les heures ou la règle ?",
+    chapo: "Une usine en France produit 100 kt/an d'e-kérosène (Fischer-Tropsch) : de l'hydrogène d'électrolyse et du CO₂. pommes dimensionne l'électrolyseur, le réservoir d'hydrogène, la source de CO₂ et la synthèse au moindre coût, l'électricité au prix horaire de chaque jeu de prix publié. Que coûte un litre, et qu'est-ce qui pèse le plus : le prix de l'électricité, le nombre d'heures où l'usine tourne, ou la règle européenne sur l'origine de l'électricité ?",
+    ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    annee: "Année", jeu: "Jeu de prix", co2o: "Origine du CO₂", config: "Configuration",
+    c_titre: "1. Le coût du litre, selon le prix de l'électricité",
+    c_aide: "Usine de base (ruban, sans règle), série centrale de chaque jeu de prix. Le trait pointillé est le prix de référence EASA 2025 du kérosène fossile (640 €/t). Postes en €/L : électricité achetée (nette des reventes de PPA), électrolyseur, réservoir d'hydrogène, synthèse, CO₂, contrat renouvelable (PPA).",
+    axe_c: "€ par litre d'e-kérosène",
+    postes: {elec: "électricité", electrolyseur: "électrolyseur", stockage: "réservoir H₂", synthese: "synthèse FT", co2: "CO₂", ppa: "PPA (PV + éolien)"},
+    th_c: ["jeu de prix", "€/L", "€/t", "électricité", "électrolyseur", "réservoir", "synthèse", "CO₂", "PPA", "prix moyen payé (€/MWh)"],
+    tableau: "Le tableau",
+    l_titre: "2. Les trois leviers : prix, heures, règle",
+    l_aide: "Même usine, même jeu de prix (série centrale) : en ruban sans règle (référence), avec un profil d'heures libre ou plafonné (au plus 75 / 50 / 25 % des heures à pleine puissance), et sous la règle RFNBO (corrélation mensuelle ou horaire, avec PPA). Origine du CO₂ : cimenterie.",
+    th_l: ["levier", "€/L", "facteur de charge", "prix payé (€/MWh)", "électrolyseur (MW)", "réservoir (MWh)", "PPA (MW)", "règle"],
+    leviers: {base: "ruban, sans règle", libre: "heures libres", h75: "≤ 75 % des heures", h50: "≤ 50 % des heures", h25: "≤ 25 % des heures", rfnbo_mensuelle: "règle : mois", rfnbo_horaire: "règle : heure"},
+    r_titre: "3. Ce que coûte la règle RFNBO (corrélation temporelle)",
+    r_aide: "Règlement délégué (UE) 2023/1184, art. 6 : jusqu'au 31/12/2029 même mois civil, dès le 01/01/2030 même heure, sauf heures de prix bas (≤ 20 €/MWh ou < 0,36 × quota CO₂). Le code de la règle est repris du cas D. Sous la règle, le site construit un PPA (PV + éolien, profils PECD), plafonné à 2 × la consommation de l'électrolyseur.",
+    th_r: ["jeu de prix", "règle", "€/L", "surcoût vs sans règle (€/L)", "PV (MW)", "éolien (MW)", "réservoir (MWh)", "heures de prix bas", "seuil (€/MWh)", "PPA / conso élec."],
+    o_titre: "4. D'où vient le CO₂ ?",
+    o_aide: "Trois origines chiffrées : CO₂ biogénique acheté (captage sur fumées d'éthanol/biogaz, AIE 2020), CO₂ de cimenterie acheté (captage, AIE 2020), ou captage dans l'air (DAC) sur place, qui consomme de l'électricité. Transport et stockage : 20 €/t. À partir de 2041, le CO₂ fossile de cimenterie ne compte plus pour un carburant RFNBO (règlement 2023/1185).",
+    th_o: ["origine", "prix du CO₂ (€/t)", "€/L", "DAC (t/h)", "stock CO₂ (t)", "électricité du DAC (MWh/t)"],
+    d_titre: "5. Décomposition du coût et ce que construit l'usine",
+    d_aide: "Configuration choisie (même jeu de prix, année 2030, CO₂ de cimenterie sauf mention). Postes en €/L, annuités à 8 % et coûts fixes compris.",
+    th_d: ["poste", "€/L", "€/t"],
+    p_titre: "6. Pour aller plus loin (pistes de mini-projet)",
+    hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Jeux de prix : {jeux}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Électrolyseur, réservoir, PPA et règle RFNBO : mêmes valeurs et même code que le cas D. Synthèse FT et DAC : pommes-industry (CC BY 4.0). CO₂ : AIE 2020 (fig. 3.4). Prix de référence : EASA 2025. Code (MIT) et notebook : dossier I_e_kerosene du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case I", lang: "Français",
+    titre: "e-kerosene in France: the electricity, the hours or the rule?",
+    chapo: "A plant in France makes 100 kt/yr of e-kerosene (Fischer-Tropsch): electrolytic hydrogen and CO₂. pommes sizes the electrolyser, the hydrogen tank, the CO₂ source and the synthesis at least cost, with electricity at the hourly price of each published price set. What does a litre cost, and what weighs most: the electricity price, the number of hours the plant runs, or the EU rule on where the electricity comes from?",
+    ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    annee: "Year", jeu: "Price set", co2o: "CO₂ origin", config: "Configuration",
+    c_titre: "1. The cost per litre, by electricity price",
+    c_aide: "Base plant (flat, no rule), central series of each price set. The dashed line is the EASA 2025 reference price of fossil kerosene (640 €/t). Items in €/L: purchased electricity (net of PPA resales), electrolyser, hydrogen tank, synthesis, CO₂, renewable contract (PPA).",
+    axe_c: "€ per litre of e-kerosene",
+    postes: {elec: "electricity", electrolyseur: "electrolyser", stockage: "H₂ tank", synthese: "FT synthesis", co2: "CO₂", ppa: "PPA (PV + wind)"},
+    th_c: ["price set", "€/L", "€/t", "electricity", "electrolyser", "tank", "synthesis", "CO₂", "PPA", "mean price paid (€/MWh)"],
+    tableau: "The table",
+    l_titre: "2. The three levers: price, hours, rule",
+    l_aide: "Same plant, same price set (central series): flat with no rule (reference), with a free or capped hourly profile (at most 75 / 50 / 25 % of the hours at full power), and under the RFNBO rule (monthly or hourly matching, with a PPA). CO₂ origin: cement plant.",
+    th_l: ["lever", "€/L", "load factor", "price paid (€/MWh)", "electrolyser (MW)", "tank (MWh)", "PPA (MW)", "rule"],
+    leviers: {base: "flat, no rule", libre: "free hours", h75: "≤ 75 % of hours", h50: "≤ 50 % of hours", h25: "≤ 25 % of hours", rfnbo_mensuelle: "rule: month", rfnbo_horaire: "rule: hour"},
+    r_titre: "3. What the RFNBO rule (temporal matching) costs",
+    r_aide: "Delegated Regulation (EU) 2023/1184, art. 6: until 31/12/2029 same calendar month, from 01/01/2030 same hour, except low-price hours (≤ 20 €/MWh or < 0.36 × CO₂ allowance price). The rule code is reused from case D. Under the rule, the site builds a PPA (PV + wind, PECD profiles), capped at 2 × the electrolyser's consumption.",
+    th_r: ["price set", "rule", "€/L", "extra cost vs no rule (€/L)", "PV (MW)", "wind (MW)", "tank (MWh)", "low-price hours", "threshold (€/MWh)", "PPA / electrolyser cons."],
+    o_titre: "4. Where does the CO₂ come from?",
+    o_aide: "Three costed origins: purchased biogenic CO₂ (capture from ethanol/biogas flue gas, IEA 2020), purchased cement-plant CO₂ (capture, IEA 2020), or direct air capture (DAC) on site, which uses electricity. Transport and storage: 20 €/t. From 2041, fossil cement-plant CO₂ no longer counts for an RFNBO fuel (Regulation 2023/1185).",
+    th_o: ["origin", "CO₂ price (€/t)", "€/L", "DAC (t/h)", "CO₂ stock (t)", "DAC electricity (MWh/t)"],
+    d_titre: "5. Cost breakdown and what the plant builds",
+    d_aide: "Chosen configuration (same price set, year 2030, cement-plant CO₂ unless stated). Items in €/L, annuities at 8 % and fixed costs included.",
+    th_d: ["item", "€/L", "€/t"],
+    p_titre: "6. Going further (mini-project leads)",
+    hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Price sets: {jeux}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Electrolyser, tank, PPA and RFNBO rule: same values and same code as case D. FT synthesis and DAC: pommes-industry (CC BY 4.0). CO₂: IEA 2020 (fig. 3.4). Reference prices: EASA 2025. Code (MIT) and notebook: folder I_e_kerosene of the pommes-case-studies repository.",
+  },
+};
+const R = D.tables.sites;
+const JEUX = D.meta.jeux_ordre;
+const POSTES = ["elec", "electrolyseur", "stockage", "synthese", "co2", "ppa"];
+const CO2O = ["cimenterie", "biogenique", "dac"];
+const NOMS_CO2 = {fr: {cimenterie: "cimenterie (achat)", biogenique: "biogénique (achat)", dac: "captage dans l'air (DAC)"},
+                  en: {cimenterie: "cement plant (purchased)", biogenique: "biogenic (purchased)", dac: "direct air capture (DAC)"}};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", annee: 2030,
+           co2o: "cimenterie", jeu: "tyndp2026", config: "base"};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = k => css("--s" + (k + 1));
+const fr = () => S.lang === "fr";
+const fmt = (x, d = 0) => x === null || x === undefined ? "–" : (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString(fr() ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => fmt(100 * x) + " %";
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
+const table = (id, head, rows) => { document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+  rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("") + "</tbody>"; };
+const legend = (id, keys, names) => { document.getElementById(id).innerHTML = keys.map((k, i) => `<span><i style="background:${col(i)}"></i>${names[k]}</span>`).join(""); };
+
+// poste d'un site, en €/L
+const DL = () => D.meta.dens_l;
+const poste = (r, p) => {
+  const d = DL();
+  switch (p) {
+    case "elec": return (r.achat_electricity_u || 0) * d;
+    case "electrolyseur": return ((r.invest_electrolyseur_u || 0) + (r.exploit_electrolyseur_u || 0)) * d;
+    case "stockage": return ((r.invest_reservoir_u || 0) + (r.exploit_reservoir_u || 0)) * d;
+    case "synthese": return ((r.invest_ft_u || 0) + (r.exploit_ft_u || 0)) * d;
+    case "co2": return ((r.achat_co2_u || 0) + (r.invest_dac_u || 0) + (r.exploit_dac_u || 0) + (r.invest_stock_co2_u || 0) + (r.exploit_stock_co2_u || 0)) * d;
+    case "ppa": return ((r.invest_pv_u || 0) + (r.exploit_pv_u || 0) + (r.invest_eolien_u || 0) + (r.exploit_eolien_u || 0)) * d;
+  }
+};
+const ligne = (famille, cfg, co2, annee, jeu) => R.find(r => r.famille === famille && r.config === cfg && r.co2 === co2 &&
+  r.annee === annee && r.jeu === jeu);
+
+// Barres horizontales empilées, étiquette au-dessus (lisible à 360 px).
+function hbars(svg, rows, unit, digits = 2) {
+  svg.innerHTML = "";
+  if (!rows.length) return;
+  const W = width(svg), Lm = 6, Rm = 54, top = 4, rowH = 40, H = top + rowH * rows.length + rows.filter(r => r.sep).length * 8 + 46;
+  const tot = r => r.parts.reduce((a, b) => a + b, 0);
+  const xmax = Math.max(...rows.map(r => Math.max(tot(r), r.mark || 0)), 1) * 1.05;
+  const x = v => Lm + (W - Lm - Rm) * v / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const steps = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]; const step = steps.find(s => xmax / s <= 7) || 1000;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 36, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 22, "text-anchor": "middle", class: "lbl"}, fmt(v, step < 1 ? 1 : 0)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, unit));
+  let y = top;
+  rows.forEach(r => {
+    if (r.sep) y += 8;
+    svg.appendChild(el("text", {x: Lm, y: y + 13, style: r.bold ? "font-weight:600" : ""}, r.label));
+    let x0 = 0;
+    r.parts.forEach((v, k) => { if (v <= 0) return;
+      svg.appendChild(el("rect", {x: x(x0) + (x0 ? 1 : 0), y: y + 18, width: Math.max(0.5, x(x0 + v) - x(x0) - (x0 ? 1 : 0)), height: 14, rx: 2, fill: col(k)})); x0 += v; });
+    if (r.mark) svg.appendChild(el("line", {x1: x(r.mark), x2: x(r.mark), y1: y + 15, y2: y + 35, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "3 3"}));
+    svg.appendChild(el("text", {x: x(Math.max(x0, r.mark || 0)) + 5, y: y + 30}, fmt(x0, digits)));
+    const hit = el("rect", {x: 0, y, width: W, height: rowH - 2, fill: "transparent"}); svg.appendChild(hit);
+    if (r.tipHtml) hover(hit, r.tipHtml);
+    y += rowH;
+  });
+}
+
+function cout() {
+  const t = T[S.lang];
+  const rows = JEUX.map(j => {
+    const r = ligne("co2", "base", S.co2o, S.annee, j);
+    if (!r) return null;
+    return {label: D.meta.jeux_noms[j], bold: true, r, mark: D.meta.ref_fossile_l,
+      parts: POSTES.map(p => poste(r, p)),
+      tipHtml: `<b>${D.meta.jeux_noms[j]} · ${S.annee}</b><br>${fmt(r.cout_l, 2)} €/L (${fmt(r.cout_t)} €/t)<br>` +
+        POSTES.map(p => `${t.postes[p]} ${fmt(poste(r, p), 2)}`).join("<br>") +
+        `<br>${fr() ? "prix moyen payé" : "mean price paid"} ${fmt(r.prix_moyen_paye, 1)} €/MWh`};
+  }).filter(Boolean);
+  hbars(document.getElementById("cout"), rows, t.axe_c);
+  legend("legend_c", POSTES, t.postes);
+  table("tab_c", t.th_c, rows.map(q => [q.label, fmt(q.r.cout_l, 2), fmt(q.r.cout_t), ...POSTES.map(p => fmt(poste(q.r, p), 2)), fmt(q.r.prix_moyen_paye, 1)]));
+  const srt = rows.slice().sort((a, b) => a.r.cout_l - b.r.cout_l);
+  if (!srt.length) { document.getElementById("read_c").textContent = ""; return; }
+  document.getElementById("read_c").innerHTML = fr()
+    ? `En ${S.annee}, avec du CO₂ ${NOMS_CO2.fr[S.co2o].split(" ")[0]}, le litre d'e-kérosène coûte de ${fmt(srt[0].r.cout_l, 2)} €/L (${srt[0].label}) à ${fmt(srt[srt.length-1].r.cout_l, 2)} €/L (${srt[srt.length-1].label}) selon le jeu de prix — le kérosène fossile de référence (EASA 2025) est à ${fmt(D.meta.ref_fossile_l, 2)} €/L. L'électricité en est ${pct(poste(srt[0].r, "elec") / srt[0].r.cout_l)} au moins cher.`
+    : `In ${S.annee}, with ${S.co2o} CO₂, a litre of e-kerosene costs from ${fmt(srt[0].r.cout_l, 2)} €/L (${srt[0].label}) to ${fmt(srt[srt.length-1].r.cout_l, 2)} €/L (${srt[srt.length-1].label}) depending on the price set — the EASA 2025 fossil reference is ${fmt(D.meta.ref_fossile_l, 2)} €/L. Electricity alone is ${pct(poste(srt[0].r, "elec") / srt[0].r.cout_l)} of it at the cheapest.`;
+}
+
+function leviers() {
+  const t = T[S.lang], j = S.jeu;
+  const defs = [ ["base", "co2", "cimenterie"], ["libre", "heures", "cimenterie"], ["h75", "heures", "cimenterie"],
+                 ["h50", "heures", "cimenterie"], ["h25", "heures", "cimenterie"],
+                 ["rfnbo_mensuelle", "regle", "cimenterie"], ["rfnbo_horaire", "regle", "cimenterie"] ];
+  const rows = [];
+  for (const [cfg, fam, co2] of defs) {
+    const r = ligne(fam, cfg, co2, S.annee, j);
+    if (!r) continue;
+    rows.push({label: t.leviers[cfg], bold: cfg === "base" || cfg.startsWith("rfnbo"), r,
+      parts: POSTES.map(p => poste(r, p)),
+      tipHtml: `<b>${t.leviers[cfg]}</b> · ${D.meta.jeux_noms[j]} ${S.annee}<br>${fmt(r.cout_l, 2)} €/L<br>` +
+        POSTES.map(p => `${t.postes[p]} ${fmt(poste(r, p), 2)}`).join("<br>")});
+  }
+  hbars(document.getElementById("leviers"), rows, t.axe_c);
+  legend("legend_l", POSTES, t.postes);
+  table("tab_l", t.th_l, rows.map(q => [q.label, fmt(q.r.cout_l, 2), pct(q.r.facteur_charge_ft), fmt(q.r.prix_moyen_paye, 1),
+    fmt(q.r.electrolyseur_mw_h2), fmt(q.r.reservoir_mwh), fmt((q.r.pv_mw || 0) + (q.r.eolien_mw || 0)), q.r.regle]));
+  const get = c => rows.find(q => q.label === t.leviers[c]);
+  const b = get("base"), h = get("rfnbo_horaire"), m = get("rfnbo_mensuelle"), l = get("libre"), h5 = get("h50");
+  const txt = [];
+  if (!b) { document.getElementById("read_l").textContent = ""; return; }
+  if (b && h) txt.push(fr()
+    ? `la règle horaire coûte ${fmt(h.r.cout_l - b.r.cout_l, 2)} €/L de plus que le ruban sans règle (${pct(h.r.cout_l / b.r.cout_l - 1)}) ; le mois coûte ${fmt((m ? m.r.cout_l : b.r.cout_l) - b.r.cout_l, 2)} €/L`
+    : `the hourly rule costs ${fmt(h.r.cout_l - b.r.cout_l, 2)} €/L more than flat with no rule (${pct(h.r.cout_l / b.r.cout_l - 1)}) ; the month costs ${fmt((m ? m.r.cout_l : b.r.cout_l) - b.r.cout_l, 2)} €/L`);
+  if (b && l) txt.push(fr()
+    ? `ne tourner que dans les heures creuses (profil libre) fait gagner ${fmt(b.r.cout_l - l.r.cout_l, 2)} €/L (facteur de charge ${pct(l.r.facteur_charge_ft)}) ; mais plafonner à ${pct(h5.r.facteur_charge_ft)} des heures coûte ${fmt(h5.r.cout_l - l.r.cout_l, 2)} €/L de plus en investissement`
+    : `running only in cheap hours (free profile) saves ${fmt(b.r.cout_l - l.r.cout_l, 2)} €/L (load factor ${pct(l.r.facteur_charge_ft)}) ; but capping at ${pct(h5.r.facteur_charge_ft)} of hours costs ${fmt(h5.r.cout_l - l.r.cout_l, 2)} €/L more in capex`);
+  document.getElementById("read_l").innerHTML = txt.join(fr() ? " ; " : " ; ");
+}
+
+function regle() {
+  const t = T[S.lang];
+  const rows = JEUX.map(j => {
+    const m = ligne("regle", "rfnbo_mensuelle", "cimenterie", S.annee, j);
+    const h = ligne("regle", "rfnbo_horaire", "cimenterie", S.annee, j);
+    const b = ligne("co2", "base", "cimenterie", S.annee, j);
+    if (!h) return null;
+    return {j, m, h, b};
+  }).filter(Boolean);
+  table("tab_r", t.th_r, rows.map(q => [D.meta.jeux_noms[q.j],
+    fr() ? "mois / heure" : "month / hour",
+    fmt(q.h.r.cout_l, 2), fmt(q.h.r.cout_l - (q.b ? q.b.r.cout_l : q.h.r.cout_l), 2),
+    fmt(q.h.r.pv_mw), fmt(q.h.r.eolien_mw), fmt(q.h.r.reservoir_mwh),
+    q.h.r.heures_prix_bas === null ? "–" : fmt(q.h.r.heures_prix_bas), fmt(q.h.r.seuil_prix_bas, 1), fmt(q.h.r.ppa_sur_conso, 2)]));
+  const q = rows.find(x => x.j === S.jeu);
+  document.getElementById("read_r").innerHTML = !q ? "" : (fr()
+    ? `${D.meta.jeux_noms[q.j]} ${S.annee} : sous la règle horaire, l'usine construit ${fmt(q.h.r.pv_mw)} MW de PV et ${fmt(q.h.r.eolien_mw)} MW d'éolien (PPA plafonné à ${fmt(q.h.r.ppa_sur_conso, 2)} × la consommation de l'électrolyseur), un réservoir de ${fmt(q.h.r.reservoir_mwh)} MWh, et ${fmt(q.h.r.heures_prix_bas)} heures de prix bas (seuil ${fmt(q.h.r.seuil_prix_bas, 1)} €/MWh) échappent à la corrélation. Coût : ${fmt(q.h.r.cout_l, 2)} €/L contre ${fmt(q.b ? q.b.r.cout_l : NaN, 2)} €/L sans règle (${fmt(q.m ? q.m.r.cout_l : NaN, 2)} €/L au mois).`
+    : `${D.meta.jeux_noms[q.j]} ${S.annee}: under the hourly rule, the plant builds ${fmt(q.h.r.pv_mw)} MW of PV and ${fmt(q.h.r.eolien_mw)} MW of wind (PPA capped at ${fmt(q.h.r.ppa_sur_conso, 2)} × the electrolyser's consumption), a ${fmt(q.h.r.reservoir_mwh)} MWh tank, and ${fmt(q.h.r.heures_prix_bas)} low-price hours (threshold ${fmt(q.h.r.seuil_prix_bas, 1)} €/MWh) escape matching. Cost: ${fmt(q.h.r.cout_l, 2)} €/L against ${fmt(q.b ? q.b.r.cout_l : NaN, 2)} €/L with no rule (${fmt(q.m ? q.m.r.cout_l : NaN, 2)} €/L monthly).`);
+}
+
+function origines() {
+  const t = T[S.lang], j = S.jeu;
+  const rows = CO2O.map(o => {
+    const r = ligne("co2", "base", o, S.annee, j);
+    if (!r) return null;
+    return {label: NOMS_CO2[S.lang][o], r, parts: [poste(r, "co2")], sep: false,
+      tipHtml: `<b>${NOMS_CO2[S.lang][o]}</b><br>${fmt(r.cout_l, 2)} €/L<br>CO₂ : ${fmt(poste(r, "co2"), 2)} €/L`};
+  }).filter(Boolean);
+  hbars(document.getElementById("origines"), rows, t.axe_c);
+  table("tab_o", t.th_o, rows.map(q => [q.label, q.r.co2 === "dac" ? "–" : fmt(q.r.prix_co2_achat, 1), fmt(q.r.cout_l, 2),
+    fmt(q.r.dac_t_h, 1), fmt(q.r.stock_co2_t), q.r.co2 === "dac" ? "1,46" : "–"]));
+  const g = o => rows.find(q => q.label === NOMS_CO2[S.lang][o]);
+  const c = g("cimenterie"), d = g("dac"), b = g("biogenique");
+  if (!c || !d || !b) { document.getElementById("read_o").textContent = ""; return; }
+  document.getElementById("read_o").innerHTML = (fr()
+    ? `En ${S.annee} (${D.meta.jeux_noms[j]}) : CO₂ de cimenterie ${fmt(c.r.cout_l, 2)} €/L, biogénique ${fmt(b.r.cout_l, 2)} €/L, capté dans l'air sur place ${fmt(d.r.cout_l, 2)} €/L (le DAC consomme 1,46 MWh d'électricité par tonne de CO₂ et est construit à ${fmt(d.r.dac_t_h, 1)} t/h). À partir de 2041, seul le CO₂ biogénique ou atmosphérique comptera pour un carburant RFNBO (règlement 2023/1185).`
+    : `In ${S.annee} (${D.meta.jeux_noms[j]}): cement-plant CO₂ ${fmt(c.r.cout_l, 2)} €/L, biogenic ${fmt(b.r.cout_l, 2)} €/L, captured from air on site ${fmt(d.r.cout_l, 2)} €/L (the DAC uses 1.46 MWh of electricity per tonne of CO₂ and is built at ${fmt(d.r.dac_t_h, 1)} t/h). From 2041, only biogenic or atmospheric CO₂ will count for an RFNBO fuel (Regulation 2023/1185).`);
+}
+
+function detail() {
+  const t = T[S.lang];
+  const cfgs = [...new Set(R.filter(r => r.annee === 2030 && r.jeu === "tyndp2026").map(r => r.config))];
+  if (!cfgs.includes(S.config)) S.config = cfgs[0] || "base";
+  const r = R.find(q => q.config === S.config && q.annee === 2030 && q.jeu === "tyndp2026" &&
+                    q.co2 === (S.config.startsWith("rfnbo") ? "cimenterie" : S.co2o)) ||
+            R.find(q => q.config === S.config && q.annee === 2030 && q.jeu === "tyndp2026");
+  if (!r) return;
+  const rows = POSTES.map(p => [t.postes[p], fmt(poste(r, p), 2), fmt(poste(r, p) / DL(), 0)]);
+  table("tab_d", t.th_d, rows);
+  document.getElementById("read_d").innerHTML = fr()
+    ? `${t.leviers[S.config] || S.config} (TYNDP 2026 NT+, 2030, CO₂ ${NOMS_CO2.fr[r.co2]}) : ${fmt(r.cout_l, 2)} €/L. L'usine construit ${fmt(r.ft_t_h, 1)} t/h de synthèse, ${fmt(r.electrolyseur_mw_h2)} MW_H2 d'électrolyseur (${fmt(r.electrolyseur_mw_e)} MWₑ), ${fmt(r.reservoir_mwh)} MWh de réservoir${r.pv_mw ? `, ${fmt(r.pv_mw)} MW de PV et ${fmt(r.eolien_mw)} MW d'éolien (PPA)` : ""}${r.dac_t_h ? `, un DAC de ${fmt(r.dac_t_h, 1)} t/h` : ""}. Facteur de charge de la synthèse : ${pct(r.facteur_charge_ft)} ; prix moyen payé : ${fmt(r.prix_moyen_paye, 1)} €/MWh (moyenne du jeu ${fmt(r.prix_moyen, 1)}).`
+    : `${t.leviers[S.config] || S.config} (TYNDP 2026 NT+, 2030, ${r.co2} CO₂): ${fmt(r.cout_l, 2)} €/L. The plant builds ${fmt(r.ft_t_h, 1)} t/h of synthesis, ${fmt(r.electrolyseur_mw_h2)} MW_H2 of electrolyser (${fmt(r.electrolyseur_mw_e)} MWe), ${fmt(r.reservoir_mwh)} MWh of tank${r.pv_mw ? `, ${fmt(r.pv_mw)} MW of PV and ${fmt(r.eolien_mw)} MW of wind (PPA)` : ""}${r.dac_t_h ? `, a ${fmt(r.dac_t_h, 1)} t/h DAC` : ""}. Synthesis load factor: ${pct(r.facteur_charge_ft)} ; mean price paid: ${fmt(r.prix_moyen_paye, 1)} €/MWh (set mean ${fmt(r.prix_moyen, 1)}).`;
+  return cfgs;
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  seg("annee", "annee", [2030, 2040].map(a => [a, String(a)]));
+  seg("jeu", "jeu", JEUX.map(j => [j, D.meta.jeux_noms[j]]));
+  seg("co2o", "co2o", CO2O.map(o => [o, NOMS_CO2[S.lang][o]]));
+  const cfgs = detail() || [];
+  seg("config", "config", cfgs.map(c => [c, t.leviers[c] || c]));
+  cout(); leviers(); regle(); origines(); hyp();
+  const v = D.meta.versions || {};
+  const jeuxTxt = JEUX.map(j => { const g = D.meta.jeux[j]; return `${D.meta.jeux_noms[j]} (${g.licence})`; }).join(", ");
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeuxTxt).replace("{pommes}", v.pommes).replace("{craft}", v.pommes_craft)
+    .replace("{n}", D.meta.n_resolutions).replace("{commit}", D.meta.commit_grille).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

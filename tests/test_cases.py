@@ -512,6 +512,44 @@ def test_h2_ailleurs_analytique():
     assert abs(r.loc["fer", "cout"] - attendu) < 1e-6 * attendu, (r.loc["fer", "cout"], attendu)
 
 
+def test_e_kerosene_analytique():
+    """Cas I, CO₂ cimenterie, série TYNDP 2026 2030. Deux résolutions.
+
+    (a) Prix plat à 50 €/MWh : `base` (ruban) et `libre` coûtent pareil — rien à gagner à décaler, pas de réservoir,
+    facteur de charge 1 — coût du litre refait à la main ; `h50` (au plus 50 % des heures à pleine puissance) a un
+    facteur de charge de 0,5 et coûte plus cher que le ruban (mais moins que le double d'investissement complet, le
+    réservoir d'H₂ découplant l'électrolyseur de la synthèse). (b) Prix 10 €/MWh la nuit, 100 €/MWh le jour : la règle
+    horaire coûte au moins autant que la mensuelle, et la part RFNBO vaut 1. ≈ 6 min.
+    """
+    M = _modele("I_e_kerosene")
+    V = M.V
+    h2_mwh = M.h2_mwh_par_t()                                    # MWh_H2 par t de kérosène
+    elec_mwh_t = h2_mwh * V("elec_conso_2030") + V("ft_elec_mwh")  # MWh_e par t de kérosène
+    a20 = 0.08 / (1 - 1.08 ** -20)
+    capex_t = h2_mwh * (a20 * V("elec_invest_2030") + V("elec_fixe")) / 8760 + (a20 * V("ft_invest") + V("ft_fixe"))
+    co2_t = V("co2_par_t") * V("prix_co2_cimenterie")
+    attendu = lambda fc, p: (capex_t / fc + elec_mwh_t * p + co2_t) * V("densite_kerosene") / 1000.0  # €/L
+    # (a) prix plat : le ruban est optimal, le profil libre ne change rien, h50 paie double capacité
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.full(8760, 50.0))
+    df, _ = M.resoudre(M.sites_configs(s, "", ("base", "libre", "h50")))
+    r = df.set_index("config")
+    assert abs(r.loc["base", "cout_l"] - attendu(1.0, 50.0)) < 1e-6 * attendu(1.0, 50.0), (r.loc["base", "cout_l"], attendu(1.0, 50.0))
+    assert r.loc["base", "reservoir_mwh"] < 1e-6 and abs(r.loc["base", "facteur_charge_ft"] - 1.0) < 1e-6
+    assert abs(r.loc["libre", "cout_l"] - r.loc["base", "cout_l"]) < 1e-6
+    assert abs(r.loc["h50", "facteur_charge_ft"] - 0.5) < 1e-6
+    assert r.loc["base", "cout_l"] < r.loc["h50", "cout_l"] < attendu(0.5, 50.0), (r.loc["base", "cout_l"], r.loc["h50", "cout_l"], attendu(0.5, 50.0))
+    # (b) jour/nuit : la règle horaire coûte au moins autant que la mensuelle, part RFNBO = 1
+    h = np.arange(8760) % 24
+    s = _SerieFixe(M.central("tyndp2026", 2030), np.where(h < 12, 10.0, 100.0))
+    df, _ = M.resoudre(M.sites_configs(s, "", ("rfnbo_mensuelle", "rfnbo_horaire")))
+    r = df.set_index("config")
+    assert (df.part_rfnbo > 1 - 1e-6).all(), df.part_rfnbo.tolist()
+    assert r.loc["rfnbo_mensuelle", "cout_l"] <= r.loc["rfnbo_horaire", "cout_l"] + 1e-6, r.loc[["rfnbo_mensuelle", "rfnbo_horaire"], "cout_l"].to_dict()
+    # la règle est bien le code du cas D, importé tel quel (module "model_cas_D" chargé par le modèle du cas I)
+    MD = sys.modules["model_cas_D"]
+    assert M.crochet_regle is MD.crochet_regle and M.ICI.name == "I_e_kerosene"
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
