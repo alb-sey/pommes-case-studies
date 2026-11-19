@@ -19,6 +19,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`F_interconnexion/`](F_interconnexion/) | Que vaut une interconnexion France-Espagne ou France-Allemagne ? |
 | [`G_mix_100_enr/`](G_mix_100_enr/) | Un mix ~100 % EnR passe-t-il une semaine sans vent ? (vague 2 : point de départ d'un mini-projet) |
 | [`H_industrie_co2/`](H_industrie_co2/) | À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ? (vague 2 : point de départ d'un mini-projet) |
+| [`J_h2_ailleurs/`](J_h2_ailleurs/) | Produire l'hydrogène ou le fer réduit ailleurs dans le monde ? (vague 2 : point de départ d'un mini-projet) |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
 
@@ -50,9 +51,9 @@ prix horaire ; flotte de voitures électriques naturelle ou pilotée ; voir plus
 
 Chaque cas a une carte (question, modèle, jeux de prix, ce qu'on apprend, niveau, durée, pistes de mini-projet,
 FR/EN) : `card.yaml` dans son dossier, ou `docs/cartes/<id>.yaml` tant que le cas n'a pas de dossier au gabarit
-(cas 0, I et J). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
+(cas 0 et I). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
 site où les participants choisissent leurs cas et les supports du cours. Vague 1 (0, A à F) : construits avant le
-cours ; vague 2 (G, H, K, L construits, I et J annoncés) : points de départ de mini-projets.
+cours ; vague 2 (G, H, J, K, L construits, I annoncé) : points de départ de mini-projets.
 
 ## Les prix horaires
 
@@ -199,6 +200,7 @@ HiGHS annonce avant le présolve. Mesures de 0.9.0 et détail : [`docs/S1_rappor
 | la France seule face aux prix de ses voisins, 1 ou 3 années météo (cas F) | 1,7 ou 5,2 M colonnes | 3 à 27 s |
 | la France de 2035, 3 années météo, 0 à 12 GW d'industrie ruban ou flexible (cas L) | 1,1 à 1,2 M colonnes | 6 à 9 s |
 | l'industrie française au pas annuel 2015-2050 (cas H, pommes-industry), une variante / 7 empilées | 34 000 / 238 000 variables | ≈ 5 s / 76 s (dont 27 s de construction) |
+| un site autonome PV, éolien, batteries, électrolyseur, réservoirs (cas J), un site / quatre sites | 0,11 / 0,46 M colonnes | 55 à 65 s / 130 à 430 s (sept en parallèle ; 1 000 s avec le four à fer modulable) |
 
 Par rapport à pommes 0.9.0, le même problème a 14 à 73 % de lignes en moins et se résout aussi vite ou plus vite,
 sauf les sites d'hydrogène sous règle RFNBO, où le simplexe de HiGHS ralentit (cas D, grille rapide 278 s contre
@@ -588,6 +590,17 @@ cas.
   la page du cas H affichait le titre et l'aide de la boucle à la place de ceux de la section 2 (clés `b_titre` /
   `b_aide` en double), corrigé (`hl_*`) ; cas K, « cinq à vingt-sept fois (4,9 à 26,9) » ; cas L, piste « boucle » à
   jour.
+- 19/11/2026 — **Cas J (vague 2) : produire l'hydrogène ou le fer réduit ailleurs dans le monde ?**
+  [`J_h2_ailleurs/`](J_h2_ailleurs/), depuis le notebook 2025 `H2_production_location` (session S17). Site autonome
+  pommes_craft + HiGHS (PV, éolien, batteries, électrolyseur, réservoirs ; fer préréduit d'un four à cuve en variante)
+  sur les quatre sites ERA5 du dépôt, dix années météo ; coût du capital de 4 à 12 % et celui de chaque pays (IRENA
+  2023) ; réseau d'appoint ; coût rendu à Rotterdam par gazoduc, ammoniac, hydrogène liquide ou fer (IRENA 2022, Devlin
+  et al. 2023), calculé après coup. Grille de 23 résolutions (92 configurations, 34 min sur 7 cœurs) en worktree sur
+  `74391a4`. Carte déplacée (`etat: prêt`), hypothèses sourcées, test analytique (`test_h2_ailleurs_analytique`),
+  notebook exécuté, page FR/EN. Piège de pommes relevé : dès qu'une zone d'une résolution a un `NetImport`, les autres
+  reçoivent un import gratuit et illimité de la même ressource ; chaque zone du cas J a donc ses `NetImport` nuls.
+  Chiffres : 4,84 (Chili) à 5,76 €/kg (France) en 2019 à 8 % ; 83-84 % de plus de 4 à 12 % ; fer importé du Chili
+  575 €/t rendu, contre 670 fait en France.
 
 ## Licence
 

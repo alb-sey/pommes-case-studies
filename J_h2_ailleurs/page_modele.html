@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrogène ou fer ailleurs</title>
+<meta name="description" content="Cas d'étude POMMES : un site autonome solaire et éolien qui livre de l'hydrogène ou du fer préréduit, en France, au Maroc, au Chili et en Australie ; coût sur place et livré à Rotterdam.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --zero: #1f1e1b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --zero: #ecebe6;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 280px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+h3 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span><span class="badge" data-t="vague"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card">
+  <h2 data-t="c_titre"></h2>
+  <p class="note" data-t="c_aide"></p>
+  <div class="controls">
+    <label><span data-t="meteo"></span><span class="seg" data-ctl="meteo"></span></label>
+  </div>
+  <svg id="cout" role="img"></svg>
+  <div class="legend" id="legend_c"></div>
+  <div class="readout" id="read_c"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_c"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="b_titre"></h2>
+  <p class="note" data-t="b_aide"></p>
+  <div class="tablewrap"><table id="tab_b"></table></div>
+  <div class="controls">
+    <label><span data-t="site"></span><span class="seg" data-ctl="site"></span></label>
+  </div>
+  <h3 data-t="b_prod"></h3>
+  <svg id="prod" role="img"></svg>
+  <div class="legend" id="legend_b"></div>
+  <h3 data-t="b_res"></h3>
+  <svg id="niveau" role="img"></svg>
+  <div class="readout" id="read_b"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="t_titre"></h2>
+  <p class="note" data-t="t_aide"></p>
+  <svg id="techs" role="img"></svg>
+  <div class="legend" id="legend_t"></div>
+  <div class="readout" id="read_t"></div>
+  <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_t"></table></div></details>
+</section>
+
+<section class="card">
+  <h2 data-t="w_titre"></h2>
+  <p class="note" data-t="w_aide"></p>
+  <svg id="wacc" role="img"></svg>
+  <div class="legend" id="legend_w"></div>
+  <div class="readout" id="read_w"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="l_titre"></h2>
+  <p class="note" data-t="l_aide"></p>
+  <div class="controls">
+    <label><span data-t="niveau"></span><span class="seg" data-ctl="niveau"></span></label>
+  </div>
+  <svg id="livr" role="img"></svg>
+  <div class="legend" id="legend_l"></div>
+  <div class="readout" id="read_l"></div>
+  <h3 data-t="f_titre"></h3>
+  <p class="note" data-t="f_aide"></p>
+  <div class="controls">
+    <label><span data-t="four"></span><span class="seg" data-ctl="four"></span></label>
+  </div>
+  <svg id="fer" role="img"></svg>
+  <div class="legend" id="legend_f"></div>
+  <div class="readout" id="read_f"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="r_titre"></h2>
+  <p class="note" data-t="r_aide"></p>
+  <div class="tablewrap"><table id="tab_r"></table></div>
+  <div class="readout" id="read_r"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="p_titre"></h2>
+  <ul id="pistes"></ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-t="hyp_titre"></summary>
+    <p class="note" data-t="hyp_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+
+<footer id="pied"></footer>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas J", lang: "English",
+    titre: "Produire l'hydrogène ou le fer réduit ailleurs dans le monde ?",
+    chapo: "Une usine isolée, sans réseau, alimentée par ses propres panneaux solaires et éoliennes, doit livrer 100 MW d'hydrogène en continu (≈ 26 000 t par an). pommes choisit la taille des panneaux, des éoliennes, des batteries, de l'électrolyseur et des réservoirs au moindre coût, sur quatre sites et dix années de météo réelle. Où est-ce le moins cher ? Et une fois l'hydrogène — ou le fer qu'il sert à réduire — rendu à Rotterdam ?",
+    ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    c_titre: "1. Le coût de l'hydrogène sur le site",
+    c_aide: "Coût complet d'un kg livré en ruban sur le site : annuités à 8 % et coûts fixes de chaque équipement, mêmes coûts d'équipement partout (TYNDP 2024, mise en service 2030). Le trait fin donne l'écart entre la meilleure et la pire des dix années météo 2015-2024, chacune dimensionnée à part.",
+    meteo: "Année météo", site: "Site", niveau: "Coûts des chaînes de transport", four: "Four",
+    axe_c: "€ par kg d'hydrogène", tableau: "Le tableau",
+    postes: {electrolyseur: "électrolyseur", pv: "PV", eolien: "éolien", batterie: "batteries", reservoir: "réservoirs", four: "four à cuve"},
+    th_c: ["site", "€/kg", "électrolyseur", "PV", "éolien", "batteries", "réservoirs", "min – max sur 10 ans"],
+    b_titre: "2. Ce que le site construit, et ce qui dimensionne le stockage",
+    b_aide: "Année météo choisie en 1. Les puissances sont celles que pommes choisit pour 100 MW d'hydrogène (≈ 173 MW électriques en ruban). Le réservoir est compté en heures de livraison qu'il peut tenir seul ; l'écrêtement est la part du productible solaire et éolien qui n'est pas utilisée.",
+    th_b: ["site", "PV (MW)", "éolien (MW)", "batteries (MWh)", "électrolyseur (MWe)", "facteur de charge de l'électrolyseur", "réservoir (h)", "écrêtement", "€/MWh d'électricité"],
+    b_prod: "Production moyenne de chaque jour (MW), année météo de référence", b_res: "Niveau du réservoir en fin de journée (heures de livraison)",
+    t_titre: "3. Soleil, vent, ou les deux ?",
+    t_aide: "Même site, même année de référence, quand on retire au site une de ses options : l'éolien (PV seul + batteries), le solaire (éolien seul + batteries) ou les batteries (PV + éolien, seul le réservoir lisse).",
+    variantes: {ref: "PV + éolien + batteries", pv_seul: "PV seul + batteries", eolien_seul: "éolien seul + batteries", sans_batterie: "sans batteries"},
+    th_t: ["site", "variante", "€/kg", "réservoir (h)", "batteries (MWh)", "écrêtement"],
+    w_titre: "4. Le coût du capital pèse plus que le soleil",
+    w_aide: "Même site, même année de référence, coût du capital de 4 à 12 % (tous les équipements). Cercles vides : le coût du capital observé dans chaque pays pour du PV au sol, 2019-2021 (IRENA 2023 ; nominal, après impôt), avant la remontée des taux et sans prime de risque propre à l'hydrogène.",
+    axe_w: "coût du capital", axe_w2: "€/kg",
+    l_titre: "5. Rendu à Rotterdam : qu'est-ce qui voyage le mieux ?",
+    l_aide: "Coût d'un kg d'hydrogène rendu à Rotterdam (année de référence, 8 %). La France consomme sur place. Gazoduc pour le Maroc seulement ; ammoniac craqué en hydrogène à l'arrivée (la chaleur du craqueur brûle une partie de la cargaison) ; hydrogène liquide ; ammoniac livré tel quel, pour qui veut de l'ammoniac (à comparer à l'ammoniac fait en France, en pointillé). Chaînes d'IRENA 2022 pour 2030 ; calculées après coup, pas optimisées.",
+    niv: {bas: "bas (optimistes)", haut: "hauts (pessimistes)"},
+    lpostes: {production: "production (avec les pertes de la chaîne)", conversion: "synthèse ou liquéfaction", transport: "transport", reconversion: "craquage ou regazéification"},
+    chaines: {sur_place: "sur place", gazoduc: "gazoduc", ammoniac_craque: "ammoniac, craqué", hydrogene_liquide: "hydrogène liquide", ammoniac: "ammoniac tel quel"},
+    axe_l: "€ par kg d'hydrogène rendu (ou contenu dans l'ammoniac)",
+    f_titre: "Et le fer ? Une tonne de fer préréduit rendue en Europe",
+    f_aide: "Trois routes pour chaque pays d'origine, mêmes boulettes de minerai (100 €/t, 1,4 t par tonne de fer) venues de ce pays : faire le fer sur le site et l'expédier (1 t) ; expédier l'hydrogène (sa chaîne la moins chère) et faire le fer en Europe (four à 8 %, électricité à 57,5 €/MWh, 1,4 t de boulettes à transporter) ; faire le fer sur le site français isolé.",
+    routes: {fer_importe: "fer fait sur le site, expédié", h2_importe: "hydrogène expédié, fer fait en Europe", fer_france: "fer fait en France"},
+    fpostes: {site: "fer fait sur le site", hydrogene: "hydrogène rendu", four_europe: "four en Europe", electricite_europe: "électricité en Europe", boulettes: "boulettes", transport: "transport (fer ou boulettes)"},
+    fours: {ruban: "en ruban", stock: "modulable + stock de fer"},
+    axe_f: "€ par tonne de fer préréduit rendue",
+    r_titre: "6. Un réseau d'appoint",
+    r_aide: "Le site peut acheter au réseau local à prix plat, sans limite de puissance ni coût de raccordement (borne haute de ce que vaut le réseau). L'hydrogène fait avec n'est plus renouvelable au sens européen, sauf contrat ou réseau très renouvelable.",
+    th_r: ["site", "isolé (€/kg)", "réseau à 30 €/MWh", "à 60", "à 90"],
+    p_titre: "7. Pour aller plus loin (pistes de mini-projet)",
+    hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
+    th: ["hypothèse", "valeur", "unité", "source", "statut"],
+    pied: "Météo : {meteo}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Équipements : TYNDP 2024 (millésime 2030). Coût du capital par pays : IRENA 2023. Transport : IRENA 2022 (Global hydrogen trade, Part II), Devlin et al. 2023 ; distances NGA Pub. 151. Four à cuve : Verpoort et al. 2024, Vogl et al. 2018. Pertes éoliennes : NREL 2022. Code (MIT) et notebook : dossier J_h2_ailleurs du dépôt pommes-case-studies.",
+  },
+  en: {
+    kicker: "POMMES case study · case J", lang: "Français",
+    titre: "Produce hydrogen or reduced iron elsewhere in the world?",
+    chapo: "An isolated plant, with no grid, powered by its own solar panels and wind turbines, must deliver 100 MW of hydrogen continuously (≈ 26,000 t a year). pommes sizes the panels, turbines, batteries, electrolyser and tanks at least cost, at four sites and over ten years of real weather. Where is it cheapest? And once the hydrogen — or the iron it reduces — reaches Rotterdam?",
+    ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    c_titre: "1. The cost of hydrogen at the site",
+    c_aide: "Full cost of a kg delivered flat at the site: annuities at 8 % and fixed costs of each piece of equipment, the same equipment costs everywhere (TYNDP 2024, commissioned in 2030). The thin line spans the best and worst of the ten weather years 2015-2024, each sized on its own.",
+    meteo: "Weather year", site: "Site", niveau: "Transport chain costs", four: "Furnace",
+    axe_c: "€ per kg of hydrogen", tableau: "The table",
+    postes: {electrolyseur: "electrolyser", pv: "PV", eolien: "wind", batterie: "batteries", reservoir: "tanks", four: "shaft furnace"},
+    th_c: ["site", "€/kg", "electrolyser", "PV", "wind", "batteries", "tanks", "min – max over 10 years"],
+    b_titre: "2. What the site builds, and what sizes the storage",
+    b_aide: "Weather year chosen in 1. Capacities are those pommes chooses for 100 MW of hydrogen (≈ 173 MW electric, flat). The tank is counted in hours of delivery it can hold alone; curtailment is the share of the solar and wind output that is not used.",
+    th_b: ["site", "PV (MW)", "wind (MW)", "batteries (MWh)", "electrolyser (MWe)", "electrolyser load factor", "tank (h)", "curtailment", "€/MWh of electricity"],
+    b_prod: "Mean output of each day (MW), reference weather year", b_res: "Tank level at the end of each day (hours of delivery)",
+    t_titre: "3. Sun, wind, or both?",
+    t_aide: "Same site, same reference year, when the site loses one option: wind (PV only + batteries), solar (wind only + batteries) or batteries (PV + wind, only the tank smooths).",
+    variantes: {ref: "PV + wind + batteries", pv_seul: "PV only + batteries", eolien_seul: "wind only + batteries", sans_batterie: "no batteries"},
+    th_t: ["site", "variant", "€/kg", "tank (h)", "batteries (MWh)", "curtailment"],
+    w_titre: "4. The cost of capital weighs more than the sun",
+    w_aide: "Same site, same reference year, cost of capital from 4 to 12 % (all equipment). Hollow dots: the cost of capital observed in each country for utility-scale PV, 2019-2021 (IRENA 2023; nominal, after tax), before the rise in rates and without a hydrogen-specific risk premium.",
+    axe_w: "cost of capital", axe_w2: "€/kg",
+    l_titre: "5. Delivered to Rotterdam: what travels best?",
+    l_aide: "Cost of a kg of hydrogen delivered to Rotterdam (reference year, 8 %). France consumes on site. Pipeline for Morocco only; ammonia cracked back to hydrogen on arrival (the cracker's heat burns part of the cargo); liquid hydrogen; ammonia delivered as such, for whoever wants ammonia (to compare with ammonia made in France, dashed). IRENA 2022 chains for 2030; computed afterwards, not optimised.",
+    niv: {bas: "low (optimistic)", haut: "high (pessimistic)"},
+    lpostes: {production: "production (with chain losses)", conversion: "synthesis or liquefaction", transport: "transport", reconversion: "cracking or regasification"},
+    chaines: {sur_place: "on site", gazoduc: "pipeline", ammoniac_craque: "ammonia, cracked", hydrogene_liquide: "liquid hydrogen", ammoniac: "ammonia as such"},
+    axe_l: "€ per kg of hydrogen delivered (or contained in ammonia)",
+    f_titre: "And iron? A tonne of direct reduced iron delivered in Europe",
+    f_aide: "Three routes for each origin country, the same ore pellets (100 €/t, 1.4 t per tonne of iron) from that country: make the iron at the site and ship it (1 t); ship the hydrogen (its cheapest chain) and make the iron in Europe (furnace at 8 %, electricity at 57.5 €/MWh, 1.4 t of pellets to carry); make the iron at the French off-grid site.",
+    routes: {fer_importe: "iron made at the site, shipped", h2_importe: "hydrogen shipped, iron made in Europe", fer_france: "iron made in France"},
+    fpostes: {site: "iron made at the site", hydrogene: "delivered hydrogen", four_europe: "furnace in Europe", electricite_europe: "electricity in Europe", boulettes: "pellets", transport: "transport (iron or pellets)"},
+    fours: {ruban: "flat", stock: "flexible + iron stock"},
+    axe_f: "€ per tonne of delivered reduced iron",
+    r_titre: "6. A backup grid",
+    r_aide: "The site may buy from a local grid at a flat price, with no power limit and no connection cost (an upper bound on what the grid is worth). Hydrogen made with it is no longer renewable in the EU sense, unless under contract or on a very renewable grid.",
+    th_r: ["site", "off-grid (€/kg)", "grid at 30 €/MWh", "at 60", "at 90"],
+    p_titre: "7. Going further (mini-project leads)",
+    hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
+    th: ["assumption", "value", "unit", "source", "status"],
+    pied: "Weather: {meteo}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Equipment: TYNDP 2024 (2030 vintage). Cost of capital by country: IRENA 2023. Transport: IRENA 2022 (Global hydrogen trade, Part II), Devlin et al. 2023; distances NGA Pub. 151. Shaft furnace: Verpoort et al. 2024, Vogl et al. 2018. Wind losses: NREL 2022. Code (MIT) and notebook: folder J_h2_ailleurs of the pommes-case-studies repository.",
+  },
+};
+const SITES = ["france", "maroc", "chili", "australie"];
+const NOMS = {fr: {france: "France", maroc: "Maroc", chili: "Chili", australie: "Australie"}, en: {france: "France", maroc: "Morocco", chili: "Chile", australie: "Australia"}};
+const POSTES = ["electrolyseur", "pv", "eolien", "batterie", "reservoir", "four"];
+const LPOSTES = ["production", "conversion", "transport", "reconversion"];
+const FPOSTES = ["site", "hydrogene", "four_europe", "electricite_europe", "boulettes", "transport"];
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", meteo: D.meta.annee_ref,
+           site: "maroc", niveau: "bas", four: "ruban"};
+const R = D.tables.sites, L = D.tables.livraison, F = D.tables.fer_livre || [];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = k => css("--s" + (k + 1));
+const fr = () => S.lang === "fr";
+const nom = s => NOMS[S.lang][s];
+const DANS = {fr: {france: "en France", maroc: "au Maroc", chili: "au Chili", australie: "en Australie"}, en: {france: "in France", maroc: "in Morocco", chili: "in Chile", australie: "in Australia"}};
+const dans = s => DANS[S.lang][s];
+const fmt = (x, d = 0) => x === null || x === undefined ? "–" : (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString(fr() ? "fr-FR" : "en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => fmt(100 * x) + " %";
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointerenter", () => { tip.innerHTML = html; tip.style.display = "block"; });
+  node.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+function seg(ctl, key, options) {
+  const box = document.querySelector(`[data-ctl="${ctl}"]`); box.innerHTML = "";
+  for (const [v, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(S[key] === v));
+    b.onclick = () => { S[key] = v; render(); }; box.appendChild(b);
+  }
+}
+function width(svg) { return Math.max(300, Math.round(svg.getBoundingClientRect().width) || 640); }
+const table = (id, head, rows) => { document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+  rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("") + "</tbody>"; };
+const legend = (id, keys, names) => { document.getElementById(id).innerHTML = keys.map((k, i) => `<span><i style="background:${col(i)}"></i>${names[k]}</span>`).join(""); };
+// Coût d'un poste (investissement + exploitation), par unité livrée.
+const poste = (r, p) => (r[`invest_${p}_u`] || 0) + (r[`exploit_${p}_u`] || 0);
+const ligne = (famille, site, extra = {}) => R.find(r => r.famille === famille && r.site === site && Object.entries(extra).every(([k, v]) => r[k] === v));
+const ref = (site, meteo = D.meta.annee_ref) => ligne("meteo", site, {meteo});
+
+// Barres horizontales empilées, une étiquette au-dessus de chaque barre (lisible à 360 px).
+// rows : [{label, parts: [valeurs dans l'ordre des clés], tipHtml, range: [min, max] | null, mark: valeur | null, sep: bool}]
+function hbars(svg, rows, unit, digits = 2) {
+  svg.innerHTML = "";
+  const W = width(svg), Lm = 6, Rm = 54, top = 4, rowH = 40, H = top + rowH * rows.length + rows.filter(r => r.sep).length * 8 + 36;
+  const tot = r => r.parts.reduce((a, b) => a + b, 0);
+  const xmax = Math.max(...rows.map(r => Math.max(tot(r), r.range ? r.range[1] : 0, r.mark || 0))) * 1.05;
+  const x = v => Lm + (W - Lm - Rm) * v / xmax;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const steps = [0.5, 1, 2, 5, 10, 20, 50, 100, 200]; const step = steps.find(s => xmax / s <= 7) || 500;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v, step < 1 ? 1 : 0)));
+  }
+  svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, unit));
+  let y = top;
+  rows.forEach(r => {
+    if (r.sep) y += 8;
+    svg.appendChild(el("text", {x: Lm, y: y + 13, style: r.bold ? "font-weight:600" : ""}, r.label));
+    let x0 = 0;
+    r.parts.forEach((v, k) => { if (v <= 0) return;
+      svg.appendChild(el("rect", {x: x(x0) + (x0 ? 1 : 0), y: y + 18, width: Math.max(0.5, x(x0 + v) - x(x0) - (x0 ? 1 : 0)), height: 14, rx: 2, fill: col(k)})); x0 += v; });
+    if (r.range) {
+      const yy = y + 25; svg.appendChild(el("line", {x1: x(r.range[0]), x2: x(r.range[1]), y1: yy, y2: yy, stroke: css("--ink"), "stroke-width": 1.5}));
+      for (const v of r.range) svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: yy - 6, y2: yy + 6, stroke: css("--ink"), "stroke-width": 1.5}));
+    }
+    if (r.mark) svg.appendChild(el("line", {x1: x(r.mark), x2: x(r.mark), y1: y + 15, y2: y + 35, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "3 3"}));
+    svg.appendChild(el("text", {x: x(Math.max(x0, r.range ? r.range[1] : 0, r.mark || 0)) + 5, y: y + 30}, fmt(x0, digits)));
+    const hit = el("rect", {x: 0, y, width: W, height: rowH - 2, fill: "transparent"}); svg.appendChild(hit);
+    if (r.tipHtml) hover(hit, r.tipHtml);
+    y += rowH;
+  });
+}
+
+function cout() {
+  const t = T[S.lang];
+  const rows = SITES.map(s => {
+    const r = ligne("meteo", s, {meteo: S.meteo}), all = R.filter(q => q.famille === "meteo" && q.site === s).map(q => q.cout);
+    return {label: nom(s), bold: true, parts: POSTES.slice(0, 5).map(p => poste(r, p)), range: [Math.min(...all), Math.max(...all)], r,
+      tipHtml: `<b>${nom(s)} · ${S.meteo}</b><br>${fmt(r.cout, 2)} €/kg<br>` + POSTES.slice(0, 5).map(p => `${t.postes[p]} ${fmt(poste(r, p), 2)}`).join("<br>") +
+        `<br>${fr() ? "10 années" : "10 years"} : ${fmt(Math.min(...all), 2)} – ${fmt(Math.max(...all), 2)}`};
+  });
+  hbars(document.getElementById("cout"), rows, t.axe_c);
+  legend("legend_c", POSTES.slice(0, 5), t.postes);
+  table("tab_c", t.th_c, rows.map(q => [q.label, fmt(q.r.cout, 2), ...POSTES.slice(0, 5).map(p => fmt(poste(q.r, p), 2)), `${fmt(q.range[0], 2)} – ${fmt(q.range[1], 2)}`]));
+  const srt = rows.slice().sort((a, b) => a.r.cout - b.r.cout), lo = srt[0], hi = srt[3];
+  const sp = rows.map(q => [q.range[1] - q.range[0], q]).sort((a, b) => b[0] - a[0])[0];
+  document.getElementById("read_c").innerHTML = fr()
+    ? `En ${S.meteo}, l'hydrogène coûte le moins cher ${dans(lo.r.site)} (${fmt(lo.r.cout, 2)} €/kg) et le plus cher ${dans(hi.r.site)} (${fmt(hi.r.cout, 2)} €/kg), soit ${pct(hi.r.cout / lo.r.cout - 1)} de plus. L'électrolyseur en fait ${pct(poste(lo.r, "electrolyseur") / lo.r.cout)} ${dans(lo.r.site)}. D'une année météo à l'autre, le coût varie de ${fmt(sp[0], 2)} €/kg ${dans(sp[1].r.site)} (de ${fmt(sp[1].range[0], 2)} à ${fmt(sp[1].range[1], 2)}), à comparer aux ${fmt(hi.r.cout - lo.r.cout, 2)} €/kg qui séparent les sites cette année.`
+    : `In ${S.meteo}, hydrogen is cheapest ${dans(lo.r.site)} (${fmt(lo.r.cout, 2)} €/kg) and dearest ${dans(hi.r.site)} (${fmt(hi.r.cout, 2)} €/kg), ${pct(hi.r.cout / lo.r.cout - 1)} more. The electrolyser makes up ${pct(poste(lo.r, "electrolyseur") / lo.r.cout)} of it ${dans(lo.r.site)}. From one weather year to another, the cost moves by ${fmt(sp[0], 2)} €/kg ${dans(sp[1].r.site)} (from ${fmt(sp[1].range[0], 2)} to ${fmt(sp[1].range[1], 2)}), against the ${fmt(hi.r.cout - lo.r.cout, 2)} €/kg between sites this year.`;
+}
+
+function bati() {
+  const t = T[S.lang];
+  const rows = SITES.map(s => ligne("meteo", s, {meteo: S.meteo}));
+  table("tab_b", t.th_b, rows.map(r => [nom(r.site), fmt(r.pv_mw), fmt(r.eolien_mw), fmt(r.batterie_mwh), fmt(r.electrolyseur_mw_e), pct(r.facteur_charge_electrolyseur), fmt(r.reservoir_h), pct(r.ecretement), fmt(r.cout_elec)]));
+  const r = ref(S.site);
+  const sp = document.getElementById("prod"), sn = document.getElementById("niveau"); sp.innerHTML = sn.innerHTML = "";
+  if (!r || !r.j_pv) return;
+  const series = [["pv", r.j_pv], ["eolien", r.j_eolien], ["electrolyseur", r.j_electrolyseur.map(v => v * D.meta.conso_elec)]];
+  const names = {pv: t.postes.pv, eolien: t.postes.eolien, electrolyseur: fr() ? "électrolyseur (MW électriques)" : "electrolyser (MW electric)"};
+  const ymax = Math.max(...series.flatMap(s => s[1])) * 1.05;
+  const W = width(sp), Lm = 40, Rm = 8, top = 6, B = 22, H = 170, n = 365;
+  sp.setAttribute("viewBox", `0 0 ${W} ${H}`); sp.setAttribute("height", H);
+  const x = i => Lm + (W - Lm - Rm) * i / (n - 1), y = v => top + (H - top - B) * (1 - v / ymax);
+  const st = ymax > 600 ? 200 : ymax > 250 ? 100 : 50;
+  for (let v = 0; v <= ymax; v += st) { sp.appendChild(el("line", {x1: Lm, x2: W - Rm, y1: y(v), y2: y(v), class: "grid"})); sp.appendChild(el("text", {x: Lm - 4, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
+  const mois = fr() ? ["janv.", "avr.", "juil.", "oct."] : ["Jan", "Apr", "Jul", "Oct"];
+  [0, 90, 181, 273].forEach((d, k) => sp.appendChild(el("text", {x: x(d), y: H - 6, class: "lbl"}, mois[k])));
+  const keyIdx = {pv: 1, eolien: 2, electrolyseur: 0};
+  series.forEach(([k, v]) => sp.appendChild(el("path", {d: v.map((q, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(q).toFixed(1)}`).join(""), fill: "none", stroke: col(keyIdx[k]), "stroke-width": k === "electrolyseur" ? 2 : 1.3})));
+  document.getElementById("legend_b").innerHTML = series.map(([k]) => `<span><i style="background:${col(keyIdx[k])}"></i>${names[k]}</span>`).join("");
+  const hit = el("rect", {x: Lm, y: 0, width: W - Lm - Rm, height: H, fill: "transparent"}); sp.appendChild(hit);
+  // niveau du réservoir
+  const lv = r.j_reservoir, lmax = Math.max(1, ...lv) * 1.1, Hn = 120;
+  sn.setAttribute("viewBox", `0 0 ${W} ${Hn}`); sn.setAttribute("height", Hn);
+  const yn = v => top + (Hn - top - B) * (1 - v / lmax);
+  const stn = lmax > 60 ? 24 : lmax > 20 ? 10 : 5;
+  for (let v = 0; v <= lmax; v += stn) { sn.appendChild(el("line", {x1: Lm, x2: W - Rm, y1: yn(v), y2: yn(v), class: "grid"})); sn.appendChild(el("text", {x: Lm - 4, y: yn(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
+  [0, 90, 181, 273].forEach((d, k) => sn.appendChild(el("text", {x: x(d), y: Hn - 6, class: "lbl"}, mois[k])));
+  sn.appendChild(el("path", {d: lv.map((q, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yn(q).toFixed(1)}`).join("") + `L${x(n - 1)},${yn(0)}L${x(0)},${yn(0)}Z`, fill: col(4), opacity: 0.85}));
+  const hitn = el("rect", {x: Lm, y: 0, width: W - Lm - Rm, height: Hn, fill: "transparent"}); sn.appendChild(hitn);
+  for (const node of [hit, hitn]) {
+    node.addEventListener("pointermove", e => { const bx = node.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - bx.left) / bx.width * (n - 1))));
+      tip.innerHTML = `${fr() ? "jour" : "day"} ${i + 1}<br>PV ${fmt(r.j_pv[i])} MW · ${t.postes.eolien} ${fmt(r.j_eolien[i])} MW<br>${t.postes.electrolyseur} ${fmt(r.j_electrolyseur[i] * D.meta.conso_elec)} MWe<br>${t.postes.reservoir} ${fmt(lv[i], 1)} h`;
+      tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+    node.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  }
+  const jmax = lv.indexOf(Math.max(...lv));
+  document.getElementById("read_b").innerHTML = fr()
+    ? `${nom(S.site)}, ${D.meta.annee_ref} : réservoir de ${fmt(r.reservoir_h)} h (${fmt(r.reservoir_t)} t d'hydrogène), plein au jour ${jmax + 1} ; batteries de ${fmt(r.batterie_mwh)} MWh. Les batteries passent le jour à la nuit, le réservoir passe les jours sans vent ni soleil : sa taille est fixée par la pire suite de jours de l'année, pas par la moyenne.`
+    : `${nom(S.site)}, ${D.meta.annee_ref}: tank of ${fmt(r.reservoir_h)} h (${fmt(r.reservoir_t)} t of hydrogen), full on day ${jmax + 1}; batteries of ${fmt(r.batterie_mwh)} MWh. Batteries carry day into night, the tank carries the days with neither wind nor sun: its size is set by the worst run of days in the year, not by the average.`;
+}
+
+function techs() {
+  const t = T[S.lang], svg = document.getElementById("techs"); svg.innerHTML = "";
+  const V = ["ref", "pv_seul", "eolien_seul", "sans_batterie"];
+  const TK = {pv_seul: "pv+batterie", eolien_seul: "eolien+batterie", sans_batterie: "pv+eolien"};
+  const get = (s, v) => v === "ref" ? ref(s) : R.find(r => r.famille === "techs" && r.site === s && r.techs === TK[v]);
+  const W = width(svg), Lm = 6, Rm = 20, top = 4, rowH = 44, H = top + rowH * SITES.length + 36;
+  const vals = SITES.flatMap(s => V.map(v => (get(s, v) || {}).cout || 0));
+  const xmin = Math.floor(Math.min(...vals) - 0.5), xmax = Math.ceil(Math.max(...vals) + 0.3), x = v => Lm + (W - Lm - Rm) * (v - xmin) / (xmax - xmin);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const step = xmax - xmin > 8 ? 2 : 1;
+  for (let v = xmin; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"})); svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v))); }
+  svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, t.axe_c));
+  SITES.forEach((s, i) => {
+    const y = top + i * rowH;
+    svg.appendChild(el("text", {x: Lm, y: y + 13, style: "font-weight:600"}, nom(s)));
+    const pts = V.map(v => get(s, v)).filter(Boolean).map(r => r.cout);
+    svg.appendChild(el("line", {x1: x(Math.min(...pts)), x2: x(Math.max(...pts)), y1: y + 28, y2: y + 28, stroke: css("--line"), "stroke-width": 2}));
+    V.forEach((v, k) => { const r = get(s, v); if (!r) return;
+      const c = el("circle", {cx: x(r.cout), cy: y + 28, r: 6, fill: col(k), stroke: css("--surface"), "stroke-width": 2}); svg.appendChild(c);
+      hover(c, `<b>${nom(s)} · ${t.variantes[v]}</b><br>${fmt(r.cout, 2)} €/kg<br>${t.postes.reservoir} ${fmt(r.reservoir_h)} h · ${t.postes.batterie} ${fmt(r.batterie_mwh)} MWh`); });
+  });
+  legend("legend_t", V, t.variantes);
+  const rows = []; SITES.forEach(s => V.forEach(v => { const r = get(s, v); if (r) rows.push([nom(s), t.variantes[v], fmt(r.cout, 2), fmt(r.reservoir_h), fmt(r.batterie_mwh), pct(r.ecretement)]); }));
+  table("tab_t", t.th_t, rows);
+  const gain = SITES.map(s => [get(s, "pv_seul").cout - ref(s).cout, s]).sort((a, b) => b[0] - a[0])[0][1];
+  const m = ref(gain), mp = get(gain, "pv_seul"), sb = SITES.map(s => get(s, "sans_batterie").cout / ref(s).cout - 1);
+  document.getElementById("read_t").innerHTML = fr()
+    ? `C'est ${dans(gain)} que l'éolien rapporte le plus : le PV seul y coûte ${fmt(mp.cout, 2)} €/kg contre ${fmt(m.cout, 2)} avec l'éolien en plus, et demande un réservoir de ${fmt(mp.reservoir_h)} h au lieu de ${fmt(m.reservoir_h)} (le vent souffle aussi la nuit). Sans batteries, le coût monte de ${pct(Math.min(...sb))} à ${pct(Math.max(...sb))} selon le site : à 1 961 €/kWe, l'électrolyseur doit tourner le plus d'heures possible, et les batteries le font tourner la nuit.`
+    : `Wind earns most ${dans(gain)}: PV alone costs ${fmt(mp.cout, 2)} €/kg there against ${fmt(m.cout, 2)} with wind added, and needs a ${fmt(mp.reservoir_h)} h tank instead of ${fmt(m.reservoir_h)} (the wind also blows at night). Without batteries, the cost rises by ${pct(Math.min(...sb))} to ${pct(Math.max(...sb))} depending on the site: at 1,961 €/kWe, the electrolyser must run as many hours as possible, and batteries run it at night.`;
+}
+
+function wacc() {
+  const t = T[S.lang], svg = document.getElementById("wacc"); svg.innerHTML = "";
+  const ws = [0.04, 0.06, 0.08, 0.10, 0.12];
+  const get = (s, w) => Math.abs(w - D.meta.taux) < 1e-9 ? ref(s) : R.find(r => r.famille === "wacc" && r.site === s && Math.abs(r.wacc - w) < 1e-9);
+  const pays = s => R.find(r => r.famille === "wacc_pays" && r.site === s);
+  const W = width(svg), Lm = 40, Rm = 74, top = 22, B = 36, H = 280;
+  const all = SITES.flatMap(s => ws.map(w => get(s, w).cout));
+  const ymin = Math.floor(Math.min(...all)), ymax = Math.ceil(Math.max(...all));
+  const x = w => Lm + (W - Lm - Rm) * (w - 0.04) / 0.08, y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  for (let v = ymin; v <= ymax; v += 1) { svg.appendChild(el("line", {x1: Lm, x2: W - Rm, y1: y(v), y2: y(v), class: "grid"})); svg.appendChild(el("text", {x: Lm - 5, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
+  ws.forEach(w => svg.appendChild(el("text", {x: x(w), y: H - 12, "text-anchor": "middle", class: "lbl"}, pct(w))));
+  svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, t.axe_w));
+  svg.appendChild(el("text", {x: 2, y: 12, class: "lbl"}, t.axe_w2));
+  const ends = [];
+  SITES.forEach((s, k) => {
+    const pts = ws.map(w => [x(w), y(get(s, w).cout)]);
+    svg.appendChild(el("path", {d: pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(""), fill: "none", stroke: col(k), "stroke-width": 2}));
+    ws.forEach((w, i) => { const c = el("circle", {cx: pts[i][0], cy: pts[i][1], r: 4, fill: col(k)}); svg.appendChild(c);
+      const h = el("circle", {cx: pts[i][0], cy: pts[i][1], r: 10, fill: "transparent"}); svg.appendChild(h);
+      hover(h, `<b>${nom(s)}</b> · ${pct(w)}<br>${fmt(get(s, w).cout, 2)} €/kg`); });
+    const p = pays(s);
+    if (p) { const c = el("circle", {cx: x(p.wacc), cy: y(p.cout), r: 7, fill: css("--surface"), stroke: col(k), "stroke-width": 2.5}); svg.appendChild(c);
+      hover(c, `<b>${nom(s)}</b> · ${fr() ? "coût du capital du pays" : "country cost of capital"} ${fmt(100 * p.wacc, 1)} %<br>${fmt(p.cout, 2)} €/kg`); }
+    ends.push([s, k, pts[pts.length - 1][1]]);
+  });
+  ends.sort((a, b) => a[2] - b[2]); for (let i = 1; i < ends.length; i++) ends[i][2] = Math.max(ends[i][2], ends[i - 1][2] + 14);
+  ends.forEach(([s, k, yy]) => svg.appendChild(el("text", {x: W - Rm + 6, y: yy + 4}, nom(s))));
+  document.getElementById("legend_w").innerHTML = SITES.map((s, k) => `<span><i style="background:${col(k)}"></i>${nom(s)}</span>`).join("") +
+    `<span><i style="border:2px solid var(--muted);background:transparent;border-radius:50%"></i>${fr() ? "coût du capital du pays" : "country's cost of capital"}</span>`;
+  const c4 = s => get(s, 0.04).cout, c12 = s => get(s, 0.12).cout;
+  const hausse = SITES.map(s => c12(s) / c4(s) - 1);
+  const pp = SITES.map(pays).sort((a, b) => a.cout - b.cout), lo = pp[0], hi = pp[3], r8 = SITES.map(s => ref(s)).sort((a, b) => a.cout - b.cout);
+  document.getElementById("read_w").innerHTML = fr()
+    ? `Passer de 4 à 12 % augmente le coût de ${pct(Math.min(...hausse))} à ${pct(Math.max(...hausse))} selon le site : tout est investissement, rien n'est combustible. À 8 % partout, l'hydrogène est le moins cher ${dans(r8[0].site)} ; au coût du capital observé de chaque pays, il l'est ${dans(lo.site)} (${fmt(100 * lo.wacc, 1)} %, ${fmt(lo.cout, 2)} €/kg), et le plus cher ${dans(hi.site)} (${fmt(100 * hi.wacc, 1)} %, ${fmt(hi.cout, 2)} €/kg).`
+    : `Going from 4 to 12 % raises the cost by ${pct(Math.min(...hausse))} to ${pct(Math.max(...hausse))} depending on the site: everything is investment, nothing is fuel. At 8 % everywhere, hydrogen is cheapest ${dans(r8[0].site)}; at each country's observed cost of capital, it is cheapest ${dans(lo.site)} (${fmt(100 * lo.wacc, 1)} %, ${fmt(lo.cout, 2)} €/kg), and dearest ${dans(hi.site)} (${fmt(100 * hi.wacc, 1)} %, ${fmt(hi.cout, 2)} €/kg).`;
+}
+
+function livr() {
+  const t = T[S.lang];
+  const ls = L.filter(l => l.famille === "meteo" && l.meteo === D.meta.annee_ref && l.niveau === S.niveau);
+  const frRef = ls.find(l => l.site === "france");
+  const rows = [];
+  SITES.forEach((s, i) => ["sur_place", "gazoduc", "ammoniac_craque", "hydrogene_liquide", "ammoniac"].forEach((c, j) => {
+    const l = ls.find(q => q.site === s && q.chaine === c); if (!l) return;
+    rows.push({label: `${nom(s)} · ${t.chaines[c]}`, sep: i > 0 && rows.length && rows[rows.length - 1].site !== s, site: s, bold: false, l,
+      parts: LPOSTES.map(p => l[p]), mark: c === "ammoniac" ? l.ref_france : null,
+      tipHtml: `<b>${nom(s)} · ${t.chaines[c]}</b><br>${fmt(l.total, 2)} €/kg` + LPOSTES.map(p => `<br>${t.lpostes[p]} ${fmt(l[p], 2)}`).join("") +
+        (l.m > 1.001 ? `<br>${fr() ? "kg produits par kg rendu" : "kg produced per kg delivered"} ${fmt(l.m, 2)}` : "") + (l.ref_france ? `<br>${fr() ? "ammoniac fait en France" : "ammonia made in France"} ${fmt(l.ref_france, 2)}` : "")});
+  }));
+  hbars(document.getElementById("livr"), rows, t.axe_l);
+  legend("legend_l", LPOSTES, t.lpostes);
+  const best = s => ls.filter(l => l.site === s && l.chaine !== "ammoniac").reduce((a, b) => a.total < b.total ? a : b);
+  const bests = ["maroc", "chili", "australie"].map(best).sort((a, b) => a.total - b.total);
+  const crack = ls.find(l => l.site === "chili" && l.chaine === "ammoniac_craque");
+  document.getElementById("read_l").innerHTML = fr()
+    ? `Rendu à Rotterdam, l'hydrogène des trois pays lointains revient le moins cher ${dans(bests[0].site)} (${t.chaines[bests[0].chaine]}, ${fmt(bests[0].total, 2)} €/kg), contre ${fmt(frRef.total, 2)} €/kg pour l'hydrogène fait en France. Repasser de l'ammoniac à l'hydrogène coûte cher : au Chili, il faut produire ${fmt(crack.m, 2)} kg pour en rendre un. L'ammoniac livré tel quel voyage bien, lui : le navire ne pèse que quelques centimes par kg.`
+    : `Delivered to Rotterdam, hydrogen from the three distant countries is cheapest ${dans(bests[0].site)} (${t.chaines[bests[0].chaine]}, ${fmt(bests[0].total, 2)} €/kg), against ${fmt(frRef.total, 2)} €/kg for hydrogen made in France. Turning ammonia back into hydrogen is costly: in Chile, ${fmt(crack.m, 2)} kg must be produced to deliver one. Ammonia delivered as such travels well: the ship weighs only a few cents per kg.`;
+  // fer
+  const fs = F.filter(f => f.four === S.four && f.niveau === S.niveau);
+  const frows = [];
+  ["maroc", "chili", "australie"].forEach((s, i) => ["fer_importe", "h2_importe", "fer_france"].forEach(rt => {
+    const f = fs.find(q => q.origine === s && q.route === rt); if (!f) return;
+    frows.push({label: `${nom(s)} · ${t.routes[rt]}`, sep: i > 0 && rt === "fer_importe", f, parts: FPOSTES.map(p => f[p] || 0),
+      tipHtml: `<b>${nom(s)} · ${t.routes[rt]}</b><br>${fmt(f.total)} €/t` + FPOSTES.filter(p => f[p]).map(p => `<br>${t.fpostes[p]} ${fmt(f[p])}`).join("") +
+        (f.chaine_h2 ? `<br>${fr() ? "chaîne de l'hydrogène" : "hydrogen chain"} : ${t.chaines[f.chaine_h2]}` : "")});
+  }));
+  hbars(document.getElementById("fer"), frows, t.axe_f, 0);
+  legend("legend_f", FPOSTES, t.fpostes);
+  const g = (s, rt) => fs.find(q => q.origine === s && q.route === rt);
+  const a = g("australie", "fer_importe"), b = g("australie", "h2_importe"), c = g("australie", "fer_france");
+  const ferRow = R.find(r => r.famille === "fer" && r.site === "australie" && r.four === S.four);
+  const tous = ["maroc", "chili", "australie"].map(s => [g(s, "fer_importe"), g(s, "h2_importe")]).filter(x => x[0] && x[1]);
+  const ferGagne = tous.every(([x, y]) => x.total < y.total);
+  const meilleur = tous.map(x => x[0]).sort((p, q) => p.total - q.total)[0];
+  const stockTxt = S.four === "stock" && ferRow ? (fr() ? ` Four modulable (Australie) : stock de ${fmt(ferRow.stock_fer_j, 1)} jours de fer, réservoir d'hydrogène de ${fmt(ferRow.reservoir_h)} h : stocker du fer coûte bien moins cher que stocker de l'hydrogène.`
+    : ` Flexible furnace (Australia): an iron stock of ${fmt(ferRow.stock_fer_j, 1)} days, a hydrogen tank of ${fmt(ferRow.reservoir_h)} h: storing iron is far cheaper than storing hydrogen.`) : "";
+  document.getElementById("read_f").innerHTML = !a ? "" : (fr()
+    ? `Australie : le fer fait sur place et expédié revient à ${fmt(a.total)} €/t, contre ${fmt(b.total)} €/t si l'on expédie l'hydrogène et ${fmt(c.total)} €/t pour le fer du site français. Le moins cher des trois pays : le fer ${meilleur.origine === "maroc" ? "du Maroc" : meilleur.origine === "chili" ? "du Chili" : "d'Australie"} (${fmt(meilleur.total)} €/t). ` +
+      (ferGagne ? `Partout, expédier le fer bat expédier l'hydrogène : une tonne de fer ne contient que ${fmt(D.meta.kg_h2_par_t)} kg d'hydrogène et se transporte en vrac comme du minerai.` : `Expédier le fer ne bat pas partout l'hydrogène expédié : comparer les barres.`)
+    : `Australia: iron made on site and shipped comes to ${fmt(a.total)} €/t, against ${fmt(b.total)} €/t when shipping the hydrogen and ${fmt(c.total)} €/t for iron from the French site. The cheapest of the three countries: iron from ${nom(meilleur.origine)} (${fmt(meilleur.total)} €/t). ` +
+      (ferGagne ? `Everywhere, shipping iron beats shipping hydrogen: a tonne of iron only holds ${fmt(D.meta.kg_h2_par_t)} kg of hydrogen and travels in bulk like ore.` : `Shipping iron does not beat shipped hydrogen everywhere: compare the bars.`)) + stockTxt;
+}
+
+function reseau() {
+  const t = T[S.lang];
+  const ps = D.meta.reseau_prix;
+  table("tab_r", t.th_r, SITES.map(s => { const r0 = ref(s);
+    return [nom(s), fmt(r0.cout, 2), ...ps.map(p => { const r = R.find(q => q.famille === "reseau" && q.site === s && q.reseau === p);
+      return r ? `${fmt(r.cout, 2)} (${pct(r.part_reseau)})` : "–"; })]; }));
+  const m = R.find(q => q.famille === "reseau" && q.site === "france" && q.reseau === ps[1]);
+  document.getElementById("read_r").innerHTML = fr()
+    ? `Entre parenthèses, la part de l'électricité achetée au réseau. À ${ps[1]} €/MWh, le site français en achète ${pct(m.part_reseau)} et descend à ${fmt(m.cout, 2)} €/kg : le réseau remplace d'abord le stockage et les panneaux surdimensionnés qui ne servent que quelques jours par an.`
+    : `In brackets, the share of electricity bought from the grid. At ${ps[1]} €/MWh, the French site buys ${pct(m.part_reseau)} and drops to ${fmt(m.cout, 2)} €/kg: the grid first replaces the storage and the oversized panels that only serve a few days a year.`;
+}
+
+function hyp() {
+  const t = T[S.lang];
+  document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+}
+
+function render() {
+  const t = T[S.lang];
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lang").textContent = t.lang;
+  seg("meteo", "meteo", D.meta.annees_meteo.map(a => [a, String(a)]));
+  seg("site", "site", SITES.map(s => [s, nom(s)]));
+  seg("niveau", "niveau", Object.entries(t.niv));
+  seg("four", "four", Object.entries(t.fours));
+  cout(); bati(); techs(); wacc(); livr(); reseau(); hyp();
+  const v = D.meta.versions || {}, m = D.meta.meteo;
+  document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{meteo}", `${m.attribution} (${m.licence})`).replace("{pommes}", v.pommes).replace("{craft}", v.pommes_craft)
+    .replace("{n}", D.meta.n_resolutions).replace("{commit}", D.meta.commit_grille).replace("{date}", D.meta.date)}</p>`;
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr";
+  const u = new URL(location.href); u.searchParams.set("lang", S.lang); history.replaceState(null, "", u); render(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

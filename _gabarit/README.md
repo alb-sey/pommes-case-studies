@@ -34,4 +34,6 @@ d'interne (le dépôt est public).
 
 **Pièges de pommes rencontrés** (en 0.9.0, toujours là en 0.11.0) : sans composant `LoadShedding`, le modèle a un délestage gratuit et
 illimité (`price_zone_model` le pose à zéro) ; une capacité n'existe que si `year_dec − year_inv` égale la durée de
-vie du composant ; `NetImport` est unique par zone et par ressource.
+vie du composant ; `NetImport` est unique par zone et par ressource ; dès qu'une zone d'une résolution a un `NetImport`, les
+autres zones reçoivent un import gratuit et illimité de la même ressource (vu le 19/11/2026, cas J) : donner à chaque
+zone ses `NetImport`, nuls au besoin (`max_yearly_energy_import=0.0`), comme `blocks.site_model`.

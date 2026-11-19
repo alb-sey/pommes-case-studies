@@ -27,9 +27,11 @@ import argparse
 import hashlib
 import logging
 import sys
+import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
 from importlib.metadata import version
+from pathlib import Path
 
 import pandas as pd
 
@@ -89,7 +91,9 @@ def main(rapide: bool = False, workers: int = 1) -> None:
                 empreintes={f: hashlib.sha256((M.ICI / f).read_bytes()).hexdigest()[:12]
                             for f in ("model.py", "grid.py", "hypotheses.yaml")})
     tables = {"sites": res.to_dict("records")}
-    write_results(out, tables, solves, **meta)  # d'abord les résolutions : un échec de la suite ne les perd pas
+    # d'abord les résolutions, hors du dossier du cas (sinon le commit lu ensuite porterait « + modifs ») : un échec
+    # de la suite ne les perd pas
+    write_results(Path(tempfile.gettempdir()) / f"cas_J_{out.name}", tables, solves, **meta)
     livr = M.livraison(res)
     tables["livraison"] = livr.to_dict("records")
     if (res.produit == "fer").any() and not rapide:
