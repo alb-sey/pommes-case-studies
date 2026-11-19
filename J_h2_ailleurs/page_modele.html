@@ -292,15 +292,15 @@ const ref = (site, meteo = D.meta.annee_ref) => ligne("meteo", site, {meteo});
 // rows : [{label, parts: [valeurs dans l'ordre des clés], tipHtml, range: [min, max] | null, mark: valeur | null, sep: bool}]
 function hbars(svg, rows, unit, digits = 2) {
   svg.innerHTML = "";
-  const W = width(svg), Lm = 6, Rm = 54, top = 4, rowH = 40, H = top + rowH * rows.length + rows.filter(r => r.sep).length * 8 + 36;
+  const W = width(svg), Lm = 6, Rm = 54, top = 4, rowH = 40, H = top + rowH * rows.length + rows.filter(r => r.sep).length * 8 + 46;
   const tot = r => r.parts.reduce((a, b) => a + b, 0);
   const xmax = Math.max(...rows.map(r => Math.max(tot(r), r.range ? r.range[1] : 0, r.mark || 0))) * 1.05;
   const x = v => Lm + (W - Lm - Rm) * v / xmax;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const steps = [0.5, 1, 2, 5, 10, 20, 50, 100, 200]; const step = steps.find(s => xmax / s <= 7) || 500;
   for (let v = 0; v <= xmax; v += step) {
-    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"}));
-    svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v, step < 1 ? 1 : 0)));
+    svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 36, class: "grid"}));
+    svg.appendChild(el("text", {x: x(v), y: H - 22, "text-anchor": "middle", class: "lbl"}, fmt(v, step < 1 ? 1 : 0)));
   }
   svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, unit));
   let y = top;
@@ -387,12 +387,12 @@ function techs() {
   const V = ["ref", "pv_seul", "eolien_seul", "sans_batterie"];
   const TK = {pv_seul: "pv+batterie", eolien_seul: "eolien+batterie", sans_batterie: "pv+eolien"};
   const get = (s, v) => v === "ref" ? ref(s) : R.find(r => r.famille === "techs" && r.site === s && r.techs === TK[v]);
-  const W = width(svg), Lm = 6, Rm = 20, top = 4, rowH = 44, H = top + rowH * SITES.length + 36;
+  const W = width(svg), Lm = 6, Rm = 20, top = 4, rowH = 44, H = top + rowH * SITES.length + 46;
   const vals = SITES.flatMap(s => V.map(v => (get(s, v) || {}).cout || 0));
   const xmin = Math.floor(Math.min(...vals) - 0.5), xmax = Math.ceil(Math.max(...vals) + 0.3), x = v => Lm + (W - Lm - Rm) * (v - xmin) / (xmax - xmin);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const step = xmax - xmin > 8 ? 2 : 1;
-  for (let v = xmin; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 26, class: "grid"})); svg.appendChild(el("text", {x: x(v), y: H - 12, "text-anchor": "middle", class: "lbl"}, fmt(v))); }
+  for (let v = xmin; v <= xmax; v += step) { svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: top, y2: H - 36, class: "grid"})); svg.appendChild(el("text", {x: x(v), y: H - 22, "text-anchor": "middle", class: "lbl"}, fmt(v))); }
   svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, t.axe_c));
   SITES.forEach((s, i) => {
     const y = top + i * rowH;
@@ -418,13 +418,13 @@ function wacc() {
   const ws = [0.04, 0.06, 0.08, 0.10, 0.12];
   const get = (s, w) => Math.abs(w - D.meta.taux) < 1e-9 ? ref(s) : R.find(r => r.famille === "wacc" && r.site === s && Math.abs(r.wacc - w) < 1e-9);
   const pays = s => R.find(r => r.famille === "wacc_pays" && r.site === s);
-  const W = width(svg), Lm = 40, Rm = 74, top = 22, B = 36, H = 280;
+  const W = width(svg), Lm = 40, Rm = 74, top = 22, B = 46, H = 290;
   const all = SITES.flatMap(s => ws.map(w => get(s, w).cout));
   const ymin = Math.floor(Math.min(...all)), ymax = Math.ceil(Math.max(...all));
   const x = w => Lm + (W - Lm - Rm) * (w - 0.04) / 0.08, y = v => top + (H - top - B) * (1 - (v - ymin) / (ymax - ymin));
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   for (let v = ymin; v <= ymax; v += 1) { svg.appendChild(el("line", {x1: Lm, x2: W - Rm, y1: y(v), y2: y(v), class: "grid"})); svg.appendChild(el("text", {x: Lm - 5, y: y(v) + 4, "text-anchor": "end", class: "lbl"}, fmt(v))); }
-  ws.forEach(w => svg.appendChild(el("text", {x: x(w), y: H - 12, "text-anchor": "middle", class: "lbl"}, pct(w))));
+  ws.forEach(w => svg.appendChild(el("text", {x: x(w), y: H - 26, "text-anchor": "middle", class: "lbl"}, pct(w))));
   svg.appendChild(el("text", {x: W - 4, y: H - 3, "text-anchor": "end", class: "lbl"}, t.axe_w));
   svg.appendChild(el("text", {x: 2, y: 12, class: "lbl"}, t.axe_w2));
   const ends = [];
