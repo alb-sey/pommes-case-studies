@@ -902,5 +902,79 @@
    "page": "L_industrie_flexible/page.html",
    "notebook": "L_industrie_flexible/notebook.ipynb"
   }
+ },
+ {
+  "id": "M",
+  "etat": "prévu",
+  "vague": 2,
+  "niveau": "avancé",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Port de croisière : jusqu'où électrifier les quais (shore power) ?",
+   "en": "Cruise port: how far should the quays be electrified (shore power)?"
+  },
+  "question": {
+   "fr": "Dès 2030, les navires à passagers et porte-conteneurs de plus de 5 000 tonneaux devront se brancher à quai dans les ports européens du réseau TEN-T, à raison d'environ 15 MW appelés par escale de croisière. Pour un port comme Ålesund (Norvège, électricité presque décarbonée) ou Mindelo (Cap-Vert, production au fioul), quelle puissance de shore power faut-il construire sur 15 à 25 ans face à un trafic d'escales variable d'une année sur l'autre — et quel arbitrage entre coût total annualisé et émissions totales annualisées ?",
+   "en": "From 2030, passenger and container ships above 5,000 gross tonnage will have to plug in at berth in the European TEN-T network ports, drawing about 15 MW per cruise call. For a port like Ålesund (Norway, almost carbon-free electricity) or Mindelo (Cape Verde, fuel-oil generation), how much shore power should be built over 15 to 25 years of call traffic that varies from one year to the next — and what trade-off between annualised total cost and annualised total emissions?"
+  },
+  "resume": {
+   "fr": "Un modèle pommes de port, point de départ de mini-projet : une zone au prix local de l'électricité (série Nord Pool pour Ålesund, prix construit à partir du coût du fioul de soute pour Mindelo), des postes de quai dimensionnés en MW — avec renforcement de réseau, et en variante batterie et PV sur le site à Mindelo — et un profil horaire de demande construit à partir de scénarios d'escales, environ 15 MW par escale sur des fenêtres de 72 h (Saeedi et al. 2026). Investissement multi-années 2030-2050 (year_inv / year_op), trafic d'escales variable, prévision parfaite ou myope. Deux métriques arbitrées : le coût total annualisé (ATC) et les émissions totales annualisées (ATE), par exemple en front de Pareto. Le cas est ancré dans la littérature portuaire récente : Gabrielii et al. 2025 (couplage de secteurs dans quatre ports norvégiens ; le bénéfice du shore power dépend des caractéristiques du port) et Saeedi et al. 2026 (OPS vs moteurs dual-fuel GNL : le shore power revient environ deux fois moins cher, en coût et en émissions, sur des fenêtres de 72 h).",
+   "en": "A pommes port model, the starting point of a mini-project: a zone at the local electricity price (a Nord Pool series for Ålesund, a price built from the fuel-oil cost for Mindelo), berth connections sized in MW — with grid reinforcement, and as a variant a battery and on-site PV at Mindelo — and an hourly demand profile built from call scenarios, about 15 MW per call over 72-hour windows (Saeedi et al. 2026). Multi-year investment 2030-2050 (year_inv / year_op), variable call traffic, perfect foresight or myopic. Two metrics to trade off: annualised total cost (ATC) and annualised total emissions (ATE), for instance as a Pareto front. The case is anchored in the recent port literature: Gabrielii et al. 2025 (sector coupling in four Norwegian ports; the benefit of shore power depends on port characteristics) and Saeedi et al. 2026 (OPS vs LNG dual-fuel engines: shore power is about twice cheaper, in cost and in emissions, over 72-hour windows)."
+  },
+  "on_apprend": {
+   "fr": [
+    "construire un profil de demande piloté par des escales (fenêtres de 24 à 72 h) à partir d'un générateur de scénarios",
+    "dimensionner des postes de quai (MW par poste, nombre de postes) et arbitrer avec le renforcement du réseau ou une batterie sur site",
+    "poser un arbitrage coût vs émissions (ATC vs ATE) en contrainte ou en pondération, et lire le front de Pareto",
+    "faire tourner un investissement multi-années à trafic variable, en prévision parfaite ou myope",
+    "ce que la littérature portuaire récente apporte (Gabrielii 2025, Saeedi 2026) et ce qu'elle ne dit pas"
+   ],
+   "en": [
+    "build a demand profile driven by calls (24 to 72-hour windows) from a scenario generator",
+    "size berth connections (MW per berth, number of berths) and trade them off against grid reinforcement or an on-site battery",
+    "set up a cost vs emissions trade-off (ATC vs ATE) as a constraint or a weight, and read the Pareto front",
+    "run a multi-year investment under variable traffic, with perfect foresight or myopic",
+    "what the recent port literature gives (Gabrielii 2025, Saeedi 2026) and what it does not say"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas ; à l'aise avec les modèles pommes multi-années (cas G ou H déjà faits) ; le cas J aide pour la batterie sur site.",
+   "en": "Python and pandas; comfortable with multi-year pommes models (case G or H already done); case J helps for the on-site battery."
+  },
+  "perimetre": {
+   "fr": "Vecteur électricité seul, pas de carburants alternatifs pour les navires (choix du doctorant Eliot Southon, projet ORION, pour confidentialité du secteur maritime). Deux ports archétypes : Ålesund (Norvège) et Mindelo (Cap-Vert). Shore power obligatoire dès 2030 dans les ports TEN-T de l'UE — infrastructure : art. 9 du règlement (UE) 2023/1804 (AFIR), au moins 90 % des escales concernées équipées d'ici fin 2029 ; usage à quai de plus de 2 h : art. 6 du règlement (UE) 2023/1805 (FuelEU Maritime). Mindelo, hors UE, est un cas volontaire où le shore power entre en concurrence avec les groupes électrogènes au fioul. Environ 15 MW par escale de croisière (projet CENAQ, Marseille). Horizon de planification 15-25 ans, trafic d'escales variable. Métriques : coût total annualisé (ATC) et émissions totales annualisées (ATE). Hors périmètre : navires non soumis à l'obligation, carburants de soute alternatifs (GNL, méthanol, hydrogène), tarification de la revente d'électricité aux navires, coûts bord (raccordement du navire), escales de moins de 2 h. Un cas d'école, pas une prévision.",
+   "en": "Electricity only, no alternative marine fuels (choice of PhD student Eliot Southon, ORION project, for maritime-sector confidentiality). Two archetype ports: Ålesund (Norway) and Mindelo (Cape Verde). Shore power mandatory from 2030 in EU TEN-T network ports — infrastructure: art. 9 of Regulation (EU) 2023/1804 (AFIR), at least 90 % of the calls concerned equipped by end 2029; use at berth for more than 2 h: art. 6 of Regulation (EU) 2023/1805 (FuelEU Maritime). Mindelo, outside the EU, is a voluntary case where shore power competes with fuel-oil generators. About 15 MW per cruise call (CENAQ project, Marseille). 15-25 year planning horizon, variable call traffic. Metrics: annualised total cost (ATC) and annualised total emissions (ATE). Out of scope: ships not covered by the obligation, alternative bunker fuels (LNG, methanol, hydrogen), pricing of electricity resold to ships, onboard costs (ship connection), calls shorter than 2 h. A textbook case, not a forecast."
+  },
+  "prix": {
+   "fr": "Pas de zone NO ni CV dans les jeux publiés (FR, DE, BE, ES, IT, CH, GB). À construire pour le cas : une série horaire Nord Pool (Norvège) gelée dans data/prix pour Ålesund ; pour Mindelo, pas de marché de gros — un prix construit en hypothèse (coût du fioul de soute et rendement d'un groupe, ou tarif fixe). Comparaison avec les séries centrales 2030 et 2040 des jeux TYNDP 2024 et TYNDP 2026 (FR).",
+   "en": "No NO or CV zone in the published price sets (FR, DE, BE, ES, IT, CH, GB). To be built for the case: an hourly Nord Pool (Norway) series frozen into data/prix for Ålesund; for Mindelo, no wholesale market — a price built as an assumption (fuel-oil cost and generator efficiency, or a flat tariff). Comparison with the central 2030 and 2040 series of the TYNDP 2024 and TYNDP 2026 sets (FR)."
+  },
+  "point_de_depart": {
+   "fr": "Le générateur de scénarios d'escales d'Eliot Southon (IMT Mines Albi, projet européen ORION) — à lui demander ; repli : données publiques d'appels de navires. Les deux publications citées par Eliot : Gabrielii et al. 2025 (Applied Energy 384, PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870) et Saeedi et al. 2026 (Energy Conversion and Management, PII S0196890426000221). Les briques du dépôt : blocks.price_zone_model / site_model (cas J), modèle multi-années (cas H), batteries (cas A). Le squelette du gabarit tourne tel quel (≈ 5 s).",
+   "en": "The call-scenario generator of Eliot Southon (IMT Mines Albi, European ORION project) — to be requested from him; fallback: public ship-call data. The two papers cited by Eliot: Gabrielii et al. 2025 (Applied Energy 384, PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870) and Saeedi et al. 2026 (Energy Conversion and Management, PII S0196890426000221). The repository bricks: blocks.price_zone_model / site_model (case J), multi-year model (case H), batteries (case A). The template skeleton runs as is (≈ 5 s)."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Coupler le générateur d'escales d'Eliot au modèle : profil horaire de la demande shore power depuis les fenêtres d'escale (72 h, méthode de Saeedi 2026)",
+    "Poste à quai, renforcement réseau, batterie/PV sur site : que dimensionne le modèle à Mindelo, et à Ålesund ?",
+    "Front de Pareto ATC-ATE : que coûte une tonne de CO₂ évitée à quai dans chaque port ?",
+    "Combien d'années de scénarios de trafic faut-il pour que le dimensionnement ne bouge plus ? Myopie vs prévision parfaite",
+    "Ajouter la tarification de la revente d'électricité au navire : qui paie le raccordement, le port ou l'armateur ?",
+    "Étendre à d'autres segments soumis à l'obligation : porte-conteneurs, ferries rouliers à passagers"
+   ],
+   "en": [
+    "Couple Eliot's call generator to the model: hourly shore-power demand profile from the call windows (72 h, Saeedi 2026 method)",
+    "Berth connection, grid reinforcement, on-site battery/PV: what does the model size at Mindelo, and at Ålesund?",
+    "ATC-ATE Pareto front: what does an avoided tonne of CO₂ at berth cost in each port?",
+    "How many years of traffic scenarios before the sizing stops moving? Myopic vs perfect foresight",
+    "Add the pricing of electricity resold to ships: who pays for the connection, the port or the shipowner?",
+    "Extend to other segments covered by the obligation: container ships, ro-ro passenger ferries"
+   ]
+  },
+  "dossier": "M_port_shore_power",
+  "fichiers": {
+   "page": "M_port_shore_power/page.html",
+   "notebook": "M_port_shore_power/notebook.ipynb"
+  }
  }
 ]

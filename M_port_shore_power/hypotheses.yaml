@@ -1,0 +1,99 @@
+# Hypothèses du cas M « port / shore power » (vague 2, annoncé — mini-projets de la semaine du 30/11-04/12/2026).
+# Valeur, unité, source, statut. Statuts : vérifié (lu dans la source) · calculé (formule donnée) · lu sur figure ·
+# repris (source secondaire ou note de contexte, primaire non relue) · choix du cas (paramètre, pas un fait) ·
+# mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+# Périmètre posé par Eliot Southon (doctorant IMT Mines Albi, projet ORION) : Enseignement/ES-Elec-System/2026_12_ES/
+# Cas_etude_port_Eliot.md (mail « Re: Cours de décembre », 14/10/2026 ; Tranché du 20/11/2026).
+
+perimetre:
+  fr: >-
+    Vecteur électricité seul (pas de carburants alternatifs pour les navires : confidentialité du secteur maritime,
+    choix d'Eliot Southon). Deux ports archétypes : Ålesund (Norvège) et Mindelo (Cap-Vert). Shore power obligatoire
+    dès 2030 dans les ports TEN-T de l'UE (art. 9 du règlement (UE) 2023/1804 pour l'infrastructure, art. 6 du
+    règlement (UE) 2023/1805 FuelEU Maritime pour l'usage à quai de plus de 2 h) ; Mindelo, hors UE, est un cas
+    volontaire où le shore power entre en concurrence avec les groupes au fioul. Environ 15 MW par escale de
+    croisière (projet CENAQ, Marseille). Horizon de planification 15-25 ans, trafic d'escales variable d'une année
+    sur l'autre. Deux métriques arbitrées : coût total annualisé (ATC) et émissions totales annualisées (ATE).
+    Hors périmètre : navires non soumis à l'obligation, GNL/méthanol/H₂ de soute, tarification de la revente
+    d'électricité aux navires, coûts bord, escales < 2 h. Un cas d'école, pas une prévision.
+  en: >-
+    Electricity only, no alternative marine fuels (maritime-sector confidentiality, choice of Eliot Southon).
+    Two archetype ports: Ålesund (Norway) and Mindelo (Cape Verde). Shore power mandatory from 2030 in EU TEN-T
+    network ports (art. 9 of Regulation (EU) 2023/1804 for the infrastructure, art. 6 of Regulation (EU) 2023/1805
+    FuelEU Maritime for use at berth longer than 2 h); Mindelo, outside the EU, is a voluntary case where shore
+    power competes with fuel-oil generators. About 15 MW per cruise call (CENAQ project, Marseille). 15-25 year
+    planning horizon, call traffic variable from one year to the next. Two metrics to trade off: annualised total
+    cost (ATC) and annualised total emissions (ATE). Out of scope: ships not covered by the obligation, alternative
+    bunker fuels (LNG/methanol/hydrogen), pricing of electricity resold to ships, onboard costs, calls under 2 h.
+    A textbook case, not a forecast.
+
+reglementation:
+  - {id: afr_art9_equipement_annee, nom: "année d'équipement des ports TEN-T en alimentation à quai (art. 9 AFIR)", valeur: 2029, unite: an,
+     source: "règlement (UE) 2023/1804, art. 9(1)-(2) : d'ici le 31/12/2029, les ports maritimes core et comprehensive du TEN-T sont équipés pour fournir chaque année l'électricité à quai à au moins 90 % des escales de navires à passagers > 5 000 tonneaux (hors rouliers à passagers) et de porte-conteneurs ; CELEX 32023R1804, texte relu sur EUR-Lex le 20/11/2026",
+     statut: vérifié}
+  - {id: afr_art9_part_escales, nom: "part minimale des escales desservies en shore power (art. 9 AFIR)", valeur: 0.90, unite: "-",
+     source: "règlement (UE) 2023/1804, art. 9, CELEX 32023R1804, relu le 20/11/2026", statut: vérifié}
+  - {id: seuil_navires_gt, nom: "seuil de jauge des navires concernés par l'obligation à quai", valeur: 5000, unite: GT,
+     source: "règlement (UE) 2023/1804 art. 9 et règlement (UE) 2023/1805 art. 6 (navires ≥ 5 000 tonneaux)", statut: vérifié}
+  - {id: fueleu_art6_annee, nom: "année d'obligation d'usage du shore power à quai (art. 6 FuelEU Maritime)", valeur: 2030, unite: an,
+     source: "règlement (UE) 2023/1805, art. 6 : dès le 1/1/2030, navires à passagers et porte-conteneurs ≥ 5 000 GT amarrés plus de 2 h dans un port UE utilisent l'OPS ou une technologie zéro émission ; cité par ICCT working paper 2023-24 (theicct.org), article relu sur EUR-Lex le 20/11/2026",
+     statut: vérifié}
+  - {id: duree_min_quai_h, nom: "durée minimale à quai déclenchant l'obligation d'usage", valeur: 2, unite: h,
+     source: "règlement (UE) 2023/1805, art. 6, CELEX 32023R1805", statut: vérifié,
+     remarque: "les escales de moins de 2 h sont hors périmètre du cas"}
+
+installation:
+  - {id: puissance, nom: "puissance de l'installation (squelette du gabarit — à remplacer par le modèle shore power du cas)", valeur: 1, unite: MW,
+     source: "choix du cas (squelette _gabarit, fait tourner tel quel)", statut: choix du cas}
+  - {id: rendement, nom: "rendement aller-retour (squelette du gabarit)", valeur: 0.9, unite: "-",
+     source: "à sourcer", statut: mémoire}
+
+escales:
+  - {id: puissance_escale_croisiere_mw, nom: "puissance appelée par une escale de croisière", valeur: 15, unite: MW,
+     source: "projet CENAQ, port de Marseille, cité dans la note de contexte Cas_etude_port_Eliot.md (mail « Re: Cours de décembre », 14/10/2026) ; ordre de grandeur de la littérature : 6,5-16 MW par navire de croisière à quai",
+     statut: repris}
+  - {id: fenetre_escale_h, nom: "fenêtre type d'une escale pour le profil de demande", valeur: 72, unite: h,
+     source: "Saeedi et al. 2026, Energy Conversion and Management, PII S0196890426000221 (fenêtres de 72 h)", statut: repris}
+
+ports:
+  - {id: ports_cas, nom: "ports archétypes du cas", valeur: "Ålesund (NO), Mindelo (CV)", unite: "-",
+     source: "choix d'Eliot Southon, note de contexte Cas_etude_port_Eliot.md, Tranché du 20/11/2026", statut: choix du cas}
+  - {id: horizon_planification_ans, nom: "horizon de planification", valeur: "15-25", unite: ans,
+     source: "périmètre posé par Eliot (note de contexte) ; modélisation retenue : 2030-2050 en multi-années pommes (year_inv / year_op)",
+     statut: choix du cas}
+
+couts:
+  - {id: capex_quai_mw, nom: "coût d'investissement d'un poste de shore power côté quai", valeur: 1.0, unite: "M€/MW",
+     source: "ordre de grandeur de la littérature cold ironing (ICCT 2021 Shenzhen ; études Adriatic/MDPI), à sourcer précisément pendant le mini-projet",
+     statut: mémoire}
+  - {id: duree_vie_quai_ans, nom: "durée de vie des équipements à quai", valeur: 30, unite: ans,
+     source: "ordre de grandeur littérature, à sourcer", statut: mémoire}
+  - {id: wacc, nom: "taux d'actualisation retenu", valeur: 0.08, unite: "-",
+     source: "choix du cas, même valeur que le cas I (annuités à 8 %)", statut: choix du cas}
+
+emissions:
+  - {id: facteur_co2_elec_no_g_kwh, nom: "intensité CO₂ du mix électrique norvégien", valeur: 20, unite: "g CO₂/kWh",
+     source: "Norvège ~ production hydro-éolienne ; IEA Emission Factors 2025 / Our World in Data, valeur arrondie à relire lors de la construction du cas",
+     statut: mémoire}
+  - {id: facteur_co2_elec_cv_g_kwh, nom: "intensité CO₂ du mix électrique cap-verdien (fioul)", valeur: 700, unite: "g CO₂/kWh",
+     source: "Cap-Vert ~ production au fioul ; IEA Emission Factors 2025 / OWID, valeur arrondie à relire", statut: mémoire}
+  - {id: facteur_co2_mgo_navire_g_kwh, nom: "émissions des auxiliaires au MGO à quai", valeur: 670, unite: "g CO₂/kWh élec",
+     source: "IMO (facteur 3,206 t CO₂/t de MGO) × consommation spécifique ~ 210 g/kWh des auxiliaires, calcul à relire", statut: mémoire,
+     formule: "210 g/kWh × 3,206 kg CO₂/kg MGO ≈ 673 g CO₂/kWh"}
+
+litterature:
+  - {id: saeedi_ops_vs_lng, nom: "OPS vs moteurs dual-fuel GNL (fenêtres de 72 h)", valeur: "shore power ≈ 2 fois moins cher en coût et en émissions", unite: "-",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management, PII S0196890426000221 (résumé SSRN 5448270 lu le 20/11/2026) ; affirmation reprise du mail d'Eliot Southon du 14/10/2026, article en accès restreint non relu en entier",
+     statut: repris}
+  - {id: gabrielii_ports_norvegiens, nom: "couplage de secteurs dans les ports norvégiens", valeur: "étude qualitative, 4 ports, 4 scénarios à 2050 ; le bénéfice du shore power dépend des caractéristiques du port", unite: "-",
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 384, PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870 (résumé SSRN 4827557 lu le 20/11/2026)",
+     statut: repris}
+
+prix:
+  - {id: zones_jeux_publies, nom: "zones des jeux de prix publiés dans le dépôt", valeur: "FR DE BE ES IT CH GB", unite: "-",
+     source: "data/prix/scenarios.csv et data/prix_locaux/scenarios.csv, lus le 20/11/2026 : pas de zone NO ni CV",
+     statut: vérifié}
+  - {id: jeu_no, nom: "prix de l'électricité à Ålesund", valeur: "série horaire Nord Pool (zone NO) à construire et geler dans data/prix", unite: "-",
+     source: "choix du cas : aucune zone norvégienne dans les jeux publiés ; Nord Pool day-ahead public", statut: choix du cas}
+  - {id: prix_cv, nom: "prix de l'électricité à Mindelo", valeur: "prix construit : coût du fioul de soute et rendement d'un groupe, ou tarif fixe", unite: "€/MWh",
+     source: "choix du cas : pas de marché de gros au Cap-Vert", statut: choix du cas}

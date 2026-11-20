@@ -1,0 +1,42 @@
+{
+"meta": {
+"date": "2026-11-17",
+"commit": "f134f5d",
+"machine": "macOS-26.6.2-arm64-arm-64bit",
+"n_resolutions": 2,
+"temps_total_s": 2.4,
+"solveur": "HiGHS"
+},
+"resolutions": [
+{
+"id": "tyndp2026_2030",
+"construction_s": 0.9152,
+"resolution_s": 0.3565
+},
+{
+"id": "tyndp2024_2030",
+"construction_s": 0.6252,
+"resolution_s": 0.4943
+}
+],
+"tables": {
+"points": [
+{
+"jeu": "tyndp2026",
+"scenario": "NT+",
+"annee": 2030,
+"revenu_eur": 25112.66,
+"construction_s": 0.9152,
+"resolution_s": 0.3565
+},
+{
+"jeu": "tyndp2024",
+"scenario": "NT",
+"annee": 2030,
+"revenu_eur": 32903.0811,
+"construction_s": 0.6252,
+"resolution_s": 0.4943
+}
+]
+}
+}
