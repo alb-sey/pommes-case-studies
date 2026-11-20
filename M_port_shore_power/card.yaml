@@ -111,15 +111,13 @@ point_de_depart:
     multi-year model (case H), batteries (case A). The template skeleton runs as is (≈ 5 s).
 pistes_mini_projet:
   fr:
-    - "Coupler le générateur d'escales d'Eliot au modèle : profil horaire de la demande shore power depuis les fenêtres d'escale (72 h, méthode de Saeedi 2026)"
-    - "Poste à quai, renforcement réseau, batterie/PV sur site : que dimensionne le modèle à Mindelo, et à Ålesund ?"
+    - "Coupler le générateur d'escales d'Eliot au modèle et dimensionner l'alimentation à quai : profil horaire de la demande shore power depuis les fenêtres d'escale (72 h, méthode de Saeedi 2026), postes de quai en MW, renforcement du réseau et, en variante, PV + batterie sur le site (Mindelo) — que dimensionne le modèle à Ålesund et à Mindelo ?"
     - "Front de Pareto ATC-ATE : que coûte une tonne de CO₂ évitée à quai dans chaque port ?"
     - "Combien d'années de scénarios de trafic faut-il pour que le dimensionnement ne bouge plus ? Myopie vs prévision parfaite"
     - "Ajouter la tarification de la revente d'électricité au navire : qui paie le raccordement, le port ou l'armateur ?"
     - "Étendre à d'autres segments soumis à l'obligation : porte-conteneurs, ferries rouliers à passagers"
   en:
-    - "Couple Eliot's call generator to the model: hourly shore-power demand profile from the call windows (72 h, Saeedi 2026 method)"
-    - "Berth connection, grid reinforcement, on-site battery/PV: what does the model size at Mindelo, and at Ålesund?"
+    - "Couple Eliot's call generator to the model and size the shore-side supply: hourly shore-power demand profile from the call windows (72 h, Saeedi 2026 method), berth connections in MW, grid reinforcement and, as a variant, on-site PV + battery (Mindelo) — what does the model size at Ålesund and at Mindelo?"
     - "ATC-ATE Pareto front: what does an avoided tonne of CO₂ at berth cost in each port?"
     - "How many years of traffic scenarios before the sizing stops moving? Myopic vs perfect foresight"
     - "Add the pricing of electricity resold to ships: who pays for the connection, the port or the shipowner?"
