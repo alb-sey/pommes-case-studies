@@ -78,3 +78,4 @@ tyndp2024,DE,2035 2040 2050,FR DE BE ES IT CH GB,CY1995 CY2008 CY2009,"Distribut
 tyndp2024,GA,2035 2040 2050,FR DE BE ES IT CH GB,CY1995 CY2008 CY2009,"Global Ambition (centralisé), 2035-2050, années climatiques 1995, 2008, 2009"
 tyndp2024,NT,2030 2040,FR DE BE ES IT CH GB,CY2009,"National Trends (politiques nationales), 2030 et 2040, année climatique 2009"
 tyndp2026,NT+,2030 2035 2040 2050,FR DE BE ES IT CH GB,WS003 WS021 WS029 WS032 WS037 WS059 WS065 WS071 WS077 WS091 WS092 WS106,"National Trends+ : scénario central du TYNDP 2026, 3 années météo pondérées par année cible"
+tyndp2026_no3,NT+,2030 2035 2040,NO3,WS003 WS021 WS029 WS032 WS037 WS059 WS065 WS071 WS077,"National Trends+ : scénario central du TYNDP 2026, Norvège centre (NO3), 3 années météo pondérées"

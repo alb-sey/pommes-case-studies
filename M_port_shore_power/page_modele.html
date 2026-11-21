@@ -3,72 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cas X</title>
-<!-- Gabarit de page « jouer » : autonome (aucune ressource distante), FR/EN par ?lang=en, lisible à 360 px.
-     build_page.py remplace le marqueur de données ; A_batteries/page_modele.html montre graphiques et curseurs. -->
+<title>Cas M — port : jusqu'où électrifier les quais ?</title>
+<!-- Page « jouer » du cas M : autonome (aucune ressource distante), FR/EN par ?lang=en, lisible à 360 px.
+     build_page.py remplace le marqueur de données. Les boutons ne recalculent rien : ils lisent results.json. -->
 <style>
-:root { --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; }
+:root { --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --danger: #c0392b; --sun: #d99a00; --ok: #2a9d8f; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; }
+  :root:not([data-theme="light"]) { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; --sun: #f0c050; --ok: #5cc4b5; }
 }
-:root[data-theme="dark"] { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; }
+:root[data-theme="dark"] { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; --sun: #f0c050; --ok: #5cc4b5; }
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
 header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; }
-h1 { font-size: 1.5rem; line-height: 1.2; margin: 6px 0 10px; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 6px 0 10px; }
 .note { color: var(--muted); font-size: 14px; }
-.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
-button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin: 2px 0; }
+button, select { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+.ports { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.ports button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+h2 { font-size: 1.05rem; margin: 4px 0 10px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th, td { text-align: left; vertical-align: top; padding: 6px; border-bottom: 1px solid var(--line); }
+th, td { text-align: right; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+#hyp td { white-space: normal; text-align: left; } #hyp td:nth-child(4) { min-width: 260px; }
 th { color: var(--muted); }
+tr.sel td { font-weight: 600; }
+.verdict { font-size: 15px; line-height: 1.55; }
+svg { width: 100%; height: auto; display: block; }
+.legend { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+ul { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; font-size: 14.5px; }
 footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+details summary { cursor: pointer; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div class="top"><span class="kicker" data-t="kicker"></span><button class="lang" id="lang" type="button"></button></div>
+  <div class="top"><span class="kicker" data-t="kicker"></span><button id="lang" type="button"></button></div>
   <h1 data-t="titre"></h1>
-  <p><span class="badge" data-t="ecole"></span></p>
+  <p><span class="badge" data-t="ecole"></span> <span class="badge" data-t="prix"></span> <span class="badge" data-t="escales_b"></span></p>
   <p class="note" id="perimetre"></p>
+  <div class="ports" id="ports"></div>
 </header>
-<section class="card"><div class="tablewrap"><table id="res"></table></div></section>
+
+<section class="card">
+  <h2 data-t="verdict_h"></h2>
+  <p class="verdict" id="verdict"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="front_h"></h2>
+  <p class="note" data-t="front_note"></p>
+  <svg id="front" viewBox="0 0 880 340" role="img"></svg>
+  <div class="legend" id="front_leg"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="traj_h"></h2>
+  <p class="note"><span data-t="traj_note"></span> <select id="scen"></select></p>
+  <div class="tablewrap"><table id="traj"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="sens_h"></h2>
+  <p class="note" data-t="sens_note"></p>
+  <div class="tablewrap"><table id="sens"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="sem_h"></h2>
+  <p class="note" id="sem_note"></p>
+  <svg id="sem" viewBox="0 0 880 300" role="img"></svg>
+  <div class="legend" id="sem_leg"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="lit_h"></h2>
+  <ul id="lit"></ul>
+</section>
+
+<section class="card">
+  <h2 data-t="pistes_h"></h2>
+  <ul id="pistes"></ul>
+</section>
+
 <section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
 <script>
 const D = /*__DONNEES__*/null;
 const T = {
-  fr: {kicker: "Cas d'étude POMMES · cas X", lang: "English", titre: "Question du cas", ecole: "Cas d'école, pas une prévision",
-       hyp: "Hypothèses : valeur, unité, source, statut", th: ["hypothèse", "valeur", "unité", "source", "statut"],
-       pied: "Calcul : pommes, pommes_craft, HiGHS ; {n} résolutions, commit {commit}, {date}."},
-  en: {kicker: "POMMES case study · case X", lang: "Français", titre: "Question of the case", ecole: "A textbook case, not a forecast",
-       hyp: "Assumptions: value, unit, source, status", th: ["assumption", "value", "unit", "source", "status"],
-       pied: "Computation: pommes, pommes_craft, HiGHS; {n} solves, commit {commit}, {date}."},
+  fr: {
+    kicker: "Cas d'étude POMMES · cas M (vague 2)",
+    lang: "English",
+    titre: "Port : jusqu'où électrifier les quais (shore power) ?",
+    ecole: "Cas d'école, pas une prévision",
+    prix: "Ålesund : TYNDP 2026 NT+ (NO3, CC BY 4.0) · Mindelo : tarif plat",
+    escales_b: "Escales simulées grossièrement (en attendant le générateur d'ORION)",
+    port: {alesund: "Ålesund — croisière", mindelo: "Mindelo — porte-conteneurs"},
+    verdict_h: "Le verdict au point central",
+    verdict: "À {port}, au prix du CO₂ de {co2} €/t, le modèle construit {ops} MW de shore power ({postes}) d'ici 2050{reseau}{pv}. Le shore power sert {part} % de la demande à quai sur 2030-2050. Coût total annualisé : {atc} M€/an, contre {atc0} M€/an si tout reste aux groupes des navires ; émissions : {ate} t CO₂/an contre {ate0}. {tonne}",
+    tonne_neg: "Le shore power est moins cher que le MGO : chaque tonne évitée rapporte {t} €.",
+    tonne_pos: "Une tonne évitée coûte {t} €.",
+    reseau: ", renforce le raccordement de {r} MW",
+    pv: ", installe {pv} MW de PV et une batterie de {b} MWh",
+    front_h: "Coût total annualisé contre émissions annualisées (ATC-ATE)",
+    front_note: "Chaque point est une résolution : le prix du CO₂ (étiquette, €/t) arbitre entre coût et émissions. En rouge, le contrefactuel sans shore power ; le losange, la part minimale de 90 % imposée (AFIR). Coûts du port et des navires ensemble (le tarif de revente au navire est un transfert).",
+    traj_h: "Ce que le modèle construit, année par année",
+    traj_note: "Scénario :",
+    sens_h: "Ce qui fait bouger le verdict",
+    sens_note: "Toutes les résolutions du port. « 2050 » : capacités en service en 2050. Le coût d'une tonne évitée compare au contrefactuel sans shore power du même tirage.",
+    sem_h: "Une semaine chargée de 2040, heure par heure",
+    sem_note: "Scénario central, semaine de plus forte demande à quai (début : jour {j}).",
+    lit_h: "Ce que disent les deux articles cités par Eliot Southon",
+    lit: [
+      "Saeedi et al. 2026 (Energy Conversion and Management 352, 121053) : port à conteneurs finlandais, 72 h d'exploitation, deux postes OPS de 5 et 4 MW. Face aux moteurs dual-fuel GNL, le shore power divise environ par deux le coût des navires à quai (14 970 € contre 30 130 €) et les émissions (53,7 t contre 103,6 t) ; le coût du port, lui, monte (7 090 € contre 6 280 €). Aucun investissement compté. Le cas reprend son allocation des escales aux postes et son contrefactuel au MGO.",
+      "Gabrielii et al. 2025 (Applied Energy 380, 125003) : étude qualitative de quatre ports norvégiens. Des OPS de 8 à 12 MW en projet pour 20 à 200 escales de croisière par an ; la capacité limitée du réseau est le premier frein, d'où la production locale et le stockage. Ni coût ni série d'escales.",
+      "Fiches de lecture complètes : M_port_shore_power/lectures.md."
+    ],
+    pistes_h: "Pistes de mini-projet",
+    hyp: "Hypothèses : valeur, unité, source, statut",
+    scen: {central: "point central", co2: "CO₂ {x} €/t", obligation: "part shore power ≥ 90 %", capex_bas: "shore power ×0,5", capex_haut: "shore power ×2",
+           graine_2: "autre tirage du trafic (2)", graine_3: "autre tirage du trafic (3)", trafic_haut: "trafic ×1,5", sans_pv: "sans PV ni batterie"},
+    th_traj: ["année", "escales", "en rade", "pointe à quai (MW)", "shore power par poste (MW)", "réseau (MW)", "PV (MW)", "batterie (MW / MWh)", "part shore power", "coût (M€)", "CO₂ (t)"],
+    th_sens: ["scénario", "ATC (M€/an)", "ATE (t/an)", "shore power 2050 (MW)", "renforcement 2050 (MW)", "PV 2050 (MW)", "batterie 2050 (MWh)", "part shore power", "€ par t évitée"],
+    th_hyp: ["hypothèse", "valeur", "unité", "source", "statut"],
+    leg_front: {pareto: "prix du CO₂ de 0 à 800 €/t", zero: "sans shore power", oblig: "part ≥ 90 %"},
+    leg_sem: {demande: "demande à quai (MW)", ops: "shore power (MW)", aux: "groupes des navires (MW)", pv: "PV (MW)"},
+    axe_x: "émissions (kt CO₂/an)", axe_y: "coût (M€/an)",
+    postes: n => n + (n > 1 ? " postes équipés" : " poste équipé"),
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union."
+  },
+  en: {
+    kicker: "POMMES case study · case M (wave 2)",
+    lang: "Français",
+    titre: "Port: how far should the quays be electrified (shore power)?",
+    ecole: "A textbook case, not a forecast",
+    prix: "Ålesund: TYNDP 2026 NT+ (NO3, CC BY 4.0) · Mindelo: flat tariff",
+    escales_b: "Calls roughly simulated (until the ORION generator arrives)",
+    port: {alesund: "Ålesund — cruise", mindelo: "Mindelo — container ships"},
+    verdict_h: "The verdict at the central point",
+    verdict: "At {port}, with a CO₂ price of €{co2}/t, the model builds {ops} MW of shore power ({postes}) by 2050{reseau}{pv}. Shore power serves {part} % of the berth demand over 2030-2050. Annualised total cost: €{atc}M/yr, against €{atc0}M/yr if everything stays on the ships' generators; emissions: {ate} t CO₂/yr against {ate0}. {tonne}",
+    tonne_neg: "Shore power is cheaper than MGO: each avoided tonne earns €{t}.",
+    tonne_pos: "An avoided tonne costs €{t}.",
+    reseau: ", reinforces the grid connection by {r} MW",
+    pv: ", installs {pv} MW of PV and a {b} MWh battery",
+    front_h: "Annualised total cost against annualised emissions (ATC-ATE)",
+    front_note: "Each point is one solve: the CO₂ price (label, €/t) trades cost against emissions. In red, the counterfactual without shore power; the diamond, the 90 % minimum share imposed (AFIR). Port and ship costs together (the resale tariff to the ship is a transfer).",
+    traj_h: "What the model builds, year by year",
+    traj_note: "Scenario:",
+    sens_h: "What moves the verdict",
+    sens_note: "All solves for the port. “2050”: capacities in service in 2050. The cost of an avoided tonne compares with the no-shore-power counterfactual of the same draw.",
+    sem_h: "A busy week of 2040, hour by hour",
+    sem_note: "Central scenario, week with the highest berth demand (start: day {j}).",
+    lit_h: "What the two papers cited by Eliot Southon say",
+    lit: [
+      "Saeedi et al. 2026 (Energy Conversion and Management 352, 121053): a Finnish container port, 72 h of operation, two OPS berths of 5 and 4 MW. Against LNG dual-fuel engines, shore power roughly halves the ships' cost at berth (€14,970 vs €30,130) and the emissions (53.7 t vs 103.6 t); the port's cost goes up (€7,090 vs €6,280). No investment counted. The case reuses its allocation of calls to berths and its MGO counterfactual.",
+      "Gabrielii et al. 2025 (Applied Energy 380, 125003): a qualitative study of four Norwegian ports. 8 to 12 MW shore power planned for 20 to 200 cruise calls a year; limited grid capacity is the main barrier, hence local generation and storage. No costs, no call series.",
+      "Full reading notes: M_port_shore_power/lectures.md."
+    ],
+    pistes_h: "Mini-project ideas",
+    hyp: "Assumptions: value, unit, source, status",
+    scen: {central: "central point", co2: "CO₂ €{x}/t", obligation: "shore power share ≥ 90 %", capex_bas: "shore power ×0.5", capex_haut: "shore power ×2",
+           graine_2: "another traffic draw (2)", graine_3: "another traffic draw (3)", trafic_haut: "traffic ×1.5", sans_pv: "no PV, no battery"},
+    th_traj: ["year", "calls", "at anchor", "berth peak (MW)", "shore power per berth (MW)", "grid (MW)", "PV (MW)", "battery (MW / MWh)", "shore power share", "cost (€M)", "CO₂ (t)"],
+    th_sens: ["scenario", "ATC (€M/yr)", "ATE (t/yr)", "shore power 2050 (MW)", "reinforcement 2050 (MW)", "PV 2050 (MW)", "battery 2050 (MWh)", "shore power share", "€ per avoided t"],
+    th_hyp: ["assumption", "value", "unit", "source", "status"],
+    leg_front: {pareto: "CO₂ price from 0 to €800/t", zero: "no shore power", oblig: "share ≥ 90 %"},
+    leg_sem: {demande: "berth demand (MW)", ops: "shore power (MW)", aux: "ships' generators (MW)", pv: "PV (MW)"},
+    axe_x: "emissions (kt CO₂/yr)", axe_y: "cost (€M/yr)",
+    postes: n => n + (n > 1 ? " berths equipped" : " berth equipped"),
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union."
+  },
 };
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", port: "alesund", scen: null};
+const fmt = (x, d=0) => x === null || x === undefined ? "—" : Number(x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-US",
+  {maximumFractionDigits: d, minimumFractionDigits: d});
+const P = () => D.tables.points.filter(r => r.port === S.port);
+const CO2C = () => D.meta.prix_co2_central;
+const central = () => P().find(r => r.id === `${S.port}_co2_${CO2C()}`) || P().find(r => r.id.endsWith("central")) || P()[0];
+const last = r => r.annees[r.annees.length - 1];
+const partMoy = r => r.annees.reduce((s, a) => s + a.ops_mwh, 0) / r.annees.reduce((s, a) => s + a.demande_mwh, 0);
+function label(r) {
+  const t = T[S.lang].scen, k = r.id.slice(r.port.length + 1);
+  if (k.startsWith("co2_")) return t.co2.replace("{x}", k.slice(4)) + (Number(k.slice(4)) === CO2C() ? " · " + t.central : "");
+  return t[k] || k;
+}
 function table(id, head, rows) {
   document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
+    rows.map(r => `<tr class="${r._cls || ""}">${r._cells.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+function render_verdict() {
+  const t = T[S.lang], r = central(), a = last(r);
+  const eq = a.ops_mw.filter(x => x > 0.05).length;
+  const tonne = r.cout_tonne_evitee === null ? "" : (r.cout_tonne_evitee < 0 ? t.tonne_neg.replace("{t}", fmt(-r.cout_tonne_evitee))
+    : t.tonne_pos.replace("{t}", fmt(r.cout_tonne_evitee)));
+  document.getElementById("verdict").textContent = t.verdict.replace("{port}", t.port[S.port].split(" — ")[0]).replace("{co2}", fmt(r.prix_co2))
+    .replace("{ops}", fmt(a.ops_total_mw, 1)).replace("{postes}", t.postes(eq))
+    .replace("{reseau}", a.renforcement_mw > 0.05 ? t.reseau.replace("{r}", fmt(a.renforcement_mw, 1)) : "")
+    .replace("{pv}", a.pv_mw > 0.05 ? t.pv.replace("{pv}", fmt(a.pv_mw, 1)).replace("{b}", fmt(a.batterie_mwh || 0, 1)) : "")
+    .replace("{part}", fmt(100 * partMoy(r))).replace("{atc}", fmt(r.atc_meur, 2)).replace("{atc0}", fmt(r.atc_0_meur, 2))
+    .replace("{ate}", fmt(r.ate_t)).replace("{ate0}", fmt(r.ate_0_t)).replace("{tonne}", tonne);
+}
+function render_front() {
+  const t = T[S.lang], pts = P().filter(r => r.id.includes("_co2_")).sort((a, b) => a.prix_co2 - b.prix_co2);
+  const ob = P().find(r => r.id.endsWith("obligation")), c = central();
+  const all = [...pts, ...(ob ? [ob] : [])];
+  const xs = [...all.map(r => r.ate_t), c.ate_0_t].map(v => v / 1000), ys = [...all.map(r => r.atc_meur), c.atc_0_meur];
+  const W = 880, Hh = 340, ml = 56, mr = 16, mt = 14, mb = 40;
+  const x0 = 0, x1 = Math.max(...xs) * 1.08, y0 = Math.min(...ys) * 0.9, y1 = Math.max(...ys) * 1.08;
+  const X = v => ml + (W - ml - mr) * (v - x0) / (x1 - x0), Y = v => mt + (Hh - mt - mb) * (1 - (v - y0) / (y1 - y0));
+  let g = "";
+  for (let i = 0; i <= 4; i++) {
+    const vy = y0 + (y1 - y0) * i / 4, vx = x0 + (x1 - x0) * i / 4;
+    g += `<line x1="${ml}" y1="${Y(vy)}" x2="${W - mr}" y2="${Y(vy)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="6" y="${Y(vy) + 4}" font-size="11" fill="var(--muted)">${fmt(vy, 1)}</text>`;
+    g += `<text x="${X(vx)}" y="${Hh - 22}" font-size="11" fill="var(--muted)" text-anchor="middle">${fmt(vx, 1)}</text>`;
+  }
+  g += `<text x="${W - mr}" y="${Hh - 6}" font-size="11" fill="var(--muted)" text-anchor="end">${t.axe_x}</text><text x="${ml}" y="${mt - 2}" font-size="11" fill="var(--muted)">${t.axe_y}</text>`;
+  g += `<path d="${pts.map((r, i) => `${i ? "L" : "M"}${X(r.ate_t / 1000).toFixed(1)},${Y(r.atc_meur).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
+  g += pts.map(r => `<circle cx="${X(r.ate_t / 1000)}" cy="${Y(r.atc_meur)}" r="${r === c ? 6 : 4.5}" fill="var(--accent)"/><text x="${X(r.ate_t / 1000) + 7}" y="${Y(r.atc_meur) - 7}" font-size="11" fill="var(--ink)">${fmt(r.prix_co2)}</text>`).join("");
+  g += `<circle cx="${X(c.ate_0_t / 1000)}" cy="${Y(c.atc_0_meur)}" r="6" fill="var(--danger)"/>`;
+  if (ob) { const x = X(ob.ate_t / 1000), y = Y(ob.atc_meur); g += `<path d="M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z" fill="var(--ok)"/>`; }
+  document.getElementById("front").innerHTML = g;
+  document.getElementById("front_leg").innerHTML = `<span style="--c:var(--accent)">${t.leg_front.pareto}</span><span style="--c:var(--danger)">${t.leg_front.zero}</span><span style="--c:var(--ok)">${t.leg_front.oblig}</span>`;
+}
+function render_traj() {
+  const t = T[S.lang], sel = document.getElementById("scen");
+  if (!S.scen || !P().some(r => r.id === S.scen)) S.scen = central().id;
+  sel.innerHTML = P().map(r => `<option value="${r.id}"${r.id === S.scen ? " selected" : ""}>${label(r)}</option>`).join("");
+  const r = P().find(r => r.id === S.scen);
+  table("traj", t.th_traj, r.annees.map(a => ({_cells: [a.annee, a.escales, a.en_rade, fmt(a.pointe_mw, 1), a.ops_mw.map(x => fmt(x, 1)).join(" · "),
+    fmt(a.reseau_mw, 1), fmt(a.pv_mw, 1), `${fmt(a.batterie_mw || 0, 1)} / ${fmt(a.batterie_mwh || 0, 1)}`, fmt(100 * a.part_ops) + " %",
+    fmt(a.cout_meur, 2), fmt(a.co2_t)]})));
+}
+function render_sens() {
+  const t = T[S.lang], c = central();
+  table("sens", t.th_sens, P().map(r => { const a = last(r); return {_cls: r === c ? "sel" : "", _cells: [label(r), fmt(r.atc_meur, 2), fmt(r.ate_t),
+    fmt(a.ops_total_mw, 1), fmt(a.renforcement_mw, 1), fmt(a.pv_mw, 1), fmt(a.batterie_mwh || 0, 1), fmt(100 * partMoy(r)) + " %",
+    r.cout_tonne_evitee === null ? "—" : fmt(r.cout_tonne_evitee)]}; }));
+}
+function render_sem() {
+  const t = T[S.lang], w = D.tables.semaines.find(s => s.port === S.port);
+  if (!w) return;
+  document.getElementById("sem_note").textContent = t.sem_note.replace("{j}", Math.floor(w.heure_0 / 24) + 1);
+  const n = w.demande.length, W = 880, Hh = 300, ml = 40, mr = 8, mt = 10, mb = 24;
+  const ymax = Math.max(1, ...w.demande, ...w.pv) * 1.08;
+  const X = i => ml + (W - ml - mr) * i / (n - 1), Y = v => mt + (Hh - mt - mb) * (1 - v / ymax);
+  const line = (a, c, wd) => `<path d="${a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="${wd}"/>`;
+  let g = [0.25, 0.5, 0.75, 1].map(f => `<line x1="${ml}" y1="${Y(ymax * f)}" x2="${W - mr}" y2="${Y(ymax * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="4" y="${Y(ymax * f) + 4}" font-size="10" fill="var(--muted)">${fmt(ymax * f, 0)}</text>`).join("");
+  for (let d = 1; d < 7; d++) g += `<line x1="${X(24 * d)}" y1="${mt}" x2="${X(24 * d)}" y2="${Hh - mb}" stroke="var(--line)"/>`;
+  g += line(w.pv, "var(--sun)", 1.4) + line(w.aux, "var(--danger)", 1.4) + line(w.ops, "var(--accent)", 1.8) + line(w.demande, "var(--ink)", 1.2);
+  document.getElementById("sem").innerHTML = g;
+  document.getElementById("sem_leg").innerHTML = ["demande:var(--ink)", "ops:var(--accent)", "aux:var(--danger)", "pv:var(--sun)"]
+    .map(s => { const [k, c] = s.split(/:(.*)/); return `<span style="--c:${c}">${t.leg_sem[k]}</span>`; }).join("");
 }
 function render() {
   const t = T[S.lang]; document.documentElement.lang = S.lang;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
   document.getElementById("lang").textContent = t.lang;
   document.getElementById("perimetre").textContent = D.perimetre[S.lang];
-  const pts = Object.values(D.tables)[0];  // première table de results.json
-  table("res", Object.keys(pts[0]), pts.map(r => Object.values(r)));
-  table("hyp", t.th, D.hyp.map(h => [h.nom, h.valeur, h.unite, h.source, h.statut]));
-  document.getElementById("pied").textContent = t.pied.replace("{n}", D.meta.n_resolutions)
-    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date);
+  document.getElementById("ports").innerHTML = D.meta.ports.map(p => `<button type="button" data-port="${p}" aria-pressed="${p === S.port}">${t.port[p]}</button>`).join("");
+  document.querySelectorAll("#ports button").forEach(b => b.onclick = () => { S.port = b.dataset.port; S.scen = null; render(); });
+  render_verdict(); render_front(); render_traj(); render_sens(); render_sem();
+  document.getElementById("lit").innerHTML = t.lit.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(x => `<li>${x}</li>`).join("");
+  table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
+  const m = D.meta;
+  document.getElementById("pied").textContent = t.pied.replace("{pommes}", m.versions.pommes).replace("{craft}", m.versions.pommes_craft)
+    .replace("{linopy}", m.versions.linopy).replace("{highs}", m.versions.highspy)
+    .replace("{n}", m.n_resolutions).replace("{commit}", m.commit_grille).replace("{date}", m.date);
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr"; render(); };
+document.getElementById("scen").onchange = e => { S.scen = e.target.value; render_traj(); };
 render();
 </script>
 </body>

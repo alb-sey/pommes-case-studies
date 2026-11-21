@@ -1,17 +1,66 @@
-"""Cas X — la grille (30 résolutions au plus) → ``results.json``.  ``python _gabarit/grid.py``"""
+"""Cas M — la grille (25 résolutions) → ``results.json``.
+
+    python M_port_shore_power/grid.py            # ≈ 15 min sur un portable récent (Mindelo, avec PV et batterie, est le plus long)
+    python M_port_shore_power/grid.py --rapide   # 2 résolutions (un point par port) → results_rapide.json
+
+Pour chaque port : le prix du CO₂ de 0 à 800 €/t (le front ATC-ATE), la part minimale de 90 % servie par le shore
+power, le coût du shore power divisé ou multiplié par deux, deux autres tirages du trafic, un trafic une fois et
+demie plus fort ; à Mindelo, la variante sans PV ni batterie.
+"""
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import logging
+import time
+from importlib.metadata import version
 
 import model as M
 from pommes_cases.results import write_results
 
-POINTS = [("tyndp2026", "NT+", 2030), ("tyndp2024", "NT", 2030)]
+CO2 = (0, 50, 100, 200, 400, 800)
+
+
+def points(rapide: bool) -> list[tuple[str, dict]]:
+    if rapide:
+        return [(f"{p}_central", {"port": p, "extrait": True}) for p in M.PORTS]
+    c = M.V("prix_co2_central")
+    out = []
+    for p in M.PORTS:
+        out += [(f"{p}_co2_{x}", {"port": p, "prix_co2": x, "extrait": x == c}) for x in CO2]
+        out += [(f"{p}_obligation", {"port": p, "part_ops_min": M.V("afr_art9_part_escales")}),
+                (f"{p}_capex_bas", {"port": p, "capex_mult": 0.5}), (f"{p}_capex_haut", {"port": p, "capex_mult": 2.0}),
+                (f"{p}_graine_2", {"port": p, "graine": 2}), (f"{p}_graine_3", {"port": p, "graine": 3}),
+                (f"{p}_trafic_haut", {"port": p, "trafic": 1.5})]
+    out.append(("mindelo_sans_pv", {"port": "mindelo", "pv": False, "batterie": False}))
+    return out
+
+
+def main(rapide: bool = False) -> None:
+    logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
+    t0 = time.perf_counter()
+    rows, solves = [], []
+    for nom, kw in points(rapide):
+        r = M.run(**kw)
+        r["id"] = nom
+        rows.append(r)
+        solves.append({"id": nom, "construction_s": r["construction_s"], "resolution_s": r["resolution_s"], **r["taille"]})
+        print(f"{nom} : {r['resolution_s']:.0f} s, ATC {r['atc_meur']:.2f} M€/an, ATE {r['ate_t']:.0f} t/an", flush=True)
+    semaines = [{"id": r["id"], "port": r["port"], **r.pop("semaine")} for r in rows if "semaine" in r]
+    out = M.ICI / ("results_rapide.json" if rapide else "results.json")
+    fichiers = ("M_port_shore_power/model.py", "M_port_shore_power/escales.py", "M_port_shore_power/grid.py",
+                "M_port_shore_power/hypotheses.yaml", "M_port_shore_power/donnees/pv_pvgis.csv",
+                "data/prix/tyndp2026_no3.parquet")
+    write_results(out, {"points": rows, "semaines": semaines}, solves, solveur="HiGHS", rapide=rapide,
+                  annees=M.ANNEES, ports=list(M.PORTS),
+                  versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
+                            "linopy": version("linopy"), "highspy": version("highspy")},
+                  empreintes={f: hashlib.sha256((M.REPO / f).read_bytes()).hexdigest()[:12] for f in fichiers})
+    print(f"{out.name} : {len(solves)} résolutions, {time.perf_counter() - t0:.0f} s")
+
 
 if __name__ == "__main__":
-    logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
-    rows = [M.run(*pt) for pt in POINTS]
-    solves = [{"id": f"{r['jeu']}_{r['annee']}", **{k: r[k] for k in ("construction_s", "resolution_s")}} for r in rows]
-    write_results(M.ICI / "results.json", {"points": rows}, solves, solveur="HiGHS")
-    print(f"results.json : {len(solves)} résolutions")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rapide", action="store_true", help="un point par port (contrôle d'installation)")
+    main(ap.parse_args().rapide)

@@ -7,6 +7,7 @@ puis met à jour l'entrée du jeu dans ``datapackage.json`` (source, licence, SH
     python data/construire_prix.py tyndp2024 --telecharger            # ≈ 2 Go depuis ENTSO-E, puis lecture
     python data/construire_prix.py tyndp2024 --source <dossier des MMStandardOutputFile>
     python data/construire_prix.py tyndp2026 --source <sortie de `tyndp2026 hourly`> [<autre>…]
+    python data/construire_prix.py tyndp2026_no3 --source <sortie de `tyndp2026 hourly`>   # Norvège centre (cas M)
     python data/construire_prix.py etage1 --source <etage1-tyndp2026/2026.10.1-draft>
     python data/construire_prix.py fos --source <dépôt fos-sur-mer>
     python data/construire_prix.py historique --source <historique_horaire_fr_voisins_2019_2025.parquet>
@@ -101,7 +102,7 @@ def ecrire_jeu(df: pd.DataFrame, jeu: str, dossier: Path, meta: dict, descriptio
     for sc, g in df.groupby("scenario", sort=True):
         rows.append({"jeu": jeu, "scenario": sc,
                      "annees": " ".join(str(a) for a in sorted(g.annee.unique())),
-                     "zones": " ".join(z for z in ZONES if z in set(g.zone)),
+                     "zones": " ".join([z for z in ZONES if z in set(g.zone)] + sorted(set(g.zone) - set(ZONES))),
                      "meteos": " ".join(sorted(g.meteo.unique())),
                      "description": descriptions.get(sc, "")})
     sc_path = dossier / "scenarios.csv"
@@ -287,6 +288,43 @@ def construire_tyndp2026(args) -> None:
     }
     desc = {"NT+": "National Trends+ : scénario central du TYNDP 2026, 3 années météo pondérées par année cible"}
     ecrire_jeu(pd.concat(frames), "tyndp2026", PUBLIC, meta, desc)
+
+
+def construire_tyndp2026_no3(args) -> None:
+    """La Norvège centre (zone de prix NO3, nœud NOM1 du TYNDP 2026) : Ålesund, cas M. Jeu à part pour ne pas changer
+    l'empreinte de ``tyndp2026``, que relisent les autres cas."""
+    frames = []
+    for src in map(Path, args.source):
+        for cat_path in sorted(src.glob("series_TY*.parquet")):
+            ty = int(cat_path.stem[-4:])
+            cat = pd.read_parquet(cat_path)
+            for _, r in cat[cat.key == "NOM1_Mgl_Cost"].iterrows():
+                v = pd.read_parquet(src / "values" / f"TY{ty}" / r.ws / f"{r.country}.parquet",
+                                    columns=["hour", str(r.series)])
+                frames.append(pd.DataFrame({"scenario": "NT+", "zone": "NO3", "annee": ty, "meteo": r.ws,
+                                            "hour": v.hour.to_numpy() - 1, "price": v[str(r.series)].to_numpy()}))
+    poids = {y: w for y, w in T26_POIDS.items() if y in {int(f.annee.iloc[0]) for f in frames}}
+    meta = {
+        "titre": "TYNDP 2026 NT+ (version provisoire de juin 2026) — Norvège centre (NO3), coûts marginaux horaires",
+        "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios (draft), NT+ Time Series Dashboard, série NOM1_Mgl_Cost",
+        "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+        "licence": "CC-BY-4.0",
+        "attribution": "TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0",
+        "version": "draft du 10/06/2026, téléchargé le 30/09/2026 ; la version finale peut changer",
+        "meteo_defaut": meteo_defaut(poids),
+        "poids_meteo": {str(y): p for y, p in poids.items()},
+        "zones_source": {"NO3": "NOM1"},
+        "licence_url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+        "licence_releve": LICENCE_TYNDP.format(a="TYNDP 2026 Scenarios") + " ; jeu présenté comme brouillon (Draft "
+                          "Version, June 2026)",
+        "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00) ; fuseau non précisé par la source",
+        "traitements": "NO3 = nœud NOM1 du TYNDP (Norvège centre, dont Ålesund) ; 2030, 2035, 2040 (pas de 2050 dans "
+                       "l'extraction locale). Poids des années météo : ceux du jeu tyndp2026.",
+        "artefacts": "plancher proche de 0 €/MWh (heures à 0,01 €/MWh) ; quelques heures de rareté au-delà de "
+                     "1 000 €/MWh en 2040.",
+    }
+    desc = {"NT+": "National Trends+ : scénario central du TYNDP 2026, Norvège centre (NO3), 3 années météo pondérées"}
+    ecrire_jeu(pd.concat(frames), "tyndp2026_no3", PUBLIC, meta, desc)
 
 
 # ------------------------------------------------------------------ POMMES sur TYNDP 2026 (energycommons)
@@ -480,6 +518,9 @@ def main() -> None:
     p = sub.add_parser("tyndp2026")
     p.add_argument("--source", nargs="+", required=True, help="dossier(s) de sortie de `tyndp2026 hourly`")
     p.set_defaults(f=construire_tyndp2026)
+    p = sub.add_parser("tyndp2026_no3")
+    p.add_argument("--source", nargs="+", required=True, help="dossier(s) de sortie de `tyndp2026 hourly`")
+    p.set_defaults(f=construire_tyndp2026_no3)
     p = sub.add_parser("etage1")
     p.add_argument("--source", required=True, help="dossier du jeu etage1-tyndp2026/2026.10.1-draft")
     p.set_defaults(f=construire_etage1)

@@ -1,0 +1,27 @@
+{
+ "pv_pvgis.csv": {
+  "sha256": "6830973a7ad374f70e796a2d14afc37875d2a3f3b7bcb9c59d8fc4bc1572f186",
+  "construit": "2026-11-21",
+  "source": "PVGIS 5.3, JRC (Commission européenne), PVGIS-SARAH3 + ERA5, année 2023, 1 kWc c-Si au sol, angles optimaux, 14 % de pertes",
+  "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc",
+  "licence": "réutilisation libre avec mention de la source (décision 2011/833/UE) : « PVGIS © European Union »",
+  "ports": {
+   "mindelo": {
+    "lat": 16.885,
+    "lon": -24.99,
+    "decalage_utc_h": -1,
+    "pente_deg": 18,
+    "azimut_deg": 0,
+    "facteur_de_charge": 0.202
+   },
+   "alesund": {
+    "lat": 62.473,
+    "lon": 6.15,
+    "decalage_utc_h": 1,
+    "pente_deg": 42,
+    "azimut_deg": -1,
+    "facteur_de_charge": 0.0832
+   }
+  }
+ }
+}

@@ -10,24 +10,27 @@
 perimetre:
   fr: >-
     Vecteur électricité seul (pas de carburants alternatifs pour les navires : confidentialité du secteur maritime,
-    choix d'Eliot Southon). Deux ports archétypes : Ålesund (Norvège) et Mindelo (Cap-Vert). Shore power obligatoire
-    dès 2030 dans les ports TEN-T de l'UE (art. 9 du règlement (UE) 2023/1804 pour l'infrastructure, art. 6 du
-    règlement (UE) 2023/1805 FuelEU Maritime pour l'usage à quai de plus de 2 h) ; Mindelo, hors UE, est un cas
-    volontaire où le shore power entre en concurrence avec les groupes au fioul. Environ 15 MW par escale de
-    croisière (projet CENAQ, Marseille). Horizon de planification 15-25 ans, trafic d'escales variable d'une année
-    sur l'autre. Deux métriques arbitrées : coût total annualisé (ATC) et émissions totales annualisées (ATE).
-    Hors périmètre : navires non soumis à l'obligation, GNL/méthanol/H₂ de soute, tarification de la revente
-    d'électricité aux navires, coûts bord, escales < 2 h. Un cas d'école, pas une prévision.
+    choix d'Eliot Southon). Deux ports archétypes, comme dans sa thèse : Ålesund (Norvège), port de croisière qui a
+    déjà deux quais équipés de shore power et veut supprimer les émissions locales des paquebots ; Mindelo
+    (Cap-Vert), escales de porte-conteneurs, réseau au fioul déjà tendu et fort potentiel solaire. Shore power
+    obligatoire dès 2030 dans les ports TEN-T de l'UE (art. 9 du règlement (UE) 2023/1804 pour l'infrastructure,
+    art. 6 du règlement (UE) 2023/1805 FuelEU Maritime pour l'usage à quai de plus de 2 h) ; Mindelo, hors UE, est
+    un cas volontaire. Escales tirées par un générateur grossier, en attendant celui d'Eliot. Investissements
+    2030-2050 (une année simulée tous les cinq ans), trafic variable d'une année sur l'autre. Deux métriques : coût
+    total annualisé (ATC) et émissions totales annualisées (ATE), coûts du port et des navires ensemble. Hors
+    périmètre : navires non soumis à l'obligation, carburants de soute alternatifs, tarification de la revente
+    d'électricité aux navires, coûts bord, escales de moins de 2 h. Un cas d'école, pas une prévision.
   en: >-
-    Electricity only, no alternative marine fuels (maritime-sector confidentiality, choice of Eliot Southon).
-    Two archetype ports: Ålesund (Norway) and Mindelo (Cape Verde). Shore power mandatory from 2030 in EU TEN-T
-    network ports (art. 9 of Regulation (EU) 2023/1804 for the infrastructure, art. 6 of Regulation (EU) 2023/1805
-    FuelEU Maritime for use at berth longer than 2 h); Mindelo, outside the EU, is a voluntary case where shore
-    power competes with fuel-oil generators. About 15 MW per cruise call (CENAQ project, Marseille). 15-25 year
-    planning horizon, call traffic variable from one year to the next. Two metrics to trade off: annualised total
-    cost (ATC) and annualised total emissions (ATE). Out of scope: ships not covered by the obligation, alternative
-    bunker fuels (LNG/methanol/hydrogen), pricing of electricity resold to ships, onboard costs, calls under 2 h.
-    A textbook case, not a forecast.
+    Electricity only (no alternative marine fuels: maritime-sector confidentiality, choice of Eliot Southon). Two
+    archetype ports, as in his PhD: Ålesund (Norway), a cruise port that already has two quays with shore power and
+    wants to remove the local emissions of cruise ships; Mindelo (Cape Verde), container-ship calls, an oil-fired
+    grid already under strain and a strong solar potential. Shore power mandatory from 2030 in EU TEN-T network
+    ports (art. 9 of Regulation (EU) 2023/1804 for the infrastructure, art. 6 of Regulation (EU) 2023/1805 FuelEU
+    Maritime for use at berth longer than 2 h); Mindelo, outside the EU, is a voluntary case. Calls drawn by a rough
+    generator until Eliot's arrives. Investment 2030-2050 (one year simulated every five years), call traffic
+    variable from one year to the next. Two metrics: annualised total cost (ATC) and annualised total emissions
+    (ATE), port and ship costs together. Out of scope: ships not covered by the obligation, alternative bunker
+    fuels, pricing of electricity resold to ships, onboard costs, calls under 2 h. A textbook case, not a forecast.
 
 reglementation:
   - {id: afr_art9_equipement_annee, nom: "année d'équipement des ports TEN-T en alimentation à quai (art. 9 AFIR)", valeur: 2029, unite: an,
@@ -43,12 +46,6 @@ reglementation:
   - {id: duree_min_quai_h, nom: "durée minimale à quai déclenchant l'obligation d'usage", valeur: 2, unite: h,
      source: "règlement (UE) 2023/1805, art. 6, CELEX 32023R1805", statut: vérifié,
      remarque: "les escales de moins de 2 h sont hors périmètre du cas"}
-
-installation:
-  - {id: puissance, nom: "puissance de l'installation (squelette du gabarit — à remplacer par le modèle shore power du cas)", valeur: 1, unite: MW,
-     source: "choix du cas (squelette _gabarit, fait tourner tel quel)", statut: choix du cas}
-  - {id: rendement, nom: "rendement aller-retour (squelette du gabarit)", valeur: 0.9, unite: "-",
-     source: "à sourcer", statut: mémoire}
 
 escales:
   - {id: puissance_escale_croisiere_mw, nom: "puissance appelée par une escale de croisière", valeur: 15, unite: MW,
@@ -79,6 +76,89 @@ escales:
      source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003, §4.4.2 p. 8 : OPS détenu et exploité par une société de services énergétiques créée avec le distributeur local",
      statut: vérifié}
 
+escales_alesund:
+  - {id: alesund_escales_2025, nom: "Ålesund — escales de croisière par an (2025)", valeur: 280, unite: escales/an,
+     source: "Ålesundregionens Havnevesen, Strategisk havneplan 2025-2034, p. 7 : « I 2023 mottok havnen 284 cruiseanløp, og 290 i 2024. For 2025 er prognosen 280 » (relu le 21/11/2026) ; 281 escales réalisées en 2025 selon NRK (20/01/2026), qui cite Kystverket",
+     statut: vérifié}
+  - {id: alesund_croissance, nom: "Ålesund — croissance annuelle du nombre d'escales", valeur: 0.01, unite: "-/an",
+     source: "choix du cas : tendance faible, à remplacer par les scénarios d'Eliot Southon", statut: choix du cas}
+  - {id: alesund_variabilite, nom: "Ålesund — aléa du trafic d'une année sur l'autre (écart-type du logarithme)", valeur: 0.15, unite: "-",
+     source: "choix du cas : le générateur d'Eliot fait varier le trafic d'une année à l'autre (mail du 14/10/2026), sans chiffre publié", statut: choix du cas}
+  - {id: alesund_mois, nom: "Ålesund — poids des mois dans la saison des croisières (janvier à décembre)", valeur: [0.3, 0.3, 0.6, 1.5, 4, 5, 5, 5, 4, 1.5, 0.6, 0.3], unite: "-",
+     source: "choix du cas : pointe de juin à août ; en Norvège, 728 escales en juin et 62 en janvier en 2024 (Kystverket, cité par la recherche documentaire du 21/11/2026) ; le plan du port voit la croissance venir de l'arrière-saison et de l'hiver",
+     statut: choix du cas}
+  - {id: alesund_arrivee_h, nom: "Ålesund — heure d'arrivée (bornes)", valeur: [6, 9], unite: h,
+     source: "choix du cas : escales de jour", statut: choix du cas}
+  - {id: alesund_duree_h, nom: "Ålesund — durée à quai d'une escale de croisière (bornes)", valeur: [8, 14], unite: h,
+     source: "choix du cas autour des durées moyennes relevées dans les ports américains : 11,2 h (Los Angeles/Long Beach), 12,6 h (San Diego), 11,6 h (San Francisco) — US EPA (2017), Shore Power Technology Assessment at U.S. Ports, EPA-420-R-17-004, tableau des « Avg. Hotelling Time »",
+     statut: choix du cas, remarque: "EMSA 2022 Part 2, tabl. 7.6 : « ≈ 1 day » pour les paquebots"}
+  - {id: alesund_puissance_mw, nom: "Ålesund — puissance moyenne appelée par un paquebot à quai (bornes)", valeur: [4, 18], unite: MW,
+     source: "EMSA (2022), Shore-Side Electricity – Guidance to Port Authorities and Administrations, Part 2, version 2 (août 2022), tabl. 7.7 p. 75 : paquebots de moins de 50 000 GT, 4 MW en moyenne (4,5 en pointe) ; moins de 100 000 GT, 9 (12) ; plus de 150 000 GT, 18 (20) ; relu le 21/11/2026",
+     statut: vérifié, remarque: "tirage uniforme entre les deux moyennes extrêmes ; les 15 MW du projet CENAQ y sont (puissance_escale_croisiere_mw)"}
+  - {id: alesund_postes, nom: "Ålesund — postes à quai pour paquebots", valeur: 3, unite: postes,
+     source: "choix du cas : les deux quais équipés depuis 2023 (alesund_ops_existant_mw) et un troisième ; le plan du port parle d'une installation « kapasitet for to store cruiseskip samtidig »",
+     statut: choix du cas}
+  - {id: alesund_ops_existant_mw, nom: "Ålesund — shore power déjà en service, par poste", valeur: [16, 16, 0], unite: MW,
+     source: "Ålesund havn, page « Shore power for cruise ship » : « 9,8 MVA on 6,6 kV and 16 MVA on 11 kV on each supply pit (50 or 60 Hz) », deux quais (lue par la recherche documentaire du 21/11/2026) ; installation terminée en 2023, 60 % des paquebots branchés en 2024 (Ålesundregionens Havnevesen, Strategisk havneplan 2025-2034, p. 7)",
+     statut: repris, remarque: "posé comme capacité gratuite en 2030 : l'investissement est passé ; MVA pris égaux à des MW. Coût total annoncé de 126 MNOK, dont 100 payés par le port et le reste par Enova (Bypatrioten, 06/07/2022, presse locale)"}
+
+escales_mindelo:
+  - {id: mindelo_escales_2025, nom: "Mindelo — escales de porte-conteneurs par an (2025)", valeur: 300, unite: escales/an,
+     source: "choix du cas, à remplacer par les données d'Eliot Southon : environ un cinquième des quelque 1 600 escales annuelles de Porto Grande (395 navires au 3e trimestre 2025, Expresso das Ilhas du 15/12/2025, qui cite le bulletin statistique de l'ENAPOR)",
+     statut: choix du cas, remarque: "Mindelo reçoit aussi des paquebots (69 escales en 2023/24, Expresso das Ilhas du 11/10/2024) et a ouvert en 2025 un terminal de croisière, qui prépare un shore power pour deux navires (MedCruise, 24/02/2025) : piste de mini-projet"}
+  - {id: mindelo_croissance, nom: "Mindelo — croissance annuelle du nombre d'escales", valeur: 0.02, unite: "-/an",
+     source: "choix du cas, à remplacer par les scénarios d'Eliot Southon", statut: choix du cas}
+  - {id: mindelo_variabilite, nom: "Mindelo — aléa du trafic d'une année sur l'autre (écart-type du logarithme)", valeur: 0.15, unite: "-",
+     source: "choix du cas, comme Ålesund", statut: choix du cas}
+  - {id: mindelo_mois, nom: "Mindelo — poids des mois (janvier à décembre)", valeur: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], unite: "-",
+     source: "choix du cas : trafic de conteneurs sans saison", statut: choix du cas}
+  - {id: mindelo_arrivee_h, nom: "Mindelo — heure d'arrivée (bornes)", valeur: [0, 23], unite: h,
+     source: "choix du cas : à toute heure", statut: choix du cas}
+  - {id: mindelo_duree_h, nom: "Mindelo — durée à quai d'un porte-conteneurs (bornes)", valeur: [12, 36], unite: h,
+     source: "choix du cas, plus court que les moyennes des grands ports américains (19,9 h à Oakland, 49 h à Los Angeles/Long Beach : US EPA 2017, EPA-420-R-17-004) pour des navires plus petits",
+     statut: choix du cas}
+  - {id: mindelo_puissance_mw, nom: "Mindelo — puissance moyenne appelée par un porte-conteneurs à quai (bornes)", valeur: [0.45, 2.0], unite: MW,
+     source: "borne basse : Saeedi et al. 2026, §7.5 p. 13 (six navires réels de 10 000 à 35 000 GT : 0,45-1,3 MW) ; borne haute : EMSA (2022), Shore-Side Electricity – Guidance to Port Authorities and Administrations, Part 2, version 2 (août 2022), tabl. 7.7 p. 75 (porte-conteneurs de moins de 50 000 GT : 2 MW en moyenne, 5 en pointe ; moins de 10 000 GT : 1,5 (2))",
+     statut: choix du cas, remarque: "bornes vérifiées dans les deux sources, tirage uniforme : choix du cas"}
+  - {id: mindelo_ops_existant_mw, nom: "Mindelo — shore power déjà en service, par poste", valeur: [0, 0, 0], unite: MW,
+     source: "aucun shore power aux quais de conteneurs connu ; le projet du terminal de croisière (MedCruise 2025, don UE/BEI de 34 M€ selon DredgeWire, 26/01/2026) n'est pas dans le cas",
+     statut: choix du cas}
+  - {id: mindelo_postes, nom: "Mindelo — postes à quai pour porte-conteneurs", valeur: 3, unite: postes,
+     source: "choix du cas, à demander à Eliot Southon (Saeedi : deux postes OPS) ; avec deux postes, le trafic tiré pour 2050 laisse plus d'un tiers des navires en rade", statut: choix du cas}
+
+reseau:
+  - {id: alesund_raccordement_mw, nom: "Ålesund — puissance simultanée disponible pour le shore power en 2030", valeur: 20, unite: MW,
+     source: "EnergiPartner (2022) : « Total samtidig kapasitet er begrenset til 20 MVA ved 11 kV », trois points de prise (lu par la recherche documentaire du 21/11/2026, source secondaire)",
+     statut: repris, remarque: "MVA pris égaux à des MW ; à confirmer par Eliot Southon"}
+  - {id: mindelo_raccordement_mw, nom: "Mindelo — capacité de raccordement disponible pour le shore power en 2030", valeur: 2, unite: MW,
+     source: "choix du cas, à demander à Eliot Southon (réseau « déjà sous tension », mail du 06/10/2026)", statut: choix du cas}
+  - {id: renforcement_eur_mw, nom: "coût du renforcement du raccordement (poste source, câbles), à la charge du port", valeur: 300000, unite: "€/MW",
+     source: "ordre de grandeur sans source relue : CE Delft 2022 (tabl. 3) inclut la part socialisée du raccordement dans le coût du shore power mais exclut « the actual cost that may be incurred by the grid operator » ; à demander à Eliot Southon",
+     statut: mémoire}
+  - {id: duree_vie_reseau_ans, nom: "durée de vie du raccordement", valeur: 40, unite: ans, source: "choix du cas", statut: choix du cas}
+  - {id: alesund_acheminement_eur_mwh, nom: "Ålesund — tarif d'acheminement ajouté au coût marginal du TYNDP", valeur: 7, unite: "€/MWh",
+     source: "choix du cas : la valeur finlandaise de Saeedi 2026 (saeedi_acheminement_eur_mwh), faute de tarif norvégien relu", statut: choix du cas}
+
+pv_batterie:
+  - {id: pv_invest, nom: "PV au sol — investissement", valeur: 376200, unite: "€/MW", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_invest", statut: repris}
+  - {id: pv_fixe, nom: "PV au sol — coût fixe", valeur: 9405, unite: "€/MW/an", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_fixe", statut: repris}
+  - {id: pv_duree, nom: "PV au sol — durée de vie", valeur: 40, unite: ans, source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_duree", statut: repris}
+  - {id: profil_pv, nom: "facteur de charge horaire du PV", valeur: "Mindelo 20,2 % ; Ålesund 8,3 %", unite: "-",
+     source: "PVGIS 5.3 (JRC, Commission européenne), PVGIS-SARAH3 + ERA5, 2023, 1 kWc c-Si au sol, angles optimaux, 14 % de pertes ; figé dans donnees/pv_pvgis.csv par construire_donnees.py le 21/11/2026",
+     statut: calculé}
+  - {id: bat_rendement, nom: "batterie — rendement aller-retour", valeur: 0.91, unite: "-", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), bat_rendement", statut: repris}
+  - {id: bat_puissance, nom: "batterie — investissement, puissance", valeur: 192000, unite: "€/MW", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), bat_puissance", statut: repris}
+  - {id: bat_energie, nom: "batterie — investissement, énergie", valeur: 171000, unite: "€/MWh", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), bat_energie", statut: repris}
+  - {id: bat_fixe, nom: "batterie — coût fixe", valeur: 17912, unite: "€/MW/an", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), bat_fixe (TYNDP 2024, Final Supply Inputs)", statut: repris}
+  - {id: bat_duree, nom: "batterie — durée de vie", valeur: 25, unite: ans, source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), bat_duree", statut: repris}
+
+scenario:
+  - {id: prix_co2_central, nom: "prix du CO₂ dans l'objectif (point central)", valeur: 100, unite: "€/t",
+     source: "choix du cas ; la grille le fait varier de 0 à 800 €/t pour tracer le front ATC-ATE", statut: choix du cas}
+  - {id: annees_exploitation, nom: "années d'exploitation modélisées", valeur: [2030, 2035, 2040, 2045, 2050], unite: an,
+     source: "choix du cas : une année simulée heure par heure tous les cinq ans, chacune de poids 1 dans l'objectif ; les investissements de chaque année restent en service toute leur durée de vie",
+     statut: choix du cas}
+
 ports:
   - {id: ports_cas, nom: "ports archétypes du cas", valeur: "Ålesund (NO), Mindelo (CV)", unite: "-",
      source: "choix d'Eliot Southon, note de contexte Cas_etude_port_Eliot.md, Tranché du 20/11/2026", statut: choix du cas}
@@ -87,10 +167,14 @@ ports:
      statut: choix du cas}
 
 couts:
-  - {id: capex_quai_mw, nom: "coût d'investissement d'un poste de shore power côté quai", valeur: 1.0, unite: "M€/MW",
-     source: "ordre de grandeur de la littérature cold ironing (ICCT 2021 Shenzhen ; études Adriatic/MDPI), à sourcer précisément pendant le mini-projet",
-     statut: mémoire,
-     remarque: "aucun des deux articles ne donne de CAPEX : Saeedi 2026 (§8 p. 13) l'écarte faute d'information, Gabrielii 2025 est qualitatif"}
+  - {id: capex_quai_mw, nom: "coût d'investissement du shore power côté quai (terminal de croisière)", valeur: 1.37, unite: "M€/MW",
+     source: "CE Delft (2022), The role of shore power in the future maritime fuel mix, https://cedelft.eu/wp-content/uploads/sites/2/2023/04/CE_Delft_210314_The_role_of_shore_power_in_the_future_maritime_fuel_mix_DEF.pdf, tabl. 3 p. 20 : terminal de croisière de 10 MVA (extensible à 16), 13,70 M USD dont 11,42 pour le système et 2,28 pour la gestion des câbles, soit 1,37 M USD/MVA ; devis d'études rapides du port de Rotterdam ; « the costs include the socialised cost for the grid connection » ; relu le 21/11/2026",
+     statut: vérifié,
+     remarque: "le cas prend 1 USD = 1 € et 1 MVA = 1 MW (écart de quelques %, bien en deçà de la sensibilité ×0,5 / ×2 de la grille). Ferry 2 MVA : 0,80 M USD/MVA (même tableau). Ålesund : 126 MNOK pour deux quais de 16 MVA (presse locale), soit nettement moins par MW. Ni Saeedi 2026 ni Gabrielii 2025 ne donnent de CAPEX"}
+  - {id: fixe_quai_mw_an, nom: "coût fixe d'exploitation et de maintenance du shore power", valeur: 32000, unite: "€/MW/an",
+     source: "CE Delft (2022), The role of shore power in the future maritime fuel mix, https://cedelft.eu/wp-content/uploads/sites/2/2023/04/CE_Delft_210314_The_role_of_shore_power_in_the_future_maritime_fuel_mix_DEF.pdf, tabl. 4 p. 21 : terminal de croisière de 10 MVA, O&M de 320 k USD par an",
+     statut: calculé, formule: "320 000 USD/an ÷ 10 MVA, avec 1 USD = 1 € et 1 MVA = 1 MW",
+     remarque: "remplace dans le modèle les 5 €/MWh de Saeedi (saeedi_maintenance_ops_eur_mwh), qu'on garde pour mémoire"}
   - {id: saeedi_maintenance_ops_eur_mwh, nom: "coût de maintenance de l'OPS, par MWh livré", valeur: 5, unite: "€/MWh",
      source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (m_ops), qui cite [29] Bianco et De Rosa 2021, pré-faisabilité du cold ironing pour paquebots",
      statut: repris}
@@ -98,17 +182,19 @@ couts:
      source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (r_ops) ; sensibilité 30-70 €/MWh, tabl. 7-8 p. 11-12", statut: vérifié}
   - {id: saeedi_acheminement_eur_mwh, nom: "tarif d'acheminement ajouté au prix spot à l'achat (Finlande)", valeur: 7, unite: "€/MWh",
      source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.1 p. 9, qui cite [38] Puranen et al. 2021", statut: repris}
-  - {id: duree_vie_quai_ans, nom: "durée de vie des équipements à quai", valeur: 30, unite: ans,
-     source: "ordre de grandeur littérature, à sourcer", statut: mémoire}
+  - {id: duree_vie_quai_ans, nom: "durée de vie du shore power côté quai", valeur: 25, unite: ans,
+     source: "déduite de CE Delft (2022), The role of shore power in the future maritime fuel mix, https://cedelft.eu/wp-content/uploads/sites/2/2023/04/CE_Delft_210314_The_role_of_shore_power_in_the_future_maritime_fuel_mix_DEF.pdf, tabl. 4 p. 21 : annuité « depreciation and return » de 1 073 k USD/an pour 13 700 k USD à 6 %, soit 7,83 % par an, l'annuité d'une durée de 25 ans à 6 % (7,82 %)",
+     statut: calculé, formule: "0,06 / (1 − 1,06^−25) = 0,0782"}
   - {id: wacc, nom: "taux d'actualisation retenu", valeur: 0.08, unite: "-",
      source: "choix du cas, même valeur que le cas I (annuités à 8 %)", statut: choix du cas}
 
 emissions:
-  - {id: facteur_co2_elec_no_g_kwh, nom: "intensité CO₂ du mix électrique norvégien", valeur: 20, unite: "g CO₂/kWh",
-     source: "Norvège ~ production hydro-éolienne ; IEA Emission Factors 2025 / Our World in Data, valeur arrondie à relire lors de la construction du cas",
-     statut: mémoire}
-  - {id: facteur_co2_elec_cv_g_kwh, nom: "intensité CO₂ du mix électrique cap-verdien (fioul)", valeur: 700, unite: "g CO₂/kWh",
-     source: "Cap-Vert ~ production au fioul ; IEA Emission Factors 2025 / OWID, valeur arrondie à relire", statut: mémoire}
+  - {id: alesund_co2_reseau_g_kwh, nom: "intensité carbone de l'électricité norvégienne (cycle de vie)", valeur: 28, unite: "g CO₂e/kWh",
+     source: "Our World in Data, « Carbon intensity of electricity » (données Ember 2026, CC BY 4.0), Norvège 2025 : 28,11 g/kWh (29,66 en 2024) ; CSV relu le 21/11/2026",
+     statut: vérifié, remarque: "valeur en cycle de vie, quand le MGO est compté du réservoir à l'hélice : l'écart avantage un peu le MGO"}
+  - {id: mindelo_co2_reseau_g_kwh, nom: "intensité carbone de l'électricité cap-verdienne (cycle de vie)", valeur: 462, unite: "g CO₂e/kWh",
+     source: "Our World in Data, « Carbon intensity of electricity » (données Ember 2026, CC BY 4.0), Cap-Vert 2024 (dernière année) : 461,54 g/kWh (480 en 2023) ; CSV relu le 21/11/2026",
+     statut: vérifié, remarque: "gardée constante jusqu'en 2050 : le verdissement du réseau cap-verdien est une piste"}
   - {id: facteur_co2_mgo_navire_g_kwh, nom: "émissions des auxiliaires au MGO à quai", valeur: 676, unite: "g CO₂/kWh élec",
      source: "calculé depuis Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053 : 3 200 kg CO₂/t de MGO (tabl. 4 p. 10), 11,84 MWh/t (tabl. 3 p. 9), rendement des groupes diesel 40 % (tabl. 3)",
      statut: calculé,
@@ -156,10 +242,13 @@ prix:
   - {id: zones_jeux_publies, nom: "zones des jeux de prix publiés dans le dépôt", valeur: "FR DE BE ES IT CH GB", unite: "-",
      source: "data/prix/scenarios.csv et data/prix_locaux/scenarios.csv, lus le 20/11/2026 : pas de zone NO ni CV",
      statut: vérifié}
-  - {id: jeu_no, nom: "prix de l'électricité à Ålesund", valeur: "série horaire Nord Pool (zone NO) à construire et geler dans data/prix", unite: "-",
-     source: "choix du cas : aucune zone norvégienne dans les jeux publiés ; Nord Pool day-ahead public", statut: choix du cas}
-  - {id: prix_cv, nom: "prix de l'électricité à Mindelo", valeur: "prix construit : coût du fioul de soute et rendement d'un groupe, ou tarif fixe", unite: "€/MWh",
-     source: "choix du cas : pas de marché de gros au Cap-Vert", statut: choix du cas}
+  - {id: jeu_no3, nom: "Ålesund — prix horaire de l'électricité (coût marginal, Norvège centre)", valeur: "tyndp2026_no3, NT+, NO3 : 2030, 2035, 2040 (2045 et 2050 reprennent 2040)", unite: "€/MWh",
+     source: "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios (draft, juin 2026), série NOM1_Mgl_Cost, CC BY 4.0 ; jeu ajouté à data/prix le 21/11/2026 (data/construire_prix.py tyndp2026_no3). Moyenne 37 €/MWh en 2030, 59 en 2035, 69 en 2040",
+     statut: vérifié, remarque: "un coût marginal de modèle, pas un prix observé Nord Pool (dont les séries horaires ne sont pas redistribuées par le dépôt)"}
+  - {id: mindelo_tarif_eur_mwh, nom: "Mindelo — prix de l'électricité du réseau, moyenne tension (tarif plat)", valeur: 281, unite: "€/MWh",
+     source: "tarif régulé moyenne tension de 31,04 ECV/kWh TVA comprise, ramené à 25,48 ECV/kWh en juillet 2026 par une compensation de l'État (Expresso das Ilhas, 03/07/2026, source secondaire ; site de l'ARME injoignable le 21/11/2026) ; parité fixe 1 € = 110,265 ECV (Banque du Cap-Vert)",
+     statut: repris, formule: "31,04 ECV/kWh ÷ 110,265 ECV/€ = 0,281 €/kWh",
+     remarque: "TVA comprise, hors compensation : un plafond ; avec la compensation, 231 €/MWh"}
   - {id: saeedi_prix_mgo_eur_t, nom: "prix du MGO de soute (moyenne Rotterdam 2023-2024)", valeur: 670, unite: "€/t",
      source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 et tabl. 12 p. 13, §7.1 p. 9, qui cite [30] Ship & Bunker 2025", statut: repris}
   - {id: cout_combustible_mgo_bord_eur_mwh, nom: "coût combustible d'un MWh produit à bord par les auxiliaires au MGO", valeur: 141, unite: "€/MWh élec",

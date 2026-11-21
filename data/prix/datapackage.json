@@ -237,6 +237,51 @@
       "artefacts": "plancher à 0 €/MWh (CH : heures à -0,01 €/MWh, artefact numérique) ; pas de plafond fixe : heures de défaillance entre 1 000 et 2 864 €/MWh, en 2040 surtout (DE, BE, FR, CH, ES).",
       "licence_url": "https://2026.entsos-tyndp-scenarios.eu/download/",
       "licence_releve": "« all data that is published in the Visualisation Platform and Data files are released under a Creative Commons Attribution 4.0 International License », attribution « TYNDP 2026 Scenarios » (page de téléchargement, relue le 18/11/2026) ; jeu présenté comme brouillon (Draft Version, June 2026)"
+    },
+    {
+      "name": "tyndp2026_no3",
+      "type": "prix",
+      "path": "tyndp2026_no3.parquet",
+      "sha256": "95606a29f9d23859a9d7d9bb584f48051c3f31684b7de6f5e40bc60146b80bc6",
+      "rows": 78840,
+      "construit": "2026-11-21",
+      "script": "data/construire_prix.py",
+      "titre": "TYNDP 2026 NT+ (version provisoire de juin 2026) — Norvège centre (NO3), coûts marginaux horaires",
+      "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios (draft), NT+ Time Series Dashboard, série NOM1_Mgl_Cost",
+      "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence": "CC-BY-4.0",
+      "attribution": "TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0",
+      "version": "draft du 10/06/2026, téléchargé le 30/09/2026 ; la version finale peut changer",
+      "meteo_defaut": {
+        "2030": "WS003",
+        "2035": "WS037",
+        "2040": "WS071"
+      },
+      "poids_meteo": {
+        "2030": {
+          "WS003": 0.63,
+          "WS021": 0.07,
+          "WS029": 0.3
+        },
+        "2035": {
+          "WS032": 0.24,
+          "WS037": 0.43,
+          "WS059": 0.33
+        },
+        "2040": {
+          "WS065": 0.2,
+          "WS071": 0.4,
+          "WS077": 0.4
+        }
+      },
+      "zones_source": {
+        "NO3": "NOM1"
+      },
+      "licence_url": "https://2026.entsos-tyndp-scenarios.eu/download/",
+      "licence_releve": "« all data that is published in the Visualisation Platform and Data files are released under a Creative Commons Attribution 4.0 International License », attribution « TYNDP 2026 Scenarios » (page de téléchargement, relue le 18/11/2026) ; jeu présenté comme brouillon (Draft Version, June 2026)",
+      "heure_0": "heure 1 des tableaux horaires (1er janvier 00:00) ; fuseau non précisé par la source",
+      "traitements": "NO3 = nœud NOM1 du TYNDP (Norvège centre, dont Ålesund) ; 2030, 2035, 2040 (pas de 2050 dans l'extraction locale). Poids des années météo : ceux du jeu tyndp2026.",
+      "artefacts": "plancher proche de 0 €/MWh (heures à 0,01 €/MWh) ; quelques heures de rareté au-delà de 1 000 €/MWh en 2040."
     }
   ]
 }
