@@ -4,6 +4,8 @@
 # mémoire. Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
 # Périmètre posé par Eliot Southon (doctorant IMT Mines Albi, projet ORION) : Enseignement/ES-Elec-System/2026_12_ES/
 # Cas_etude_port_Eliot.md (mail « Re: Cours de décembre », 14/10/2026 ; Tranché du 20/11/2026).
+# Les deux articles cités par Eliot (Saeedi 2026, Gabrielii 2025) ont été lus en entier le 21/11/2026 : fiches dans
+# lectures.md. « [n] » = référence de l'article, non relue : la valeur est alors « repris ».
 
 perimetre:
   fr: >-
@@ -51,9 +53,31 @@ installation:
 escales:
   - {id: puissance_escale_croisiere_mw, nom: "puissance appelée par une escale de croisière", valeur: 15, unite: MW,
      source: "projet CENAQ, port de Marseille, cité dans la note de contexte Cas_etude_port_Eliot.md (mail « Re: Cours de décembre », 14/10/2026) ; ordre de grandeur de la littérature : 6,5-16 MW par navire de croisière à quai",
-     statut: repris}
-  - {id: fenetre_escale_h, nom: "fenêtre type d'une escale pour le profil de demande", valeur: 72, unite: h,
-     source: "Saeedi et al. 2026, Energy Conversion and Management, PII S0196890426000221 (fenêtres de 72 h)", statut: repris}
+     statut: repris,
+     remarque: "ni Saeedi 2026 ni Gabrielii 2025 ne donnent de puissance appelée par un paquebot ; la fourchette 6,5-16 MW n'a pas de source relue"}
+  - {id: saeedi_horizon_h, nom: "horizon de la simulation d'exploitation de Saeedi (pas une fenêtre d'escale)", valeur: 72, unite: h,
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.1 p. 9 et §7.2.3 p. 11 : profil de charge de six navires sur 72 h (trois jours d'automne), fig. 6-7",
+     statut: vérifié,
+     remarque: "corrige l'ancienne hypothèse fenetre_escale_h (« fenêtres d'escale de 72 h ») : les 72 h sont la durée simulée, pas la durée d'une escale"}
+  - {id: saeedi_porte_conteneurs_mw, nom: "puissance moyenne d'un porte-conteneurs à quai", valeur: "0,8-1,2", unite: MW,
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.1 p. 9, qui cite [37] Abu Bakar et al. 2023, Renew. Sustain. Energy Rev. 178, 113243",
+     statut: repris,
+     remarque: "10 à 20 fois moins qu'une escale de croisière à 15 MW : pour la piste « porte-conteneurs »"}
+  - {id: saeedi_navires_reels_mw, nom: "puissance à quai de six navires réels de 10 000 à 35 000 GT (Mussalo)", valeur: "0,45-1,3", unite: MW,
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.5 p. 13, tabl. 15 (longueur, largeur, GT) et fig. 14 ; puissance tirée de la jauge par la formule de [44]",
+     statut: vérifié}
+  - {id: saeedi_postes_ops_mw, nom: "puissance maximale des deux postes OPS du port de Saeedi", valeur: "5 et 4", unite: MW,
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (P_max des postes 1 et 2) ; un navire par poste à la fois, nombre de postes sans OPS illimité (§7.1 p. 10)",
+     statut: vérifié}
+  - {id: saeedi_reseau_max_mw, nom: "limite d'import et d'export du port de Saeedi vers le réseau", valeur: 10, unite: MW,
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (P_max grid), éq. 7-8 p. 6", statut: vérifié}
+  - {id: gabrielii_ops_croisiere_mw, nom: "OPS en projet dans un port de croisière norvégien (port C, Nordfjord)", valeur: "12 (jusqu'à 200 escales/an) ; 8 (20 escales/an)", unite: MW,
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003, §4.4.3 p. 9 : OPS de 12 MW prévu au port de croisière (jusqu'à 200 escales par an) ; OPS de 8 MW envisagé au terminal de croisière de 20 escales par an",
+     statut: vérifié,
+     remarque: "ordre de grandeur norvégien à comparer aux 15 MW par escale du projet CENAQ ; ce sont des projets, pas des mesures"}
+  - {id: gabrielii_escales_croisiere_port_b, nom: "escales de croisière par an au port B (Karmsund), équipé d'un OPS pour paquebots", valeur: 130, unite: escales/an,
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003, §4.4.2 p. 8 : OPS détenu et exploité par une société de services énergétiques créée avec le distributeur local",
+     statut: vérifié}
 
 ports:
   - {id: ports_cas, nom: "ports archétypes du cas", valeur: "Ålesund (NO), Mindelo (CV)", unite: "-",
@@ -65,7 +89,15 @@ ports:
 couts:
   - {id: capex_quai_mw, nom: "coût d'investissement d'un poste de shore power côté quai", valeur: 1.0, unite: "M€/MW",
      source: "ordre de grandeur de la littérature cold ironing (ICCT 2021 Shenzhen ; études Adriatic/MDPI), à sourcer précisément pendant le mini-projet",
-     statut: mémoire}
+     statut: mémoire,
+     remarque: "aucun des deux articles ne donne de CAPEX : Saeedi 2026 (§8 p. 13) l'écarte faute d'information, Gabrielii 2025 est qualitatif"}
+  - {id: saeedi_maintenance_ops_eur_mwh, nom: "coût de maintenance de l'OPS, par MWh livré", valeur: 5, unite: "€/MWh",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (m_ops), qui cite [29] Bianco et De Rosa 2021, pré-faisabilité du cold ironing pour paquebots",
+     statut: repris}
+  - {id: saeedi_tarif_ops_eur_mwh, nom: "tarif de l'électricité OPS vendue aux navires (valeur centrale de Saeedi)", valeur: 50, unite: "€/MWh",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (r_ops) ; sensibilité 30-70 €/MWh, tabl. 7-8 p. 11-12", statut: vérifié}
+  - {id: saeedi_acheminement_eur_mwh, nom: "tarif d'acheminement ajouté au prix spot à l'achat (Finlande)", valeur: 7, unite: "€/MWh",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.1 p. 9, qui cite [38] Puranen et al. 2021", statut: repris}
   - {id: duree_vie_quai_ans, nom: "durée de vie des équipements à quai", valeur: 30, unite: ans,
      source: "ordre de grandeur littérature, à sourcer", statut: mémoire}
   - {id: wacc, nom: "taux d'actualisation retenu", valeur: 0.08, unite: "-",
@@ -77,17 +109,48 @@ emissions:
      statut: mémoire}
   - {id: facteur_co2_elec_cv_g_kwh, nom: "intensité CO₂ du mix électrique cap-verdien (fioul)", valeur: 700, unite: "g CO₂/kWh",
      source: "Cap-Vert ~ production au fioul ; IEA Emission Factors 2025 / OWID, valeur arrondie à relire", statut: mémoire}
-  - {id: facteur_co2_mgo_navire_g_kwh, nom: "émissions des auxiliaires au MGO à quai", valeur: 670, unite: "g CO₂/kWh élec",
-     source: "IMO (facteur 3,206 t CO₂/t de MGO) × consommation spécifique ~ 210 g/kWh des auxiliaires, calcul à relire", statut: mémoire,
-     formule: "210 g/kWh × 3,206 kg CO₂/kg MGO ≈ 673 g CO₂/kWh"}
+  - {id: facteur_co2_mgo_navire_g_kwh, nom: "émissions des auxiliaires au MGO à quai", valeur: 676, unite: "g CO₂/kWh élec",
+     source: "calculé depuis Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053 : 3 200 kg CO₂/t de MGO (tabl. 4 p. 10), 11,84 MWh/t (tabl. 3 p. 9), rendement des groupes diesel 40 % (tabl. 3)",
+     statut: calculé,
+     formule: "3 200 kg/t ÷ (11,84 MWh/t × 0,40) = 676 g CO₂/kWh élec",
+     remarque: "concorde avec l'estimation de mémoire précédente (210 g/kWh × 3,206 kg CO₂/kg ≈ 673 g/kWh) ; les trois entrées sont « repris » chez Saeedi"}
+  - {id: saeedi_co2_mgo_kg_t, nom: "facteur d'émission CO₂ du MGO", valeur: 3200, unite: "kg CO₂/t",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 4 p. 10, qui cite [39-41]", statut: repris}
+  - {id: saeedi_pci_mgo_mwh_t, nom: "contenu énergétique du MGO", valeur: 11.84, unite: "MWh/t",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 et tabl. 12 p. 13, qui cite [31] Pavlenko et al. 2020 (ICCT)", statut: repris}
+  - {id: saeedi_rendement_groupe_diesel, nom: "rendement des groupes diesel de bord", valeur: 0.40, unite: "-",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (η_d), qui cite [34] Yao et al. 2019", statut: repris}
+  - {id: saeedi_co2_reseau_fi_g_kwh, nom: "intensité CO₂ du réseau finlandais retenue par Saeedi (pas un port du cas)", valeur: 33, unite: "g CO₂/kWh",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9, qui cite [33] Fingrid, estimation en temps réel", statut: repris}
+  - {id: saeedi_prix_co2_eur_t, nom: "prix du CO₂ dans la fonction de coût de Saeedi (taxe carbone finlandaise)", valeur: 64, unite: "€/t",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (λ_CO2 = 0,064 €/kg), qui cite [32] Tax Foundation 2025 ; sensibilité 44-134 €/t, tabl. 11 p. 13",
+     statut: repris}
 
 litterature:
-  - {id: saeedi_ops_vs_lng, nom: "OPS vs moteurs dual-fuel GNL (fenêtres de 72 h)", valeur: "shore power ≈ 2 fois moins cher en coût et en émissions", unite: "-",
-     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management, PII S0196890426000221 (résumé SSRN 5448270 lu le 20/11/2026) ; affirmation reprise du mail d'Eliot Southon du 14/10/2026, article en accès restreint non relu en entier",
-     statut: repris}
-  - {id: gabrielii_ports_norvegiens, nom: "couplage de secteurs dans les ports norvégiens", valeur: "étude qualitative, 4 ports, 4 scénarios à 2050 ; le bénéfice du shore power dépend des caractéristiques du port", unite: "-",
-     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 384, PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870 (résumé SSRN 4827557 lu le 20/11/2026)",
-     statut: repris}
+  - {id: saeedi_ops_vs_lng, nom: "OPS vs moteurs dual-fuel GNL : 72 h d'exploitation, 6 porte-conteneurs, 2 postes OPS (Mussalo, Finlande)",
+     valeur: "coût des navires 14 970 € (OPS) contre 30 130 € (dual-fuel) et 35 608 € (MGO seul) ; coût du port 7 090 € contre 6 280 € et 6 260 € ; CO₂ 53,7 t contre 103,6 t et 133,5 t",
+     unite: "€ et t CO₂ sur 72 h",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.2.3 p. 11, tabl. 5 (coûts) et tabl. 6 (émissions) ; conclusion §9 p. 14",
+     statut: vérifié,
+     remarque: "le « deux fois moins » vaut pour le coût des navires et pour les émissions, pas pour le port, dont le coût monte avec l'OPS (le texte dit 500 €, le tableau donne 810 €). Coûts d'exploitation seuls, aucun investissement (§8). Porte-conteneurs, pas de paquebots"}
+  - {id: saeedi_ops_vs_lng_navires_reels, nom: "OPS vs dual-fuel avec six navires réels de Mussalo (charge constante à quai)",
+     valeur: "coût des navires 8 040 € (OPS) contre 16 400 € (dual-fuel) ; CO₂ 30,43 t contre 60,75 t", unite: "€ et t CO₂ sur 72 h",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.5 p. 13, tabl. 16-17", statut: vérifié}
+  - {id: saeedi_sensibilite_tarif_ops, nom: "effet du tarif OPS (30 / 50 / 70 €/MWh) sur 72 h",
+     valeur: "coût du port 9 500 / 7 090 / 4 570 € ; coût des navires 13 392 / 14 970 / 16 780 € ; CO₂ 58,54 / 53,70 / 48,15 t", unite: "€ et t CO₂",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §7.3 p. 11-12, tabl. 7-8", statut: vérifié,
+     remarque: "le tarif fait passer le coût du port à l'armateur : matière pour la piste « qui paie le raccordement »"}
+  - {id: saeedi_allocation_ops, nom: "méthode d'allocation des navires aux postes OPS", valeur: "MILP : x_(i,t,g) binaire, on maximise la charge couverte par l'OPS ; un navire par poste, branché jusqu'au départ ; au-delà du P_max du poste, le reste vient des groupes au MGO", unite: "-",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, §6 p. 8-9, éq. 42-46 ; éq. 13 p. 7 pour le partage OPS/MGO", statut: vérifié}
+  - {id: gabrielii_ports_norvegiens, nom: "couplage de secteurs dans les ports norvégiens", valeur: "étude qualitative : 19 ports cartographiés, 4 ports de cas (A Fjord base, B Karmsund, C Nordfjord, D Kildn ; pas Ålesund), 4 scénarios exploratoires à 2050 ; l'OPS est retenu dans les quatre scénarios, pour des raisons différentes ; le bénéfice du couplage de secteurs dépend des caractéristiques du port", unite: "-",
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003 (PII S0306261924023870), résumé p. 1, §3 p. 4-6, §4.5 p. 11 ; article relu en entier le 21/11/2026",
+     statut: vérifié,
+     remarque: "l'ancienne référence (« Applied Energy 384 », DOI 10.1016/j.apenergy.2024.123870) était fausse : le PII n'est pas le DOI"}
+  - {id: gabrielii_reseau_limite, nom: "frein à l'OPS dans les ports norvégiens", valeur: "la capacité limitée du réseau ; les ports se tournent vers la production locale et le stockage (port D : batteries pour les pointes OPS des paquebots)", unite: "-",
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003, §4.5 p. 11 ; §4.4.4 p. 9 (port D)", statut: vérifié,
+     remarque: "justifie les variantes « renforcement du réseau » et « batterie sur site » du cas"}
+  - {id: gabrielii_enquete_ops, nom: "ports norvégiens déclarant un OPS (enquête sur 96 ports)", valeur: "50 % basse tension ; 20-30 % haute tension", unite: "-",
+     source: "Gabrielii, Gammelsæter, Bachmann Mehammer, Damman, Kauko, Rydså 2025, Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003, §2.2 p. 3, qui cite [57,58]", statut: repris}
 
 prix:
   - {id: zones_jeux_publies, nom: "zones des jeux de prix publiés dans le dépôt", valeur: "FR DE BE ES IT CH GB", unite: "-",
@@ -97,3 +160,9 @@ prix:
      source: "choix du cas : aucune zone norvégienne dans les jeux publiés ; Nord Pool day-ahead public", statut: choix du cas}
   - {id: prix_cv, nom: "prix de l'électricité à Mindelo", valeur: "prix construit : coût du fioul de soute et rendement d'un groupe, ou tarif fixe", unite: "€/MWh",
      source: "choix du cas : pas de marché de gros au Cap-Vert", statut: choix du cas}
+  - {id: saeedi_prix_mgo_eur_t, nom: "prix du MGO de soute (moyenne Rotterdam 2023-2024)", valeur: 670, unite: "€/t",
+     source: "Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 et tabl. 12 p. 13, §7.1 p. 9, qui cite [30] Ship & Bunker 2025", statut: repris}
+  - {id: cout_combustible_mgo_bord_eur_mwh, nom: "coût combustible d'un MWh produit à bord par les auxiliaires au MGO", valeur: 141, unite: "€/MWh élec",
+     source: "calculé depuis Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (670 €/t, 11,84 MWh/t, η 40 %)", statut: calculé,
+     formule: "670 €/t ÷ (11,84 MWh/t × 0,40) = 141 €/MWh",
+     remarque: "le prix plafond d'un shore power pour l'armateur à Mindelo, hors maintenance et carbone ; à comparer au tarif OPS de 50 €/MWh chez Saeedi"}

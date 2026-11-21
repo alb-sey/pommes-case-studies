@@ -28,32 +28,35 @@ resume:
     Un modèle pommes de port, point de départ de mini-projet : une zone au prix local de l'électricité (série
     Nord Pool pour Ålesund, prix construit à partir du coût du fioul de soute pour Mindelo), des postes de quai
     dimensionnés en MW — avec renforcement de réseau, et en variante batterie et PV sur le site à Mindelo — et un
-    profil horaire de demande construit à partir de scénarios d'escales, environ 15 MW par escale sur des fenêtres
-    de 72 h (Saeedi et al. 2026). Investissement multi-années 2030-2050 (year_inv / year_op), trafic d'escales
+    profil horaire de demande construit à partir de scénarios d'escales (environ 15 MW par escale de croisière),
+    les escales étant allouées aux postes de quai selon la méthode de Saeedi et al. 2026. Investissement multi-années 2030-2050 (year_inv / year_op), trafic d'escales
     variable, prévision parfaite ou myope. Deux métriques arbitrées : le coût total annualisé (ATC) et les
     émissions totales annualisées (ATE), par exemple en front de Pareto. Le cas est ancré dans la littérature
-    portuaire récente : Gabrielii et al. 2025 (couplage de secteurs dans quatre ports norvégiens ; le bénéfice du
-    shore power dépend des caractéristiques du port) et Saeedi et al. 2026 (OPS vs moteurs dual-fuel GNL : le
-    shore power revient environ deux fois moins cher, en coût et en émissions, sur des fenêtres de 72 h).
+    portuaire récente : Gabrielii et al. 2025 (étude qualitative de quatre ports norvégiens : des OPS de 8 à 12 MW
+    en projet pour les paquebots, et une capacité de réseau limitée, premier frein) et Saeedi et al. 2026 (un port
+    à conteneurs finlandais sur 72 h : face aux moteurs dual-fuel GNL, le shore power divise par deux environ le
+    coût d'exploitation des navires à quai et leurs émissions, mais pas le coût du port ; aucun investissement).
   en: >-
     A pommes port model, the starting point of a mini-project: a zone at the local electricity price (a Nord
     Pool series for Ålesund, a price built from the fuel-oil cost for Mindelo), berth connections sized in MW —
     with grid reinforcement, and as a variant a battery and on-site PV at Mindelo — and an hourly demand profile
-    built from call scenarios, about 15 MW per call over 72-hour windows (Saeedi et al. 2026). Multi-year
+    built from call scenarios (about 15 MW per cruise call), with calls allocated to berths following the method of
+    Saeedi et al. 2026. Multi-year
     investment 2030-2050 (year_inv / year_op), variable call traffic, perfect foresight or myopic. Two metrics to
     trade off: annualised total cost (ATC) and annualised total emissions (ATE), for instance as a Pareto front.
-    The case is anchored in the recent port literature: Gabrielii et al. 2025 (sector coupling in four Norwegian
-    ports; the benefit of shore power depends on port characteristics) and Saeedi et al. 2026 (OPS vs LNG
-    dual-fuel engines: shore power is about twice cheaper, in cost and in emissions, over 72-hour windows).
+    The case is anchored in the recent port literature: Gabrielii et al. 2025 (a qualitative study of four
+    Norwegian ports: 8 to 12 MW shore power planned for cruise ships, limited grid capacity as the main barrier)
+    and Saeedi et al. 2026 (a Finnish container port over 72 hours: against LNG dual-fuel engines, shore power
+    roughly halves the ships' operating cost at berth and their emissions, but not the port's cost; no investment).
 on_apprend:
   fr:
-    - "construire un profil de demande piloté par des escales (fenêtres de 24 à 72 h) à partir d'un générateur de scénarios"
+    - "construire un profil de demande piloté par des escales (arrivée, durée à quai, puissance par navire) à partir d'un générateur de scénarios"
     - "dimensionner des postes de quai (MW par poste, nombre de postes) et arbitrer avec le renforcement du réseau ou une batterie sur site"
     - "poser un arbitrage coût vs émissions (ATC vs ATE) en contrainte ou en pondération, et lire le front de Pareto"
     - "faire tourner un investissement multi-années à trafic variable, en prévision parfaite ou myope"
     - "ce que la littérature portuaire récente apporte (Gabrielii 2025, Saeedi 2026) et ce qu'elle ne dit pas"
   en:
-    - "build a demand profile driven by calls (24 to 72-hour windows) from a scenario generator"
+    - "build a demand profile driven by calls (arrival, time at berth, power per ship) from a scenario generator"
     - "size berth connections (MW per berth, number of berths) and trade them off against grid reinforcement or an on-site battery"
     - "set up a cost vs emissions trade-off (ATC vs ATE) as a constraint or a weight, and read the Pareto front"
     - "run a multi-year investment under variable traffic, with perfect foresight or myopic"
@@ -99,26 +102,38 @@ prix:
 point_de_depart:
   fr: >-
     Le générateur de scénarios d'escales d'Eliot Southon (IMT Mines Albi, projet européen ORION) — à lui demander ;
-    repli : données publiques d'appels de navires. Les deux publications citées par Eliot : Gabrielii et al. 2025
-    (Applied Energy 384, PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870) et Saeedi et al. 2026 (Energy
-    Conversion and Management, PII S0196890426000221). Les briques du dépôt : blocks.price_zone_model / site_model
+    repli : données publiques d'appels de navires. Les deux publications citées par Eliot, en libre accès et lues
+    dans M_port_shore_power/lectures.md : Saeedi et al. 2026 (Energy Conversion and Management 352, 121053,
+    DOI 10.1016/j.enconman.2026.121053) donne une formulation reprise telle quelle par le cas — bilan de puissance
+    du microgrid du port, allocation des navires aux postes (MILP, un navire par poste, branché jusqu'au départ,
+    puissance plafonnée par poste, le reste aux auxiliaires au MGO) — et un contrefactuel chiffré (MGO à 670 €/t,
+    3 200 kg CO₂/t, groupes à 40 %) ; Gabrielii et al. 2025 (Applied Energy 380, 125003, DOI
+    10.1016/j.apenergy.2024.125003) donne les ordres de grandeur norvégiens (OPS de 8 à 12 MW pour 20 à 200 escales
+    de croisière par an) et appelle à prolonger ses scénarios qualitatifs par une modélisation quantitative. Ni
+    l'un ni l'autre ne donne de CAPEX ni de série d'escales. Les briques du dépôt : blocks.price_zone_model / site_model
     (cas J), modèle multi-années (cas H), batteries (cas A). Le squelette du gabarit tourne tel quel (≈ 5 s).
   en: >-
     The call-scenario generator of Eliot Southon (IMT Mines Albi, European ORION project) — to be requested from
-    him; fallback: public ship-call data. The two papers cited by Eliot: Gabrielii et al. 2025 (Applied Energy 384,
-    PII S0306261924023870, DOI 10.1016/j.apenergy.2024.123870) and Saeedi et al. 2026 (Energy Conversion and
-    Management, PII S0196890426000221). The repository bricks: blocks.price_zone_model / site_model (case J),
+    him; fallback: public ship-call data. The two papers cited by Eliot, open access and summarised in
+    M_port_shore_power/lectures.md: Saeedi et al. 2026 (Energy Conversion and Management 352, 121053,
+    DOI 10.1016/j.enconman.2026.121053) gives a formulation the case reuses as is — the power balance of the port
+    microgrid, the allocation of ships to berths (MILP, one ship per berth, connected until departure, power capped
+    per berth, the rest from auxiliary engines on MGO) — and a costed counterfactual (MGO at €670/t, 3,200 kg
+    CO₂/t, generators at 40 %); Gabrielii et al. 2025 (Applied Energy 380, 125003, DOI
+    10.1016/j.apenergy.2024.125003) gives Norwegian orders of magnitude (8 to 12 MW shore power for 20 to 200
+    cruise calls a year) and calls for extending its qualitative scenarios with quantitative modelling. Neither
+    gives capital costs or call series. The repository bricks: blocks.price_zone_model / site_model (case J),
     multi-year model (case H), batteries (case A). The template skeleton runs as is (≈ 5 s).
 pistes_mini_projet:
   fr:
-    - "Coupler le générateur d'escales d'Eliot au modèle et dimensionner l'alimentation à quai : profil horaire de la demande shore power depuis les fenêtres d'escale (72 h, méthode de Saeedi 2026), postes de quai en MW, renforcement du réseau et, en variante, PV + batterie sur le site (Mindelo) — que dimensionne le modèle à Ålesund et à Mindelo ?"
-    - "Front de Pareto ATC-ATE : que coûte une tonne de CO₂ évitée à quai dans chaque port ?"
+    - "Coupler le générateur d'escales d'Eliot au modèle et dimensionner l'alimentation à quai : profil horaire de la demande shore power depuis les escales, allouées aux postes comme chez Saeedi 2026 (§6), postes de quai en MW, renforcement du réseau et, en variante, PV + batterie sur le site (Mindelo) — que dimensionne le modèle à Ålesund et à Mindelo ?"
+    - "Front de Pareto ATC-ATE contre le contrefactuel des auxiliaires au MGO (676 g CO₂/kWh, 141 €/MWh de combustible, d'après Saeedi 2026) : que coûte une tonne de CO₂ évitée à quai dans chaque port ?"
     - "Combien d'années de scénarios de trafic faut-il pour que le dimensionnement ne bouge plus ? Myopie vs prévision parfaite"
-    - "Ajouter la tarification de la revente d'électricité au navire : qui paie le raccordement, le port ou l'armateur ?"
-    - "Étendre à d'autres segments soumis à l'obligation : porte-conteneurs, ferries rouliers à passagers"
+    - "Ajouter la tarification de la revente d'électricité au navire : qui paie le raccordement, le port ou l'armateur ? (chez Saeedi 2026, un tarif de 30 à 70 €/MWh fait passer le coût de l'un à l'autre)"
+    - "Étendre à d'autres segments soumis à l'obligation : porte-conteneurs (0,45 à 1,3 MW à quai chez Saeedi 2026, contre environ 15 MW pour un paquebot), ferries rouliers à passagers"
   en:
-    - "Couple Eliot's call generator to the model and size the shore-side supply: hourly shore-power demand profile from the call windows (72 h, Saeedi 2026 method), berth connections in MW, grid reinforcement and, as a variant, on-site PV + battery (Mindelo) — what does the model size at Ålesund and at Mindelo?"
-    - "ATC-ATE Pareto front: what does an avoided tonne of CO₂ at berth cost in each port?"
+    - "Couple Eliot's call generator to the model and size the shore-side supply: hourly shore-power demand profile from the calls, allocated to berths as in Saeedi 2026 (§6), berth connections in MW, grid reinforcement and, as a variant, on-site PV + battery (Mindelo) — what does the model size at Ålesund and at Mindelo?"
+    - "ATC-ATE Pareto front against the counterfactual of auxiliary engines on MGO (676 g CO₂/kWh, €141/MWh of fuel, from Saeedi 2026): what does an avoided tonne of CO₂ at berth cost in each port?"
     - "How many years of traffic scenarios before the sizing stops moving? Myopic vs perfect foresight"
-    - "Add the pricing of electricity resold to ships: who pays for the connection, the port or the shipowner?"
-    - "Extend to other segments covered by the obligation: container ships, ro-ro passenger ferries"
+    - "Add the pricing of electricity resold to ships: who pays for the connection, the port or the shipowner? (in Saeedi 2026, a tariff of €30 to 70/MWh shifts the cost from one to the other)"
+    - "Extend to other segments covered by the obligation: container ships (0.45 to 1.3 MW at berth in Saeedi 2026, against about 15 MW for a cruise ship), ro-ro passenger ferries"
