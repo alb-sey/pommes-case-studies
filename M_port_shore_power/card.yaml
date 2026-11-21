@@ -93,9 +93,9 @@ prix:
 point_de_depart:
   fr: >-
     Le modèle tourne tel quel : python M_port_shore_power/model.py (≈ 10 s pour Ålesund, 1 à 2 min pour Mindelo
-    avec PV et batterie), grid.py pour les 25 résolutions de la page. escales.py est le générateur à remplacer par
-    celui d'Eliot Southon (IMT Mines Albi, projet ORION) : il suffit de lui faire rendre, pour chaque année, les
-    escales (arrivée, durée, puissance, poste). Les deux publications citées par Eliot sont lues dans
+    avec PV et batterie), grid.py pour les 25 résolutions de la page. escales.py est un générateur grossier à
+    remplacer par des escales réelles : il suffit de lui faire rendre, pour chaque année, les
+    escales (arrivée, durée, puissance, poste). Les deux publications citées en lectures sont lues dans
     M_port_shore_power/lectures.md : Saeedi et al. 2026 (Energy Conversion and Management 352, 121053, DOI
     10.1016/j.enconman.2026.121053), dont le cas reprend l'allocation des escales aux postes et le contrefactuel au
     MGO ; Gabrielii et al. 2025 (Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003), qui appelle à
@@ -103,9 +103,9 @@ point_de_depart:
     comme au cas J, multi-années comme au cas H.
   en: >-
     The model runs as is: python M_port_shore_power/model.py (≈ 10 s for Ålesund, 1 to 2 min for Mindelo with PV and
-    battery), grid.py for the 25 solves of the page. escales.py is the generator to be replaced by Eliot Southon's
-    (IMT Mines Albi, ORION project): it only has to return, for each year, the calls (arrival, duration, power,
-    berth). The two papers cited by Eliot are summarised in M_port_shore_power/lectures.md: Saeedi et al. 2026
+    battery), grid.py for the 25 solves of the page. escales.py is a rough generator to be replaced by real calls:
+    it only has to return, for each year, the calls (arrival, duration, power,
+    berth). The two papers cited in the reading notes are summarised in M_port_shore_power/lectures.md: Saeedi et al. 2026
     (Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053), from which the case takes
     the allocation of calls to berths and the MGO counterfactual; Gabrielii et al. 2025 (Applied Energy 380, 125003,
     DOI 10.1016/j.apenergy.2024.125003), which calls for extending its qualitative scenarios with quantitative
