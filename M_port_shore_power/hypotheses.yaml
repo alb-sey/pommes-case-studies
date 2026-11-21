@@ -9,28 +9,17 @@
 
 perimetre:
   fr: >-
-    Vecteur électricité seul (pas de carburants alternatifs pour les navires : confidentialité du secteur maritime,
-    choix d'Eliot Southon). Deux ports archétypes, comme dans sa thèse : Ålesund (Norvège), port de croisière qui a
-    déjà deux quais équipés de shore power et veut supprimer les émissions locales des paquebots ; Mindelo
-    (Cap-Vert), escales de porte-conteneurs, réseau au fioul déjà tendu et fort potentiel solaire. Shore power
-    obligatoire dès 2030 dans les ports TEN-T de l'UE (art. 9 du règlement (UE) 2023/1804 pour l'infrastructure,
-    art. 6 du règlement (UE) 2023/1805 FuelEU Maritime pour l'usage à quai de plus de 2 h) ; Mindelo, hors UE, est
-    un cas volontaire. Escales tirées par un générateur grossier, en attendant celui d'Eliot. Investissements
-    2030-2050 (une année simulée tous les cinq ans), trafic variable d'une année sur l'autre. Deux métriques : coût
-    total annualisé (ATC) et émissions totales annualisées (ATE), coûts du port et des navires ensemble. Hors
-    périmètre : navires non soumis à l'obligation, carburants de soute alternatifs, tarification de la revente
-    d'électricité aux navires, coûts bord, escales de moins de 2 h. Un cas d'école, pas une prévision.
+    Vecteur électricité seul. Deux ports : Ålesund (Norvège), port de croisière déjà équipé de deux quais en shore
+    power ; Mindelo (Cap-Vert), escales de porte-conteneurs sur un réseau au fioul déjà tendu. Shore power
+    obligatoire dès 2030 dans les ports TEN-T de l'UE, volontaire à Mindelo. Investissements simulés de 2030 à
+    2050, trafic variable d'une année à l'autre, arbitrage entre coût total annualisé (ATC) et émissions totales
+    annualisées (ATE). Un cas d'école, pas une prévision — détails et sources dans le tableau d'hypothèses.
   en: >-
-    Electricity only (no alternative marine fuels: maritime-sector confidentiality, choice of Eliot Southon). Two
-    archetype ports, as in his PhD: Ålesund (Norway), a cruise port that already has two quays with shore power and
-    wants to remove the local emissions of cruise ships; Mindelo (Cape Verde), container-ship calls, an oil-fired
-    grid already under strain and a strong solar potential. Shore power mandatory from 2030 in EU TEN-T network
-    ports (art. 9 of Regulation (EU) 2023/1804 for the infrastructure, art. 6 of Regulation (EU) 2023/1805 FuelEU
-    Maritime for use at berth longer than 2 h); Mindelo, outside the EU, is a voluntary case. Calls drawn by a rough
-    generator until Eliot's arrives. Investment 2030-2050 (one year simulated every five years), call traffic
-    variable from one year to the next. Two metrics: annualised total cost (ATC) and annualised total emissions
-    (ATE), port and ship costs together. Out of scope: ships not covered by the obligation, alternative bunker
-    fuels, pricing of electricity resold to ships, onboard costs, calls under 2 h. A textbook case, not a forecast.
+    Electricity only. Two ports: Ålesund (Norway), a cruise port already equipped with two shore-power quays;
+    Mindelo (Cape Verde), container-ship calls on an oil-fired grid already under strain. Shore power mandatory
+    from 2030 in EU TEN-T network ports, voluntary at Mindelo. Investment simulated from 2030 to 2050, traffic
+    variable from one year to the next, trade-off between annualised total cost (ATC) and annualised total
+    emissions (ATE). A textbook case, not a forecast — details and sources in the assumptions table.
 
 reglementation:
   - {id: afr_art9_equipement_annee, nom: "année d'équipement des ports TEN-T en alimentation à quai (art. 9 AFIR)", valeur: 2029, unite: an,
