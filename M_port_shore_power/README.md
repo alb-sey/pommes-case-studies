@@ -1,39 +1,66 @@
-# Gabarit d'un cas
+# Cas M — Port : jusqu'où électrifier les quais (shore power) ?
 
-Un cas = un dossier à la racine du dépôt (`A_batteries/`, `B_…`). Pour en commencer un :
+Vague 2 : point de départ des mini-projets de la semaine du 30/11-04/12/2026. Périmètre posé par Eliot Southon
+(doctorant IMT Mines Albi, projet européen ORION) : **vecteur électricité seul**, ports d'**Ålesund** (Norvège,
+croisière) et de **Mindelo** (Cap-Vert, porte-conteneurs), investissements sur 15 à 25 ans face à un trafic qui varie
+d'une année à l'autre, arbitrage entre coût total annualisé (ATC) et émissions totales annualisées (ATE).
+Un cas d'école, pas une prévision.
+
+## Reproduire
 
 ```bash
-cp -r _gabarit X_nom && cd X_nom
-python model.py && python grid.py && python build_page.py      # le squelette tourne tel quel (≈ 5 s)
+python M_port_shore_power/model.py              # un point par port (≈ 10 s Ålesund, 1 à 2 min Mindelo)
+python M_port_shore_power/grid.py               # 25 résolutions → results.json (≈ 20 min)
+python M_port_shore_power/build_page.py         # results.json → page.html
+python M_port_shore_power/make_notebook.py && jupyter nbconvert --to notebook --execute --inplace M_port_shore_power/notebook.ipynb
+python M_port_shore_power/grid.py --rapide && python M_port_shore_power/build_page.py --rapide   # contrôle (2 résolutions)
 ```
 
-puis remplacer, dans chaque fichier, ce qui est propre au cas. Le cas A (`A_batteries/`) est l'exemple complet.
+Données : `data/prix/tyndp2026_no3.parquet` (coût marginal horaire du TYNDP 2026 NT+ en Norvège centre, nœud NOM1,
+CC BY 4.0 ; `data/construire_prix.py tyndp2026_no3`) et `donnees/pv_pvgis.csv` (PVGIS 5.3, 2023, figé une fois par
+`construire_donnees.py`, empreinte contrôlée par le modèle). Rien n'est téléchargé à l'exécution.
 
-| fichier | rôle | contrat |
-|---|---|---|
-| `card.yaml` | la carte du cas, lue par le site où les étudiants choisissent leurs cas et par les supports du cours | question, résumé, ce qu'on apprend, niveau, durée, prérequis, périmètre, pistes de mini-projet ; facultatifs : vague, jeux de prix, point de départ ; FR et EN ; contrôlée par `python -m pommes_cases.card`. Si `docs/cartes/<id>.yaml` existe déjà (carte écrite avant le cas), la déplacer ici et la mettre à jour |
-| `hypotheses.yaml` | chaque hypothèse : `id`, nom, valeur, unité, source, statut | statut parmi vérifié, calculé, lu sur figure, repris, choix du cas, mémoire ; le modèle **lit** ses valeurs ici (`H.value("id")`) |
-| `model.py` | construit et résout le modèle : pommes_craft + HiGHS | prix lus par `pommes_cases.prices.load_prices` (empreinte contrôlée) ; contraintes en plus par le crochet de `pommes_cases.solve.solve_with_extra_constraints` |
-| `grid.py` → `results.json` | toutes les résolutions dont la page a besoin | **30 au plus** (`pommes_cases.results.write_results` refuse au-delà) ; temps et taille de chaque résolution, commit, empreintes |
-| `build_page.py` + `page_modele.html` → `page.html` | la page « jouer » | un seul fichier, aucune ressource distante (`render_page` le vérifie), FR/EN par `?lang=en`, lisible à 360 px, imprime « cas d'école, pas une prévision », le jeu de prix, sa licence et le commit |
-| `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties | appelle `model.py`, résout au moins un point en direct, relit `results.json` pour le reste |
-| `figures.py` → `figures/` | figures FR/EN des posts (facultatif) | depuis `results.json` |
-| `README.md` | reproduire le cas | commandes, temps mesurés, périmètre, limites |
+## Le modèle (`model.py`)
 
-**Règles du dépôt** (rappel) : aucun jeton ni téléchargement à l'exécution ; HiGHS (les étudiants n'ont pas de
-solveur commercial) ; une même année météo par série ; chaque verdict sous plusieurs jeux de prix ; rien
-d'interne (le dépôt est public).
+Une zone « port », cinq années d'exploitation (2030, 2035, 2040, 2045, 2050), chacune simulée heure par heure et de
+poids 1 dans l'objectif ; pommes investit chaque année (`year_inv`) et la capacité reste en service toute sa durée de vie.
 
-**Briques communes** (`pommes_cases/`) :
+| ressource / composant | rôle |
+|---|---|
+| `quai_k` | demande horaire du poste k, tirée par `escales.py` |
+| `ops_quai_k`, `ops_existant_quai_k` | shore power du poste : neuf (CAPEX CE Delft 2022, 25 ans) ou existant (Ålesund : 16 MW aux deux premiers postes, gratuit) |
+| `aux_quai_k` | groupes du navire au MGO (rendement 40 %, 3 200 kg CO₂/t, 670 €/t : Saeedi 2026) |
+| `raccordement_existant`, `renforcement` | réseau → port : l'existant (Ålesund 20 MW, Mindelo 2 MW) et le renforcement à construire |
+| `pv`, `batterie` | sur le site (PV à Mindelo seulement par défaut ; coûts TYNDP 2024 comme le cas J) |
+| `achat_reseau`, `achat_mgo` | achats au prix horaire (NO3 + acheminement) ou au tarif plat (Mindelo), et au prix du MGO, CO₂ compris |
 
-- `prices.py` — `load_prices(jeu, scenario, zone, annee, meteo)` ; `CENTRAL` : la série de référence de chaque jeu ;
-- `blocks.py` — `price_zone_model` (une zone au prix exogène ; plusieurs séries empilées dans une résolution),
-  `price_depth_hook` (marché de profondeur finie, en paliers) ;
-- `solve.py` — `solve_with_extra_constraints(model, add_fn)` : le crochet avant le solve ;
-- `hypotheses.py`, `card.py`, `results.py`, `page.py` — lecture et contrôle des fichiers ci-dessus.
+Objectif : coûts annuels (annuités à 8 %, coûts fixes, achats) plus le prix du CO₂ fois les émissions. Les navires en
+rade (aucun poste libre) restent sur leurs groupes : leur coût et leurs émissions sont ajoutés hors optimisation, au
+scénario comme au contrefactuel. Variante réglementaire : part minimale de 90 % de la demande à quai servie par le
+shore power (`hook_part_ops`).
 
-**Pièges de pommes rencontrés** (en 0.9.0, toujours là en 0.11.0) : sans composant `LoadShedding`, le modèle a un délestage gratuit et
-illimité (`price_zone_model` le pose à zéro) ; une capacité n'existe que si `year_dec − year_inv` égale la durée de
-vie du composant ; `NetImport` est unique par zone et par ressource ; dès qu'une zone d'une résolution a un `NetImport`, les
-autres zones reçoivent un import gratuit et illimité de la même ressource (vu le 19/11/2026, cas J) : donner à chaque
-zone ses `NetImport`, nuls au besoin (`max_yearly_energy_import=0.0`), comme `blocks.site_model`.
+## Le générateur d'escales (`escales.py`)
+
+Grossier, en attendant celui d'Eliot : niveau annuel `n₀ (1+g)^(a−2025)` avec un aléa log-normal (σ = 0,15), escales
+de Poisson réparties selon une saison mensuelle, arrivée, durée et puissance uniformes entre bornes, premier poste
+libre à l'arrivée (allocation « par contrat » de Saeedi 2026, §6). Pour le remplacer, il suffit de rendre pour chaque
+année un tableau `arrivee, duree_h, puissance_mw, poste`.
+
+## Temps mesurés
+
+Voir `results.json` (`resolutions`) : Ålesund ≈ 7-15 s par résolution (1,0 M de colonnes), Mindelo 1 à 2 min (PV et
+batterie, 0,9 M de colonnes), sur un MacBook Pro M3 Max, HiGHS 1.15.1, le 21/11/2026.
+
+## Limites
+
+- **Escales simulées** : nombre de postes, durées, distribution des puissances, tendance du trafic à Mindelo et
+  raccordement de Mindelo sont des choix du cas (`hypotheses.yaml` le dit, ligne par ligne).
+- **Coût du renforcement** sans source relue (300 k€/MW, statut « mémoire ») ; CAPEX du shore power tiré de devis du
+  port de Rotterdam (CE Delft 2022), 1 USD pris égal à 1 €, 1 MVA à 1 MW.
+- **Émissions** : réseaux en cycle de vie (Ember), MGO du réservoir à l'hélice ; intensité du réseau cap-verdien
+  constante jusqu'en 2050.
+- **Un tirage par année, prévision parfaite** ; 2045 et 2050 reprennent les prix NO3 de 2040 ; pas de tarif de revente.
+
+## Littérature
+
+Fiches de lecture de Saeedi et al. 2026 et Gabrielii et al. 2025 : [`lectures.md`](lectures.md).

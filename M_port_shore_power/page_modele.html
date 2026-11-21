@@ -108,8 +108,11 @@ const T = {
     escales_b: "Escales simulées grossièrement (en attendant le générateur d'ORION)",
     port: {alesund: "Ålesund — croisière", mindelo: "Mindelo — porte-conteneurs"},
     verdict_h: "Le verdict au point central",
-    verdict: "À {port}, au prix du CO₂ de {co2} €/t, le modèle construit {ops} MW de shore power ({postes}) d'ici 2050{reseau}{pv}. Le shore power sert {part} % de la demande à quai sur 2030-2050. Coût total annualisé : {atc} M€/an, contre {atc0} M€/an si tout reste aux groupes des navires ; émissions : {ate} t CO₂/an contre {ate0}. {tonne}",
+    verdict: "À {port}, au prix du CO₂ de {co2} €/t, le modèle a en service {ops} MW de shore power en 2050 ({postes}{neuf}){reseau}{pv}. Le shore power sert {part} % de la demande à quai sur 2030-2050. Coût total annualisé : {atc} M€/an, contre {atc0} M€/an si tout reste aux groupes des navires ; émissions : {ate} t CO₂/an contre {ate0}. {tonne}",
     tonne_neg: "Le shore power est moins cher que le MGO : chaque tonne évitée rapporte {t} €.",
+    neuf: ", dont {n} MW neufs",
+    aucun_neuf: ", tous déjà en service aujourd'hui",
+    existant: " Les deux postes existants d'Ålesund sont comptés sans leur investissement, déjà payé : c'est ce qui rend la tonne évitée « rentable ».",
     tonne_pos: "Une tonne évitée coûte {t} €.",
     reseau: ", renforce le raccordement de {r} MW",
     pv: ", installe {pv} MW de PV et une batterie de {b} MWh",
@@ -118,7 +121,7 @@ const T = {
     traj_h: "Ce que le modèle construit, année par année",
     traj_note: "Scénario :",
     sens_h: "Ce qui fait bouger le verdict",
-    sens_note: "Toutes les résolutions du port. « 2050 » : capacités en service en 2050. Le coût d'une tonne évitée compare au contrefactuel sans shore power du même tirage.",
+    sens_note: "Toutes les résolutions du port. « 2050 » : capacités en service en 2050 (shore power existant compris). Le coût d'une tonne évitée compare au contrefactuel sans shore power du même tirage.",
     sem_h: "Une semaine chargée de 2040, heure par heure",
     sem_note: "Scénario central, semaine de plus forte demande à quai (début : jour {j}).",
     lit_h: "Ce que disent les deux articles cités par Eliot Southon",
@@ -149,8 +152,11 @@ const T = {
     escales_b: "Calls roughly simulated (until the ORION generator arrives)",
     port: {alesund: "Ålesund — cruise", mindelo: "Mindelo — container ships"},
     verdict_h: "The verdict at the central point",
-    verdict: "At {port}, with a CO₂ price of €{co2}/t, the model builds {ops} MW of shore power ({postes}) by 2050{reseau}{pv}. Shore power serves {part} % of the berth demand over 2030-2050. Annualised total cost: €{atc}M/yr, against €{atc0}M/yr if everything stays on the ships' generators; emissions: {ate} t CO₂/yr against {ate0}. {tonne}",
+    verdict: "At {port}, with a CO₂ price of €{co2}/t, the model has {ops} MW of shore power in service in 2050 ({postes}{neuf}){reseau}{pv}. Shore power serves {part} % of the berth demand over 2030-2050. Annualised total cost: €{atc}M/yr, against €{atc0}M/yr if everything stays on the ships' generators; emissions: {ate} t CO₂/yr against {ate0}. {tonne}",
     tonne_neg: "Shore power is cheaper than MGO: each avoided tonne earns €{t}.",
+    neuf: ", of which {n} MW new",
+    aucun_neuf: ", all already in service today",
+    existant: " Ålesund's two existing berths are counted without their investment, already paid: this is what makes the avoided tonne “profitable”.",
     tonne_pos: "An avoided tonne costs €{t}.",
     reseau: ", reinforces the grid connection by {r} MW",
     pv: ", installs {pv} MW of PV and a {b} MWh battery",
@@ -159,7 +165,7 @@ const T = {
     traj_h: "What the model builds, year by year",
     traj_note: "Scenario:",
     sens_h: "What moves the verdict",
-    sens_note: "All solves for the port. “2050”: capacities in service in 2050. The cost of an avoided tonne compares with the no-shore-power counterfactual of the same draw.",
+    sens_note: "All solves for the port. “2050”: capacities in service in 2050 (existing shore power included). The cost of an avoided tonne compares with the no-shore-power counterfactual of the same draw.",
     sem_h: "A busy week of 2040, hour by hour",
     sem_note: "Central scenario, week with the highest berth demand (start: day {j}).",
     lit_h: "What the two papers cited by Eliot Southon say",
@@ -209,25 +215,27 @@ function render_verdict() {
     .replace("{reseau}", a.renforcement_mw > 0.05 ? t.reseau.replace("{r}", fmt(a.renforcement_mw, 1)) : "")
     .replace("{pv}", a.pv_mw > 0.05 ? t.pv.replace("{pv}", fmt(a.pv_mw, 1)).replace("{b}", fmt(a.batterie_mwh || 0, 1)) : "")
     .replace("{part}", fmt(100 * partMoy(r))).replace("{atc}", fmt(r.atc_meur, 2)).replace("{atc0}", fmt(r.atc_0_meur, 2))
-    .replace("{ate}", fmt(r.ate_t)).replace("{ate0}", fmt(r.ate_0_t)).replace("{tonne}", tonne);
+    .replace("{ate}", fmt(r.ate_t)).replace("{ate0}", fmt(r.ate_0_t)).replace("{tonne}", tonne)
+    .replace("{neuf}", a.ops_total_mw - a.ops_neuf_mw > 0.05 ? (a.ops_neuf_mw > 0.05 ? t.neuf.replace("{n}", fmt(a.ops_neuf_mw, 1)) : t.aucun_neuf) : "")
+    + (a.ops_total_mw - a.ops_neuf_mw > 0.05 ? t.existant : "");
 }
 function render_front() {
   const t = T[S.lang], pts = P().filter(r => r.id.includes("_co2_")).sort((a, b) => a.prix_co2 - b.prix_co2);
   const ob = P().find(r => r.id.endsWith("obligation")), c = central();
   const all = [...pts, ...(ob ? [ob] : [])];
   const xs = [...all.map(r => r.ate_t), c.ate_0_t].map(v => v / 1000), ys = [...all.map(r => r.atc_meur), c.atc_0_meur];
-  const W = 880, Hh = 340, ml = 56, mr = 16, mt = 14, mb = 40;
+  const W = 880, Hh = 340, ml = 70, mr = 16, mt = 14, mb = 40;
   const x0 = 0, x1 = Math.max(...xs) * 1.08, y0 = Math.min(...ys) * 0.9, y1 = Math.max(...ys) * 1.08;
   const X = v => ml + (W - ml - mr) * (v - x0) / (x1 - x0), Y = v => mt + (Hh - mt - mb) * (1 - (v - y0) / (y1 - y0));
   let g = "";
   for (let i = 0; i <= 4; i++) {
     const vy = y0 + (y1 - y0) * i / 4, vx = x0 + (x1 - x0) * i / 4;
-    g += `<line x1="${ml}" y1="${Y(vy)}" x2="${W - mr}" y2="${Y(vy)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="6" y="${Y(vy) + 4}" font-size="11" fill="var(--muted)">${fmt(vy, 1)}</text>`;
-    g += `<text x="${X(vx)}" y="${Hh - 22}" font-size="11" fill="var(--muted)" text-anchor="middle">${fmt(vx, 1)}</text>`;
+    g += `<line x1="${ml}" y1="${Y(vy)}" x2="${W - mr}" y2="${Y(vy)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="6" y="${Y(vy) + 4}" font-size="17" fill="var(--muted)">${fmt(vy, 1)}</text>`;
+    g += `<text x="${X(vx)}" y="${Hh - 22}" font-size="17" fill="var(--muted)" text-anchor="middle">${fmt(vx, 1)}</text>`;
   }
-  g += `<text x="${W - mr}" y="${Hh - 6}" font-size="11" fill="var(--muted)" text-anchor="end">${t.axe_x}</text><text x="${ml}" y="${mt - 2}" font-size="11" fill="var(--muted)">${t.axe_y}</text>`;
+  g += `<text x="${W - mr}" y="${Hh - 6}" font-size="17" fill="var(--muted)" text-anchor="end">${t.axe_x}</text><text x="${ml}" y="${mt - 2}" font-size="17" fill="var(--muted)">${t.axe_y}</text>`;
   g += `<path d="${pts.map((r, i) => `${i ? "L" : "M"}${X(r.ate_t / 1000).toFixed(1)},${Y(r.atc_meur).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
-  g += pts.map(r => `<circle cx="${X(r.ate_t / 1000)}" cy="${Y(r.atc_meur)}" r="${r === c ? 6 : 4.5}" fill="var(--accent)"/><text x="${X(r.ate_t / 1000) + 7}" y="${Y(r.atc_meur) - 7}" font-size="11" fill="var(--ink)">${fmt(r.prix_co2)}</text>`).join("");
+  g += pts.map(r => `<circle cx="${X(r.ate_t / 1000)}" cy="${Y(r.atc_meur)}" r="${r === c ? 6 : 4.5}" fill="var(--accent)"/><text x="${X(r.ate_t / 1000) + 7}" y="${Y(r.atc_meur) - 7}" font-size="17" fill="var(--ink)">${fmt(r.prix_co2)}</text>`).join("");
   g += `<circle cx="${X(c.ate_0_t / 1000)}" cy="${Y(c.atc_0_meur)}" r="6" fill="var(--danger)"/>`;
   if (ob) { const x = X(ob.ate_t / 1000), y = Y(ob.atc_meur); g += `<path d="M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z" fill="var(--ok)"/>`; }
   document.getElementById("front").innerHTML = g;
@@ -252,11 +260,11 @@ function render_sem() {
   const t = T[S.lang], w = D.tables.semaines.find(s => s.port === S.port);
   if (!w) return;
   document.getElementById("sem_note").textContent = t.sem_note.replace("{j}", Math.floor(w.heure_0 / 24) + 1);
-  const n = w.demande.length, W = 880, Hh = 300, ml = 40, mr = 8, mt = 10, mb = 24;
+  const n = w.demande.length, W = 880, Hh = 300, ml = 48, mr = 8, mt = 10, mb = 24;
   const ymax = Math.max(1, ...w.demande, ...w.pv) * 1.08;
   const X = i => ml + (W - ml - mr) * i / (n - 1), Y = v => mt + (Hh - mt - mb) * (1 - v / ymax);
   const line = (a, c, wd) => `<path d="${a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="${wd}"/>`;
-  let g = [0.25, 0.5, 0.75, 1].map(f => `<line x1="${ml}" y1="${Y(ymax * f)}" x2="${W - mr}" y2="${Y(ymax * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="4" y="${Y(ymax * f) + 4}" font-size="10" fill="var(--muted)">${fmt(ymax * f, 0)}</text>`).join("");
+  let g = [0.25, 0.5, 0.75, 1].map(f => `<line x1="${ml}" y1="${Y(ymax * f)}" x2="${W - mr}" y2="${Y(ymax * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="4" y="${Y(ymax * f) + 4}" font-size="16" fill="var(--muted)">${fmt(ymax * f, 0)}</text>`).join("");
   for (let d = 1; d < 7; d++) g += `<line x1="${X(24 * d)}" y1="${mt}" x2="${X(24 * d)}" y2="${Hh - mb}" stroke="var(--line)"/>`;
   g += line(w.pv, "var(--sun)", 1.4) + line(w.aux, "var(--danger)", 1.4) + line(w.ops, "var(--accent)", 1.8) + line(w.demande, "var(--ink)", 1.2);
   document.getElementById("sem").innerHTML = g;

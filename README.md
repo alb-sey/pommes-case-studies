@@ -23,6 +23,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`J_h2_ailleurs/`](J_h2_ailleurs/) | Produire l'hydrogène ou le fer réduit ailleurs dans le monde ? (vague 2 : point de départ d'un mini-projet) |
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
+| [`M_port_shore_power/`](M_port_shore_power/) | Port : jusqu'où électrifier les quais (shore power) ? Ålesund et Mindelo, 2030-2050 (vague 2 : point de départ d'un mini-projet) |
 
 Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
@@ -54,7 +55,7 @@ Chaque cas a une carte (question, modèle, jeux de prix, ce qu'on apprend, nivea
 FR/EN) : `card.yaml` dans son dossier, ou `docs/cartes/<id>.yaml` tant que le cas n'a pas de dossier au gabarit
 (cas 0 et I). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
 site où les participants choisissent leurs cas et les supports du cours. Vague 1 (0, A à F) : construits avant le
-cours ; vague 2 (G, H, J, K, L construits, I annoncé) : points de départ de mini-projets.
+cours ; vague 2 (G à M construits) : points de départ de mini-projets.
 
 ## Les prix horaires
 
