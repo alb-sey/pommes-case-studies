@@ -190,8 +190,11 @@ The multi-node model is not TYNDP's model: no hydrogen network or storage, no pl
 the grid (weighted averages). 2030 fits well. In 2035, the case's year, prices correlate well (0.83-0.92) and the
 France-Spain rent is right (−2 %), but the France-Germany rent is 32 % too high, France sends about 5 TWh more to
 Germany than in the TYNDP, and thermal plants run much less (Germany 20 against 41 TWh, Spain 2 against 12): the
-France-Germany gains are to be read with care. 2040 is not reproduced (Germany: correlation 0.43, FR-DE rent 159
-against 441 k€/MW/yr; TYNDP has scarcity hours this model lacks), so the case does not solve 2040."""),
+France-Germany gains are to be read with care. 2040 has scarcity hours in the TYNDP (its hydrogen price rises to
+1,490 €/MWh in WS071, its hydrogen turbines keep a margin and pull the price to ≈ 2,830 €/MWh); since the calibration
+session of 22/11/2026, the model reproduces them with scarcity tranches on the hydrogen turbines (`tranches_h2_rarete`
+in `hypotheses.yaml`, applied from 2040 only): the German correlation and the FR-DE rent now follow the TYNDP (see the
+tables below), with a German average price still a bit low."""),
 C("""cal = json.loads((HERE / "calage.json").read_text())
 keys = ("prix_modele", "prix_tyndp", "correlation", "thermique_modele_twh", "thermique_tyndp_twh")
 pd.DataFrame([{"year": a, "zone": z, **{k: v[k] for k in keys}}
@@ -220,7 +223,7 @@ M("""## 9. Going further (mini-projects)
 * **Weather years**: is an interconnector's value made of a few weeks? (the three published years differ a lot)
 * **The boundary**: replace the imposed flows to the rest of Europe by exogenous prices — how much does Germany's depth
   depend on it?
-* **Calibration**: why does the 2040 model miss TYNDP's scarcity hours? Try a margin on the hydrogen turbines."""),
+* **Calibration**: the 2040 scarcity tranches on the hydrogen turbines are fitted on the TYNDP's published outputs — refit them on another scenario, or replace them with an actual hydrogen network and storage."""),
 ]
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"},

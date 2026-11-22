@@ -346,6 +346,41 @@ def test_europe_france_seule_au_prix_du_multi_noeuds():
     assert 0 < v0 - v1 <= w0 - w1 <= premier_ordre * (1 + 1e-6), (v0 - v1, w0 - w1, premier_ordre)
 
 
+def test_europe_tranches_h2_rarete():
+    """Brique europe : tranches de rareté des turbines H₂ (calage 2040 du cas F) — test analytique sur la fonction,
+    et sur une résolution : l'Allemagne seule en 2040 (échanges imposés, statut « fixe ») plafonne au coût de la
+    tranche de base sans rareté (60/0,42 + 1,6 ≈ 144 €/MWh) et atteint le coût de la tranche de rareté
+    ((60 + 1600)/0,6 + 1,6 ≈ 2 768 €/MWh) avec. ≈ 1 min."""
+    from pommes_cases import europe as E
+    from pommes_cases.solve import solve_with_extra_constraints
+
+    p = {"th:hydrogen_ccgt:mw": 1000.0, "th:hydrogen_ccgt:rendement": 0.6, "th:hydrogen_ccgt:variable": 1.6,
+         "th:hydrogen_ccgt:co2": 0.0, "th:hydrogen_ccgt:combustible:hydrogene": 1.0,
+         "th:gas_ccgt_new:mw": 500.0, "th:gas_ccgt_new:rendement": 0.6, "th:gas_ccgt_new:variable": 1.6,
+         "th:gas_ccgt_new:co2": 0.205, "th:gas_ccgt_new:combustible:gaz": 1.0}
+    rar = ((0.15, 200.0), (0.15, 450.0), (0.5, 1600.0))
+    # une centrale au gaz n'est pas découpée ; sans tranches une seule ; avec, la base (1 − Σ part) + les tranches
+    assert E.tranches_h2(p, "gas_ccgt_new", 500.0, 100.0, 60.0, rar) == [("gas_ccgt_new", 500.0, 100.0)]
+    assert E.tranches_h2(p, "hydrogen_ccgt", 1000.0, 101.6, 60.0) == [("hydrogen_ccgt", 1000.0, 101.6)]
+    tr = E.tranches_h2(p, "hydrogen_ccgt", 1000.0, 101.6, 60.0, rar)
+    assert [t[0] for t in tr] == ["hydrogen_ccgt", "hydrogen_ccgt_rarete1", "hydrogen_ccgt_rarete2", "hydrogen_ccgt_rarete3"]
+    assert [round(t[1], 9) for t in tr] == [200.0, 150.0, 150.0, 500.0]
+    assert tr[0][2] == 101.6
+    for (_, marge), (_, _, cout) in zip(rar, tr[1:]):
+        assert abs(cout - (60.0 + marge) / 0.6 - 1.6) < 1e-9
+    # résolution : Allemagne seule, échanges avec les six autres zones imposés
+    st = E.statuts("DE", autres="fixe")
+
+    def prix_de(raretes):
+        m = E.modele("test_h2_rarete", 2040, ["WS065"], statuts=st, valeur_h2=60.0, raretes_h2=raretes)
+        lp = solve_with_extra_constraints(m, E.hooks(m))
+        return E.prix_zones(m, lp)["DE"][1]
+
+    p0, p1 = prix_de(()), prix_de(rar)
+    assert p0.max() < 150 and (p0 > 1000).sum() == 0     # sans rareté : plafond = coût des turbines H₂ de base
+    assert p1.max() > 2700 and (p1 > 1000).sum() > 10     # avec : le prix atteint la tranche de rareté (≈ 2 768 €/MWh)
+
+
 def test_interconnexion_hypotheses_lues():
     """Cas F : les hypothèses « lu dans data/europe » (capacités FR-ES et FR-DE, gaz, CO₂, nucléaire) valent encore ce
     que disent les données ; le coût d'un MW de ligne est l'annuité du golfe de Gascogne (85,3 k€/MW/an à 4 %, 40 ans,

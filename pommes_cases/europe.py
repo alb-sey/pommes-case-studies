@@ -31,7 +31,9 @@ Usage (voir le cas F) :
     m2 = E.modele("fr", 2035, ["WS037"], statuts=E.statuts("FR"), ntc={("FR", "ES"): 6000})   # France seule
 
 Ce que le modèle ne voit pas : réseau intérieur, contraintes dynamiques des centrales, réserves, aléas ; hydrogène à
-valeur fixe (pas de réseau ni de stockage d'hydrogène) ; STEP à boucle ouverte sans leurs apports naturels ; prévision
+valeur fixe (pas de réseau ni de stockage d'hydrogène), avec en option des **tranches de rareté** sur les turbines à
+H₂ (:func:`tranches_h2`, ``raretes_h2``) pour les heures où le prix du H₂ s'envole (TYNDP 2040) ;
+STEP à boucle ouverte sans leurs apports naturels ; prévision
 parfaite. Piège de pommes (0.11) : une zone sans ``LoadShedding`` déleste gratuitement et sans limite — chaque zone
 en a un, à zéro pour une zone au prix exogène.
 """
@@ -61,6 +63,7 @@ ZONES = ("FR", "BE", "CH", "DE", "ES", "IT", "GB")
 ELEC, H2 = "electricity", "hydrogene"
 VRE = ("pv", "pv_toiture", "eolien_terrestre", "eolien_mer")
 VALEUR_H2 = 60.0      # €/MWh d'H₂, la valeur calée de systeme_fr (VALEUR_H2_CALEE) ; le TYNDP 2035 : 58,3
+RARETES_H2: tuple = ()  # tranches de rareté des turbines H₂ : [(part de la capacité, marge €/MWh H₂), ...] ; vide = aucune
 DEFAILLANCE = 3000.0  # €/MWh
 HURDLE = 0.01         # €/MWh par MWh transporté : départage les flux de sens opposés sans changer les prix
 RENDEMENT_STEP = 0.75     # rendement d'un cycle (pompage puis turbinage)
@@ -205,11 +208,37 @@ def couts_thermiques(p: dict, eu: dict, valeur_h2: float, prix_gaz: float | None
         if not (k.startswith("th:") and k.endswith(":mw")) or mw <= 0:
             continue
         slug = k.split(":")[1]
-        comb = next(c.split(":")[-1] for c in p if c.startswith(f"th:{slug}:combustible:"))
+        comb = combustible_thermique(p, slug)
         prix = {"gaz": gaz, "hydrogene": valeur_h2}.get(comb, eu.get(f"prix_{comb}"))
         r = p[f"th:{slug}:rendement"]
         out[slug] = (mw, (prix + p[f"th:{slug}:co2"] * co2) / r + p[f"th:{slug}:variable"])
     return out
+
+
+def combustible_thermique(p: dict, slug: str) -> str:
+    """Le combustible d'une centrale thermique de ``eu_parc`` (``th:<slug>:combustible:<comb>``)."""
+    return next(c.split(":")[-1] for c in p if c.startswith(f"th:{slug}:combustible:"))
+
+
+def tranches_h2(p: dict, slug: str, mw: float, cout: float, valeur_h2: float,
+                raretes: tuple = ()) -> list[tuple[str, float, float]]:
+    """Les tranches d'une turbine à hydrogène : ``[(nom, MW, coût variable €/MWh élec)]``.
+
+    Sans tranche de rareté (``raretes`` vide) : une seule tranche au coût ``cout`` (l'hydrogène à ``valeur_h2``).
+    Avec ``raretes = [(part₁, marge₁), …]`` (Σ part ≤ 1) : la part ``1 − Σ part`` de la capacité brûle l'hydrogène à
+    ``valeur_h2``, et chaque tranche ``i`` brûle à ``valeur_h2 + margeᵢ`` — les tranches de rareté, qui ne tournent
+    que quand le système est à court de tout le reste et font monter le prix. Dans le TYNDP 2040, le prix du H₂ monte
+    à 1 490 €/MWh en heures de rareté (soit des turbines H₂ à ≈ 2 830 €/MWh élec) : c'est cette marge que le modèle
+    à parc fixé représente (en 2030/2035 le TYNDP n'a pas de rareté H₂ : prix du H₂ ≤ 76 / 161 €/MWh).
+    """
+    if not raretes or combustible_thermique(p, slug) != "hydrogene":
+        return [(slug, mw, cout)]
+    r = p[f"th:{slug}:rendement"]
+    var = p[f"th:{slug}:variable"]
+    out = [(slug, mw * (1.0 - sum(part for part, _ in raretes)), cout)]
+    for i, (part, marge) in enumerate(raretes, start=1):
+        out.append((f"{slug}_rarete{i}", mw * part, (valeur_h2 + marge) / r + var))
+    return [(n, c, v) for n, c, v in out if c > 0]
 
 
 def tranches_electrolyse(p: dict, valeur_h2: float, mode: str = "tyndp") -> list[tuple[float, float]]:
@@ -234,7 +263,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
            prix_gaz: float | None = None,
            prix_co2: float | None = None, ve=None, folder: Path | None = None,
            rendement_step: float = RENDEMENT_STEP, rendement_batterie: float = RENDEMENT_BATTERIE,
-           hurdle: float = HURDLE, achat_h2: float | None = None) -> EnergyModel:
+           hurdle: float = HURDLE, achat_h2: float | None = None,
+           raretes_h2: tuple = RARETES_H2) -> EnergyModel:
     """Le modèle multi-nœuds de ``annee``, une année d'exploitation par WS de ``ws`` (1, 2…).
 
     ``statuts`` : ``{zone: "modele" | "prix" | "fixe"}`` (défaut : les sept modélisées). ``prix`` : prix des zones au
@@ -249,6 +279,9 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
     qui départage les flux de sens opposés. ``achat_h2`` : si donné, les zones modélisées peuvent importer de
     l'hydrogène à ce prix (€/MWh H₂) — pour une turbine de secours à hydrogène dont le combustible est exogène
     (cas G) ; sinon l'hydrogène ne peut que sortir (vente à 0) ou être produit par les électrolyseurs.
+    ``raretes_h2`` : tranches de rareté des turbines à hydrogène, ``[(part de la capacité, marge €/MWh H₂), …]``
+    (:func:`tranches_h2`), pour reproduire les heures de rareté où le prix du H₂ s'envole (TYNDP 2040) ; vide par
+    défaut, les turbines H₂ brûlant à ``valeur_h2`` sans marge.
     """
     st = {z: "modele" for z in ZONES} | (statuts or {})
     modelees = [z for z in ZONES if st[z] == "modele"]
@@ -290,7 +323,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
                                       availability=_frame(year_ops, {y: ez[y].nucleaire_dispo for y in year_ops},
                                                           "availability")))
             for slug, (mw, cout) in couts_thermiques(p, eu, valeur_h2, prix_gaz, prix_co2).items():
-                a.add_component(_fixe(slug, mw, factor={ELEC: 1.0}, variable_cost=cout))
+                for nom, cap, c in tranches_h2(p, slug, mw, cout, valeur_h2, raretes_h2):
+                    a.add_component(_fixe(nom, cap, factor={ELEC: 1.0}, variable_cost=c))
             for t in VRE:
                 if p.get(f"capacite_{t}", 0) > 0:
                     a.add_component(_fixe(t, p[f"capacite_{t}"], factor={ELEC: 1.0}, availability=_frame(

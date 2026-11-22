@@ -11,17 +11,19 @@ perimetre:
     modèle de transport (capacité par frontière et par sens, sans lois de Kirchhoff ni pertes) ; les échanges avec les
     pays au-delà des sept zones sont ceux du TYNDP, imposés. Ni réseau intérieur, ni contraintes dynamiques des
     centrales, ni réserves ; hydrogène valorisé par une courbe de demande lue dans le TYNDP, sans réseau ni stockage
-    d'hydrogène ; prévision parfaite. La valeur d'une ligne est un gain de coût d'exploitation du système (surplus)
-    d'une seule année, 2035, comparé à l'annuité de la ligne. Ni sécurité d'approvisionnement, ni réserves, ni
-    renforcements du réseau intérieur. Un cas d'école, pas une prévision.
+    d'hydrogène, plus à partir de 2040 des tranches de rareté sur les turbines à hydrogène (``tranches_h2_rarete``) ;
+    prévision parfaite. La valeur d'une ligne est un gain de coût d'exploitation du système (surplus) d'une seule
+    année, 2035, comparé à l'annuité de la ligne. Ni sécurité d'approvisionnement, ni réserves, ni renforcements du
+    réseau intérieur. Un cas d'école, pas une prévision.
   en: >-
     France and its six neighbours (Belgium, Switzerland, Germany, Spain, Northern Italy, Great Britain) in 2035, TYNDP
     2026 NT+ fleet fixed, hourly dispatch of one year under the three published weather years. Exchanges are a
     transport model (capacity per border and direction, no Kirchhoff laws, no losses); exchanges with countries beyond
     the seven zones are TYNDP's, imposed. No internal grid, no plant dynamics, no reserves; hydrogen valued by a demand
-    curve read in the TYNDP, without hydrogen network or storage; perfect foresight. A line's value is a saving in
-    system operating cost (surplus) of a single year, 2035, compared with the line's annuity. No security of supply,
-    no reserves, no internal grid reinforcements. A textbook case, not a forecast.
+    curve read in the TYNDP, without hydrogen network or storage, plus from 2040 scarcity tranches on the hydrogen
+    turbines (``tranches_h2_rarete``); perfect foresight. A line's value is a saving in system operating cost (surplus)
+    of a single year, 2035, compared with the line's annuity. No security of supply, no reserves, no internal grid
+    reinforcements. A textbook case, not a forecast.
 
 systeme:
   - {id: annee, nom: année du système, valeur: 2035, unite: "-",
@@ -54,6 +56,10 @@ systeme:
      remarque: "une valeur unique de l'hydrogène fait un plateau de prix dans toutes les zones et efface les écarts entre elles ; une tranche à 3 000 €/MWh tourne à toute heure sans défaillance"}
   - {id: valeur_h2, nom: prix de l'hydrogène brûlé par les turbines, valeur: 60, unite: €/MWh,
      source: "TYNDP 2026, prix de l'hydrogène 2035 : 58,3 €/MWh ; 60 = valeur calée de systeme_fr (cas B, C)", statut: choix du cas}
+  - {id: tranches_h2_rarete, nom: tranches de rareté des turbines H₂ (à partir de 2040), valeur: "0.15:200, 0.15:450, 0.5:1600", unite: "part:marge €/MWh H₂",
+     source: "calage sur les sorties horaires du TYNDP 2026 NT+ 2040 (DE, WS071) : prix du H₂ de 74 à 184 €/MWh en fonctionnement normal, 556 puis 1 490 €/MWh en heures de rareté, prix de l'électricité à 2 830 €/MWh ; en 2030/2035 le prix du H₂ du TYNDP ne dépasse pas 76 / 161 €/MWh (pas de rareté H₂)",
+     statut: calculé,
+     remarque: "pommes_cases.europe.tranches_h2 : chaque tranche (part de la capacité, marge ajoutée à valeur_h2) a pour coût variable (valeur_h2 + marge)/rendement ; les 20 % restants brûlant l'H₂ à valeur_h2 ; inactif avant 2040"}
   - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
      source: "ordre de grandeur courant d'un cycle pompage-turbinage (70 à 80 %)", statut: choix du cas}
   - {id: rendement_batterie, nom: rendement d'un cycle des batteries, valeur: 0.9, unite: "-",

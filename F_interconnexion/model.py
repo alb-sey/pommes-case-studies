@@ -44,6 +44,7 @@ from pommes_cases.solve import solve_with_extra_constraints  # noqa: E402
 H = load_hypotheses(ICI / "hypotheses.yaml")
 V = lambda k: float(H.value(k))  # noqa: E731
 liste = lambda k: tuple(float(x) for x in str(H.value(k)).split(","))  # noqa: E731
+raretes = lambda k: tuple(tuple(float(y) for y in x.split(":")) for x in str(H.value(k)).split(","))  # noqa: E731
 ANNEE = int(V("annee"))
 FRONTIERES = ("ES", "DE")
 RETRAIT = -V("gascogne_mw") / 1000                                     # GW : la frontière sans le golfe de Gascogne
@@ -144,6 +145,8 @@ def resoudre(config: str, frontiere: str | None = None, delta_gw: float = 0.0, w
         kw |= {"prix_gaz": V("prix_gaz") if prix_gaz is None else prix_gaz, "prix_co2": V("prix_co2")}
     elif prix_gaz is not None:
         kw["prix_gaz"] = prix_gaz
+    if annee >= 2040:  # heures de rareté du TYNDP 2040 : tranches de rareté sur les turbines H₂ (pas de rareté H₂ en 2030/2035)
+        kw["raretes_h2"] = raretes("tranches_h2_rarete")
     m = E.modele(f"cas_F_{config}", annee, ws, statuts=statuts(config), ntc=ntc(frontiere, delta_gw, annee),
                  valeur_h2=V("valeur_h2"), defaillance=V("defaillance"), rendement_step=V("rendement_step"),
                  rendement_batterie=V("rendement_batterie"), hurdle=V("hurdle"), **kw)

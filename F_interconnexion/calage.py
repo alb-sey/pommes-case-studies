@@ -4,10 +4,13 @@ Pour 2030, 2035 et 2040, sous **chacune des trois années météo publiées** (c
 modélisées (parc du TYNDP) sont comparées aux sorties publiées du TYNDP 2026 NT+ : prix moyen, écart-type, corrélation
 horaire, heures sous 10 €/MWh, rente par MW de FR-ES et FR-DE, flux annuels entre la France et l'Espagne ou
 l'Allemagne, et un bilan d'énergie (production thermique, électrolyse, solde des échanges avec les six autres zones).
-Les moyennes sont pondérées comme le TYNDP. Le multi-nœuds n'est pas le modèle du TYNDP (ni réseau d'hydrogène, ni
-contraintes dynamiques) : ce tableau dit où il s'en écarte.
+Les moyennes sont pondérées comme le TYNDP. Le multi-nœuds n'est pas le modèle du TYNDP (ni réseau ni stockage
+d'hydrogène — à partir de 2040, des tranches de rareté sur les turbines H₂ représentent la marge que le TYNDP leur
+laisse en heures de rareté — ni contraintes dynamiques). À partir de 2040, ``model.resoudre`` applique les tranches
+de rareté H₂ de ``hypotheses.yaml`` (``tranches_h2_rarete``) ; en 2030/2035 elles sont inactives (pas de rareté H₂
+dans le TYNDP). Ce tableau dit où le modèle s'écarte du TYNDP.
 
-    python F_interconnexion/calage.py      # 9 résolutions d'une année météo, ≈ 5 min
+    python F_interconnexion/calage.py      # 9 résolutions d'une année météo, ≈ 6 min
 """
 
 from __future__ import annotations

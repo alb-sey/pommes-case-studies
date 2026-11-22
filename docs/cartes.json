@@ -460,8 +460,8 @@
    "en": "Transport model between seven zones (exchange capacities, no Kirchhoff laws), 2035 dispatch under three weather years, fixed fleet, flows to the rest of Europe imposed; line cost taken from the Bay of Biscay project."
   },
   "prix": {
-   "fr": "Formule : TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 (2030, 2035, 2040). Multi-nœuds : prix calculés par le modèle. France seule : prix publiés du TYNDP 2026 NT+, ou ceux du multi-nœuds.",
-   "en": "Formula: TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 (2030, 2035, 2040). Multi-node: prices computed by the model. France alone: published TYNDP 2026 NT+ prices, or the multi-node ones."
+   "fr": "Formule : TYNDP 2024, TYNDP 2026 NT+, POMMES sur le TYNDP 2026 (2030, 2035, 2040). Multi-nœuds : prix calculés par le modèle, aussi en 2040 (tranches de rareté sur les turbines à hydrogène à partir de 2040). France seule : prix publiés du TYNDP 2026 NT+, ou ceux du multi-nœuds.",
+   "en": "Formula: TYNDP 2024, TYNDP 2026 NT+, POMMES on TYNDP 2026 (2030, 2035, 2040). Multi-node: prices computed by the model, also in 2040 (scarcity tranches on the hydrogen turbines from 2040). France alone: published TYNDP 2026 NT+ prices, or the multi-node ones."
   },
   "point_de_depart": {
    "fr": "Le notebook « interconnexions » de l'édition 2025 (Espagne, France, Italie, Allemagne ; la ligne France-Espagne y passait par erreur à 3,6 TW), refait sur le TYNDP 2026 et la rente de congestion.",

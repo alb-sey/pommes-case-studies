@@ -68,7 +68,8 @@ celui du multi-nœuds : la France seule remplace le coût convexe du voisin par 
 `data/europe/` (5 Mo, TYNDP 2026 NT+, CC BY 4.0, `data/construire_europe.py`) : séries horaires, flux entre zones,
 parc de sept zones, pour 2030, 2035 et 2040 (README du dossier). Dans une zone modélisée : nucléaire (disponibilité
 hebdomadaire tirée de la production du TYNDP), centrales thermiques une par une (combustible, CO₂ et coût variable du
-CommonData ; turbines à hydrogène à 60 €/MWh), PV et éolien (facteurs de charge du PECD 2026 au même WS), lacs (énergie
+CommonData ; turbines à hydrogène à 60 €/MWh, découpées à partir de 2040 en tranches de rareté à marge croissante —
+`tranches_h2_rarete` dans `hypotheses.yaml`, voir le calage ci-dessous), PV et éolien (facteurs de charge du PECD 2026 au même WS), lacs (énergie
 de chaque semaine), STEP, batteries, effacements par bande de prix, électrolyseurs en tranches (courbe de demande lue
 dans les sorties du TYNDP : une valeur unique de l'hydrogène ferait un plateau de prix dans toutes les zones et
 effacerait les écarts entre elles), défaillance à 3 000 €/MWh ; demande, VE, PAC et productions fatales prises telles
@@ -88,7 +89,8 @@ E.modele("bat", 2030, ["WS003"], capacites={"FR": {"capacite_batterie": 5000, "c
 
 **Calage, sans complaisance** (`calage.py` : 2030, 2035 et 2040, chacune sous ses trois années météo, celles de la
 grille ; moyennes pondérées comme le TYNDP). Le multi-nœuds n'est pas le modèle du TYNDP : ni réseau ni stockage
-d'hydrogène, ni contraintes dynamiques des centrales, ni réserves, ni chaleur couplée.
+d'hydrogène (à partir de 2040, des **tranches de rareté** sur les turbines à hydrogène représentent la marge que le
+TYNDP leur laisse en heures de rareté), ni contraintes dynamiques des centrales, ni réserves, ni chaleur couplée.
 
 - **2030** : la forme des prix est bonne (corrélation horaire 0,87 à 0,95 selon la zone), la rente FR-ES aussi (159
   contre 164 k€/MW/an) ; FR-DE est trop forte (84 contre 69) et la France exporte trop vers l'Allemagne (8,9 contre
@@ -98,9 +100,17 @@ d'hydrogène, ni contraintes dynamiques des centrales, ni réserves, ni chaleur 
   -4,5 au TYNDP (5,5 contre 0,8 sous WS037 : ≈ 5 TWh de trop dans les deux cas). Le **thermique tourne bien
   moins** que dans le TYNDP : Allemagne 19,7 contre 40,8 TWh, Espagne 1,7 contre 11,7 ; les heures sous 10 €/MWh sont
   quatre fois moins nombreuses en France, deux fois moins en Espagne. Les gains de FR-DE sont donc à lire avec prudence.
-- **2040 n'est pas reproduit** : le TYNDP y a des heures de rareté (ses turbines à hydrogène gardent une marge) que ce
-  modèle n'a pas ; corrélation 0,43 en Allemagne, prix allemand 50,8 contre 102,5 €/MWh, rente FR-DE 159 contre 441
-  k€/MW/an. Le cas tourne en 2035 ; 2040 est laissé à la formule sur les prix publiés.
+- **2040 : les heures de rareté sont reproduites** (session de calage du 22/11/2026). Le TYNDP 2040 a des heures de
+  rareté — son prix du H₂ monte à 1 490 €/MWh en WS071, ses turbines à hydrogène gardent une marge et tirent le prix
+  à ≈ 2 830 €/MWh — qu'un modèle à parc fixé et H₂ à valeur fixe ne voyait pas (corrélation 0,43 en Allemagne, prix
+  allemand 50,8 contre 102,5 €/MWh, rente FR-DE 159 contre 441 k€/MW/an). Le modèle représente cette marge par des
+  **tranches de rareté sur les turbines à hydrogène** (`pommes_cases.europe.tranches_h2`, `tranches_h2_rarete` dans
+  `hypotheses.yaml` : parts 0,15 / 0,15 / 0,50 de la capacité à marge +200 / +450 / +1 600 €/MWh H₂, appliquées à
+  partir de 2040 seulement — en 2030/2035 le TYNDP n'a pas de rareté H₂, son prix du H₂ plafonne à 76 / 161 €/MWh).
+  Résultat 2040 : corrélation 0,71 en Allemagne (0,58 à 0,94 selon le WS), prix allemand 90,9 contre 102,5 €/MWh,
+  écart-type 213 contre 270, rente FR-DE **470 contre 441 k€/MW/an**, FR-ES 233 contre 292, flux France → Allemagne
+  6,5 contre 6,6 TWh. Reste un écart : le prix allemand moyen et les heures de pointe les plus hautes (le modèle
+  plafonne à 2 768 €/MWh, le TYNDP à 2 830, et ne reproduit qu'une partie des heures entre 500 et 1 000 €/MWh).
 
 **Calage, détail** :
 
@@ -112,9 +122,9 @@ d'hydrogène, ni contraintes dynamiques des centrales, ni réserves, ni chaleur 
 | 2035 | FR | 45,8 / 49,7 | 0,91 (0,90-0,95) | 177 / 794 | 1,1 / 2,3 | 37,9 / 34,6 |
 | 2035 | DE | 48,6 / 46,1 | 0,90 (0,86-0,95) | 2 283 / 2 486 | 19,7 / 40,8 | 132,1 / 135,9 |
 | 2035 | ES | 52,0 / 49,2 | 0,91 (0,90-0,92) | 1 412 / 2 608 | 1,7 / 11,7 | 20,6 / 24,5 |
-| 2040 | FR | 45,0 / 62,8 | 0,73 (0,65-0,79) | 363 / 1 063 | 0,0 / 0,2 | 74,8 / 68,0 |
-| 2040 | DE | 50,8 / 102,5 | 0,43 (0,41-0,46) | 2 238 / 2 217 | 26,0 / 27,7 | 222,1 / 213,7 |
-| 2040 | ES | 49,1 / 49,5 | 0,82 (0,78-0,86) | 1 702 / 2 869 | 1,4 / 8,9 | 34,2 / 39,8 |
+| 2040 | FR | 49,1 / 62,8 | 0,82 (0,73-0,85) | 363 / 1 063 | 0,1 / 0,2 | 74,5 / 68,0 |
+| 2040 | DE | 90,9 / 102,5 | 0,71 (0,58-0,94) | 2 238 / 2 217 | 20,2 / 27,7 | 220,2 / 213,7 |
+| 2040 | ES | 49,8 / 49,5 | 0,83 (0,78-0,86) | 1 702 / 2 869 | 2,1 / 8,9 | 34,2 / 39,8 |
 
 | année | frontière | rente par MW, modèle (plage des 3 WS) / TYNDP (k€/MW/an) | flux France → voisin, modèle / TYNDP (TWh) |
 |---|---|---|---|
@@ -122,10 +132,10 @@ d'hydrogène, ni contraintes dynamiques des centrales, ni réserves, ni chaleur 
 | 2030 | FR-DE | 84 (77-85) / 69 | 8,9 / 0,7 |
 | 2035 | FR-ES | 183 (126-239) / 187 | 0,7 / -3,2 |
 | 2035 | FR-DE | 166 (140-175) / 126 | 0,4 / -4,5 |
-| 2040 | FR-ES | 208 (162-239) / 292 | -5,2 / -6,3 |
-| 2040 | FR-DE | 159 (151-162) / 441 | 5,5 / 6,6 |
+| 2040 | FR-ES | 233 (209-265) / 292 | -5,8 / -6,3 |
+| 2040 | FR-DE | 470 (331-652) / 441 | 6,5 / 6,6 |
 
-Les autres zones (BE, CH, IT, GB), corrélation moyenne : 0,87 à 0,95 en 2030, 0,83 à 0,92 en 2035, 0,65 à 0,87 en 2040 (`calage.json`, et la page).
+Les autres zones (BE, CH, IT, GB), corrélation moyenne : 0,87 à 0,95 en 2030, 0,83 à 0,92 en 2035, 0,76 à 0,89 en 2040 (`calage.json`, et la page).
 
 ## Reproduire
 
@@ -182,7 +192,8 @@ année, 2035, à une annuité** : comme si chaque année de la vie de la ligne v
 - La même ligne vaut du simple au quadruple selon le jeu de prix : le fil rouge des cas. Au coût par défaut, 24 séries
   sur 30 paient la ligne sur chaque frontière ; c'est une borne haute (rente au premier ordre, sans pertes, une seule
   année), et le compte tombe vite avec le taux ou une durée plus courte (tableau ci-dessus). En 2040, la rente monte à
-  233-632 k€/MW/an sous le TYNDP 2026 (heures de rareté, que le multi-nœuds ne reproduit pas).
+  233-632 k€/MW/an sous le TYNDP 2026 (heures de rareté, que le multi-nœuds reproduit depuis le calage du 22/11/2026
+  par des tranches de rareté sur les turbines à hydrogène : rente FR-DE 470 contre 441 k€/MW/an en 2040).
 - Dans le jeu POMMES (voisins aux hypothèses du TYNDP, `tyndp_g15`, `g30`, `g65`, moyenne des trois années météo), la
   rente suit le prix du gaz : FR-ES 2035, 93, 123 et 196 k€/MW/an pour un gaz à 15, 30 et 65 €/MWh ; c'est l'écart
   entre la France nucléaire et un voisin où le gaz fait le prix.
@@ -281,10 +292,13 @@ verdict « la ligne paie » dépend du gaz (section 5), mais ces trois points su
   0,01 €/MWh (`hurdle`) ne départage que les flux de sens opposés.
 - Flux vers le reste de l'Europe imposés : le Portugal, les Pays-Bas, la Pologne… ne réagissent pas, ce qui rend
   l'Espagne et l'Allemagne un peu moins profondes qu'en réalité (piste de mini-projet). Hydrogène sans réseau ni
-  stockage, valorisé par une courbe lue dans le TYNDP ; STEP à boucle ouverte sans apports naturels. Capacités
+  stockage, valorisé par une courbe lue dans le TYNDP, plus à partir de 2040 des tranches de rareté sur les turbines
+  H₂ ; STEP à boucle ouverte sans apports naturels. Capacités
   d'échange : flux extrêmes des sorties du TYNDP, pas les NTC déclarées.
 - Calage : FR-DE trop forte en 2035 (rente +32 %, ≈ 5 TWh d'export français de trop), thermique allemand et espagnol
-  sous-utilisé ; 2040 non reproduit.
+  sous-utilisé ; en 2040, heures de rareté reproduites par les tranches de rareté H₂ (rente FR-DE 470 contre 441
+  k€/MW/an), mais prix allemand moyen encore bas (90,9 contre 102,5 €/MWh) et heures entre 500 et 1 000 €/MWh
+  partiellement reproduites seulement.
 - **Coût de ligne** : celui d'une liaison sous-marine en courant continu (golfe de Gascogne), appliqué aussi à la
   frontière allemande, où une ligne terrestre coûterait moins (borne haute) ; 3,1 Md€ en euros courants de 2023, non
   convertis.
