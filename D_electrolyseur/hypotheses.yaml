@@ -131,7 +131,7 @@ regle:
   - {id: part_rfnbo_2030, nom: "part d'hydrogène renouvelable exigée du site, variante RED III, 2030", valeur: 0.42, unite: "-",
      source: "directive (UE) 2023/2413 (RED III), art. 1(12), art. 22 bis, § 1, 5ᵉ alinéa : les RFNBO font « au moins 42 % de l'hydrogène utilisé à des fins énergétiques finales et non énergétiques dans l'industrie d'ici à 2030, et 60 % d'ici à 2035 » (JO L du 31/10/2023), texte officiel relu le 17/11/2026",
      statut: vérifié,
-     remarque: "objectif de l'État membre, appliqué ici au site ; le dénominateur exclut l'hydrogène intermédiaire des carburants classiques et des biocarburants (raffineries), celui tiré de gaz résiduaires et l'hydrogène fatal : l'archétype est donc une usine d'ammoniac ou de méthanol plutôt qu'une raffinerie"}
+     remarque: "objectif de l'État membre, appliqué ici au site ; le dénominateur exclut l'hydrogène intermédiaire des carburants classiques et des biocarburants (raffineries), celui tiré de gaz résiduaires et l'hydrogène fatal : l'archétype est donc une usine d'ammoniac ou de méthanol plutôt qu'une raffinerie, dont l'hydrogène renouvelable compte pour l'objectif transport (art. 25, § 2, a) i), relu le 22/11/2026)"}
   - {id: part_rfnbo_2040, nom: "part d'hydrogène renouvelable exigée du site, variante RED III, 2040", valeur: 0.60, unite: "-",
      source: "idem : objectif de 2035, le dernier que fixe la directive, gardé en 2040", statut: vérifié}
   - {id: simplification, nom: ce que le modèle simplifie, valeur: "hydrogène stocké compté comme produit ; pas d'additionnalité ; clause de prix bas appliquée aux deux règles ; objectif national de RED III appliqué au site",

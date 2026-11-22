@@ -9,7 +9,8 @@ même heure que l'électricité renouvelable achetée, au lieu du même mois ?
 horaire de gros d'un jeu de prix, sans tarif d'acheminement (TURPE), taxes ni subvention ; gaz et CO₂ du scénario qui
 a produit ces prix. Prix de modèle : plancher à 0 €/MWh (jamais de prix négatif), plafond de défaillance (jusqu'à
 3 000 €/MWh). Coûts du TYNDP 2024 (ENTSO-E). Règle de l'hydrogène renouvelable (RFNBO) du règlement délégué (UE)
-2023/1184, simplifiée ; part de RED III (directive 2023/2413, art. 22 bis) appliquée au site. Prévision parfaite de
+2023/1184, simplifiée ; part de RED III (directive 2023/2413, art. 22 bis, § 1, 5ᵉ alinéa) appliquée au site, qui est
+donc une usine d'ammoniac ou de méthanol plutôt qu'une raffinerie (voir plus bas). Prévision parfaite de
 l'année. Un cas d'école, pas une prévision. Repart du notebook `value_of_hybridation_and_storage_for_hydrogen_production`
 de tp-pommes (2025) et du premier cas Fos-sur-Mer du dépôt (octobre 2026, retiré depuis, dans l'historique git),
 repassés sur les jeux de prix publiés.
@@ -57,6 +58,16 @@ art. 22 bis, § 1) : les RFNBO font « au moins 42 % de l'hydrogène utilisé à
 classiques et des biocarburants (raffineries), hydrogène tiré de gaz résiduaires et hydrogène fatal. Un objectif de
 l'État membre, appliqué ici au site : 42 % pour 2030, 60 % pour 2040 (le dernier objectif de la directive) ; valeurs
 lues dans `hypotheses.yaml` (`part_rfnbo_2030`, `part_rfnbo_2040`).
+
+**Et une raffinerie ?** L'hydrogène qui sert à faire ses carburants sort du dénominateur comme du numérateur de cet
+objectif (art. 22 bis, § 1, 5ᵉ alinéa, a) i) et b)) : la part de 42 % ne la vise pas. Ce même hydrogène, s'il est
+renouvelable, compte pour l'objectif **transport** (art. 25, § 2, a) i) : 29 % de renouvelable ou −14,5 % d'intensité
+carbone en 2030, dont au moins 1 point de RFNBO, compté double par l'art. 27, § 2, c)) ; en France, par la TIRUERT
+(code des douanes, art. 266 quindecies) puis, à partir de 2027, par l'IRICC, qui obligent les metteurs à la
+consommation de carburants. L'hydrogène gris d'un reformeur paie déjà le CO₂ : raffinage et production d'hydrogène
+sont dans le marché européen du carbone (EU ETS, directive 2003/87, annexe I ; seuil de 5 t/jour depuis la directive
+2023/959). Le cas D ne modélise que le prix du quota, pas l'allocation gratuite (en raffinerie, le référentiel « CWT »
+de 0,0232 quota par tonne pondérée, 2026-2030, règlement d'exécution 2026/1412).
 
 **Le PPA** (PV au sol et éolien terrestre, profils PECD du TYNDP 2026 dans l'année météo des prix ; année par défaut
 pour TYNDP 2024 et fos-sur-mer) se paie au plus haut de son coût complet (TYNDP 2024, 8 %) et de la valeur de marché de
@@ -142,7 +153,8 @@ Coût de l'hydrogène (€/kg), série centrale de chaque jeu, 2030 (`results.js
 - **Règle RFNBO simplifiée** : art. 4(2) du règlement 2023/1184 (zone présumée sous 18 gCO₂e/MJ : un PPA et les
   corrélations temporelle et géographique suffisent, **sans additionnalité**) ; hydrogène stocké compté comme produit ;
   corrélation géographique supposée (PPA en France).
-- **Part de RED III** : un objectif national, appliqué ici au site ; l'objectif de 2035 est gardé en 2040.
+- **Part de RED III** : un objectif national, appliqué ici au site ; l'objectif de 2035 est gardé en 2040. Il ne
+  s'applique pas à l'hydrogène des carburants d'une raffinerie (voir « Et une raffinerie ? »).
 - **Plafond du PPA** (2 fois la consommation de l'électrolyseur, sur l'énergie disponible) : un choix du cas, atteint
   sous la règle horaire ; le coût de l'horaire est divisé par 4 à 5 entre 1,5 et 3 fois (ci-dessus). Prix
   du PPA : le plus haut du coût complet et de la valeur de marché, un choix du cas aussi.

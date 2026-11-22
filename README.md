@@ -603,6 +603,13 @@ cas.
   reçoivent un import gratuit et illimité de la même ressource ; chaque zone du cas J a donc ses `NetImport` nuls.
   Chiffres : 4,84 (Chili) à 5,76 €/kg (France) en 2019 à 8 % ; 83-84 % de plus de 4 à 12 % ; fer importé du Chili
   575 €/t rendu, contre 670 fait en France.
+- 22/11/2026 — **Cas D : traitement réglementaire de l'hydrogène de raffinerie, relu dans les textes** (parcours ES
+  2026). RED III, art. 22 bis, § 1, 5ᵉ alinéa : l'hydrogène des carburants d'une raffinerie sort du dénominateur et du
+  numérateur de la part de 42 % ; renouvelable, il compte pour l'objectif transport (art. 25, § 2, a) i), compté double
+  par l'art. 27, § 2, c)), en France par la TIRUERT puis l'IRICC ; raffinage et production d'hydrogène sont dans l'EU
+  ETS (annexe I, seuil 5 t/jour depuis la directive 2023/959). README du cas (« Et une raffinerie ? »), remarque de
+  `part_rfnbo_2030`, piste « canalisation vers des voisins » de la carte reformulée ; `docs/cartes.json` régénéré.
+  Aucun calcul ne change.
 
 ## Licence
 
