@@ -94,6 +94,7 @@ footer p { margin: 0 0 6px; }
   <div class="legend" id="legend_f"></div>
   <div class="readout" id="read_f"></div>
   <details><summary data-t="tableau"></summary><div class="tablewrap"><table id="tab_f"></table></div><p class="note" data-t="tableau_note"></p></details>
+  <details><summary data-t="m_titre"></summary><p class="note" data-t="m_aide"></p><div class="tablewrap"><table id="tab_m"></table></div><div class="readout" id="read_m"></div></details>
 </section>
 <section class="card">
   <h2 data-t="n_titre"></h2>
@@ -141,6 +142,10 @@ const T = {
     tableau: "Le tableau (moyenne des 3 années météo)",
     th_f: ["millions", "recharge", "heures < 10 €/MWh", "prix moyen (€/MWh)", "prix payé par les VE (€/MWh)", "pointe de la recharge (GW)", "valeur pour le système (€/voiture/an)", "dont défaillance évitée", "économie sur la facture (€/voiture/an)"],
     tableau_note: "Gains contre la référence choisie plus haut. Pointe de la recharge pilotée : la plus basse parmi les solutions de coût minimal ; une autre solution de même coût peut charger plus fort aux mêmes heures.",
+    m_titre: "Variante multi-nœuds : les voisins modélisés, pas résumés par leur prix",
+    m_aide: "La même flotte dans le multi-nœuds du cas F (la France et ses six voisins modélisés, trois années météo de 2035 ; tableau = moyenne des trois). Gain contre la recharge à l'arrivée, sur l'objectif complet du solveur. Les voisins réagissent par leur propre parc.",
+    th_m: ["millions", "recharge", "heures < 10 €/MWh", "prix moyen FR (€/MWh)", "prix moyen DE / ES (€/MWh)", "valeur pour le système (€/voiture/an)"],
+    m_read: "À 16,6 millions de voitures pilotées avec des voisins modélisés, la valeur pour le système contre la recharge à l'arrivée est de <b>{g_multi} €/voiture/an</b> contre <b>{g_fr} €</b> avec des voisins au prix exogène (pente calée), et il reste <b>{h_multi} heures</b> sous 10 €/MWh contre <b>{h_fr}</b> : avec des voisins modélisés, les heures bon marché fondent plus vite et la recharge à l'arrivée coûte plus cher (défaillance).",
     n_titre: "3. Le mix N03 de RTE, corrigé",
     n_aide: "Le notebook de 2025 appelait « N03 » un mix à 39 GW de nucléaire et 88 GW d'éolien terrestre. Le rapport de RTE (Futurs énergétiques 2050, p. 204) dit autre chose :",
     th_c: ["", "notebook de 2025", "RTE, N03"],
@@ -149,7 +154,7 @@ const T = {
       "Pas de recharge au travail : en semaine, de 6 h à 15 h, {jour} % des voitures seulement sont branchées (à domicile ou en voirie).",
       "Toute la flotte est pilotée, ou aucune ; le TYNDP 2026 n'en pilote que {part} % en 2035. Et ses voitures roulent {km} km par an (17,2 kWh/100 km), plus qu'une voiture française moyenne (≈ 12 000 km).",
       "Le prix du modèle ne descend jamais sous 0 €/MWh (écrêtement gratuit) et plafonne à {def} €/MWh (défaillance) : une partie du gain contre la recharge à l'arrivée est de la défaillance évitée, comptée à ce prix.",
-      "La demande hors VE est fixe ; les voisins sont un prix horaire et une pente : leur parc ne réagit pas à la flotte française (la variante multi-nœuds du README le montre : le gain y est ≈ 15 % plus bas).",
+      "La demande hors VE est fixe ; les voisins sont un prix horaire et une pente : leur parc ne réagit pas à la flotte française (la variante multi-nœuds ci-dessus le montre).",
       "Le modèle a moins d'heures à prix bas que le TYNDP lui-même : {h_mod} heures sous 10 €/MWh avec la flotte du TYNDP non pilotée, {h_tyndp} dans les prix du TYNDP 2026 en 2035.",
       "Prévision parfaite (la flotte connaît d'avance ses trajets et les prix de l'année), réseau de distribution, tarif d'acheminement et usure des batteries absents ; pas de réinjection (V1G).",
     ],
@@ -180,6 +185,10 @@ const T = {
     tableau: "The table (mean of the 3 weather years)",
     th_f: ["million", "charging", "hours < 10 €/MWh", "average price (€/MWh)", "price paid by EVs (€/MWh)", "charging peak (GW)", "value for the system (€/car/yr)", "of which avoided load shedding", "bill saving (€/car/yr)"],
     tableau_note: "Gains against the reference chosen above. Smart charging peak: the lowest among the least-cost solutions; another solution of the same cost may charge harder in the same hours.",
+    m_titre: "Multi-node variant: neighbours modelled, not summarised by their price",
+    m_aide: "The same fleet in case F's multi-node model (France and its six modelled neighbours, three 2035 weather years; table = mean of the three). Gain against charging on arrival, on the solver's full objective. The neighbours react with their own fleet.",
+    th_m: ["million", "charging", "hours < 10 €/MWh", "average price FR (€/MWh)", "average price DE / ES (€/MWh)", "value for the system (€/car/yr)"],
+    m_read: "With 16.6 million smart-charged cars and modelled neighbours, the value for the system against charging on arrival is <b>{g_multi} €/car/yr</b> against <b>{g_fr} €</b> with neighbours at an exogenous price (calibrated slope), and <b>{h_multi} hours</b> remain below 10 €/MWh against <b>{h_fr}</b>: with modelled neighbours, the cheap hours melt faster and charging on arrival costs more (load shedding).",
     n_titre: "3. RTE's N03 mix, corrected",
     n_aide: "The 2025 notebook called “N03” a mix with 39 GW of nuclear and 88 GW of onshore wind. RTE's report (Futurs énergétiques 2050, p. 204) says otherwise:",
     th_c: ["", "2025 notebook", "RTE, N03"],
@@ -188,7 +197,7 @@ const T = {
       "No charging at work: on weekdays, from 6 am to 3 pm, only {jour} % of the cars are plugged in (at home or on the street).",
       "The whole fleet is smart-charged, or none of it; the TYNDP 2026 smart-charges only {part} % in 2035. And its cars drive {km} km a year (17.2 kWh/100 km), more than an average French car (≈ 12,000 km).",
       "The model price never goes below 0 €/MWh (free curtailment) and is capped at {def} €/MWh (load shedding): part of the gain against charging on arrival is avoided load shedding, counted at that price.",
-      "Demand other than EVs is fixed; the neighbours are an hourly price and a slope: their fleet does not react to the French one (the multi-node variant in the README shows it: the gain is ≈ 15 % lower there).",
+      "Demand other than EVs is fixed; the neighbours are an hourly price and a slope: their fleet does not react to the French one (the multi-node variant above shows it).",
       "The model has fewer low-price hours than the TYNDP itself: {h_mod} hours below 10 €/MWh with the TYNDP fleet unmanaged, {h_tyndp} in the TYNDP 2026 prices for 2035.",
       "Perfect foresight (the fleet knows its trips and the year's prices in advance); no distribution grid, network tariff or battery wear; no feeding back (V1G).",
     ],
@@ -343,6 +352,22 @@ function n03() {
     : `88 GW is N2's total wind (52 onshore + 36 offshore). In the corrected N03, placed in the TYNDP 2040 weather years with RTE's consumption (645 TWh) and 35.9 million EVs, smart charging is worth <b>${fmt(lo)} to ${fmt(hi)} €</b> per car per year to the system against the reference (${t["ref_" + S.ref]}), of which ${fmt(dlo)} to ${fmt(dhi)} € of avoided load shedding (counted at ${fmt(D.flotte.defaillance)} €/MWh); the hours below 10 €/MWh go from ${fmt(moy(ref.map(r => r.heures_prix_bas)))} to ${fmt(moy(pil.map(r => r.heures_prix_bas)))}. Order of magnitude only: this N03 imports ${fmt(moy(ref.map(r => r.import_twh)))} TWh a year and sheds load in some years, lacking a calibrated 2050 nuclear availability and demand (mini-project lead).`;
 }
 
+// Variante multi-nœuds (D.tables.multi) : moyenne des années météo par (millions, recharge)
+function multi() {
+  const t = T[S.lang];
+  const rows = D.tables.multi || [];
+  if (!rows.length) return;
+  const A = agrege(rows).sort((a, b) => a.millions - b.millions || ORDRE.indexOf(a.recharge) - ORDRE.indexOf(b.recharge));
+  document.getElementById("tab_m").innerHTML = `<thead><tr>${t.th_m.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    A.map(a => `<tr><td class="num">${fmt(a.millions, 1)}</td><td>${t[a.recharge] || a.recharge}</td><td class="num">${fmt(a.heures_prix_bas)}</td><td class="num">${fmt(a.prix_moyen, 1)}</td><td class="num">${fmt(a.prix_DE, 1)} / ${fmt(a.prix_ES, 1)}</td><td class="num">${fmt(a.gain_vehicule)}</td></tr>`).join("") + "</tbody>";
+  const p = A.find(a => a.millions === 16.6 && a.recharge === "pilotee");
+  const F = agrege(D.tables.france.filter(r => r.pente === D.meta.pente));
+  const pf = F.find(a => a.millions === 16.6 && a.recharge === "pilotee");
+  document.getElementById("read_m").innerHTML = fill(t.m_read, {
+    g_multi: fmt(p.gain_vehicule), g_fr: fmt(pf.gain_arrivee),
+    h_multi: fmt(p.heures_prix_bas), h_fr: fmt(pf.heures_prix_bas)});
+}
+
 function lim() {
   const t = T[S.lang], st = D.stats, F = D.flotte;
   const nat = D.tables.france.filter(r => r.pente === D.meta.pente && Math.abs(r.millions - 16.6) < 1e-9 && r.recharge === "tyndp");
@@ -368,7 +393,7 @@ function render() {
   seg("annee", "annee", [[2030, "2030"], [2040, "2040"]]);
   const pentes = [...new Set(D.tables.france.map(r => r.pente))].sort();
   seg("pente", "pente", pentes.map(p => [p, p === D.meta.pente ? t.p_calee : t.p_forte]));
-  refs(); strip(); lines(); n03(); lim(); hyp();
+  refs(); strip(); lines(); n03(); multi(); lim(); hyp();
   const jeux = JEUX.map(j => `${D.meta.jeux[j].attribution || NOMS[j]} (${D.meta.jeux[j].licence})`).join(" ; ");
   const v = D.meta.versions || {}, versions = `pommes ${v.pommes}, pommes_craft ${v.pommes_craft}`;
   document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeux).replace("{versions}", versions).replace("{n}", D.meta.n_resolutions)

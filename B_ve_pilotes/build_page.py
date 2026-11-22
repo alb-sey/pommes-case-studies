@@ -12,6 +12,7 @@ TYNDP lui-même.
 
 from __future__ import annotations
 
+import json
 import sys
 
 import numpy as np
@@ -55,13 +56,16 @@ def main(rapide: bool = False) -> None:
     t = res["tables"]
     prix = pd.DataFrame(t["prix"])
     parc = M.S.parc(M.ANNEE)
+    mn = M.ICI / "multi_noeuds.json"
+    multi = [] if rapide or not mn.exists() else json.loads(mn.read_text(encoding="utf-8"))["lignes"]
     data = {
         "meta": {**res["meta"], **meta(M.ICI)} | {"commit_grille": res["meta"]["commit"]},
         "perimetre": M.H.perimetre,
         "hyp": M.H.table(),
         "tables": {"prix": [{k: r.get(k) for k in PRIX} for r in t["prix"]],
                    "france": [{k: r.get(k) for k in FRANCE} for r in t["france"]],
-                   "n03": [{k: r.get(k) for k in FRANCE} for r in t["n03"]]},
+                   "n03": [{k: r.get(k) for k in FRANCE} for r in t["n03"]],
+                   "multi": multi},
         "stats": statistiques(prix),
         "flotte": {"kwh": float(res["meta"]["flotte"]["energie_kwh"]), "km": float(M.H.value("km_vehicule")),
                    "part_pilotee_tyndp": float(parc["ve_part_flexible"]), "defaillance": M.V("defaillance")},

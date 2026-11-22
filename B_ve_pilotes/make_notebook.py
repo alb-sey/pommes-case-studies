@@ -175,7 +175,7 @@ envelope) and its 2050 demand are not calibrated on RTE's. Calibrating them is a
 
 **Left out**: charging at work (only 10 % of cars are plugged in on weekdays from 6 am to 3 pm), prices below 0 €/MWh
 (free curtailment) or above 3,000 €/MWh (load shedding), a demand that reacts, neighbours whose fleet reacts (the
-multi-node variant in the README gives a ≈ 15 % lower gain), and the model has fewer cheap hours than the TYNDP itself
+multi-node variant on the page gives a lower gain), and the model has fewer cheap hours than the TYNDP itself
 (452 against 786 below 10 €/MWh in 2035).
 * **N03 versus M23**: calibrate the 2050 nuclear availability and demand, then compare the value of smart charging."""),
 ]

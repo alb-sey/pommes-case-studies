@@ -19,6 +19,7 @@ ni usure des batteries ; prévision parfaite de l'année. Un cas d'école, pas u
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
 | `model.py` | `preneur_de_prix` (une voiture face aux prix publiés), `france` (0 à 33 millions de voitures dans la France de 2035), `n03` (le mix N03 de RTE en 2050), `capacites_n03` |
 | `grid.py` → `results.json` | les 28 résolutions de la page et du notebook (dont les deux références non pilotées) |
+| `multi_noeuds.py` → `multi_noeuds.json` | la variante multi-nœuds (voisins modélisés), 15 résolutions d'une année météo chacune, sur la page |
 | `figures.py` → `figures/` | `gain_{fr,en}.png`, `heures_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties |
@@ -163,24 +164,28 @@ recharge à l'arrivée, ce N03 déleste 14 à 16 TWh par an : le gain (1 329 à 
 même piloté, parce que sa disponibilité du nucléaire (l'enveloppe de production du TYNDP 2040) et sa demande de 2050 ne
 sont pas calées sur celles de RTE.
 
-**Variante multi-nœuds** (`multi_noeuds.py` → `multi_noeuds.json`, ajoutée le 17/11/2026 avec le cas F ; hors de la
-grille et de la page). Les mêmes flottes dans le multi-nœuds du cas F (`pommes_cases.europe` : la France et ses six
-voisins modélisés, trois années météo de 2035 ; la recharge française du TYNDP retirée et remplacée par la flotte),
-cinq résolutions de ≈ 2 min. Moyenne des trois années météo :
+**Variante multi-nœuds** (`multi_noeuds.py` → `multi_noeuds.json`, sur la page depuis le 22/11/2026). Les mêmes
+flottes dans le multi-nœuds du cas F (`pommes_cases.europe` : la France et ses six voisins modélisés ; la recharge
+française du TYNDP est retirée de la demande et remplacée par la flotte). Comme la grille, le gain est mesuré
+**contre la recharge à l'arrivée** et sur l'**objectif complet** du solveur ; une année météo par résolution (15
+résolutions d'environ 25 à 35 s, ≈ 9 min au total), pour que l'objectif vaille exactement le coût de cette année.
+Moyenne des trois années météo de 2035 :
 
-| voitures | recharge | heures sous 10 €/MWh | prix moyen FR (€/MWh) | gain par voiture (€/an) | prix moyen DE / ES (€/MWh) |
+| voitures | recharge | heures sous 10 €/MWh | prix moyen FR (€/MWh) | prix moyen DE / ES (€/MWh) | gain par voiture (€/an) |
 |---|---|---|---|---|---|
-| 0 | – | 401 | 39,0 | – | 46,8 / 50,1 |
-| 16,6 millions | naturelle / pilotée | 202 / 85 | 47,6 / 44,4 | 41 | 48,1 / 52,7 (pilotée) |
-| 33 millions | naturelle / pilotée | 98 / 11 | 58,8 / 53,4 | 40 | 50,2 / 57,7 (pilotée) |
+| 0 | – | 401 | 39,0 | 46,8 / 50,1 | – |
+| 16,6 millions | à l'arrivée | 354 | 69,4 | 50,6 / 58,4 | – |
+| 16,6 millions | pilotée | 85 | 44,4 | 48,1 / 52,7 | 190 |
+| 33 millions | à l'arrivée | 323 | 249,0 | 53,4 / 64,8 | – |
+| 33 millions | pilotée | 11 | 53,4 | 50,2 / 57,7 | 1 136 |
 
-Les voisins modélisés réagissent : la flotte française relève leurs prix (l'Espagne de 50 à 53 €/MWh avec 16,6 millions
-de voitures pilotées), et les heures bon marché fondent plus vite qu'avec des voisins au prix exogène (85 contre 275
-avec la flotte du TYNDP pilotée) ; le gain du pilotage par voiture est ≈ 11 % plus bas (41 contre 46 €, l'un et l'autre mesurés comme avant la relecture de novembre 2026 : contre le profil Fixed du TYNDP, sur le coût annualisé de pommes ; la grille compte désormais 46 € avec les primes d'échange, et la variante n'a pas été refaite avec la recharge à l'arrivée). Le multi-nœuds
-part aussi de moins d'heures sous 10 €/MWh (401 contre 591 sans VE). Les deux modèles en ont moins que le TYNDP lui-même
-(786 en moyenne des trois années météo, avec sa flotte de 16,6 millions de voitures, contre 85 à 452 ici) : ils
-sous-estiment les heures à prix nul. Le message — la flotte remplit les heures bon marché, le gain par voiture résiste
-— tient dans les deux.
+Les voisins modélisés réagissent : la flotte française relève leurs prix, et les heures bon marché fondent plus vite
+qu'avec des voisins au prix exogène (à 16,6 millions de voitures pilotées : 85 heures sous 10 €/MWh en multi-nœuds
+contre 275 en France seule à pente calée ; la recharge à l'arrivée y coûte aussi plus cher — 69,4 €/MWh de prix moyen
+et de la défaillance — donc le gain contre elle y est un peu plus haut : 190 contre 172 €/voiture/an). Le multi-nœuds
+part aussi de moins d'heures sous 10 €/MWh (401 contre 591 sans VE en France seule). Les deux modèles en ont moins
+que le TYNDP lui-même (786 en moyenne des trois années météo, avec sa flotte de 16,6 millions de voitures) : ils
+sous-estiment les heures à prix nul. Le message — la flotte remplit les heures bon marché — tient dans les deux.
 
 ## Limites
 
@@ -191,7 +196,8 @@ sous-estiment les heures à prix nul. Le message — la flotte remplit les heure
 - Les prix du modèle ne descendent jamais sous 0 €/MWh (écrêtement gratuit) et plafonnent à 3 000 €/MWh (défaillance) :
   la défaillance évitée est comptée à ce prix.
 - La demande hors VE est fixe ; les voisins sont résumés par un prix horaire et une pente : leur parc ne réagit pas
-  autrement à la flotte française (la variante multi-nœuds, ci-dessus, le montre : le gain y est ≈ 15 % plus bas).
+  autrement à la flotte française (la variante multi-nœuds ci-dessus le montre : les heures bon marché y fondent plus
+  vite).
 - Le modèle a moins d'heures à prix bas que le TYNDP lui-même (452 heures sous 10 €/MWh avec la flotte du TYNDP au profil
   Fixed, contre 786 dans les prix du TYNDP 2026 de 2035) : il sous-estime la valeur des heures à prix nul.
 - Pas de V2G ni de tarif d'acheminement ; le jour de la semaine du 1er janvier (un lundi, déduit de la demande native
