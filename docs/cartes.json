@@ -976,5 +976,77 @@
    "page": "M_port_shore_power/page.html",
    "notebook": "M_port_shore_power/notebook.ipynb"
   }
+ },
+ {
+  "id": "N",
+  "etat": "prêt",
+  "vague": 2,
+  "niveau": "intermédiaire",
+  "duree_tp_h": 12,
+  "titre": {
+   "fr": "Un data center sur le réseau : quelles flexibilités, quel raccordement, et que fait le n-ième GW au système ?",
+   "en": "A data centre on the grid: which flexibilities, which connection, and what does the n-th GW do to the system?"
+  },
+  "question": {
+   "fr": "Les data centers sont les nouveaux gros consommateurs : 18 GW de demandes de raccordement signées chez RTE en mai 2026. Déstabilisent-ils le système électrique, et que peuvent-ils lui offrir ? Un site de 100 MW a des groupes de secours, des onduleurs, du calcul qu'on peut décaler ou brider : que rapporte chaque levier, à partir de quel prix, avec quel CO₂ ? S'il accepte un raccordement limité aux heures tendues, qui couvre l'écart, et cela vaut-il le renforcement évité ? Et quand on ajoute 2 à 10 GW de data centers à la France de 2035, que deviennent les heures de rareté, et quelle profondeur d'effacement le système leur demande-t-il ?",
+   "en": "Data centres are the new large consumers: 18 GW of signed connection requests at RTE in May 2026. Do they destabilise the power system, and what can they offer it? A 100 MW site has backup generators, UPS, compute that can be shifted or throttled: what does each lever earn, from which price, with how much CO₂? If it accepts a connection limited during tight hours, who covers the gap, and is it worth the avoided reinforcement? And when 2 to 10 GW of data centres are added to France in 2035, what happens to scarcity hours, and how deep a cut does the system ask of them?"
+  },
+  "resume": {
+   "fr": "Deux étages. Le site : un data center de 100 MW (85 MW consommés en continu) preneur de prix face à six séries horaires publiées, avec groupes (360 €/MWh, 0,8 t CO₂/MWh, ≤ 500 h/an), onduleurs, batterie de 2 h en variante, report de 3 % du calcul dans la journée, bridage de 30 % au coût du calcul perdu ; puis le raccordement flexible (C de 60 à 100 % de P, limité 85 à 366 h/an aux heures de plus forte demande résiduelle). Le système : la France de 2035 du cas L avec 2 à 10 GW de data centers, en ruban, avec groupes ou avec calcul flexible. Point de départ : aux prix de 2035, les groupes ne tournent que 6 h/an et tous les leviers existants rapportent 0,4 M€/an (4,5 M€/an sur la série 2040, 213 h de groupes), quand le mécanisme de capacité paierait 2,4 M€/an aux mêmes groupes certifiés ; un raccordement à 80 % coûte 0,03 à 0,17 M€/an pour 0,73 M€/an de renforcement et de TURPE évités, à 60 % il cesse de se payer au-delà de 177 h limitées, et sans groupes il coûte 0,8 à 3,9 M€/an de calcul bridé. Dans le système, chaque GW coûte ≈ 50 €/MWh (il prend surtout sur les exports), 10 GW portent les heures au-dessus de 300 €/MWh de 5 à 16 par an, et la plus forte baisse demandée aux data centers est de 65 à 78 % : jamais plus de 90 %, à parc fixé.",
+   "en": "Two levels. The site: a 100 MW data centre (85 MW drawn around the clock), price taker under six published hourly series, with generators (€360/MWh, 0.8 t CO₂/MWh, ≤ 500 h/yr), UPS, an optional 2 h battery, shifting of 3 % of compute within the day, throttling of 30 % at the cost of lost compute; then the flexible connection (C from 60 to 100 % of P, limited 85 to 366 h/yr in the hours of highest residual demand). The system: case L's France in 2035 with 2 to 10 GW of data centres, flat, with generators or with flexible compute. Starting point: at 2035 prices the generators run only 6 h/yr and all existing levers earn €0.4M/yr (€4.5M/yr under the 2040 series, 213 h of generators), while a capacity mechanism would pay the same certified generators €2.4M/yr; an 80 % connection costs €0.03-0.17M/yr against €0.73M/yr of avoided reinforcement and tariff, at 60 % it stops paying beyond 177 limited hours, and without generators it costs €0.8-3.9M/yr of throttled compute. In the system each GW costs ≈ €50/MWh (it mostly eats into exports), 10 GW raise the hours above €300/MWh from 5 to 16 a year, and the deepest cut asked of data centres is 65 to 78 %: never more than 90 %, with a fixed fleet."
+  },
+  "on_apprend": {
+   "fr": [
+    "dire ce qu'un modèle d'adéquation voit (heures de rareté, délestage, prix) et ce qu'il ne voit pas (fréquence, inertie, réseau) quand on parle de « stabilité »",
+    "construire un ordre de mérite de flexibilités d'un site (stockages, groupes, effacement au coût d'opportunité) et le confronter aux revenus de capacité et de réserve",
+    "poser un raccordement flexible comme une contrainte horaire par un crochet avant le solve, et comparer son coût au renforcement évité",
+    "mesurer ce que le n-ième GW de demande coûte au système et quelle profondeur d'effacement il exige (le débat Duke contre EPRI)"
+   ],
+   "en": [
+    "say what an adequacy model sees (scarcity hours, load shedding, prices) and what it does not (frequency, inertia, grid) when talking about “stability”",
+    "build a merit order of a site's flexibilities (storage, generators, curtailment at opportunity cost) and set it against capacity and reserve revenue",
+    "write a flexible connection as an hourly constraint through a pre-solve hook, and compare its cost with the avoided reinforcement",
+    "measure what the n-th GW of demand costs the system and how deep a curtailment it requires (the Duke versus EPRI debate)"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python et pandas de base (ou la page « jouer » seule, sans code) ; avoir regardé les cas A (batteries) et L (industrie flexible dans le système).",
+   "en": "Basic Python and pandas (or the “play” page alone, no code); having looked at cases A (batteries) and L (flexible industry in the system)."
+  },
+  "perimetre": {
+   "fr": "Adéquation seulement : ni fréquence, ni inertie, ni réserves, ni réseau ; le raccordement flexible est une limite d'import aux heures de plus forte demande résiduelle française (proxy) ; leviers de capacité imposée, batterie chiffrée à part ; système à parc fixé (TYNDP 2026 NT+ 2035), prévision parfaite. Un cas d'école, pas une prévision.",
+   "en": "Adequacy only: no frequency, inertia, reserves or grid; the flexible connection is an import limit during the hours of highest French residual demand (a proxy); levers have imposed capacities, the battery is costed separately; fixed-fleet system (TYNDP 2026 NT+ 2035), perfect foresight. A textbook case, not a forecast."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "la règle irlandaise (CRU/2025/236) : imposer au site une production ou un stockage pilotable égal à sa puissance d'import, vendu sur le marché, comme la variante réglementaire du cas D ; que coûte-t-elle au site, que rapporte-t-elle au système ?",
+    "la loi texane SB 6 : groupes déclarés et mobilisables par le gestionnaire au-delà des marchés, délestage à distance ; refaire la section 3 avec des groupes au service du système, à leur coût ou à un prix administré",
+    "la profondeur d'effacement (Duke 2025 contre EPRI 2026) : refaire la section 3 avec un parc qui n'est pas figé (fermetures, retard du nucléaire, années météo plus dures, cas C) et chercher quand le système demande plus de 90 % de baisse",
+    "la chaleur fatale : brancher le site sur un réseau de chaleur ou une vapeur industrielle (bloc du cas E) et dire ce que vaut sa chaleur à 30-60 °C",
+    "le pays d'implantation : le même site face aux prix et au CO₂ de l'Allemagne, de l'Espagne, de l'Irlande ou des pays nordiques (jeux tyndp2026)",
+    "les hypothèses d'un site réel : remplacer les ordres de grandeur (puissance, PUE, groupes, onduleurs, part de calcul déplaçable) par ceux d'un site que l'on connaît"
+   ],
+   "en": [
+    "the Irish rule (CRU/2025/236): require the site to provide dispatchable generation or storage equal to its import capacity, sold on the market, like case D's regulatory variant; what does it cost the site, what does it bring the system?",
+    "Texas SB 6: generators declared and dispatchable by the operator beyond markets, remote load shedding; redo section 3 with generators serving the system, at their cost or at an administered price",
+    "depth of curtailment (Duke 2025 versus EPRI 2026): redo section 3 with a fleet that is not frozen (closures, nuclear delays, harsher weather years, case C) and look for when the system asks for more than a 90 % cut",
+    "waste heat: connect the site to a district heating network or industrial steam (case E's block) and value its 30-60 °C heat",
+    "the host country: the same site under the prices and CO₂ of Germany, Spain, Ireland or the Nordics (tyndp2026 sets)",
+    "a real site's assumptions: replace the orders of magnitude (power, PUE, generators, UPS, shiftable compute share) with those of a site one knows"
+   ]
+  },
+  "prix": {
+   "fr": "Site : tyndp2026 NT+ 2030, 2035, 2040 ; tyndp2024 NT 2030 ; POMMES etage1 ppe_g30-d1075 2035 ; fos-sur-mer 2030 (année météo par défaut de chaque jeu). Système : TYNDP 2026 NT+ 2035, 3 années météo publiées (WS032, WS037, WS059), voisins au prix horaire.",
+   "en": "Site: tyndp2026 NT+ 2030, 2035, 2040; tyndp2024 NT 2030; POMMES etage1 ppe_g30-d1075 2035; fos-sur-mer 2030 (default weather year of each set). System: TYNDP 2026 NT+ 2035, 3 published weather years (WS032, WS037, WS059), neighbours at the hourly price."
+  },
+  "point_de_depart": {
+   "fr": "Les briques des cas A (batterie), M (raccordement borné, groupes) et L (France de 2035) ; note de fond sur les data centers (note_data_centers.md, six volets de recherche documentaire).",
+   "en": "The building blocks of cases A (battery), M (bounded connection, generators) and L (France in 2035); background note on data centres (note_data_centers.md, six literature-review strands, in French)."
+  },
+  "dossier": "N_data_center",
+  "fichiers": {
+   "page": "N_data_center/page.html",
+   "notebook": null
+  }
  }
 ]

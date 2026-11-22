@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas N — un data center sur le réseau</title>
+<!-- Page « jouer » du cas N : autonome (aucune ressource distante), FR/EN par ?lang=en, lisible à 360 px.
+     build_page.py remplace le marqueur de données. Les boutons ne recalculent rien : ils lisent results.json. -->
+<style>
+:root { --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; --danger: #c0392b; --sun: #d99a00; --ok: #2a9d8f; --violet: #7b5ea7; --gris: #8a8983; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; --sun: #f0c050; --ok: #5cc4b5; --violet: #b39ddb; --gris: #a8a7a0; }
+}
+:root[data-theme="dark"] { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; --danger: #e07a5f; --sun: #f0c050; --ok: #5cc4b5; --violet: #b39ddb; --gris: #a8a7a0; }
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 6px 0 10px; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); margin: 2px 0; }
+button, select { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .4; }
+.ctrl { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: 14px; }
+.ctrl .grp { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.ctrl label { color: var(--muted); margin-right: 2px; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+section.warn { border-left: 4px solid var(--sun); }
+h2 { font-size: 1.05rem; margin: 4px 0 10px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: right; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+#hyp td { white-space: normal; text-align: left; } #hyp td:nth-child(4) { min-width: 260px; }
+th { color: var(--muted); }
+tr.sel td { font-weight: 600; }
+.verdict { font-size: 15px; line-height: 1.55; }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.kpi div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.kpi b { display: block; font-size: 1.2rem; }
+.kpi span { color: var(--muted); font-size: 12.5px; }
+svg { width: 100%; height: auto; display: block; }
+.legend { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+ul { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; font-size: 14.5px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+details summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><span class="kicker" data-t="kicker"></span><button id="lang" type="button"></button></div>
+  <h1 data-t="titre"></h1>
+  <p><span class="badge" data-t="ecole"></span> <span class="badge" data-t="prix_b"></span> <span class="badge" data-t="vague_b"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+
+<section class="card warn">
+  <h2 data-t="voit_h"></h2>
+  <ul id="voit"></ul>
+</section>
+
+<section class="card">
+  <h2 data-t="verdict_h"></h2>
+  <p class="verdict" id="verdict"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="merite_h"></h2>
+  <p class="note" data-t="merite_note"></p>
+  <div class="ctrl"><label data-t="serie_l"></label><select id="serie"></select></div>
+  <div class="tablewrap"><table id="merite"></table></div>
+  <div class="kpi" id="revenus"></div>
+  <p class="note" data-t="revenus_note"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="racc_h"></h2>
+  <p class="note" data-t="racc_note"></p>
+  <div class="ctrl">
+    <div class="grp"><label data-t="c_l"></label><span id="c_btn"></span></div>
+    <div class="grp"><label data-t="n_l"></label><span id="n_btn"></span></div>
+  </div>
+  <div class="ctrl">
+    <div class="grp"><label data-t="variante_l"></label><select id="variante"></select></div>
+    <div class="grp"><label data-t="annee_l"></label><select id="racc_serie"></select></div>
+  </div>
+  <div class="kpi" id="racc_kpi"></div>
+  <p class="verdict" id="racc_txt"></p>
+  <svg id="racc_bar" viewBox="0 0 880 70" role="img"></svg>
+  <div class="legend" id="racc_leg"></div>
+  <h2 data-t="racc_courbe_h" style="margin-top:16px"></h2>
+  <svg id="racc_courbe" viewBox="0 0 880 320" role="img"></svg>
+  <div class="legend" id="racc_courbe_leg"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="sys_h"></h2>
+  <p class="note" data-t="sys_note"></p>
+  <div class="ctrl">
+    <div class="grp"><label data-t="gw_l"></label><span id="gw_btn"></span></div>
+    <div class="grp"><label data-t="config_l"></label><select id="config"></select></div>
+  </div>
+  <div class="kpi" id="sys_kpi"></div>
+  <div class="tablewrap"><table id="sys_ws"></table></div>
+  <h2 data-t="marg_h" style="margin-top:16px"></h2>
+  <p class="note" data-t="marg_note"></p>
+  <svg id="marg" viewBox="0 0 880 260" role="img"></svg>
+  <div class="tablewrap"><table id="valeur"></table></div>
+</section>
+
+<section class="card">
+  <h2 data-t="regles_h"></h2>
+  <ul id="regles"></ul>
+</section>
+
+<section class="card">
+  <h2 data-t="pistes_h"></h2>
+  <ul id="pistes"></ul>
+</section>
+
+<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas N (vague 2)",
+    lang: "English",
+    titre: "Un data center sur le réseau : quelles flexibilités, quel raccordement, et que fait le n-ième GW au système ?",
+    ecole: "Cas d'école, pas une prévision",
+    prix_b: "Prix : TYNDP 2024 et 2026, POMMES, fos-sur-mer · système : TYNDP 2026 NT+ 2035",
+    vague_b: "Point de départ d'un mini-projet",
+    voit_h: "Ce que le modèle voit, et ce qu'il ne voit pas",
+    voit: [
+      "Il voit l'adéquation : les heures où l'électricité devient rare et chère, le délestage, le prix, et ce qu'un gros bloc de consommation rigide change à tout cela. C'est la « déstabilisation » que le cas mesure.",
+      "Il ne voit ni la fréquence, ni l'inertie, ni les réserves, ni le réseau électrique lui-même (lignes, postes, tension). Une perte brutale de charge (1 500 MW de data centers passés d'un coup sur leurs secours en Virginie le 10/07/2024, NERC) ou les oscillations de puissance d'un site d'entraînement IA sont hors du modèle : elles relèvent d'études dynamiques.",
+      "Le raccordement flexible est représenté par une limite d'import pendant les heures de plus forte demande résiduelle française : un proxy des heures où le réseau est contraint, pas un calcul de réseau."
+    ],
+    verdict_h: "Le verdict au point central (TYNDP 2026 NT+ 2035)",
+    verdict: "Face aux prix horaires de 2035, un data center de {p} MW qui consomme {l} MW en continu ne fait tourner ses groupes que {hg} h par an ({mwh} MWh, {co2} t de CO₂) : les prix ne dépassent leur coût de marche ({cg} €/MWh) que quelques heures. Tous ses leviers existants (groupes, onduleurs, report du calcul, bridage) lui rapportent {gain} k€ par an, soit {gpm} € par MWh consommé. Le mécanisme de capacité rapporterait davantage aux mêmes groupes : {cap} k€ par an s'ils étaient certifiés. Un raccordement limité à {cr} % pendant {nr} h coûte {sr} k€ par an de groupes et de bridage ({co2r} t de CO₂ en plus), contre {er} k€ par an de renforcement et de TURPE évités. Dans la France de 2035, 10 GW de data centers rigides font monter le prix moyen de {pm0} à {pm10} €/MWh et les heures de rareté de {hr0} à {hr10} par an ; au pire moment, le système demande une baisse de {prof} % de leur consommation, jamais plus de 90 %.",
+    merite_h: "1. L'ordre de mérite des flexibilités du site",
+    merite_note: "Le site rigide achète toute sa consommation au prix horaire ; chaque ligne ajoute un levier (ou tous) et dit ce qu'il retire du réseau, à partir de quel prix il se déclenche (groupes et bridage) et ce qu'il rapporte. Les stockages (onduleurs, batterie, report du calcul) gagnent sur l'écart de prix entre heures ; groupes et bridage seulement quand le prix dépasse leur coût.",
+    serie_l: "Série de prix :",
+    revenus_note: "Hors modèle, pour comparer : recettes d'un mécanisme de capacité (première enchère du nouveau mécanisme français, CRE 2026-147) si les groupes étaient certifiés, de la réserve primaire si la batterie de la variante la vendait, et coût annuel de cette batterie (annuités à 8 %).",
+    racc_h: "2. Le raccordement flexible : qui couvre l'écart, combien d'heures, à quel coût ?",
+    racc_note: "Le site demande P = 100 MW et consomme 85 MW. On ne lui garantit que C pendant les N heures où la demande résiduelle française est la plus forte (85, 177 et 366 h : les heures limitées de l'étude de Duke, 2025) ; le reste du temps il peut tirer jusqu'à P. Le surcoût se compare au même site raccordé à 100 %.",
+    c_l: "Raccordement C :", n_l: "Heures limitées N :", variante_l: "Variante :", annee_l: "Prix et météo :",
+    variantes: {base: "leviers existants (groupes ≤ 500 h)", us: "groupes ≤ 50 h (règle américaine)", sans_groupes: "sans groupes", batterie: "avec la batterie dédiée de 2 h", fc50: "site à 50 % de facteur de charge"},
+    racc_txt: "Pendant les {n} h limitées, le site doit retirer {ecart} MW du réseau ({emwh} MWh). Surcoût : {s} k€/an, {co2} t de CO₂ en plus. Renforcement et TURPE évités : {e} k€/an. Bilan : {bilan}.",
+    racc_pas_ecart: "À ce raccordement, le site (qui consomme {l} MW) n'a rien à couvrir : le raccordement flexible est gratuit. C'est le premier constat de la note : la puissance demandée dépasse de loin la puissance consommée.",
+    bilan_pos: "le raccordement flexible fait gagner {x} k€/an",
+    bilan_neg: "il coûte {x} k€/an de plus qu'il ne fait économiser",
+    non_calc: "Cette combinaison n'a pas été calculée (les variantes le sont à C = 80 et 60 %).",
+    kpi_racc: ["surcoût (k€/an)", "CO₂ en plus (t/an)", "économie de raccordement (k€/an)", "heures de groupes à pleine puissance"],
+    racc_courbe_h: "Surcoût du raccordement flexible selon C, pour chaque N",
+    axe_c: "raccordement C (% de P)", axe_k: "k€/an",
+    leg_courbe: {n: "surcoût, N = {n} h", eco: "renforcement + TURPE évités"},
+    sys_h: "3. Le système : 2 à 10 GW de data centers dans la France de 2035",
+    sys_note: "Parc fixé du TYNDP 2026 NT+, trois années météo, voisins au prix horaire (comme le cas L). Les data centers sont un ruban ; en variante, leurs groupes couvrent toute leur charge au-dessus de leur coût de marche, ou une part de leur calcul se reporte dans la journée et se bride au coût du calcul perdu. Valeurs : moyenne des trois années météo ; profondeur : la plus forte des trois.",
+    gw_l: "Data centers ajoutés (GW) :", config_l: "Configuration :",
+    configs: {rigide: "ruban rigide", groupes: "ruban + groupes (≤ 500 h)", groupes_plafond50: "ruban + groupes (≤ 50 h)", flexible: "ruban + calcul flexible"},
+    kpi_sys: ["prix moyen (€/MWh)", "heures ≥ {s} €/MWh", "délestage (GWh/an)", "profondeur demandée", "heures ≥ 90 % de baisse"],
+    th_ws: ["année météo", "coût du système (M€)", "prix moyen", "heures de rareté", "délestage (GWh)", "délestage max (GW)", "groupes (GWh / h)", "bridage (GWh / h)", "profondeur", "exports (TWh)", "CO₂ (Mt)"],
+    marg_h: "Le n-ième GW : ce qu'il coûte au système, et ce que vaut sa flexibilité",
+    marg_note: "Barres : coût marginal du système pour chaque tranche de 2 GW de data centers rigides, par MWh consommé (moyenne des trois années météo). Tableau : économie du système quand la même taille est flexible, au lieu d'être un ruban.",
+    th_val: ["configuration", "GW", "économie (M€/an)", "par MW (k€/MW/an)"],
+    th_merite: ["levier", "MWh retirés", "heures", "prix de déclenchement", "prix moyen capté", "gain (k€/an)", "€ par MWh retiré", "CO₂ (t)"],
+    th_hyp: ["hypothèse", "valeur", "unité", "source", "statut"],
+    rev: ["capacité, groupes certifiés (k€/an)", "réserve primaire, batterie (k€/an)", "coût de la batterie (k€/an)"],
+    lev: {groupes: "groupes", onduleurs: "onduleurs", batterie: "batterie 2 h", deplacable: "report du calcul", bridage: "bridage", arret: "arrêt"},
+    conf: {onduleurs: "onduleurs (5 min)", batterie: "batterie dédiée 2 h (variante)", deplacable: "report du calcul (3 %)", bridage_150: "bridage, calcul perdu à 150 €/MWh",
+           bridage_350: "bridage, calcul perdu à 350 €/MWh", bridage_620: "bridage, calcul perdu à 620 €/MWh", groupes_500: "groupes, ≤ 500 h/an", groupes_50: "groupes, ≤ 50 h/an",
+           existants: "tous les leviers existants", existants_batterie: "tous, avec la batterie"},
+    series: {"tyndp2026_NT+_2030": "TYNDP 2026 NT+ 2030", "tyndp2026_NT+_2035": "TYNDP 2026 NT+ 2035 (centrale)", "tyndp2026_NT+_2040": "TYNDP 2026 NT+ 2040",
+             "tyndp2024_NT_2030": "TYNDP 2024 NT 2030", "etage1_tyndp2026_ppe_g30-d1075_2035": "POMMES PPE, gaz 30, demande +7,5 %, 2035", "fos_sur_mer_reference_2030": "fos-sur-mer 2030"},
+    regles_h: "Ce que font les règles ailleurs (pistes)",
+    regles: [
+      "Irlande (CRU/2025/236, depuis décembre 2025) : un data center de 10 MVA ou plus doit installer sur site ou à proximité une production ou un stockage pilotable égal à sa puissance d'import, vendu sur le marché de gros. Exemple de la CRU : 30 MVA de data center, 31,2 MW de turbine à gaz.",
+      "Texas (SB 6, 2025) : les charges de 75 MW ou plus déclarent leurs groupes, peuvent être délestées à distance, et ERCOT peut leur ordonner de démarrer leurs groupes une fois les marchés épuisés.",
+      "France : l'obligation d'offrir les groupes de secours les jours Ecowatt rouge (loi de 2022, art. L. 321-17-2) n'a jamais été activée ; les groupes sont limités à 500 h/an (ICPE 2910).",
+      "La profondeur (EPRI, 2026) : avec 25 GW ajoutés, 7 régions américaines sur 16 exigent plus de 90 % d'effacement pendant au moins une heure. Le cas pose la même question à la France de 2035 (section 3).",
+      "Note de fond complète, sources et statut de chaque chiffre : N_data_center/note_data_centers.md."
+    ],
+    pistes_h: "Pistes de mini-projet",
+    hyp: "Hypothèses : valeur, unité, source, statut",
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2024 et 2026 Scenarios, ENTSO-E & ENTSOG (CC BY 4.0) ; POMMES sur le TYNDP 2026 (CC BY 4.0) ; étude fos-sur-mer (MIT). Système : TYNDP 2026 NT+ (CC BY 4.0)."
+  },
+  en: {
+    kicker: "POMMES case study · case N (wave 2)",
+    lang: "Français",
+    titre: "A data centre on the grid: which flexibilities, which connection, and what does the n-th GW do to the system?",
+    ecole: "A textbook case, not a forecast",
+    prix_b: "Prices: TYNDP 2024 and 2026, POMMES, fos-sur-mer · system: TYNDP 2026 NT+ 2035",
+    vague_b: "Starting point for a mini-project",
+    voit_h: "What the model sees, and what it does not",
+    voit: [
+      "It sees adequacy: the hours when electricity becomes scarce and expensive, load shedding, prices, and what a large rigid block of demand changes to all of this. That is the “destabilisation” the case measures.",
+      "It sees neither frequency, nor inertia, nor reserves, nor the grid itself (lines, substations, voltage). A sudden loss of load (1,500 MW of data centres switching at once to backup in Virginia on 10/07/2024, NERC) or the power swings of an AI training site are outside the model: they call for dynamic studies.",
+      "The flexible connection is represented by an import limit during the hours of highest French residual demand: a proxy for the hours when the grid is constrained, not a network computation."
+    ],
+    verdict_h: "The verdict at the central point (TYNDP 2026 NT+ 2035)",
+    verdict: "Under the hourly prices of 2035, a {p} MW data centre drawing {l} MW around the clock runs its generators only {hg} h a year ({mwh} MWh, {co2} t of CO₂): prices exceed their running cost (€{cg}/MWh) only a few hours. All its existing levers (generators, UPS, compute shifting, throttling) earn it €{gain}k a year, i.e. €{gpm} per MWh consumed. A capacity mechanism would pay the same generators more: €{cap}k a year if they were certified. A connection limited to {cr} % during {nr} h costs €{sr}k a year of generators and throttling ({co2r} t of extra CO₂), against €{er}k a year of avoided reinforcement and network tariff. In France in 2035, 10 GW of rigid data centres raise the average price from {pm0} to {pm10} €/MWh and scarcity hours from {hr0} to {hr10} a year; at the worst moment the system asks for a {prof} % cut of their consumption, never more than 90 %.",
+    merite_h: "1. The merit order of the site's flexibilities",
+    merite_note: "The rigid site buys all its consumption at the hourly price; each row adds one lever (or all) and tells what it takes off the grid, from which price it triggers (generators and throttling) and what it earns. Storage (UPS, battery, compute shifting) earns on price spreads between hours; generators and throttling only when the price exceeds their cost.",
+    serie_l: "Price series:",
+    revenus_note: "Outside the model, for comparison: revenue from a capacity mechanism (first auction of the new French mechanism, CRE 2026-147) if the generators were certified, from primary reserve if the variant's battery sold it, and the annual cost of that battery (annuities at 8 %).",
+    racc_h: "2. The flexible connection: who covers the gap, how many hours, at what cost?",
+    racc_note: "The site requests P = 100 MW and consumes 85 MW. It is only guaranteed C during the N hours of highest French residual demand (85, 177 and 366 h: the curtailed hours of the Duke study, 2025); the rest of the time it may draw up to P. The extra cost compares with the same site connected at 100 %.",
+    c_l: "Connection C:", n_l: "Limited hours N:", variante_l: "Variant:", annee_l: "Prices and weather:",
+    variantes: {base: "existing levers (generators ≤ 500 h)", us: "generators ≤ 50 h (US rule)", sans_groupes: "no generators", batterie: "with the dedicated 2 h battery", fc50: "site at 50 % load factor"},
+    racc_txt: "During the {n} limited hours, the site must take {ecart} MW off the grid ({emwh} MWh). Extra cost: €{s}k/yr, {co2} t of extra CO₂. Avoided reinforcement and network tariff: €{e}k/yr. Balance: {bilan}.",
+    racc_pas_ecart: "At this connection, the site (drawing {l} MW) has nothing to cover: the flexible connection is free. That is the first finding of the background note: requested power far exceeds consumed power.",
+    bilan_pos: "the flexible connection saves €{x}k/yr",
+    bilan_neg: "it costs €{x}k/yr more than it saves",
+    non_calc: "This combination was not computed (variants are computed at C = 80 and 60 %).",
+    kpi_racc: ["extra cost (€k/yr)", "extra CO₂ (t/yr)", "connection savings (€k/yr)", "generator full-load hours"],
+    racc_courbe_h: "Extra cost of the flexible connection by C, for each N",
+    axe_c: "connection C (% of P)", axe_k: "€k/yr",
+    leg_courbe: {n: "extra cost, N = {n} h", eco: "avoided reinforcement + tariff"},
+    sys_h: "3. The system: 2 to 10 GW of data centres in France in 2035",
+    sys_note: "Fixed TYNDP 2026 NT+ fleet, three weather years, neighbours at the hourly price (as in case L). Data centres are a flat block; as variants, their generators cover their whole load above their running cost, or part of their compute shifts within the day and is throttled at the cost of lost compute. Values: mean of the three weather years; depth: the highest of the three.",
+    gw_l: "Added data centres (GW):", config_l: "Configuration:",
+    configs: {rigide: "rigid flat block", groupes: "flat + generators (≤ 500 h)", groupes_plafond50: "flat + generators (≤ 50 h)", flexible: "flat + flexible compute"},
+    kpi_sys: ["average price (€/MWh)", "hours ≥ {s} €/MWh", "load shedding (GWh/yr)", "depth asked", "hours ≥ 90 % cut"],
+    th_ws: ["weather year", "system cost (€M)", "average price", "scarcity hours", "shedding (GWh)", "max shedding (GW)", "generators (GWh / h)", "throttling (GWh / h)", "depth", "exports (TWh)", "CO₂ (Mt)"],
+    marg_h: "The n-th GW: what it costs the system, and what its flexibility is worth",
+    marg_note: "Bars: marginal system cost of each 2 GW slice of rigid data centres, per MWh consumed (mean of the three weather years). Table: system savings when the same size is flexible rather than flat.",
+    th_val: ["configuration", "GW", "savings (€M/yr)", "per MW (€k/MW/yr)"],
+    th_merite: ["lever", "MWh taken off", "hours", "trigger price", "average price captured", "gain (€k/yr)", "€ per MWh taken off", "CO₂ (t)"],
+    th_hyp: ["assumption", "value", "unit", "source", "status"],
+    rev: ["capacity, certified generators (€k/yr)", "primary reserve, battery (€k/yr)", "battery cost (€k/yr)"],
+    lev: {groupes: "generators", onduleurs: "UPS", batterie: "2 h battery", deplacable: "compute shifting", bridage: "throttling", arret: "shutdown"},
+    conf: {onduleurs: "UPS (5 min)", batterie: "dedicated 2 h battery (variant)", deplacable: "compute shifting (3 %)", bridage_150: "throttling, lost compute at €150/MWh",
+           bridage_350: "throttling, lost compute at €350/MWh", bridage_620: "throttling, lost compute at €620/MWh", groupes_500: "generators, ≤ 500 h/yr", groupes_50: "generators, ≤ 50 h/yr",
+           existants: "all existing levers", existants_batterie: "all, with the battery"},
+    series: {"tyndp2026_NT+_2030": "TYNDP 2026 NT+ 2030", "tyndp2026_NT+_2035": "TYNDP 2026 NT+ 2035 (central)", "tyndp2026_NT+_2040": "TYNDP 2026 NT+ 2040",
+             "tyndp2024_NT_2030": "TYNDP 2024 NT 2030", "etage1_tyndp2026_ppe_g30-d1075_2035": "POMMES PPE, gas 30, demand +7.5 %, 2035", "fos_sur_mer_reference_2030": "fos-sur-mer 2030"},
+    regles_h: "What the rules do elsewhere (leads)",
+    regles: [
+      "Ireland (CRU/2025/236, since December 2025): a data centre of 10 MVA or more must install on site or nearby dispatchable generation or storage equal to its import capacity, sold on the wholesale market. CRU example: 30 MVA of data centre, 31.2 MW of gas turbine.",
+      "Texas (SB 6, 2025): loads of 75 MW or more declare their generators, can be shed remotely, and ERCOT may order them to start their generators once markets are exhausted.",
+      "France: the obligation to offer backup generators on Ecowatt red days (2022 law, art. L. 321-17-2) has never been triggered; generators are limited to 500 h/yr (ICPE 2910).",
+      "Depth (EPRI, 2026): with 25 GW added, 7 US regions out of 16 require more than 90 % curtailment for at least one hour. The case asks France in 2035 the same question (section 3).",
+      "Full background note, sources and status of each figure: N_data_center/note_data_centers.md (in French)."
+    ],
+    pistes_h: "Mini-project ideas",
+    hyp: "Assumptions: value, unit, source, status",
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2024 and 2026 Scenarios, ENTSO-E & ENTSOG (CC BY 4.0); POMMES on the TYNDP 2026 (CC BY 4.0); fos-sur-mer study (MIT). System: TYNDP 2026 NT+ (CC BY 4.0)."
+  },
+};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr",
+           serie: "tyndp2026_NT+_2035", c: 60, n: 177, variante: "base", rserie: "tyndp2026_NT+_2035", gw: 10, config: "rigide"};
+const fmt = (x, d=0) => x === null || x === undefined || Number.isNaN(x) ? "—" : Number(x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-US",
+  {maximumFractionDigits: d, minimumFractionDigits: d});
+const K = x => fmt(x / 1000);
+const P = D.params, COUL = {groupes: "var(--danger)", onduleurs: "var(--sun)", batterie: "var(--ok)", deplacable: "var(--accent)", bridage: "var(--violet)", arret: "var(--gris)"};
+function table(id, head, rows) {
+  document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r._cls || ""}">${r._cells.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+const fill = (s, o) => Object.entries(o).reduce((a, [k, v]) => a.split(`{${k}}`).join(v), s);
+const kpi = (id, items) => document.getElementById(id).innerHTML = items.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+const sum = (o, f) => Object.values(o).reduce((a, x) => a + f(x), 0);
+const levs = r => ["groupes", "onduleurs", "batterie", "deplacable", "bridage", "arret"].filter(k => r[k]);
+const sysRow = id => D.systeme.moyenne.find(r => r.id === id);
+const racc = (serie, v, c, n) => D.raccordement.find(r => r.serie === serie && r.variante === v && r.c === c && (c === 100 || r.n === n));
+
+function render_verdict() {
+  const t = T[S.lang], ser = "tyndp2026_NT+_2035";
+  const m = D.merite.filter(r => r.serie === ser), g = m.find(r => r.config === "groupes_500"), ex = m.find(r => r.config === "existants");
+  const rc = racc(ser, "base", 60, 177), s0 = sysRow("rigide_0"), s10 = sysRow("rigide_10");
+  if (!g || !ex || !rc || !s0 || !s10) { document.getElementById("verdict").textContent = "—"; return; }
+  document.getElementById("verdict").textContent = fill(t.verdict, {
+    p: fmt(P.puissance_mw), l: fmt(P.puissance_mw * P.facteur_charge), hg: fmt(g.groupes.heures), mwh: fmt(g.groupes.mwh), co2: fmt(g.co2_t),
+    cg: fmt(P.groupes_cout), gain: K(ex.gain_eur), gpm: fmt(ex.gain_eur / (ex.charge_mw * 8760), 2),
+    cap: K(ex.charge_mw * P.capacite_eur_mw), cr: 60, nr: 177, sr: K(rc.surcout_eur), co2r: fmt(rc.co2_sup_t), er: K(rc.economie_eur),
+    pm0: fmt(s0.prix_moyen, 1), pm10: fmt(s10.prix_moyen, 1), hr0: fmt(s0.heures_rarete), hr10: fmt(s10.heures_rarete),
+    prof: fmt(100 * s10.profondeur_max)});
+}
+
+function render_merite() {
+  const t = T[S.lang], sel = document.getElementById("serie");
+  const ids = [...new Set(D.merite.map(r => r.serie))];
+  sel.innerHTML = ids.map(i => `<option value="${i}"${i === S.serie ? " selected" : ""}>${t.series[i] || i}</option>`).join("");
+  const rows = D.merite.filter(r => r.serie === S.serie && r.config !== "rigide");
+  table("merite", t.th_merite, rows.map(r => {
+    const L = levs(r), mwh = L.reduce((a, k) => a + r[k].mwh, 0), h = Math.max(0, ...L.map(k => r[k].heures));
+    const dec = L.filter(k => ["groupes", "bridage", "arret"].includes(k)).map(k => r[k].prix_declenchement).filter(x => x !== null), pm = L.filter(k => r[k].mwh > 0);
+    const pmoy = pm.length ? pm.reduce((a, k) => a + r[k].prix_moyen * r[k].mwh, 0) / pm.reduce((a, k) => a + r[k].mwh, 0) : null;
+    return {_cls: r.config === "existants" ? "sel" : "", _cells: [t.conf[r.config] || r.config, fmt(mwh), fmt(h), dec.length ? fmt(Math.min(...dec)) : "—",
+      fmt(pmoy), fmt(r.gain_eur / 1000, 1), mwh > 1 ? fmt(r.gain_eur / mwh) : "—", fmt(r.co2_t)]};
+  }));
+  const L = P.puissance_mw * P.facteur_charge;
+  kpi("revenus", [[K(L * P.capacite_eur_mw), t.rev[0]], [K(P.batterie_part * P.puissance_mw * P.fcr_eur_mw), t.rev[1]], [K(D.meta.cout_batterie_eur_an), t.rev[2]]]);
+}
+
+function render_racc() {
+  const t = T[S.lang];
+  const series = [...new Set(D.raccordement.map(r => r.serie))];
+  document.getElementById("racc_serie").innerHTML = series.map(i => `<option value="${i}"${i === S.rserie ? " selected" : ""}>${t.series[i] || i}</option>`).join("");
+  const vars = [...new Set(D.raccordement.map(r => r.variante))];
+  document.getElementById("variante").innerHTML = vars.map(v => `<option value="${v}"${v === S.variante ? " selected" : ""}>${t.variantes[v] || v}</option>`).join("");
+  const dispo = D.raccordement.filter(r => r.serie === S.rserie && r.variante === S.variante);
+  const cs = [90, 80, 70, 60], ns = [...new Set(D.raccordement.map(r => r.n).filter(n => n > 0))].sort((a, b) => a - b);
+  document.getElementById("c_btn").innerHTML = cs.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === S.c}"${dispo.some(r => r.c === c) ? "" : " disabled"}>${c} %</button>`).join("");
+  document.getElementById("n_btn").innerHTML = ns.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === S.n}"${dispo.some(r => r.n === n) ? "" : " disabled"}>${n} h</button>`).join("");
+  document.querySelectorAll("#c_btn button").forEach(b => b.onclick = () => { S.c = +b.dataset.c; render_racc(); });
+  document.querySelectorAll("#n_btn button").forEach(b => b.onclick = () => { S.n = +b.dataset.n; render_racc(); });
+  const r = racc(S.rserie, S.variante, S.c, S.n), txt = document.getElementById("racc_txt");
+  if (!r) { txt.textContent = t.non_calc; kpi("racc_kpi", []); document.getElementById("racc_bar").innerHTML = ""; document.getElementById("racc_leg").innerHTML = ""; }
+  else {
+    kpi("racc_kpi", [[K(r.surcout_eur), t.kpi_racc[0]], [fmt(r.co2_sup_t), t.kpi_racc[1]], [K(r.economie_eur), t.kpi_racc[2]], [fmt(r.groupes_heures_pleine), t.kpi_racc[3]]]);
+    const L = S.variante === "fc50" ? 50 : P.puissance_mw * P.facteur_charge;
+    if (r.ecart_mwh <= 0) txt.textContent = fill(t.racc_pas_ecart, {l: fmt(L)});
+    else {
+      const b = r.economie_eur - r.surcout_eur;
+      txt.textContent = fill(t.racc_txt, {n: fmt(r.n), ecart: fmt(L - r.c), emwh: fmt(r.ecart_mwh), s: K(r.surcout_eur), co2: fmt(r.co2_sup_t), e: K(r.economie_eur),
+        bilan: b >= 0 ? fill(t.bilan_pos, {x: K(b)}) : fill(t.bilan_neg, {x: K(-b)})});
+    }
+    const tot = sum(r.couvert, x => Math.max(0, x)) || 1, W = 880;
+    let x = 0, g = "";
+    for (const [k, v] of Object.entries(r.couvert)) { if (v <= 0.5) continue; const w = (W - 2) * v / tot;
+      g += `<rect x="${x + 1}" y="10" width="${w}" height="34" fill="${COUL[k]}"/>` + (w > 60 ? `<text x="${x + 6}" y="32" font-size="16" fill="#fff">${fmt(v)}</text>` : ""); x += w; }
+    document.getElementById("racc_bar").innerHTML = g;
+    document.getElementById("racc_leg").innerHTML = Object.keys(r.couvert).filter(k => r.couvert[k] > 0.5).map(k => `<span style="--c:${COUL[k]}">${t.lev[k]} (MWh)</span>`).join("");
+  }
+  // courbe : surcoût selon C pour chaque N, et l'économie de raccordement
+  const W = 880, Hh = 320, ml = 70, mr = 16, mt = 14, mb = 40, cx = [100, 90, 80, 70, 60];
+  const pts = ns.map(n => cx.map(c => racc(S.rserie, S.variante, c, n)).map((q, i) => q ? [cx[i], q.surcout_eur / 1000] : null).filter(Boolean));
+  const eco = cx.map(c => { const q = D.raccordement.find(z => z.c === c && z.serie === S.rserie); return q ? [c, q.economie_eur / 1000] : null; }).filter(Boolean);
+  const ys = [0, ...pts.flat().map(p => p[1]), ...eco.map(p => p[1])], y1 = Math.max(...ys) * 1.1 || 1, y0 = Math.min(0, ...ys);
+  const X = c => ml + (W - ml - mr) * (100 - c) / 40, Y = v => mt + (Hh - mt - mb) * (1 - (v - y0) / (y1 - y0));
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4;
+    g += `<line x1="${ml}" y1="${Y(v)}" x2="${W - mr}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="4" y="${Y(v) + 5}" font-size="16" fill="var(--muted)">${fmt(v)}</text>`; }
+  cx.forEach(c => g += `<text x="${X(c)}" y="${Hh - 20}" font-size="16" fill="var(--muted)" text-anchor="middle">${c} %</text>`);
+  g += `<text x="${W - mr}" y="${Hh - 2}" font-size="16" fill="var(--muted)" text-anchor="end">${t.axe_c}</text><text x="${ml}" y="${mt - 2}" font-size="16" fill="var(--muted)">${t.axe_k}</text>`;
+  const cols = ["var(--ok)", "var(--accent)", "var(--danger)"];
+  const path = (a, c, dash) => `<path d="${a.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2"${dash ? ' stroke-dasharray="6 5"' : ""}/>`;
+  pts.forEach((a, i) => { g += path(a, cols[i % 3]) + a.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${cols[i % 3]}"/>`).join(""); });
+  g += path(eco, "var(--ink)", true);
+  document.getElementById("racc_courbe").innerHTML = g;
+  document.getElementById("racc_courbe_leg").innerHTML = ns.map((n, i) => `<span style="--c:${cols[i % 3]}">${fill(t.leg_courbe.n, {n})}</span>`).join("") + `<span style="--c:var(--ink)">${t.leg_courbe.eco}</span>`;
+}
+
+function sysId() {
+  if (S.config === "rigide") return `rigide_${S.gw}`;
+  if (S.config === "groupes_plafond50") return `groupes_${S.gw}_plafond50`;
+  return `${S.config}_${S.gw}`;
+}
+function render_sys() {
+  const t = T[S.lang], ids = new Set(D.systeme.moyenne.map(r => r.id));
+  const cfgs = ["rigide", "groupes", "groupes_plafond50", "flexible"];
+  const has = (c, g) => ids.has(c === "rigide" ? `rigide_${g}` : c === "groupes_plafond50" ? `groupes_${g}_plafond50` : `${c}_${g}`);
+  if (!has(S.config, S.gw)) S.config = "rigide";
+  document.getElementById("config").innerHTML = cfgs.filter(c => [0, 2, 4, 6, 8, 10].some(g => has(c, g)))
+    .map(c => `<option value="${c}"${c === S.config ? " selected" : ""}${has(c, S.gw) ? "" : " disabled"}>${t.configs[c]}</option>`).join("");
+  document.getElementById("gw_btn").innerHTML = [0, 2, 4, 6, 8, 10].filter(g => has("rigide", g))
+    .map(g => `<button type="button" data-gw="${g}" aria-pressed="${g === S.gw}">${g}</button>`).join("");
+  document.querySelectorAll("#gw_btn button").forEach(b => b.onclick = () => { S.gw = +b.dataset.gw; render_sys(); });
+  const id = sysId(), m = sysRow(id);
+  if (!m) return;
+  kpi("sys_kpi", [[fmt(m.prix_moyen, 1), t.kpi_sys[0]], [fmt(m.heures_rarete, 1), fill(t.kpi_sys[1], {s: fmt(P.seuil_rarete)})], [fmt(m.defaillance_gwh, 1), t.kpi_sys[2]],
+    [S.gw ? fmt(100 * m.profondeur_max) + " %" : "—", t.kpi_sys[3]], [fmt(m.heures_profondeur_90), t.kpi_sys[4]]]);
+  table("sys_ws", t.th_ws, D.systeme.ws.filter(r => r.id === id).map(r => ({_cells: [r.ws, fmt(r.cout_objectif_meur), fmt(r.prix_moyen, 1), fmt(r.heures_rarete),
+    fmt(r.defaillance_gwh, 1), fmt(r.defaillance_max_gw, 2), `${fmt(r.groupes_dc_gwh || 0, 1)} / ${fmt(r.groupes_dc_heures || 0)}`,
+    `${fmt(r.bridage_dc_gwh || 0, 1)} / ${fmt(r.bridage_dc_heures || 0)}`, S.gw ? fmt(100 * r.profondeur_max) + " %" : "—", fmt(r.export_twh, 1), fmt(r.co2_total_mt, 2)]})));
+  // coût marginal du n-ième GW
+  const mg = D.systeme.marginal, W = 880, Hh = 260, ml = 60, mr = 10, mt = 14, mb = 36;
+  const y1 = Math.max(1, ...mg.map(r => r.eur_mwh)) * 1.15, bw = (W - ml - mr) / mg.length;
+  const Y = v => mt + (Hh - mt - mb) * (1 - v / y1);
+  let g = [0.25, 0.5, 0.75, 1].map(f => `<line x1="${ml}" y1="${Y(y1 * f)}" x2="${W - mr}" y2="${Y(y1 * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="4" y="${Y(y1 * f) + 5}" font-size="16" fill="var(--muted)">${fmt(y1 * f)}</text>`).join("");
+  mg.forEach((r, i) => { const x = ml + i * bw + bw * 0.15;
+    g += `<rect x="${x}" y="${Y(r.eur_mwh)}" width="${bw * 0.7}" height="${Y(0) - Y(r.eur_mwh)}" fill="var(--accent)"/>` +
+      `<text x="${x + bw * 0.35}" y="${Y(r.eur_mwh) - 6}" font-size="16" text-anchor="middle" fill="var(--ink)">${fmt(r.eur_mwh, 1)}</text>` +
+      `<text x="${x + bw * 0.35}" y="${Hh - 12}" font-size="16" text-anchor="middle" fill="var(--muted)">${fmt(r.de)}→${fmt(r.a)} GW</text>`; });
+  g += `<text x="${ml}" y="${mt - 2}" font-size="16" fill="var(--muted)">€/MWh</text>`;
+  document.getElementById("marg").innerHTML = g;
+  table("valeur", t.th_val, D.systeme.valeur_flex.map(r => ({_cls: r.id === id ? "sel" : "", _cells: [t.configs[r.plafond_h < P.groupes_heures_ue ? "groupes_plafond50" : r.config],
+    fmt(r.gw), fmt(r.meur_an, 1), fmt(r.keur_mw_an, 1)]})));
+}
+
+function render() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("lang").textContent = t.lang;
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("voit").innerHTML = t.voit.map(x => `<li>${x}</li>`).join("");
+  render_verdict(); render_merite(); render_racc(); render_sys();
+  document.getElementById("regles").innerHTML = t.regles.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(x => `<li>${x}</li>`).join("");
+  table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
+  const m = D.meta;
+  document.getElementById("pied").textContent = fill(t.pied, {pommes: m.versions.pommes, craft: m.versions.pommes_craft, linopy: m.versions.linopy,
+    highs: m.versions.highspy, n: m.n_resolutions, commit: m.commit_grille, date: m.date});
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr"; render(); };
+document.getElementById("serie").onchange = e => { S.serie = e.target.value; render_merite(); };
+document.getElementById("variante").onchange = e => { S.variante = e.target.value; render_racc(); };
+document.getElementById("racc_serie").onchange = e => { S.rserie = e.target.value; render_racc(); };
+document.getElementById("config").onchange = e => { S.config = e.target.value; render_sys(); };
+render();
+</script>
+</body>
+</html>

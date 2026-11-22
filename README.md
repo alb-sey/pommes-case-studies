@@ -24,6 +24,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | [`K_acierie_dri/`](K_acierie_dri/) | Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ? (vague 2 : point de départ d'un mini-projet) |
 | [`L_industrie_flexible/`](L_industrie_flexible/) | Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ? (vague 2 : point de départ d'un mini-projet) |
 | [`M_port_shore_power/`](M_port_shore_power/) | Port : jusqu'où électrifier les quais (shore power) ? Ålesund et Mindelo, 2030-2050 (vague 2 : point de départ d'un mini-projet) |
+| [`N_data_center/`](N_data_center/) | Un data center sur le réseau : quelles flexibilités, quel raccordement, et que fait le n-ième GW au système ? (vague 2 : point de départ d'un mini-projet) |
 
 Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, octobre 2026) est refait dans le cas D
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
@@ -55,7 +56,7 @@ Chaque cas a une carte (question, modèle, jeux de prix, ce qu'on apprend, nivea
 FR/EN) : `card.yaml` dans son dossier, ou `docs/cartes/<id>.yaml` tant que le cas n'a pas de dossier au gabarit
 (cas 0 et I). `python -m pommes_cases.card` les contrôle et les rassemble dans `docs/cartes.json`, que lisent le
 site où les participants choisissent leurs cas et les supports du cours. Vague 1 (0, A à F) : construits avant le
-cours ; vague 2 (G à M construits) : points de départ de mini-projets.
+cours ; vague 2 (G à N construits) : points de départ de mini-projets.
 
 ## Les prix horaires
 
@@ -610,6 +611,18 @@ cas.
   ETS (annexe I, seuil 5 t/jour depuis la directive 2023/959). README du cas (« Et une raffinerie ? »), remarque de
   `part_rfnbo_2030`, piste « canalisation vers des voisins » de la carte reformulée ; `docs/cartes.json` régénéré.
   Aucun calcul ne change.
+- 22/11/2026 — **Cas N (vague 2) : un data center sur le réseau** [`N_data_center/`](N_data_center/), demandé pour le
+  cours de décembre (conception du 22/11/2026). Deux étages. Le site : un data center de 100 MW (85 MW plats) preneur
+  de prix sur six séries publiées, avec groupes de secours (360 €/MWh, ≤ 500 ou 50 h/an), onduleurs, batterie de 2 h en
+  variante, report de 3 % du calcul, bridage au coût du calcul perdu et arrêt (`blocks.site_model`, une zone par
+  configuration) ; le raccordement flexible (import ≤ C pendant les 85, 177 ou 366 h de plus forte demande résiduelle
+  française, durées de Duke 2025) posé par un crochet. Le système : la France de 2035 du cas L avec 2 à 10 GW de data
+  centers en ruban, avec groupes ou avec calcul flexible ; profondeur demandée (critère de l'EPRI, 90 %). Grille de
+  28 résolutions (≈ 5 min, ≤ 3,3 Go par résolution de site, 2,6 Go par résolution du système), page FR/EN, notebook
+  exécuté, test analytique (`test_data_center_analytique`), note de fond et ses six volets (`note_data_centers.md`,
+  `note_volets/`). Chiffres : aux prix de 2035, groupes 6 h/an et 0,4 M€/an pour tous les leviers existants, contre
+  2,4 M€/an de capacité s'ils étaient certifiés ; raccordement à 80 % : 0,03 à 0,17 M€/an pour 0,73 M€/an évités ;
+  10 GW dans la France de 2035 : heures ≥ 300 €/MWh de 5 à 16, profondeur demandée 65 à 78 %, jamais plus de 90 %.
 
 ## Licence
 

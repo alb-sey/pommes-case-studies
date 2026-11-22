@@ -1,0 +1,128 @@
+# Hypothèses du cas N « data center » — valeur, unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Correspondance avec la note de fond (note_data_centers.md) : « lu » → vérifié, « cité » → repris, « mémoire » → mémoire.
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul. Seulement des données publiques ou sourcées.
+
+perimetre:
+  fr: >-
+    Deux étages. Le site : un data center de 100 MW de puissance raccordée demandée, à consommation plate, preneur de
+    prix face à six séries horaires françaises publiées ; il peut faire tourner ses groupes de secours, puiser dans
+    ses onduleurs ou une batterie de 2 h, décaler une part de son calcul dans la journée, brider son calcul (coût du
+    calcul perdu) ou s'arrêter. On y pose aussi le raccordement flexible : un raccordement C de 60 à 100 % de la
+    puissance demandée, limité aux heures de plus forte demande résiduelle française. Le système : 2 à 10 GW de data
+    centers dans la France de 2035 (parc fixé du TYNDP 2026 NT+, trois années météo, voisins au prix horaire), en
+    ruban rigide, avec groupes qui s'effacent au-dessus de leur coût, ou avec une part de calcul flexible.
+    Le modèle voit l'adéquation (heures de rareté, délestage, prix) ; il ne voit ni la fréquence, ni l'inertie, ni
+    les réserves, ni le réseau électrique lui-même : la « stabilité » au sens dynamique est hors du modèle.
+    Prévision parfaite de l'année. Un cas d'école, pas une prévision.
+  en: >-
+    Two levels. The site: a data centre with 100 MW of requested grid connection, flat consumption, price taker under
+    six published French hourly price series; it can run its backup generators, draw on its UPS or a 2 h battery,
+    shift part of its compute within the day, throttle its compute (cost of lost compute) or shut down. The flexible
+    connection question is asked there too: a connection C of 60 to 100 % of the requested power, limited during the
+    hours of highest French residual demand. The system: 2 to 10 GW of data centres in France in 2035 (fixed TYNDP 2026
+    NT+ fleet, three weather years, neighbours at the hourly price), as a rigid flat load, with generators that step
+    in above their cost, or with a flexible share of compute. The model sees adequacy (scarcity hours, load shedding,
+    prices); it sees neither frequency, nor inertia, nor reserves, nor the grid itself: “stability” in the dynamic
+    sense is outside the model. Perfect foresight over the year. A textbook case, not a forecast.
+
+site:
+  - {id: puissance_mw, nom: puissance raccordée demandée par le site (P), valeur: 100, unite: MW,
+     source: "choix du cas : un hyperscale ou un site IA fait au moins 100 MW (AIE, Energy and AI, 2025 ; note § 1)", statut: choix du cas}
+  - {id: facteur_charge, nom: facteur de charge du site (consommation / P), valeur: 0.85, unite: "-",
+     source: "AIE, Energy and AI (2025) : 84 % retenu pour un entraînement, serveurs accélérés vers 90 % (note § 1)", statut: repris,
+     remarque: "charge plate de 85 MW, 745 GWh/an ; aucune source primaire trouvée sur l'écart jour/nuit d'un centre classique"}
+  - {id: facteur_charge_bas, nom: facteur de charge de la variante « parc moyen », valeur: 0.5, unite: "-",
+     source: "AIE, Energy and AI (2025), tab. A.1 : 49 % pour le parc mondial, 53 % pour les hyperscalers (note § 1)", statut: vérifié,
+     remarque: "en France, les sites raccordés depuis deux ou trois ans n'utilisent que 20 % de la puissance demandée (RTE, cité dans la note, constat 1)"}
+  - {id: pue_hyperscale, nom: PUE d'un hyperscale, valeur: 1.14, unite: "-", source: "AIE (2024), par famille (note § 1)", statut: repris,
+     remarque: "information : la charge du cas est celle du site entier, refroidissement compris"}
+  - {id: pue_colocation, nom: PUE d'une colocation, valeur: 1.53, unite: "-", source: "AIE (2024), par famille (note § 1)", statut: repris}
+
+flexibilites:
+  - {id: groupes_cout, nom: coût de marche des groupes de secours (carburant et CO₂), valeur: 360, unite: €/MWh,
+     source: "note § 7 : 0,26 l/kWh, gazole 1,0-1,3 €/l HT → 260-340 €/MWh de carburant, + 50-70 €/MWh de CO₂ si le site relève du SEQE ; 300-400 €/MWh",
+     statut: calculé, formule: "0,26 l/kWh × 1,15 €/l = 299 €/MWh de carburant + 0,8 t/MWh × 75 €/t = 60 €/MWh de CO₂ ≈ 360 €/MWh",
+     remarque: "pris un peu au-dessus de 350 €/MWh, le prix des effacements du TYNDP en France : à égalité, la répartition entre eux et les groupes ne serait pas unique"}
+  - {id: groupes_co2, nom: émissions des groupes, valeur: 0.8, unite: t CO₂/MWh, source: "note § 7 : 0,7 à 0,9 kg CO₂/kWh (AIE 2025)", statut: repris}
+  - {id: groupes_part, nom: puissance des groupes mobilisable, rapportée à la charge, valeur: 1.0, unite: "-",
+     source: "groupes installés à 120-200 % de la pointe du site (note, constat 6) : le cas les laisse couvrir toute la charge, sans plus (pas de revente)",
+     statut: choix du cas}
+  - {id: groupes_heures_ue, nom: plafond d'heures de marche des groupes (Europe), valeur: 500, unite: h/an,
+     source: "directive MCP (UE) 2015/2193, art. 6 (exemption sous 500 h/an, cité) ; arrêté du 3/08/2018, rubrique ICPE 2910 (engagement sous 500 h/an) (note § 7)",
+     statut: repris}
+  - {id: groupes_heures_us, nom: plafond d'heures de marche des groupes (variante américaine), valeur: 50, unite: h/an,
+     source: "EPA, avril 2025 : jusqu'à 50 h/an de marche rémunérée au service du réseau (note § 7)", statut: repris}
+  - {id: onduleurs_minutes, nom: autonomie des onduleurs mobilisable pour le marché, valeur: 5, unite: min à pleine charge,
+     source: "choix du cas : autonomie de quelques minutes (note § 9), dont on n'engage que la moitié pour garder le secours", statut: choix du cas}
+  - {id: batterie_part, nom: batterie dédiée (variante), puissance rapportée à P, valeur: 0.25, unite: "-",
+     source: "choix du cas ; repères : Google Saint-Ghislain 2,75 MW / 5,5 MWh, Microsoft Suède 12 MW / 16 MWh (note §§ 6-7)", statut: choix du cas}
+  - {id: batterie_heures, nom: batterie dédiée — durée, valeur: 2, unite: h, source: "note § 9 : batterie dédiée en variante (2 h)", statut: choix du cas}
+  - {id: batterie_rendement, nom: batterie — rendement aller-retour, valeur: 0.91, unite: "-",
+     source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas A (A_batteries/hypotheses.yaml, rendement)", statut: repris}
+  - {id: batterie_puissance, nom: batterie — investissement, puissance, valeur: 192000, unite: €/MW,
+     source: "idem, cas A (cout_puissance)", statut: repris}
+  - {id: batterie_energie, nom: batterie — investissement, énergie, valeur: 171000, unite: €/MWh, source: "idem, cas A (cout_energie)", statut: repris}
+  - {id: batterie_duree, nom: batterie — durée de vie, valeur: 25, unite: ans, source: "idem, cas A (duree_vie)", statut: repris}
+  - {id: deplacable_part, nom: part du calcul déplaçable dans la journée, valeur: 0.03, unite: "de la charge",
+     source: "Ember (2026) : 3 % de la capacité décalable en 2030 ; Google : 1 à 2 % de la puissance d'un campus (Radovanović et al. 2021) (note § 6)",
+     statut: repris}
+  - {id: deplacable_heures, nom: énergie que le calcul déplaçable peut reporter, valeur: 12, unite: h à la puissance déplaçable,
+     source: "choix du cas : les tâches flexibles doivent finir sous 24 h (Radovanović et al. 2021, note § 6) ; une batterie virtuelle de 12 h tient un report d'une demi-journée",
+     statut: choix du cas}
+  - {id: bridage_part, nom: part de la charge que le bridage du calcul peut retirer, valeur: 0.3, unite: "-",
+     source: "bridage des GPU de 25 à 40 % de la grappe : Phoenix, 256 A100, −25 % pendant 3 h (Colangelo et al., préprint) ; Londres, jusqu'à −40 % (cité) (note § 6)",
+     statut: repris}
+  - {id: calcul_perdu, nom: coût du calcul perdu (bridage), valeur: 620, unite: €/MWh,
+     source: "AIE (2025) : ≈ 700 $/MWh s'il faut surdimensionner pour décaler, borne haute (note § 6), convertie à 1,13 $/€",
+     statut: calculé, formule: "700 / 1,13 = 619", remarque: "la page montre aussi 150 et 350 €/MWh (calcul déjà surdimensionné, ou égal au coût des groupes)"}
+  - {id: calcul_perdu_variantes, nom: coûts du calcul perdu de la grille, valeur: [150, 350, 620], unite: €/MWh, source: "choix du cas ; lus par grid.py", statut: choix du cas}
+  - {id: arret_cout, nom: coût d'un arrêt du calcul au-delà du bridage, valeur: 3000, unite: €/MWh,
+     source: "choix du cas : le coût de la défaillance du système (cas B, C, L), faute de valeur publiée des pénalités contractuelles (SLA)", statut: choix du cas}
+
+raccordement:
+  - {id: raccordement_parts, nom: raccordement C rapporté à P, valeur: [1.0, 0.9, 0.8, 0.7, 0.6], unite: "-",
+     source: "conception du cas (22/11/2026) : C de 100 à 60 % de la puissance du site ; lu par grid.py", statut: choix du cas}
+  - {id: limitation_heures, nom: heures par an où l'import est limité à C, valeur: [85, 177, 366], unite: h/an,
+     source: "Norris et al. (Duke, 2025) : 85, 177 et 366 h/an touchées en moyenne pour une limitation de 0,25, 0,5 et 1 % de l'énergie annuelle (relu dans le PDF, note § 6)",
+     statut: vérifié, remarque: "les heures limitées sont, dans le cas, celles de plus forte demande résiduelle française de la même année météo (demande − PV − éolien) : un proxy des heures de contrainte du réseau"}
+  - {id: renforcement_eur_mw, nom: coût du renforcement du raccordement évité par MW, valeur: 300000, unite: €/MW,
+     source: "valeur du cas M (M_port_shore_power/hypotheses.yaml, renforcement_eur_mw), ordre de grandeur sans source relue", statut: mémoire}
+  - {id: duree_vie_reseau_ans, nom: durée de vie du raccordement, valeur: 40, unite: ans, source: "choix du cas, comme le cas M", statut: choix du cas}
+  - {id: taux, nom: taux d'actualisation des annuités, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D, E, K, L et M", statut: choix du cas}
+  - {id: turpe_pointe, nom: TURPE 7 HTB2, longue utilisation, part puissance en pointe, valeur: 11.28, unite: €/kW/an,
+     source: "délibération de la CRE sur le TURPE 7 HTB (note § 8) ; pas d'abattement pour une consommation flexible", statut: repris}
+
+revenus:
+  - {id: capacite_eur_mw, nom: mécanisme de capacité, première enchère du nouveau mécanisme, valeur: 28183, unite: €/MW,
+     source: "CRE, délibération 2026-147 (note § 8)", statut: vérifié, remarque: "ancien mécanisme : 4 401 €/MW pour 2026 ; hors modèle, comparé aux recettes d'énergie"}
+  - {id: interruptibilite_eur_mw, nom: interruptibilité, offre plafonnée, valeur: 85000, unite: €/MW,
+     source: "CRE 2025-216 (note § 8) : ≥ 10 MW, < 5 s, ≤ 10 activations/an", statut: vérifié}
+  - {id: fcr_eur_mw, nom: réserve primaire (FCR), ordre de grandeur annuel, valeur: 92000, unite: €/MW/an,
+     source: "42 €/MW par bloc de 4 h (CRE, surveillance 2025) × 6 × 365 (note § 8)", statut: calculé, formule: "42 × 6 × 365 = 91 980"}
+
+prix:
+  - {id: series_site, nom: séries de prix de l'étage site, valeur: "tyndp2026 NT+ 2030, 2035, 2040 ; tyndp2024 NT 2030 ; etage1_tyndp2026 ppe_g30-d1075 2035 ; fos_sur_mer reference 2030",
+     unite: €/MWh (8 760 h), source: "data/prix/datapackage.json (année météo par défaut de chaque jeu)", statut: vérifié,
+     remarque: "trois séries ont des heures au plafond (3 000 €/MWh) : tyndp2024 2030 (2 h), ppe_g30-d1075 2035 (6 h), fos-sur-mer 2030 (15 h)"}
+
+systeme:
+  - {id: annee, nom: année du système français, valeur: 2035, unite: "-", source: "TYNDP 2026 NT+ (parc, demande, VE, 3 années météo publiées), comme le cas L",
+     statut: choix du cas}
+  - {id: tailles, nom: data centers ajoutés au système (charge moyenne), valeur: [2, 4, 6, 8, 10], unite: GW,
+     source: "choix du cas ; repères : RTE, 21 à 32 TWh en 2035 (≈ 2,4 à 3,7 GW moyens) ; 18 GW de demandes de raccordement signées en mai 2026 (note § 2-3)",
+     statut: choix du cas}
+  - {id: tailles_flexibles, nom: tailles des configurations flexibles, valeur: [2, 6, 10], unite: GW, source: "choix du cas ; lues par grid.py", statut: choix du cas}
+  - {id: pente, nom: pente des échanges, valeur: 0.25, unite: €/MWh par GW,
+     source: "calée sur le TYNDP 2026 NT+ 2035 (pommes_cases.systeme_fr.PENTE_CALEE), comme les cas B, C et L", statut: calculé}
+  - {id: valeur_h2, nom: valeur de l'hydrogène des électrolyseurs du TYNDP, valeur: 60, unite: €/MWh H2,
+     source: "calée (pommes_cases.systeme_fr.VALEUR_H2_CALEE), comme le cas L", statut: calculé}
+  - {id: defaillance, nom: coût de la défaillance, valeur: 3000, unite: €/MWh, source: "plafond des prix des jeux publiés (cas B, C et L)", statut: choix du cas}
+  - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-", source: "comme le cas L", statut: choix du cas}
+  - {id: rendement_batterie, nom: rendement d'un cycle des batteries, valeur: 0.9, unite: "-", source: "comme le cas L (sans objet en 2035)", statut: choix du cas}
+  - {id: seuil_rarete, nom: seuil des heures de rareté, valeur: 300, unite: €/MWh,
+     source: "choix du cas : au-dessus, il devient rentable de faire tourner des groupes (300-400 €/MWh) ; les effacements du TYNDP sont à 350 €/MWh", statut: choix du cas}
+  - {id: profondeur_epri, nom: seuil de l'effacement « profond », valeur: 0.9, unite: "de la charge",
+     source: "Johnson, Blanford et Bistline (EPRI, arXiv:2611.00462, 2026) : 7 régions sur 16 exigent plus de 90 % d'effacement pendant au moins une heure avec 25 GW ajoutés (note § 6)",
+     statut: repris}
