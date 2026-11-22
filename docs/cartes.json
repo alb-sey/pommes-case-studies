@@ -1046,7 +1046,7 @@
   "dossier": "N_data_center",
   "fichiers": {
    "page": "N_data_center/page.html",
-   "notebook": null
+   "notebook": "N_data_center/notebook.ipynb"
   }
  }
 ]
