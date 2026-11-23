@@ -1,0 +1,87 @@
+# Hypothèses du cas 2 « Résoudre plus vite sans changer la décision » — valeur, unité, source, statut.
+# Statuts : vérifié · calculé · lu sur figure · repris · choix du cas · mémoire (voir pommes_cases/hypotheses.py).
+# Lu par model.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    La France de 2035 seule, sans échanges avec ses voisins (leur représentation est la question du cas 3), avec le parc
+    du TYNDP 2026 NT+ fixé, sauf deux capacités que le modèle choisit : une turbine de pointe au gaz et des batteries.
+    Plusieurs années météo du PECD 2026 partagent ces capacités ; elles changent le vent, le soleil et la température,
+    pas l'hydraulique ni la disponibilité du nucléaire, communes à toutes. Lacs en budget annuel, électrolyseurs
+    absents, prévision parfaite. Ce qu'on juge, ce sont les méthodes de résolution, pas le parc. Un cas d'école, pas
+    une prévision.
+  en: >-
+    France in 2035 alone, with no exchanges with its neighbours (how to represent them is the question of case 3), with
+    the TYNDP 2026 NT+ fleet fixed except for two capacities the model chooses: a gas peaking turbine and batteries.
+    Several PECD 2026 weather years share these capacities; they change wind, sun and temperature, not hydro nor nuclear
+    availability, common to all. Lakes on a yearly budget, no electrolysers, perfect foresight. What is judged is the
+    solution methods, not the fleet. A textbook case, not a forecast.
+
+cadre:
+  - {id: annee, nom: année cible, valeur: 2035, unite: "-",
+     source: "TYNDP 2026 NT+ : parc et demande de 2035 (data/systeme) ; 30 années météo WS031 à WS060 (data/meteo), comme le cas C",
+     statut: choix du cas, remarque: "2040 a aussi ses 30 années : changer cette valeur suffit (sans batteries existantes ni fioul)"}
+  - {id: parc, nom: parc fixé, valeur: "nucléaire 63,0 GW, PV 72 GW, éolien 37,6 + 10,8 GW, fil de l'eau et lacs, STEP 4,2 GW, cycles combinés 6,55 GW, turbines au gaz 0,64 GW, fioul 1,33 GW, effacements 6,6 GW",
+     unite: GW, source: "TYNDP 2026 NT+ (ENTSO-E & ENTSOG, juin 2026, CC BY 4.0), capacités 2035 : data/systeme/fr_parc.parquet",
+     statut: vérifié}
+  - {id: demande, nom: demande de chaque année météo, valeur: "demande native du TYNDP pour les 3 années publiées (WS032, WS037, WS059), reconstruite sur la température par la régression du cas C pour les 27 autres ; plus la recharge des VE du TYNDP",
+     unite: MW, source: "data/systeme (fr_horaire) ; C_thermosensibilite/model.py (decomposition, demande) ; pommes_cases.systeme_fr.ve_tyndp",
+     statut: choix du cas, remarque: "la régression extrapole sous −4,1 °C de température lissée (voir le cas C)"}
+  - {id: communs, nom: hydraulique et nucléaire communs aux années météo, valeur: "moyenne des 3 années publiées", unite: "-",
+     source: "pommes_cases.systeme_fr.communs (fil de l'eau, autres productions, budget des lacs, disponibilité du nucléaire)",
+     statut: choix du cas, remarque: "une année sèche ou une année de faible disponibilité du nucléaire ne sont pas représentées"}
+  - {id: lacs, nom: gestion des lacs, valeur: "budget annuel", unite: "-",
+     source: "max_yearly_production de pommes_craft : la somme des 53 budgets hebdomadaires du TYNDP, utilisable à tout moment de l'année",
+     statut: choix du cas, remarque: "natif dans pommes, donc accepté par solve_benders (un crochet ne l'est pas) ; l'effet du budget hebdomadaire (crochet lake_hook des cas C et L, monolithe seulement) est chiffré dans results.json, table « lacs » : sur le niveau du coût, et sur la décision du cœur rejouée avec ce budget"}
+  - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
+     source: "valeur par défaut de pommes_cases.systeme_fr.france_model (cas B, C, L)", statut: repris}
+  - {id: annees_coeur, nom: nombre d'années météo du cœur, valeur: 3, unite: "-",
+     source: "les trois années publiées du TYNDP 2026 pour 2035", statut: choix du cas}
+
+futurs:
+  - {id: defaillance_a, nom: "coût d'une coupure, futur A", valeur: 3000, unite: €/MWh,
+     source: "le coût de l'énergie non servie du cas C (C_thermosensibilite/hypotheses.yaml, defaillance) : plafond des prix du TYNDP 2024",
+     statut: choix du cas}
+  - {id: defaillance_b, nom: "coût d'une coupure, futur B", valeur: 20000, unite: €/MWh,
+     source: "paramètre du cas : une valeur haute du coût de l'énergie non servie, qui fait dimensionner sur les heures les plus rares",
+     statut: choix du cas}
+
+turbine:
+  - {id: tac_invest, nom: investissement d'une turbine à combustion, valeur: 600000, unite: €/MW,
+     source: "TYNDP 2024 (ENTSO-E), données de scénario, via pommes-tyndp (PERSEE) : conversion_inv1.csv, ocgt, 2035 ; repris du cas C", statut: repris}
+  - {id: tac_duree, nom: durée de vie, valeur: 30, unite: ans, source: "idem", statut: repris}
+  - {id: tac_taux, nom: taux d'actualisation, valeur: 0.04, unite: "-", source: "idem (finance_rate)", statut: repris}
+  - {id: tac_fixe, nom: coût fixe d'exploitation, valeur: 20000, unite: €/MW/an, source: "TYNDP 2024 via pommes-tyndp : conversion_op1.csv, ocgt ; repris du cas C", statut: repris}
+  - {id: tac_annuel, nom: coût annuel d'un MW de turbine, valeur: 54698, unite: €/MW/an,
+     formule: "annuité(4 %, 30 ans) × 600 000 + 20 000", source: model.cout_turbine, statut: calculé}
+  - {id: tac_variable, nom: coût variable de la turbine, valeur: 170.2, unite: €/MWh,
+     formule: "(gaz 30,3 + 0,205 × CO₂ 197,5) / 0,42 + 1,6",
+     source: "gaz, CO₂, rendement et coût variable d'une OCGT du TYNDP 2026 NT+ 2035, lus dans data/systeme/fr_parc.parquet ; model.cout_variable_turbine",
+     statut: calculé}
+
+batteries:
+  - {id: bat_rendement, nom: rendement aller-retour, valeur: 0.91, unite: "-", source: "repris du cas A (A_batteries/hypotheses.yaml, rendement : TYNDP 2024 via pommes-tyndp)", statut: repris}
+  - {id: bat_cout_puissance, nom: investissement — puissance, valeur: 192, unite: €/kW, source: "repris du cas A (cout_puissance : TYNDP 2024 via pommes-tyndp, storage_inv1.csv)", statut: repris}
+  - {id: bat_cout_energie, nom: investissement — énergie, valeur: 171, unite: €/kWh, source: "repris du cas A (cout_energie)", statut: repris}
+  - {id: bat_duree_vie, nom: durée de vie, valeur: 25, unite: ans, source: "repris du cas A (duree_vie)", statut: repris}
+  - {id: bat_taux, nom: taux d'actualisation, valeur: 0.04, unite: "-", source: "repris du cas A (taux)", statut: repris}
+  - {id: bat_cout_fixe, nom: coût fixe d'exploitation, valeur: 650, unite: €/MW/an, source: "repris du cas A (cout_fixe)", statut: repris}
+
+methodes:
+  - {id: tol_fine, nom: écart toléré entre les bornes de Benders (fin), valeur: 0.0001, unite: "-", source: "défaut de solve_benders (pommes 0.11)", statut: choix du cas,
+     remarque: "celui de Benders et de la multi-fidélité dans la grille (grid.py) : sous le seuil de la bande, leur décision y est par construction"}
+  - {id: tol_large, nom: écart toléré entre les bornes de Benders (large), valeur: 0.001, unite: "-", source: "choix du cas", statut: choix du cas,
+     remarque: "à essayer par les groupes (model.resoudre(..., tol=0.001)) ; la grille ne le résout plus, le décalage des blocs a pris sa place"}
+  - {id: seuil_bande, nom: largeur de la bande des décisions presque optimales, valeur: 0.001, unite: "part du coût optimal",
+     source: "choix du cas : l'écart toléré large de Benders", statut: choix du cas,
+     remarque: "une décision est dans la bande si son coût, rejoué au pas horaire, dépasse l'optimum de moins de 0,1 %"}
+  - {id: blocs, nom: tailles des blocs d'heures (relaxation), valeur: [2, 3, 6, 24], unite: h, source: "choix du cas ; relax_hours de pommes 0.11", statut: choix du cas}
+  - {id: decalage_blocs, nom: décalage des plus petits blocs (contrôle de leur calage), valeur: 1, unite: h,
+     source: "choix du cas : les blocs de 2 h, décalés d'une heure sous les deux futurs, ne coupent plus les pointes aux mêmes heures", statut: choix du cas}
+  - {id: blocs_multi_fidelite, nom: étages grossiers de Benders multi-fidélité, valeur: [24, 6], unite: h,
+     source: "choix du cas : blocs de 24 h puis de 6 h, puis le pas horaire (solve_benders_multi_fidelity, argument blocks)", statut: choix du cas}
+  - {id: bande_a, nom: "turbines imposées pour tracer la bande, futur A", valeur: [0.0, 1.5, 2.25, 4.0, 5.0], unite: GW,
+     source: "choix du cas : de part et d'autre de l'optimum (2,9 GW en conception), plus 0 GW", statut: choix du cas,
+     remarque: "à chaque point, les batteries sont réoptimisées sur les trois années à la fois (model.point_bande)"}
+  - {id: bande_b, nom: "turbines imposées pour tracer la bande, futur B", valeur: [0.0, 6.5, 7.5, 9.0, 10.5], unite: GW,
+     source: "choix du cas : de part et d'autre de l'optimum (8,3 GW en conception), plus 0 GW", statut: choix du cas}
