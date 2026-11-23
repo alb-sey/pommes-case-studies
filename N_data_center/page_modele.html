@@ -61,14 +61,14 @@ details summary { cursor: pointer; color: var(--muted); }
   <p class="note" id="perimetre"></p>
 </header>
 
-<section class="card warn">
-  <h2 data-t="voit_h"></h2>
-  <ul id="voit"></ul>
+<section class="card" id="verdict">
+  <h2 data-t="verdict_h"></h2>
+  <p class="verdict" id="verdict_txt"></p>
 </section>
 
-<section class="card">
-  <h2 data-t="verdict_h"></h2>
-  <p class="verdict" id="verdict"></p>
+<section class="card warn" id="limites">
+  <h2 data-t="voit_h"></h2>
+  <ul id="voit"></ul>
 </section>
 
 <section class="card">
@@ -129,7 +129,7 @@ details summary { cursor: pointer; color: var(--muted); }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<section class="card" id="hypotheses"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
 <script>
@@ -313,9 +313,9 @@ function render_verdict() {
   const m = D.merite.filter(r => r.serie === CENT), g = m.find(r => r.config === "groupes_500"), ex = m.find(r => r.config === "existants");
   const ex40 = D.merite.find(r => r.serie === "tyndp2026_NT+_2040" && r.config === "existants");
   const rc = racc(CENT, "base", 80, 177), s0 = sysRow("rigide_0"), s10 = sysRow("rigide_10"), s10b = sysRow("rigide_10_imp75");
-  if (!g || !ex || !rc || !s0 || !s10) { document.getElementById("verdict").textContent = "—"; return; }
+  if (!g || !ex || !rc || !s0 || !s10) { document.getElementById("verdict_txt").textContent = "—"; return; }
   const mf = Math.max(0, L_MW - 80), ef = mf * AF * P.renforcement_eur_mw;
-  document.getElementById("verdict").textContent = fill(t.verdict, {
+  document.getElementById("verdict_txt").textContent = fill(t.verdict, {
     p: fmt(P.puissance_mw), l: fmt(L_MW), hg: fmt(g.groupes.heures), mwh: fmt(g.groupes.mwh), co2: fmt(g.co2_t), cg: fmt(g.groupes_cout),
     gain: K(ex.gain_eur), gpm: fmt(ex.gain_eur / (ex.charge_mw * 8760), 2), gain40: ex40 ? K(ex40.gain_eur) : "—",
     mj: fmt(P.puissance_mw - L_MW), ej: K((P.puissance_mw - L_MW) * AF * P.renforcement_eur_mw), renf: fmt(P.renforcement_eur_mw / 1000),
