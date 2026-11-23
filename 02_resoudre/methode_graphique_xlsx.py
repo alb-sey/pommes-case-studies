@@ -1,6 +1,6 @@
 """Écrit ``methode_graphique.xlsx`` : la méthode graphique sous Excel, pour la personne du groupe qui ne code pas.
 
-    pip install openpyxl==3.1.5                       # absent de requirements.txt : le fichier .xlsx est versionné
+    pip install openpyxl==3.1.5                       # absent de requirements.txt (le .xlsx est versionné) : un venv à part suffit
     python 02_resoudre/methode_graphique_xlsx.py
 
 Lit ``residu_3_annees.csv`` et ``results.json`` (écrits par ``grid.py``). Quatre feuilles : « lisez-moi », « résidu »
@@ -8,10 +8,20 @@ Lit ``residu_3_annees.csv`` et ``results.json`` (écrits par ``grid.py``). Quatr
 d'heures par an, et deux graphiques) et « lecture » (les hypothèses des deux futurs, modifiables, et la turbine qu'on en
 déduit, par formules). La lecture est celle de ``grid.graphique`` : les turbines de la feuille égalent celles de la
 table ``methode_graphique`` de ``results.json``.
+
+Si LibreOffice est installé (``soffice``), il recalcule le classeur : le fichier porte alors la valeur de chaque
+formule, qu'un lecteur qui ne calcule pas (un aperçu, pandas) voit aussi. Les dates du classeur et de chaque entrée de
+l'archive sont fixées à celle de ``results.json`` : une relance sur les mêmes données redonne les mêmes valeurs.
 """
 
 import csv
+import io
 import json
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -20,15 +30,53 @@ from openpyxl.chart import LineChart, Reference
 from openpyxl.styles import Font
 
 ICI = Path(__file__).resolve().parent
-lignes = list(csv.DictReader((ICI / "residu_3_annees.csv").open(encoding="utf-8")))
+lignes = list(csv.DictReader((ICI / "residu_3_annees.csv").open(encoding="utf-8"), delimiter=";"))
 R = json.loads((ICI / "results.json").read_text(encoding="utf-8"))
 meta, T = R["meta"], R["tables"]
 ws_noms = list(dict.fromkeys(r["annee_meteo"] for r in lignes))
 gras = Font(bold=True)
+DATE = datetime.fromisoformat(meta["date"])  # la date de la grille : celle du classeur et de l'archive
+donnees = meta["donnees"]
+
+
+def nombre(x: str) -> float:
+    """Un nombre du CSV, écrit à la française (virgule décimale)."""
+    return float(x.replace(",", "."))
+
+
+def recalculer(path: Path) -> bool:
+    """Fait calculer les formules par LibreOffice, sans interface et avec un profil jetable (une fenêtre de
+    LibreOffice ouverte ne gêne pas). Renvoie ``False`` sans LibreOffice : Excel calcule à l'ouverture."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if soffice is None:
+        return False
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run([soffice, f"-env:UserInstallation=file://{d}/profil", "--headless", "--convert-to", "xlsx",
+                        "--outdir", f"{d}/sortie", str(path)], check=True, capture_output=True, timeout=600)
+        shutil.copyfile(Path(d) / "sortie" / path.name, path)
+    return True
+
+
+def figer_dates(path: Path, quand: datetime) -> None:
+    """Fixe les dates de création et de modification du classeur (``docProps/core.xml``) et l'horodatage de chaque
+    entrée de l'archive, que LibreOffice et openpyxl mettent à l'heure de l'écriture."""
+    iso = quand.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+    with zipfile.ZipFile(path) as z:
+        entrees = [(i, z.read(i.filename)) for i in z.infolist()]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in entrees:
+            if info.filename == "docProps/core.xml":
+                data = re.sub(rb"(<dcterms:(created|modified)[^>]*>)[^<]*(</dcterms:)", lambda m: m.group(1) + iso + m.group(3), data)
+            zi = zipfile.ZipInfo(info.filename, date_time=quand.timetuple()[:6])
+            zi.compress_type, zi.external_attr = zipfile.ZIP_DEFLATED, info.external_attr
+            z.writestr(zi, data)
+    path.write_bytes(buf.getvalue())
+
 
 wb = Workbook()
 wb.properties.creator = "pommes-case-studies, cas 2"
-wb.properties.created = datetime(2026, 11, 23)
+wb.properties.created = wb.properties.modified = DATE
 lis = wb.active
 lis.title = "lisez-moi"
 for i, t in enumerate([
@@ -48,12 +96,19 @@ for i, t in enumerate([
     "Feuille « lecture » : un MW de turbine se paie s'il évite au moins F / (V − c) heures de coupure par an, où F est son",
     "coût annuel, V le coût d'une coupure et c son coût variable. On lit la monotone à ce rang : c'est la puissance qui",
     "manque pendant ce nombre d'heures par an. On retire ensuite ce que les lacs, les STEP et les effacements peuvent",
-    "fournir à la pointe, soit à leur puissance, soit pas du tout : les deux lectures encadrent la réponse.",
+    "fournir à la pointe, soit à leur puissance, soit pas du tout : les deux lectures encadrent turbine + batteries,",
+    "la puissance que le programme linéaire ajoute en tout.",
     "Les cellules des hypothèses (colonnes B et C, lignes 2 à 7) se modifient : changez V, ou les flexibilités comptées.",
     "",
     "Pourquoi l'encadrement est si large : les lacs et les stockages ont une énergie limitée, ils ne tiennent pas leur",
     "puissance pendant toute une vague de froid. Seul le programme linéaire le voit ; il choisit aussi des batteries,",
-    "que la méthode graphique ignore. Comparez à la turbine du programme linéaire, ligne 17.",
+    "que la méthode graphique ignore. Comparez donc les deux lectures à turbine + batteries (ligne 20), pas à la turbine",
+    "seule (ligne 17) : au futur B, la turbine du programme linéaire passe sous la lecture la plus optimiste.",
+    "",
+    "Données et licences. La demande et le parc viennent du TYNDP 2026 : " + donnees["fr_horaire"]["attribution"] + ".",
+    "Les facteurs de charge viennent du PECD 2026 : " + donnees["pecd2026"]["attribution"],
+    "La feuille « résidu » (comme residu_3_annees.csv) contient des données modifiées : la demande résiduelle est calculée",
+    "à partir de ces deux sources par le cas 2. En cas de réutilisation, citer ces deux attributions.",
 ], 1):
     lis.cell(row=i, column=1, value=t)
 lis["A1"].font = gras
@@ -61,7 +116,7 @@ lis.column_dimensions["A"].width = 120
 
 res = wb.create_sheet("résidu")
 res.append(["heure"] + [f"{w} (MW)" for w in ws_noms])
-par_ws = {w: [float(r["residu_mw"]) for r in lignes if r["annee_meteo"] == w] for w in ws_noms}
+par_ws = {w: [nombre(r["residu_mw"]) for r in lignes if r["annee_meteo"] == w] for w in ws_noms}
 for h in range(len(par_ws[ws_noms[0]])):
     res.append([h] + [par_ws[w][h] for w in ws_noms])
 
@@ -103,6 +158,7 @@ for ligne in (
     ["turbine", round(mono["A"]["turbine_gw"], 2), round(mono["B"]["turbine_gw"], 2), "GW"],
     ["batteries, puissance", round(mono["A"]["batteries_gw"], 2), round(mono["B"]["batteries_gw"], 2), "GW"],
     ["batteries, énergie", round(mono["A"]["batteries_gwh"], 2), round(mono["B"]["batteries_gwh"], 2), "GWh"],
+    ["turbine + batteries, puissance : ce que les deux lectures encadrent", "=B17+B18", "=C17+C18", "GW"],
 ):
     lec.append(ligne)
 for cel in ("A1", "A9", "A16"):
@@ -110,5 +166,8 @@ for cel in ("A1", "A9", "A16"):
 lec.column_dimensions["A"].width = 72
 for col in "BC":
     lec.column_dimensions[col].width = 14
-wb.save(ICI / "methode_graphique.xlsx")
-print("methode_graphique.xlsx écrit")
+sortie = ICI / "methode_graphique.xlsx"
+wb.save(sortie)
+recalcule = recalculer(sortie)
+figer_dates(sortie, DATE)
+print("methode_graphique.xlsx écrit" + (", recalculé par LibreOffice" if recalcule else " (sans LibreOffice : formules non calculées)"))

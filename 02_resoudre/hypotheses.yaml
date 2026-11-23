@@ -32,7 +32,7 @@ cadre:
      statut: choix du cas, remarque: "une année sèche ou une année de faible disponibilité du nucléaire ne sont pas représentées"}
   - {id: lacs, nom: gestion des lacs, valeur: "budget annuel", unite: "-",
      source: "max_yearly_production de pommes_craft : la somme des 53 budgets hebdomadaires du TYNDP, utilisable à tout moment de l'année",
-     statut: choix du cas, remarque: "natif dans pommes, donc accepté par solve_benders (un crochet ne l'est pas) ; l'effet du budget hebdomadaire (crochet lake_hook des cas C et L, monolithe seulement) est chiffré dans results.json, table « lacs »"}
+     statut: choix du cas, remarque: "natif dans pommes, donc accepté par solve_benders (un crochet ne l'est pas) ; l'effet du budget hebdomadaire (crochet lake_hook des cas C et L, monolithe seulement) est chiffré dans results.json, table « lacs » : sur le niveau du coût, et sur la décision du cœur rejouée avec ce budget"}
   - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
      source: "valeur par défaut de pommes_cases.systeme_fr.france_model (cas B, C, L)", statut: repris}
   - {id: annees_coeur, nom: nombre d'années météo du cœur, valeur: 3, unite: "-",
@@ -68,12 +68,16 @@ batteries:
   - {id: bat_cout_fixe, nom: coût fixe d'exploitation, valeur: 650, unite: €/MW/an, source: "repris du cas A (cout_fixe)", statut: repris}
 
 methodes:
-  - {id: tol_fine, nom: écart toléré entre les bornes de Benders (fin), valeur: 0.0001, unite: "-", source: "défaut de solve_benders (pommes 0.11)", statut: choix du cas}
-  - {id: tol_large, nom: écart toléré entre les bornes de Benders (large), valeur: 0.001, unite: "-", source: "choix du cas", statut: choix du cas}
+  - {id: tol_fine, nom: écart toléré entre les bornes de Benders (fin), valeur: 0.0001, unite: "-", source: "défaut de solve_benders (pommes 0.11)", statut: choix du cas,
+     remarque: "celui de Benders et de la multi-fidélité dans la grille (grid.py) : sous le seuil de la bande, leur décision y est par construction"}
+  - {id: tol_large, nom: écart toléré entre les bornes de Benders (large), valeur: 0.001, unite: "-", source: "choix du cas", statut: choix du cas,
+     remarque: "à essayer par les groupes (model.resoudre(..., tol=0.001)) ; la grille ne le résout plus, le décalage des blocs a pris sa place"}
   - {id: seuil_bande, nom: largeur de la bande des décisions presque optimales, valeur: 0.001, unite: "part du coût optimal",
      source: "choix du cas : l'écart toléré large de Benders", statut: choix du cas,
      remarque: "une décision est dans la bande si son coût, rejoué au pas horaire, dépasse l'optimum de moins de 0,1 %"}
   - {id: blocs, nom: tailles des blocs d'heures (relaxation), valeur: [2, 3, 6, 24], unite: h, source: "choix du cas ; relax_hours de pommes 0.11", statut: choix du cas}
+  - {id: decalage_blocs, nom: décalage des plus petits blocs (contrôle de leur calage), valeur: 1, unite: h,
+     source: "choix du cas : les blocs de 2 h, décalés d'une heure sous les deux futurs, ne coupent plus les pointes aux mêmes heures", statut: choix du cas}
   - {id: blocs_multi_fidelite, nom: étages grossiers de Benders multi-fidélité, valeur: [24, 6], unite: h,
      source: "choix du cas : blocs de 24 h puis de 6 h, puis le pas horaire (solve_benders_multi_fidelity, argument blocks)", statut: choix du cas}
   - {id: bande_a, nom: "turbines imposées pour tracer la bande, futur A", valeur: [0.0, 1.5, 2.25, 4.0, 5.0], unite: GW,

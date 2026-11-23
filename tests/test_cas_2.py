@@ -1,8 +1,8 @@
 """Tests du cas 2 (résoudre plus vite sans changer la décision) : hypothèses lues, identité des duales, relaxation
-sous le vrai coût, platitude et coupes année par année, bande cohérente avec le monolithe, Benders maison, reprise
-de la grille et mesure de la mémoire.
+sous le vrai coût, platitude et coupes année par année, bande cohérente avec le monolithe, lacs à la semaine plus
+chers, Benders maison, travaux et reprise de la grille, provenance de results.json et mesure de la mémoire.
 
-    python tests/test_cas_2.py          # ou : pytest tests/ ; ≈ 1 min 30 (petites résolutions HiGHS d'une année)
+    python tests/test_cas_2.py          # ou : pytest tests/ ; ≈ 1 min (petites résolutions HiGHS d'une année)
 """
 
 from __future__ import annotations
@@ -88,6 +88,18 @@ def test_bande_coherente_avec_le_monolithe():
     assert nulle["turbine_gw"] == 0.0 and nulle["cout_meur"] >= r["cout_meur"] - 1e-6
 
 
+def test_lacs_a_la_semaine_plus_chers():
+    """Une année, futur A : la décision optimale rejouée avec le budget hebdomadaire des lacs coûte au moins autant
+    qu'avec le budget annuel (une contrainte de plus), et ce n'est pas un modèle infaisable."""
+    M = _modele()
+    w = ["WS032"]
+    r = M.resoudre(w, "A")
+    bat = (r["batteries_gw"], r["batteries_gwh"])
+    annee = M.cout_decision(w, "A", r["turbine_gw"], bat)["cout_rejoue_meur"]
+    semaine = M.cout_decision(w, "A", r["turbine_gw"], bat, lacs="semaine")["cout_rejoue_meur"]
+    assert math.isclose(annee, r["cout_meur"], rel_tol=1e-7) and semaine >= annee - 1e-6
+
+
 def test_benders_maison_converge():
     spec = importlib.util.spec_from_file_location("benders_maison_2", REPO / "02_resoudre" / "benders_maison.py")
     bm = importlib.util.module_from_spec(spec)
@@ -114,6 +126,11 @@ def test_grille_bornee_et_reprise_sur_le_meme_commit():
     G = _grille()
     jobs = G.travaux()
     assert len(jobs) == 30 and len({G.cle(j) for j in jobs}) == 30
+    # réglages lus dans hypotheses.yaml ; blocs décalés sous les deux futurs ; les lacs à la semaine après le monolithe
+    assert {j["tol"] for j in jobs if "tol" in j} == {G.H.value("tol_fine")} and G.K == G.H.value("annees_coeur")
+    assert {j["futur"] for j in jobs if j.get("decaler_h") == G.H.value("decalage_blocs")} == {"A", "B"}
+    cle_mono = G.cle({"type": "resoudre", "futur": "A", "methode": "monolithe", "lancers": 3})
+    assert [G.cle(j) for j in jobs].index(cle_mono) < next(i for i, j in enumerate(jobs) if j.get("lacs") == "semaine")
     faits = [{**j, "travail": j, "temps_s": 1.0} for j in jobs[:3]]
     with tempfile.TemporaryDirectory() as d:
         brut = Path(d) / "brut.json"
@@ -124,6 +141,18 @@ def test_grille_bornee_et_reprise_sur_le_meme_commit():
         brut.write_text(json.dumps(faits), encoding="utf-8")
         assert G.a_reprendre(jobs, G.lire_brut(brut), "abc") == {}
         assert G.lire_brut(Path(d) / "absent.json") == {}
+
+
+def test_provenance():
+    """Ce que results.json garde de la provenance : versions, empreinte de chaque fichier de FICHIERS, données sous
+    licence CC BY 4.0 avec leur attribution."""
+    G = _grille()
+    p = G.provenance()
+    assert set(p["empreintes"]) == set(G.FICHIERS) and all(len(h) == 12 for h in p["empreintes"].values())
+    assert {"pommes", "pommes_craft", "linopy", "highspy"} <= set(p["versions"])
+    assert {"fr_horaire", "fr_parc", "fr_ve_profils", "pecd2026"} <= set(p["donnees"])
+    assert all(d["licence"] == "CC-BY-4.0" and d["attribution"] for d in p["donnees"].values())
+    assert "Copernicus" in p["donnees"]["pecd2026"]["attribution"]
 
 
 def test_pic_memoire_voit_une_allocation():

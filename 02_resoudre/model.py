@@ -377,14 +377,17 @@ def _resoudre(ws_list, futur, methode, tol, bloc, lacs, lancers, decaler_h) -> d
             "decaler_h": decaler_h, "temps_s": float(np.median(temps)), "temps_lancers_s": temps, **out}
 
 
-def cout_decision(ws_list: list[str], futur: str, turbine_gw: float, batteries: tuple[float, float]) -> dict:
+def cout_decision(ws_list: list[str], futur: str, turbine_gw: float, batteries: tuple[float, float],
+                  lacs: str = "annee") -> dict:
     """Le coût (M€, somme des années) d'une décision rejouée au pas horaire : turbine et batteries imposées, chaque
-    année résolue à part (à capacités fixées, le problème se sépare par année)."""
+    année résolue à part (à capacités fixées, le problème se sépare par année). ``lacs="semaine"`` ajoute le budget
+    hebdomadaire des lacs (crochet de :mod:`pommes_cases.systeme_fr`) : c'est ainsi qu'on juge la décision du cœur,
+    prise avec un budget annuel, dans un modèle où les lacs sont gérés à la semaine."""
     from pommes_cases.solve import solve_with_extra_constraints
     par, t0 = {}, time.perf_counter()
     for w in ws_list:
-        lp = solve_with_extra_constraints(modele([w], FUTURS[futur], turbine=turbine_gw * 1e3,
-                                                 batteries=(batteries[0] * 1e3, batteries[1] * 1e3)))
+        m = modele([w], FUTURS[futur], turbine=turbine_gw * 1e3, batteries=(batteries[0] * 1e3, batteries[1] * 1e3))
+        lp = solve_with_extra_constraints(m, S.lake_hook(m.meta["annees"]) if lacs == "semaine" else None)
         par[w] = lp.objective.value / 1e6
     return {"cout_rejoue_meur": sum(par.values()), "cout_rejoue_par_annee_meur": par, "temps_rejeu_s": time.perf_counter() - t0}
 
@@ -451,7 +454,7 @@ def evaluer(lp, x: dict) -> tuple[float, dict]:
     return lp.objective.value / 1e6, {nom: float(lp.dual[f"fixe_{nom}"]) / 1e6 for nom in CAPACITES}
 
 
-if __name__ == "__main__":  # une année, d'un bloc, sous les deux futurs (≈ 10 s chacune, 1,5 Go)
+if __name__ == "__main__":  # une année, d'un bloc, sous les deux futurs (mémoire : README, « Sur un portable de 8 Go »)
     import logging
     logging.disable(logging.WARNING)
     for f in FUTURS:

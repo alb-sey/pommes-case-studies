@@ -1,18 +1,25 @@
 """La grille du cas 2 : 30 résolutions, l'une après l'autre, dans un seul processus.
 
-    python 02_resoudre/grid.py            # ≈ 45 min sur un portable récent ; reprend où elle s'était arrêtée
-    python 02_resoudre/grid.py --essai    # contrôle de la chaîne : une année météo, quelques travaux (≈ 3 min) ; n'écrit rien
+    python 02_resoudre/grid.py            # ≈ 25 min (durée mesurée : meta.duree_grille_s de results.json) ; reprend
+                                          # où elle s'était arrêtée
+    python 02_resoudre/grid.py --essai    # contrôle de la chaîne : une année météo, quelques travaux (≈ 2 min) ; n'écrit rien
     python 02_resoudre/grid.py --tables   # refait les tables depuis .grid_brut.json, sans rien résoudre
     python 02_resoudre/grid.py --neuf     # recommence tout, sans relire les résolutions déjà faites
 
-Écrit ``results.json`` (tables et trace de chaque résolution), ``results.csv`` (une ligne par résolution ; séparateur
-``;``, virgule décimale) et ``residu_3_annees.csv`` (la demande résiduelle des trois années publiées, pour la méthode
-graphique sous Excel). Les trois années publiées du TYNDP 2026 (WS032, WS037, WS059) font le cœur ; 10 et 30 années,
-la taille.
+Écrit ``results.json`` (tables, trace de chaque résolution, et dans ``meta`` les versions des bibliothèques,
+l'empreinte sha256 des fichiers dont dépendent les résultats et la licence des données), ``results.csv`` (une ligne par
+résolution) et ``residu_3_annees.csv`` (la demande résiduelle des trois années publiées, pour la méthode graphique sous
+Excel) ; les deux CSV ont le point-virgule pour séparateur et la virgule décimale, pour un tableur réglé en français.
+Les ``annees_coeur`` premières années de :func:`model.annees_meteo` (les trois publiées du TYNDP 2026 : WS032, WS037,
+WS059) font le cœur ; 10 et 30 années, la taille. Les réglages (écart toléré de Benders, tailles des blocs, décalage,
+points de la bande) sont lus dans ``hypotheses.yaml``.
 
 **Rejouer une décision.** Chaque décision du cœur (monolithe compris) est rejouée au pas horaire, turbine et batteries
 imposées, année par année (:func:`model.cout_decision`). Pour le monolithe, le rejeu doit redonner l'optimum : c'est le
-contrôle de la façon de rejouer. Pour Benders, il doit redonner sa borne supérieure.
+contrôle de la façon de rejouer. Pour Benders, il doit redonner sa borne supérieure. Les blocs de 2 h sont aussi
+décalés d'une heure (``decalage_blocs``) sous les deux futurs : leur décision dépend du calage des blocs sur les
+pointes. La décision du cœur (monolithe, futur A, lacs en budget annuel) est enfin rejouée avec le budget hebdomadaire
+des lacs, pour juger cette simplification avec le critère du cas : sa décision reste-t-elle dans la bande ?
 
 **Reprise.** Après chaque résolution, ``.grid_brut.json`` (hors git) garde ce qui est fait et le commit du code. Une
 relance sur le même commit, sans fichier suivi du cas modifié, relit ces résolutions et ne calcule que les manquantes ;
@@ -28,12 +35,14 @@ viennent en dernier, la plus grosse à la fin. Une seule résolution lourde à l
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import logging
 import os
 import subprocess
 import sys
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
@@ -44,7 +53,13 @@ H = load_hypotheses(ICI / "hypotheses.yaml")
 BRUT = ICI / ".grid_brut.json"
 BANDE = {"A": tuple(H.value("bande_a")), "B": tuple(H.value("bande_b"))}  # turbines imposées (GW)
 BLOCS = tuple(H.value("blocs"))
+TOL = float(H.value("tol_fine"))  # l'écart toléré de Benders et de la multi-fidélité dans la grille
+K = int(H.value("annees_coeur"))  # le nombre d'années météo du cœur
+DECALAGE = int(H.value("decalage_blocs"))  # h : contrôle du calage des plus petits blocs
 REJEU_LIBRE = (2, 3)  # blocs dont la turbine est aussi rejouée seule, batteries réoptimisées
+# Ce dont dépendent les résultats (empreintes sha256 dans results.json), comme les cas C et 3
+FICHIERS = ("02_resoudre/model.py", "02_resoudre/grid.py", "02_resoudre/hypotheses.yaml", "pommes_cases/systeme_fr.py",
+            "pommes_cases/meteo.py", "C_thermosensibilite/model.py")
 
 
 def travaux() -> list[dict]:
@@ -52,32 +67,47 @@ def travaux() -> list[dict]:
     t = []
     for f in ("A", "B"):
         t.append({"type": "resoudre", "futur": f, "methode": "monolithe", "lancers": 3 if f == "A" else 1})
-        t.append({"type": "resoudre", "futur": f, "methode": "benders", "tol": 1e-4, "lancers": 3 if f == "A" else 1})
-        if f == "A":
-            t.append({"type": "resoudre", "futur": f, "methode": "benders", "tol": 1e-3})
-        t.append({"type": "resoudre", "futur": f, "methode": "multi_fidelite", "tol": 1e-4})
+        t.append({"type": "resoudre", "futur": f, "methode": "benders", "tol": TOL, "lancers": 3 if f == "A" else 1})
+        t.append({"type": "resoudre", "futur": f, "methode": "multi_fidelite", "tol": TOL})
         t += [{"type": "blocs", "futur": f, "bloc": b} for b in BLOCS]
         t += [{"type": "bande", "futur": f, "turbine_gw": x} for x in BANDE[f]]
+    # après le monolithe du futur A, dont la décision y est rejouée avec le budget hebdomadaire des lacs
     t.append({"type": "resoudre", "futur": "A", "methode": "monolithe", "lacs": "semaine"})
-    t.append({"type": "blocs", "futur": "B", "bloc": 2, "decaler_h": 1})
+    t += [{"type": "blocs", "futur": f, "bloc": min(BLOCS), "decaler_h": DECALAGE} for f in ("A", "B")]
     # la taille, le plus gros en dernier : la mémoire qu'une résolution garde ne compte pas dans celles qui la suivent
-    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 10})
-    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 30})
+    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": TOL, "annees": 10})
+    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": TOL, "annees": 30})
     t.append({"type": "resoudre", "futur": "A", "methode": "monolithe", "annees": 10})
     return t
 
 
-def faire(job: dict) -> dict:
-    """Un travail de la grille : la résolution, puis le rejeu de sa décision au pas horaire s'il y a lieu."""
+def decision_du_coeur(faits: list[dict], futur: str, annees: int) -> dict:
+    """La décision du monolithe (lacs en budget annuel, blocs non décalés) parmi les résolutions déjà faites."""
+    for r in faits:
+        if (r["type"], r["futur"], r.get("methode"), r.get("lacs", "annee"), r.get("annees")) == \
+                ("resoudre", futur, "monolithe", "annee", annees):
+            return {k: r[k] for k in ("turbine_gw", "batteries_gw", "batteries_gwh")}
+    raise RuntimeError(f"le monolithe du futur {futur} sur {annees} années doit passer avant les lacs à la semaine")
+
+
+def faire(job: dict, faits: list[dict]) -> dict:
+    """Un travail de la grille : la résolution, puis le rejeu de sa décision au pas horaire s'il y a lieu. ``faits`` :
+    les résolutions déjà faites (le monolithe du cœur, pour les lacs à la semaine)."""
     import model as M
-    ws = M.annees_meteo(job.get("annees", 3))
+    ws = M.annees_meteo(job.get("annees", K))
     t0 = time.perf_counter()
     with M.PicMemoire() as mem:
         if job["type"] == "resoudre":
             r = M.resoudre(ws, job["futur"], job["methode"], tol=job.get("tol"), lacs=job.get("lacs", "annee"),
                            lancers=job.get("lancers", 1))
-            if len(ws) <= 3 and job.get("lacs", "annee") == "annee":
+            if len(ws) <= K and job.get("lacs", "annee") == "annee":
                 r.update(M.cout_decision(ws, job["futur"], r["turbine_gw"], (r["batteries_gw"], r["batteries_gwh"])))
+            elif job.get("lacs") == "semaine":  # la décision du cœur, prise avec un budget annuel, jugée à la semaine
+                d = decision_du_coeur(faits, job["futur"], len(ws))
+                c = M.cout_decision(ws, job["futur"], d["turbine_gw"], (d["batteries_gw"], d["batteries_gwh"]),
+                                    lacs="semaine")
+                r.update({"decision_coeur": d, "cout_coeur_rejoue_hebdo_meur": c["cout_rejoue_meur"],
+                          "cout_coeur_rejoue_hebdo_par_annee_meur": c["cout_rejoue_par_annee_meur"]})
         elif job["type"] == "bande":
             r = M.point_bande(ws, job["futur"], job["turbine_gw"])
         else:
@@ -134,12 +164,12 @@ def ecrire_brut(code: str | None, res: list[dict], path: Path = BRUT) -> None:
 # --------------------------------------------------------------------------- tables
 
 
-def tables(res: list[dict], k: int = 3) -> dict:
+def tables(res: list[dict], k: int = K) -> dict:
     import numpy as np
 
     import model as M
     seuil = M.V("seuil_bande")
-    coeur = [r for r in res if r.get("annees", 3) == k and r.get("lacs", "annee") == "annee" and not r.get("decaler_h")]
+    coeur = [r for r in res if r.get("annees", K) == k and r.get("lacs", "annee") == "annee" and not r.get("decaler_h")]
     mono = {f: next(r for r in coeur if r["futur"] == f and r["methode"] == "monolithe") for f in M.FUTURS}
     opt = {f: mono[f]["cout_meur"] for f in M.FUTURS}
 
@@ -166,6 +196,8 @@ def tables(res: list[dict], k: int = 3) -> dict:
                 "duree_batteries_h": duree(r["batteries_gw"], r["batteries_gwh"]), "cout_decision_meur": c,
                 "surcout_pct": s, "dans_la_bande": None if s is None else s <= seuil * 100,
                 "ecart_rejeu_pct": None if c is None else (c / r["cout_meur"] - 1) * 100,
+                # sans le monolithe, ce que garantissent les blocs seuls : coût rejoué / leur borne inférieure − 1
+                "ecart_garanti_pct": (c / r["cout_meur"] - 1) * 100 if r["methode"] == "blocs" and c else None,
                 "surcout_batteries_libres_pct": surcout(f, r.get("cout_rejoue_batteries_libres_meur")),
                 "batteries_reoptimisees_gw": r.get("batteries_reoptimisees_gw"),
                 "batteries_reoptimisees_gwh": r.get("batteries_reoptimisees_gwh")})
@@ -174,7 +206,7 @@ def tables(res: list[dict], k: int = 3) -> dict:
                 t_annees.append({"futur": f, "methode": r["methode"], "bloc_h": r.get("bloc_h"), "tol": r.get("tol"),
                                  "ws": w, "cout_rejoue_meur": v, "ecart_a_l_optimum_meur": v - ref[w] if w in ref else None})
         pts = [(r["turbine_imposee_gw"], r["cout_meur"], r["batteries_gw"], r["batteries_gwh"])
-               for r in res if r["type"] == "bande" and r["futur"] == f and r.get("annees", 3) == k]
+               for r in res if r["type"] == "bande" and r["futur"] == f and r.get("annees", K) == k]
         m = mono[f]
         pts = sorted(pts + [(m["turbine_gw"], m["cout_meur"], m["batteries_gw"], m["batteries_gwh"])])
         for x, c, bp, be in pts:
@@ -204,40 +236,57 @@ def tables(res: list[dict], k: int = 3) -> dict:
                "memoire_depart_go": r.get("memoire_depart_go"), "variables": r.get("variables"),
                "iterations": r.get("iterations"), "gap": r.get("gap"), "cout_meur": r["cout_meur"],
                "turbine_gw": r["turbine_gw"], "batteries_gw": r["batteries_gw"], "batteries_gwh": r["batteries_gwh"]}
-              for r in res if r["futur"] == "A" and r["methode"] in ("monolithe", "benders") and r.get("tol") in (None, 1e-4)
+              for r in res if r["futur"] == "A" and r["methode"] in ("monolithe", "benders") and r.get("tol") in (None, TOL)
               and r.get("lacs", "annee") == "annee" and r["type"] == "resoudre"]
+    def regret(r):  # la décision du cœur, rejouée à la semaine, face à l'optimum à la semaine
+        c = r.get("cout_coeur_rejoue_hebdo_meur")
+        return None if c is None else (c / r["cout_meur"] - 1) * 100
+
+    # lacs : « surcout_pct » compare des niveaux de coût (deux modèles) ; « regret_pct » juge la décision du cœur
     lacs = [{"lacs": r.get("lacs", "annee"), "cout_meur": r["cout_meur"], "surcout_pct": surcout("A", r["cout_meur"]),
              "turbine_gw": r["turbine_gw"], "batteries_gw": r["batteries_gw"], "batteries_gwh": r["batteries_gwh"],
-             "delestage_gwh_an": r["delestage_gwh_an"], "temps_s": r["temps_s"]}
-            for r in res if r["futur"] == "A" and r["methode"] == "monolithe" and r.get("annees", 3) == k]
-    alignement = [{"decaler_h": r.get("decaler_h", 0), "turbine_gw": r["turbine_gw"], "batteries_gw": r["batteries_gw"],
-                   "batteries_gwh": r["batteries_gwh"], "cout_relache_meur": r["cout_meur"],
-                   "cout_rejoue_meur": r["cout_rejoue_meur"], "surcout_pct": surcout("B", r["cout_rejoue_meur"]),
+             "delestage_gwh_an": r["delestage_gwh_an"], "temps_s": r["temps_s"],
+             "cout_decision_coeur_meur": r.get("cout_coeur_rejoue_hebdo_meur"), "regret_pct": regret(r),
+             "dans_la_bande": None if regret(r) is None else regret(r) <= seuil * 100,
+             "cout_decision_coeur_par_annee_meur": r.get("cout_coeur_rejoue_hebdo_par_annee_meur")}
+            for r in res if r["futur"] == "A" and r["methode"] == "monolithe" and r.get("annees", K) == k]
+    alignement = [{"futur": r["futur"], "decaler_h": r.get("decaler_h", 0), "turbine_gw": r["turbine_gw"],
+                   "batteries_gw": r["batteries_gw"], "batteries_gwh": r["batteries_gwh"],
+                   "duree_batteries_h": duree(r["batteries_gw"], r["batteries_gwh"]),
+                   "cout_relache_meur": r["cout_meur"], "cout_rejoue_meur": r["cout_rejoue_meur"],
+                   "surcout_pct": surcout(r["futur"], r["cout_rejoue_meur"]),
+                   "dans_la_bande": surcout(r["futur"], r["cout_rejoue_meur"]) <= seuil * 100,
+                   "ecart_garanti_pct": (r["cout_rejoue_meur"] / r["cout_meur"] - 1) * 100,
                    "cout_rejoue_par_annee_meur": r.get("cout_rejoue_par_annee_meur")}
-                  for r in res if r["futur"] == "B" and r["methode"] == "blocs" and r.get("bloc_h") == 2
-                  and r.get("annees", 3) == k]
+                  for f in M.FUTURS for r in res if r["futur"] == f and r["methode"] == "blocs"
+                  and r.get("bloc_h") == min(BLOCS) and r.get("annees", K) == k]
     return {"coeur": t_coeur, "par_annee": t_annees, "bande": t_bande, "duales": t_duales, "revenu": t_revenu,
             "taille": taille, "lacs": lacs, "alignement": alignement}
 
 
 def residu_csv(path: Path) -> list[float]:
-    """Écrit la demande résiduelle des trois années publiées ; renvoie la monotone (les 3 × 8 760 heures triées)."""
+    """Écrit la demande résiduelle des années du cœur (MW, au dixième ; séparateur ``;``, virgule décimale, comme
+    ``results.csv`` : un Excel réglé en français l'ouvre tel quel) ; renvoie la monotone (les K × 8 760 heures, triées
+    de la plus forte à la plus faible, non arrondies)."""
     import numpy as np
 
     import model as M
+
+    def fr(x: float) -> str:
+        return f"{x:.1f}".replace(".", ",")
     lignes, tout = [], []
-    for w in M.annees_meteo(3):
+    for w in M.annees_meteo(K):
         d, r = M.residu(w)
         tout.append(r)
-        lignes += [(w, h, round(float(d[h]), 1), round(float(r[h]), 1)) for h in range(len(r))]
+        lignes += [(w, h, fr(float(d[h])), fr(float(r[h]))) for h in range(len(r))]
     with path.open("w", newline="", encoding="utf-8") as fh:
-        wr = csv.writer(fh)
+        wr = csv.writer(fh, delimiter=";")
         wr.writerow(["annee_meteo", "heure", "demande_mw", "residu_mw"])
         wr.writerows(lignes)
     return sorted(np.concatenate(tout).tolist(), reverse=True)
 
 
-def graphique(monotone: list[float], annees: int = 3) -> list[dict]:
+def graphique(monotone: list[float], annees: int = K) -> list[dict]:
     """La méthode graphique sur la monotone des ``annees`` années : un MW de turbine se paie s'il sert au moins
     seuil = coût annuel / (coût de coupure − coût variable) heures par an. On lit la monotone au rang seuil × années
     (le résidu qu'on dépasse seuil heures par an), puis on retire les flexibilités comptées à la pointe. Même lecture
@@ -255,6 +304,24 @@ def graphique(monotone: list[float], annees: int = 3) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------------- provenance
+
+
+def provenance() -> dict:
+    """Ce que ``results.json`` garde pour qu'on sache d'où viennent ses nombres : les versions des bibliothèques de
+    calcul, l'empreinte sha256 (12 premiers caractères) des fichiers de :data:`FICHIERS`, et pour chaque jeu de données
+    lu (``data/systeme``, ``data/meteo``) son titre, sa licence, son attribution et son empreinte."""
+    from pommes_cases import systeme_fr as S
+    from pommes_cases._donnees import resources
+    from pommes_cases.meteo import meteo_sets
+    jeux = {**resources(S.DIRS, "systeme"), "pecd2026": meteo_sets()["pecd2026"]}
+    return {"solveur": "HiGHS",
+            "versions": {b: version(b) for b in ("pommes", "pommes_craft", "linopy", "highspy")},
+            "empreintes": {f: hashlib.sha256((ICI.parent / f).read_bytes()).hexdigest()[:12] for f in FICHIERS},
+            "donnees": {n: {"titre": j.meta.get("titre"), "licence": j.meta.get("licence"),
+                            "attribution": j.meta.get("attribution"), "sha256": j.sha256[:12]} for n, j in jeux.items()}}
+
+
 # --------------------------------------------------------------------------- la grille
 
 
@@ -267,7 +334,7 @@ def main(argv: list[str]) -> None:
     essai, seules, neuf = "--essai" in argv, "--tables" in argv, "--neuf" in argv
     jobs = travaux()
     if essai:  # contrôle rapide de la chaîne : une année, quelques travaux, un lancer
-        jobs = [j | {"annees": 1} for j in jobs if j["type"] != "bande" and j.get("annees", 3) == 3
+        jobs = [j | {"annees": 1} for j in jobs if j["type"] != "bande" and j.get("annees", K) == K
                 and j.get("methode") != "multi_fidelite" and j.get("bloc", 3) in (2, 3)] + \
                [{"type": "bande", "futur": f, "turbine_gw": x, "annees": 1} for f in "AB" for x in (0.0, 2.0)]
         jobs = [j | {"lancers": 1} for j in jobs]
@@ -287,18 +354,19 @@ def main(argv: list[str]) -> None:
             r = deja.get(cle(job))
             etat = " (repris)" if r is not None else ""
             if r is None:
-                r = faire(job)
+                r = faire(job, res)
             repris += bool(etat)
             res.append(r)
             if not essai:
                 ecrire_brut(code, res)
             print(f"[{i:2d}/{len(jobs)}] {r['type']:8s} {r['futur']} {r.get('methode', ''):14s} "
-                  f"{r.get('bloc_h') or '':>2} années {r.get('annees', 3):2d} : {r['temps_s']:7.1f} s, "
+                  f"{r.get('bloc_h') or '':>2} années {r.get('annees', K):2d} : {r['temps_s']:7.1f} s, "
                   f"{r['memoire_go']:.1f} Go, turbine {r['turbine_gw']:.2f} GW{etat}", flush=True)
-    t = tables(res, k=1 if essai else 3)
+    t = tables(res, k=1 if essai else K)
     t["methode_graphique"] = graphique(residu_csv(ICI / "residu_3_annees.csv"))
     solves = [{k: v for k, v in r.items() if k not in ("duales_turbine", "revenu_turbine", "cout_rejoue_par_annee_meur",
-                                                        "travail")} | {"resolution_s": r["temps_s"]} for r in res]
+                                                        "cout_coeur_rejoue_hebdo_par_annee_meur", "travail")}
+              | {"resolution_s": r["temps_s"]} for r in res]
     if essai:
         print(json.dumps(t, default=str)[:3000])
         return
@@ -306,14 +374,14 @@ def main(argv: list[str]) -> None:
     try:
         write_results(ICI / "results.json", t, solves, annee=M.ANNEE, futurs=M.FUTURS,
                       cout_turbine_eur_mw_an=M.cout_turbine(), cout_variable_turbine=M.cout_variable_turbine(),
-                      couts_batteries=M.couts_batteries(), resolutions_reprises=repris,
-                      duree_grille_s=round(sum(r.get("duree_travail_s", 0.0) for r in res)))
+                      couts_batteries=M.couts_batteries(), seuil_bande=M.V("seuil_bande"), resolutions_reprises=repris,
+                      duree_grille_s=round(sum(r.get("duree_travail_s", 0.0) for r in res)), **provenance())
     finally:
         ecrire_brut(code, res)
     champs = ["type", "futur", "methode", "annees", "bloc_h", "tol", "lacs", "decaler_h", "turbine_imposee_gw",
               "temps_s", "memoire_go", "memoire_depart_go", "duree_travail_s", "variables", "iterations", "gap",
-              "cout_meur", "borne_inf_meur", "cout_rejoue_meur", "turbine_gw", "batteries_gw", "batteries_gwh",
-              "delestage_gwh_an"]
+              "cout_meur", "borne_inf_meur", "cout_rejoue_meur", "cout_coeur_rejoue_hebdo_meur", "turbine_gw",
+              "batteries_gw", "batteries_gwh", "delestage_gwh_an"]
     plat = pd.DataFrame(res).reindex(columns=champs)
     for col in ("annees", "bloc_h", "decaler_h", "variables", "iterations"):
         plat[col] = plat[col].astype("Int64")  # des entiers, pas « 184020,0000 »
