@@ -588,8 +588,9 @@ def test_e_kerosene_analytique():
 def test_data_center_analytique():
     """Cas N, site preneur de prix (85 MW plats) : à prix constant, aucun levier ne rapporte (les stockages perdraient) ;
     avec 100 heures à 1 000 €/MWh, les groupes gagnent (1 000 − coût de marche) × 85 MW × 100 h, ou la moitié sous le
-    plafond de 50 h, et le bridage à 620 €/MWh gagne (1 000 − 620) × 30 % de la charge × 100 h ; raccordement limité à
-    60 % pendant 85 h, à prix constant : les groupes couvrent l'écart, au surcoût (coût de marche − prix) par MWh. ≈ 10 s."""
+    plafond de 50 h, le bridage à 620 €/MWh gagne (1 000 − 620) × 30 % de la charge × 100 h, et sans les heures au
+    plafond plus rien ; raccordement limité à 60 % pendant 85 h, à prix constant : les groupes couvrent l'écart, au
+    surcoût (coût de marche − prix) par MWh ; couches du raccordement et heures de pointe du TURPE. ≈ 15 s."""
     M = _modele("N_data_center")
 
     class Fixe:
@@ -601,23 +602,39 @@ def test_data_center_analytique():
         def prix(self):
             return self._p
 
-    L, cg = 0.85 * M.P_MW, M.V("groupes_cout")
+        def heures(self):
+            return M.ANNEE_SYS, None
+
+        def groupes(self):
+            return M.cout_groupes("tyndp2026", 2035)
+
+    L, cg = 0.85 * M.P_MW, M.cout_groupes("tyndp2026", 2035)
+    assert 320 < cg < 330 and abs(cg - 350) > 1 and abs(cg - 360.3) > 1, cg  # 2035 : pas d'égalité avec les effacements ni le fioul
     cs = [M.Config("rigide"), M.Config("g500", ["groupes"]), M.Config("g50", ["groupes"], plafond_h=50),
           M.Config("b620", ["bridage"]), M.Config("stock", ["onduleurs", "batterie", "deplacable"])]
     df, _ = M.site(Fixe("plat", np.full(8760, 50.0)), cs)
     assert (df.gain_eur.abs() < 1e-3).all(), df[["config", "gain_eur"]].to_dict("records")
     p = np.full(8760, 50.0)
     p[np.arange(100) * 80] = 1000.0
-    r = M.site(Fixe("pics", p), cs)[0].set_index("config")
+    r = M.site(Fixe("pics", p), cs + [M.Config("g500_sp", ["groupes"], sans_plafond=True)])[0].set_index("config")
     assert abs(r.loc["g500", "gain_eur"] - (1000 - cg) * L * 100) < 1e-3 * L, r.loc["g500", "gain_eur"]
     assert abs(r.loc["g50", "gain_eur"] - (1000 - cg) * L * 50) < 1e-3 * L, r.loc["g50", "gain_eur"]
     assert abs(r.loc["b620", "gain_eur"] - (1000 - 620) * M.V("bridage_part") * L * 100) < 1e-3 * L
-    assert r.loc["g500", "groupes_prix_declenchement"] == 1000.0 and r.loc["g500", "co2_t"] == L * 100 * M.V("groupes_co2")
+    assert r.loc["g500", "groupes_prix_declenchement"] == 1000.0 and abs(r.loc["g500", "co2_t"] - L * 100 * M.V("groupes_co2")) < 1e-6
+    assert abs(r.loc["g500_sp", "gain_eur"]) < 1e-3 and r.loc["g500_sp", "h_plafond"] == 100
     c = M.Config("c60", ["groupes", "arret"], raccordement=0.6, limitation_h=85)
     r = M.site(Fixe("plat", np.full(8760, 50.0)), [M.Config("rigide"), c])[0].set_index("config")
     ecart = (L - 0.6 * M.P_MW) * 85
     assert abs(r.loc["c60", "ecart_mwh"] - ecart) < 1e-6 and abs(r.loc["c60", "groupes_mwh"] - ecart) < 1e-3
     assert abs(-r.loc["c60", "gain_eur"] - ecart * (cg - 50)) < 1e-3 * L, (r.loc["c60", "gain_eur"], ecart * (cg - 50))
+    assert abs(r.loc["c60", "groupes_mwh_lim85"] - ecart) < 1e-3 and abs(r.loc["rigide", "import_mwh_lim85"] - L * 85) < 1e-6
+    # couches : 15 MW « demander juste », 25 MW de flexibilité ; le TURPE ne compte que si toute sa pointe est couverte
+    assert abs(r.loc["c60", "mw_juste"] - 15) < 1e-9 and abs(r.loc["c60", "mw_flex"] - 25) < 1e-9
+    assert r.loc["c60", "couverture_pointe_turpe"] < 1 and r.loc["c60", "economie_turpe_eur"] == 0.0
+    assert abs(r.loc["c60", "economie_raccordement_eur"] - 25 * M.annuite_renforcement()) < 1e-6
+    assert abs(M.economie_raccordement(25, 1.0) - 25 * (M.annuite_renforcement() + 600)) < 1e-6
+    pointe = M.heures_pointe_turpe(2035)
+    assert 240 <= pointe.sum() <= 270, pointe.sum()
 
 
 if __name__ == "__main__":

@@ -123,7 +123,7 @@ reseau:
      source: "choix du cas, à demander à Eliot Southon (réseau « déjà sous tension », mail du 06/10/2026)", statut: choix du cas}
   - {id: renforcement_eur_mw, nom: "coût du renforcement du raccordement (poste source, câbles), à la charge du port", valeur: 300000, unite: "€/MW",
      source: "ordre de grandeur sans source relue : CE Delft 2022 (tabl. 3) inclut la part socialisée du raccordement dans le coût du shore power mais exclut « the actual cost that may be incurred by the grid operator » ; à demander à Eliot Southon",
-     statut: mémoire}
+     statut: mémoire, remarque: "ancrage sur le réseau de transport français : 60 à 132 k€/MW de renforcement amont (quotes-parts HTB2/HTB3 de la CRE, délibérations 2026-21, 2025-255 et 2025-274, relues le 23/11/2026 pour le cas N) ; ne vaut pas pour la distribution (port raccordé en 11 kV à Ålesund, petit réseau à Mindelo), où aucune valeur n'a été trouvée"}
   - {id: duree_vie_reseau_ans, nom: "durée de vie du raccordement", valeur: 40, unite: ans, source: "choix du cas", statut: choix du cas}
   - {id: alesund_acheminement_eur_mwh, nom: "Ålesund — tarif d'acheminement ajouté au coût marginal du TYNDP", valeur: 7, unite: "€/MWh",
      source: "choix du cas : la valeur finlandaise de Saeedi 2026 (saeedi_acheminement_eur_mwh), faute de tarif norvégien relu", statut: choix du cas}
