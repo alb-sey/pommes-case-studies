@@ -98,8 +98,9 @@ def famille(ws: list[str], parts, voisins: str, dec, norm, extraits=(), variante
 
 
 def synthese_s(df: pd.DataFrame) -> list[dict]:
-    """Levier S : min, médiane, max sur les 30 années météo de chaque (voisins, S), et la pente du surcoût en S
-    (moindres carrés sur la grille, année par année ; médiane et max sur les années)."""
+    """Levier S : min, médiane, max sur les 30 années météo de chaque (voisins, S), la demande TYNDP 2035 telle quelle
+    comprise (à son S médian), puis les pentes locales entre deux S voisins de la grille (M€/an et GW de capacité
+    manquante par GW/°C, année par année ; médiane et max sur les années) : le surcoût est convexe en S."""
     out = []
     g0 = df[df.s_cible.isna() & (df.part == 0)]
     for v, gv in df[df.s_cible.notna()].groupby("voisins"):
@@ -110,10 +111,17 @@ def synthese_s(df: pd.DataFrame) -> list[dict]:
                       "surcout_puissance_meur", "surcout_systeme_meur", "defaillance_max_gw"):
                 r |= {f"{c}_min": float(g[c].min()), f"{c}_med": float(g[c].median()), f"{c}_max": float(g[c].max())}
             out.append(r)
-        pentes = {c: [np.polyfit(x.s_cible, x[c], 1)[0] for _, x in gv.groupby("ws")]
-                  for c in ("surcout_systeme_meur", "surcout_energie_meur", "surcout_puissance_meur", "pointe_manquante_gw")}
-        out.append({"voisins": v, "s_cible": None, **{f"pente_{c}_med": float(np.median(p)) for c, p in pentes.items()},
-                    **{f"pente_{c}_max": float(np.max(p)) for c, p in pentes.items()}})
+        piv = {c: gv.pivot_table(index="ws", columns="s_cible", values=c)
+               for c in ("surcout_systeme_meur", "pointe_manquante_gw")}
+        s = piv["surcout_systeme_meur"].columns.to_numpy()
+        segments = []
+        for i in range(len(s) - 1):
+            seg = {"de": float(s[i]), "a": float(s[i + 1])}
+            for c, p in piv.items():
+                d = (p.iloc[:, i + 1] - p.iloc[:, i]) / (s[i + 1] - s[i])
+                seg |= {f"pente_{c}_med": float(d.median()), f"pente_{c}_max": float(d.max())}
+            segments.append(seg)
+        out.append({"voisins": v, "s_cible": None, "segments": segments})
     return out
 
 
@@ -176,13 +184,14 @@ def main(rapide: bool = False) -> None:
     ws = list(EXTRAITS) if rapide else M.tous_les_ws()
     a, s1, ext = famille(ws, (0.0, 1.0) if rapide else PARTS, "moyens", dec, norm, EXTRAITS)
     tables = [a]
-    s2 = []
+    s_s = []
     for v in ("moyens",) if rapide else ("moyens", "isolee"):
         c, s3, e = famille(ws, (0.0,), v, dec, norm, EXTRAITS if v == "moyens" else (),
                            s_list=(max(S_GRILLE),) if rapide else S_GRILLE)
         tables.append(c)
-        s2 += s3
+        s_s += s3
         ext.update(e)
+    s2 = []
     if not rapide:
         b, s2, _ = famille(ws, PARTS_ISOLEE, "isolee", dec, norm)
         tables.append(b)
@@ -199,7 +208,7 @@ def main(rapide: bool = False) -> None:
     write_results(out, {"ws": df[cols].to_dict("records"), "ws_sensibilites": df_sens[cols].to_dict("records"),
                         "sensibilites": sens, "synthese_s": syn_s, "extraits": [{"cle": k, **v} for k, v in ext.items()],
                         **controles(dec)},
-                  s1 + s2, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
+                  s1 + s2 + s_s, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
                   chaleur_fossile_twh=M.chaleur_fossile_twh(), cout_tac=M.cout_tac(), cout_variable_tac=M.cout_variable_tac(),
                   prix_combustible_evite=M.combustible_evite_meur(1.0)[1] / M.combustible_evite_meur(1.0)[0],
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
@@ -209,7 +218,7 @@ def main(rapide: bool = False) -> None:
                   empreintes={f: hashlib.sha256((M.REPO / f).read_bytes()).hexdigest()[:12]
                               for f in ("C_thermosensibilite/model.py", "C_thermosensibilite/grid.py",
                                         "C_thermosensibilite/hypotheses.yaml", "pommes_cases/systeme_fr.py")})
-    print(f"{out.name} : {len(s1) + len(s2)} résolutions, {time.perf_counter() - t0:.0f} s")
+    print(f"{out.name} : {len(s1) + len(s2) + len(s_s)} résolutions, {time.perf_counter() - t0:.0f} s")
 
 
 if __name__ == "__main__":
