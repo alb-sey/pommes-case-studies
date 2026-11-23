@@ -1,0 +1,81 @@
+# Carte du cas 1 (format : _gabarit/card.yaml ; contrôle : python -m pommes_cases.card).
+id: "1"
+etat: prêt
+vague: 1
+niveau: intermédiaire
+duree_tp_h: 3
+titre:
+  fr: "Le contrat qui fait construire le solaire et l'éolien vaut-il ce qu'il coûte ?"
+  en: "Is the contract that gets solar and wind built worth what it costs?"
+question:
+  fr: >-
+    Un parc solaire ou éolien coûte surtout du capital, payé d'avance. Avec un prix garanti par l'État (un contrat pour
+    différence), il se finance à un taux plus bas ; en échange, l'État paie l'écart quand le prix du marché est bas, et
+    le reçoit quand il est haut. Sous les futurs de prix publiés pour la France, ce contrat coûte-t-il à l'État plus ou
+    moins que ce qu'il fait gagner en financement ? Et quel risque reste au producteur ?
+  en: >-
+    A solar or wind farm costs mostly capital, paid up front. With a price guaranteed by the State (a contract for
+    difference), it is financed at a lower rate; in return, the State pays the gap when the market price is low and
+    receives it when it is high. Under the price futures published for France, does this contract cost the State more
+    or less than what it saves in financing? And what risk is left to the producer?
+resume:
+  fr: >-
+    Pas d'optimisation : les prix horaires du dépôt, croisés avec les profils de production de la même année météo,
+    donnent ce que le solaire au sol, l'éolien terrestre et l'éolien en mer rapportent au marché de 2030 à 2050. Leur
+    coût l'année de leur mise en service (RTE 2026, ou celui du cas D) donne le prix d'exercice du contrat et leur taux
+    de rentabilité sans contrat. On compare ensuite, futur par futur, le coût moyen du contrat pour l'État à l'économie
+    de financement, on regarde sa dispersion sur 30 années météo, et on essaie plusieurs formes de contrat.
+  en: >-
+    No optimisation: the repository's hourly prices, crossed with production profiles of the same weather year, give
+    what ground-mounted solar, onshore wind and offshore wind earn on the market from 2030 to 2050. Their cost in their
+    commissioning year (RTE 2026, or case D's) gives the contract's strike price and their rate of return without a
+    contract. Then, future by future, the contract's average cost to the State is set against the financing saving, its
+    spread over 30 weather years is read, and several contract designs are tried.
+on_apprend:
+  fr:
+    - "calculer un prix capté et un facteur de valeur à météo égale, et voir ce que coûte de croiser deux années météo"
+    - "passer d'un coût de l'année de mise en service et d'une trajectoire de revenus à un taux de rentabilité"
+    - "chiffrer un contrat pour différence : prix d'exercice, coût pour l'État, risque laissé au producteur, et sa forme"
+  en:
+    - "compute a capture price and a value factor with the same weather, and see what crossing two weather years does"
+    - "go from a commissioning-year cost and a revenue path to a rate of return"
+    - "price a contract for difference: strike price, cost to the State, risk left to the producer, and its design"
+prerequis:
+  fr: "Python et pandas de base ; un tableur suffit pour la personne qui ne code pas (tableur.xlsx)."
+  en: "Basic Python and pandas; a spreadsheet is enough for whoever does not code (tableur.xlsx)."
+perimetre:
+  fr: >-
+    France, parcs mis en service en 2030 ou 2040 ; le parc ne change pas le prix (preneur de prix) ; revenus de
+    l'énergie seule ; profils nationaux, pas un site ; taux de rentabilité avant impôt ; aucune prévision.
+  en: >-
+    France, plants commissioned in 2030 or 2040; the plant does not move the price (price taker); energy revenues
+    only; national profiles, not a site; rates of return before tax; no forecast.
+prix:
+  fr: >-
+    TYNDP 2026 NT+ (2030 à 2050, trois années météo pondérées) ; POMMES sur le TYNDP 2026 (étage 1, 2030 à 2040) :
+    hypothèses du TYNDP ou trajectoire française (PPE), gaz à 15, 30 ou 65 €/MWh, et 30 années météo au gaz du TYNDP.
+    TYNDP 2024 et fos-sur-mer n'ont pas de profil de même météo : ils servent à montrer le piège, pas au verdict.
+  en: >-
+    TYNDP 2026 NT+ (2030 to 2050, three weighted weather years); POMMES on TYNDP 2026 (stage 1, 2030 to 2040): TYNDP
+    assumptions or the French PPE path, gas at 15, 30 or 65 €/MWh, and 30 weather years at TYNDP gas. TYNDP 2024 and
+    fos-sur-mer have no profile of the same weather: they show the pitfall, not the verdict.
+point_de_depart:
+  fr: >-
+    data/prix et data/meteo du dépôt ; les coûts de RTE 2026 (annexe de l'actualisation des Futurs énergétiques 2050) ;
+    ceux du cas D (TYNDP 2024).
+  en: >-
+    The repository's data/prix and data/meteo; RTE 2026 costs (annex of the Futurs énergétiques 2050 update); case D's
+    costs (TYNDP 2024).
+pistes_mini_projet:
+  fr:
+    - "Et si les parcs que le contrat fait construire faisaient baisser le prix ? Avec 10, 20 puis 40 GW de solaire ou d'éolien de plus dans le modèle à plusieurs pays du cas F, de combien le contrat coûte-t-il plus cher ?"
+    - "Que devient le contrat si les heures à prix nul deviennent négatives, comme les 513 heures de 2025 ?"
+    - "Quel prix d'exercice le producteur demanderait-il pour le contrat « financier », payé sur une production de référence fixée d'avance ?"
+    - "Combien coûterait chaque année à l'État le contrat d'un nouveau réacteur nucléaire (EPR2, prix d'exercice de 85 à 115 €/MWh), sachant qu'un réacteur de plus fait lui-même baisser le prix ?"
+    - "Un solaire couplé à une batterie de 2 h (cas A) capte-t-il assez pour se passer de contrat ?"
+  en:
+    - "What if the plants the contract gets built pushed the price down? With 10, 20 then 40 GW more solar or wind in case F's multi-country model, how much more does the contract cost?"
+    - "What becomes of the contract if zero-price hours turn negative, like the 513 hours of 2025?"
+    - "What strike price would the producer ask for a 'financial' contract, paid on a reference output fixed in advance?"
+    - "How much would the contract of a new nuclear reactor (EPR2, strike price of 85 to 115 €/MWh) cost the State each year, given that one more reactor pushes the price down itself?"
+    - "Does solar paired with a 2-hour battery (case A) capture enough to do without a contract?"
