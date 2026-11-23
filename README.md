@@ -249,6 +249,8 @@ cas.
   l'hydrogène 60 €/MWh ; solde exportateur 41 contre 28 TWh dans le TYNDP 2035).
 - 12/11/2026 — Cas C : les voisins gardent le même prix pour les 30 hivers ; avec la France isolée, les deux bornes
   suffisent pour le cours.
+- 23/11/2026 — Cas C : plafond de 63 résolutions au lieu de 30 (levier S), par `write_results(..., max_solves=…)` ;
+  les autres cas gardent 30.
 - 18/11/2026 — Pousser (boucle H ↔ L, S13) : oui (« on peut push ») ; `ff52c97`, `58c297a`, `686ffbc`, `371f0c1` poussés
   le 18/11 sur `origin/main`.
 
@@ -674,6 +676,13 @@ cas.
   rejouée au pas horaire face à la bande des décisions presque optimales ; coupure à 3 000 ou 20 000 €/MWh ;
   30 résolutions avec empreintes et versions ; Benders maison et critères « pire année » et CVaR en ouverture.
   Relu par un relecteur adverse avant la fusion.
+- 23/11/2026 — **Cas C : levier « thermosensibilité nationale S », COP corrigé.** Le lien avec l'outil « parc bâti »
+  du parcours est S (GW/°C, pente journalière sous 15 °C comme RTE ; 2,2 pour la demande TYNDP 2035) : la part
+  chauffage de la demande est mise à l'échelle pour chaque S (1,5 à 5,0), voisins moyens et France isolée (Tranché du
+  README du cas). COP des PAC ajusté en float64 (`data/construire_systeme.py` : 2,50 au lieu de 2,33 à −10 °C), tenu à
+  son minimum sous −12,3 °C. `write_results` prend un plafond par cas : C en a 63 (29 min, 11,3 Go au plus). Sans PAC,
+  rien ne change ; tout le fossile en PAC : 3,0 à 10,6 Md€/an (médiane 5,8), 0 à 49 GW ; surcoût convexe en S (≈ 2 puis
+  ≈ 5 Md€/an par GW/°C, ≈ 22 GW de capacité ferme par GW/°C).
 
 ## Licence
 
