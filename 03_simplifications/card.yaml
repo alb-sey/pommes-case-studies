@@ -22,7 +22,8 @@ question:
 resume:
   fr: >-
     La France de 2035 du TYNDP 2026 (le plan décennal du réseau européen, scénario National Trends+), parc fixé,
-    dispatch horaire, voisins résumés par leur prix et une pente (le prix baisse quand la France exporte davantage et
+    dispatch horaire (le modèle choisit, heure par heure, quelles centrales produisent pour servir la demande au moindre
+    coût), voisins résumés par leur prix et une pente (le prix baisse quand la France exporte davantage et
     monte quand elle importe), comme dans les cas C et L. Quatre interrupteurs, chacun une simplification qu'on retire :
     la pente des échanges, de presque nulle à infinie (la France isolée) ; une production minimale du nucléaire ; une
     limite à sa vitesse de variation (une rampe) ; les lacs, gérés au jour, à la semaine ou à l'année. Une sonde,
@@ -31,7 +32,8 @@ resume:
     de l'Europe (le jeu « étage 1 »). On lit quelle part de l'écart chaque interrupteur comble.
   en: >-
     France in 2035 from the TYNDP 2026 (the ten-year network development plan of European grid operators, National
-    Trends+ scenario), fixed fleet, hourly dispatch, neighbours summarised by their price and a slope (the price falls
+    Trends+ scenario), fixed fleet, hourly dispatch (the model chooses, hour by hour, which plants run to meet demand at
+    least cost), neighbours summarised by their price and a slope (the price falls
     as France exports more and rises as it imports), as in cases C and L. Four switches, each a simplification one
     removes: the slope of the exchanges, from almost zero to infinite (France isolated); a minimum nuclear output; a
     limit on how fast nuclear output can change (a ramp); the hydro reservoirs, managed by the day, the week or the
@@ -69,11 +71,13 @@ prix:
     each over the three weather years: six futures, used both as the neighbours' prices and as the reference.
 point_de_depart:
   fr: >-
-    La France de 2035 des cas C et L (pommes_cases.systeme_fr) et la batterie du cas A ; model.resoudre(...) pour une
-    résolution, results.json et results.csv (qui s'ouvre dans un tableur) pour les 24 résolutions de la grille.
+    La France de 2035 des cas C et L (pommes_cases.systeme_fr) et la batterie du cas A ; une résolution du modèle
+    pour un essai (model.resoudre(...)) ; les 27 résolutions de la grille déjà faites, dans results.json et dans
+    results.csv, qui s'ouvre dans un tableur.
   en: >-
-    The France of 2035 from cases C and L (pommes_cases.systeme_fr) and the battery of case A; model.resoudre(...) for
-    one solve, results.json and results.csv (which opens in a spreadsheet) for the 24 solves of the grid.
+    The France of 2035 from cases C and L (pommes_cases.systeme_fr) and the battery of case A; one solve of the model
+    per trial (model.resoudre(...)); the 27 solves of the grid already done, in results.json and in results.csv, which
+    opens in a spreadsheet.
 pistes_mini_projet:
   fr:
     - "Le classement des simplifications dépend-il de la question posée ? Refaire la mesure avec un électrolyseur, une turbine de pointe ou le prix capté du solaire à la place de la batterie (model.sondes, sans nouvelle résolution)"

@@ -46,11 +46,12 @@ references:
 interrupteurs:
   - {id: pentes, nom: pentes des échanges essayées, valeur: [1.0, 2.0, 4.0], unite: €/MWh par GW, source: "choix du cas ; la pente infinie est la France isolée", statut: choix du cas}
   - {id: planchers, nom: production minimale du nucléaire, valeur: [0.5, 0.7], unite: part de la puissance disponible,
-     source: "choix du cas (Tranché du 23/11/2026) : balayé, sans valeur sourcée unique ; la sourcer est une tâche du mini-projet", statut: choix du cas}
+     source: "choix du cas : balayé, sans valeur sourcée unique ; la sourcer est une tâche du mini-projet", statut: choix du cas}
   - {id: rampes, nom: rampe du nucléaire, valeur: [0.05, 0.20], unite: part de la capacité par heure,
-     source: "choix du cas (Tranché du 23/11/2026) : balayé, sans valeur sourcée unique", statut: choix du cas}
+     source: "choix du cas : balayé, sans valeur sourcée unique", statut: choix du cas}
   - {id: lacs_positions, nom: gestion des lacs essayée, valeur: [jour, annee], unite: "-",
-     source: "choix du cas : jour = l'énergie de la semaine répartie par jour au prorata ; annee = la somme des 53 budgets hebdomadaires sur l'année", statut: choix du cas}
+     source: "choix du cas : jour = l'énergie de la semaine répartie par jour au prorata ; annee = un budget annuel, la somme des 53 budgets hebdomadaires", statut: choix du cas,
+     remarque: "à l'année, seul le total de l'année est borné : ni calendrier des apports, ni taille de réservoir ; l'eau peut donc être turbinée n'importe quand dans l'année"}
   - {id: combinaison, nom: deux simplifications retirées ensemble, valeur: {plancher: 0.7, pente: 2.0}, unite: "-", source: "choix du cas", statut: choix du cas}
 
 sondes:
@@ -70,3 +71,8 @@ sondes:
      formule: "prix capté = Σ prix × production / Σ production ; facteur de valeur = prix capté / prix moyen"}
   - {id: seuil_bas, nom: seuil des heures à prix presque nul, valeur: 5, unite: €/MWh, source: "pommes_cases.price_stats.LOW, comme le cas 0", statut: choix du cas}
   - {id: plafond, nom: heures au plafond, valeur: 1000, unite: €/MWh, source: "comme le cas A (A_batteries/hypotheses.yaml, plafond)", statut: choix du cas}
+
+lecture:
+  - {id: seuil_ecart, nom: seuil d'un écart net à la référence, valeur: 0.10, unite: part de la sonde du modèle de base,
+     source: "choix du cas : la part de l'écart comblée n'est pas calculée (NaN) quand l'écart à la référence est sous 10 % de la sonde du modèle de base, ou quand il change de signe d'une année météo à l'autre", statut: choix du cas,
+     remarque: "sous ce seuil, lire l'écart lui-même, dans l'unité de la sonde (colonnes ecart_* et ecart_net_* de results.json)"}

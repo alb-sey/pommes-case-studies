@@ -1,5 +1,6 @@
-"""Tests du cas 3 (``03_simplifications/``) : hypothèses et carte, sondes sur des prix donnés à la main, crochets qui
-mordent, la base et la référence de WS037, et — s'il est là — le ``results.json`` de la grille.
+"""Tests du cas 3 (``03_simplifications/``) : hypothèses et carte, sondes et seuil de la part de l'écart sur des
+nombres donnés à la main, crochets qui mordent, la base et la référence de WS037, et — s'il est là — le
+``results.json`` de la grille.
 
     python tests/test_cas_3.py          # ou : pytest tests/ ; ≈ 20 s (deux résolutions de la France de 2035, une année)
 """
@@ -28,12 +29,14 @@ _spec.loader.exec_module(M)
 
 
 def test_hypotheses_et_carte():
-    """Les interrupteurs balayés sont ceux du Tranché du 23/11/2026, en « choix du cas » ; la carte est conforme."""
+    """Production minimale et rampe balayées en « choix du cas », lacs de la base lus dans les hypothèses ; la carte
+    est conforme."""
     assert load_card(ICI / "card.yaml")["id"] == "3"
     assert M.V("planchers") == [0.5, 0.7] and M.V("rampes") == [0.05, 0.2]
     for k in ("planchers", "rampes", "pentes", "defaillance"):
         assert M.H.get(k)["statut"] == "choix du cas", k
     assert M.WS == ["WS032", "WS037", "WS059"] and set(M.JEUX) == {"tyndp2026", "etage1"}
+    assert M.V("lacs_base") == "semaine" and M.V("seuil_ecart") == 0.1
     assert math.isclose(M.seuil_electrolyseur(), 42.0, rel_tol=1e-9)
     assert math.isclose(M.couts_batterie()["tyndp2024"], 34.83, abs_tol=0.01)
     assert math.isclose(M.couts_batterie()["bnef_europe"], 25.10, abs_tol=0.01)
@@ -45,12 +48,28 @@ def test_sondes_analytiques():
     p = np.full(8760, 50.0)
     p[:100], p[100:110] = 2.0, cv + 30.0                     # 100 h à 2 €/MWh, 10 h à 30 €/MWh au-dessus de la turbine
     s = M.sondes(p, "WS037")
-    assert s["heures_bas"] == 100 and s["electrolyseur_heures"] == 100
+    assert s["heures_bas"] == 100 and s["electrolyseur_heures"] == 100 and s["electrolyseur_heures_au_seuil"] == 0
+    p[200:230] = 42.0                                        # 30 h au seuil de l'électrolyseur : marge nulle
+    assert M.sondes(p, "WS037")["electrolyseur_heures_au_seuil"] == 30
+    p[200:230] = 50.0
     assert math.isclose(s["electrolyseur_marge"], 100 * (42.0 - 2.0) / 1000, rel_tol=1e-9)
     assert math.isclose(s["turbine_rente"], 10 * 30.0 / 1000, rel_tol=1e-9)
     plat = M.sondes(np.full(8760, 40.0), "WS037")
     assert math.isclose(plat["solaire_prix_capte"], 40.0) and math.isclose(plat["solaire_facteur_valeur"], 1.0)
     assert M.part_ecart(15.0, 10.0, 20.0) == 0.5 and math.isnan(M.part_ecart(1.0, 2.0, 2.0))
+
+
+def test_seuil_de_la_part():
+    """La part de l'écart n'a de sens que si l'écart est net : au moins 10 % de la base et de même signe toutes les
+    années. Nombres de la grille (étage 1) : la batterie passe, l'électrolyseur (signe qui change) et le prix capté du
+    solaire (0,07 €/MWh sur 29,4) non."""
+    assert M.ecart_lisible([4.40, 2.57, 3.98], [17.61, 13.46, 14.68]) == [True, True, True]      # batterie
+    assert M.ecart_lisible([6.54, -12.21, -5.81], [73.64, 105.34, 92.41]) == [False] * 3          # électrolyseur
+    assert M.ecart_lisible([-0.67, -0.19], [21.87, 23.75]) == [False, False]                      # solaire, sous 10 %
+    assert M.ecart_lisible([0.07, -0.67, -0.19], [29.40, 21.87, 23.75]) == [False] * 3
+    assert M.ecart_lisible([2.0, 0.5], [10.0, 10.0]) == [True, False]                             # année par année
+    assert M.ecart_lisible([0.0, 0.0], [1.0, 1.0]) == [False, False]
+    assert M.ecart_lisible([-1.0], [5.0], seuil=0.25) == [False] and M.ecart_lisible([-2.0], [5.0], seuil=0.25) == [True]
 
 
 def test_base_reference_et_crochets():
@@ -77,7 +96,7 @@ def test_base_reference_et_crochets():
 
 def test_resultats_de_la_grille():
     """S'il est là, ``results.json`` : 24 résolutions de la France et 3 de la sonde, la base et la référence de WS037,
-    une part de l'écart nulle pour la base."""
+    une part de l'écart nulle pour la base, vide (None) quand l'écart n'est pas net ; empreintes, versions, licences."""
     f = ICI / "results.json"
     if not f.exists():
         return
@@ -89,6 +108,18 @@ def test_resultats_de_la_grille():
     assert abs(rows[("tyndp2026", "reference", "WS037")]["batterie_revenu"] - 24.44) < 0.01
     assert all(r["part_batterie_revenu"] == 0 for r in rows.values() if r["variante"] == "base")
     assert {r["jeu"] for r in rows.values()} == {"tyndp2026", "etage1", "aucun"}
+    variantes = [r for r in rows.values() if r["jeu"] != "aucun" and r["variante"] not in ("reference", "voisins")]
+    assert all(r["part_batterie_revenu"] is not None for r in variantes)          # le cœur du cas : écart net partout
+    assert all(r["part_electrolyseur_marge"] is None for r in variantes if r["jeu"] == "etage1")
+    for r in variantes:
+        ref = rows[(r["jeu"], "reference", r["ws"])]
+        assert abs(r["ecart_net_batterie_revenu"] - (ref["batterie_revenu"] - r["batterie_revenu"])) < 1e-3
+    meta = res["meta"]
+    assert set(meta["empreintes"]) == {"03_simplifications/model.py", "03_simplifications/grid.py",
+                                       "03_simplifications/hypotheses.yaml", "pommes_cases/systeme_fr.py",
+                                       "A_batteries/model.py"}
+    assert {"pommes", "pommes_craft", "linopy", "highspy"} <= set(meta["versions"])
+    assert all(j["licence"] == "CC-BY-4.0" for j in meta["jeux"].values()) and "+ modifs" not in meta["commit"]
 
 
 if __name__ == "__main__":

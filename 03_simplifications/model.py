@@ -8,12 +8,13 @@ qui en sort au prix publié pour la même année météo par un modèle de toute
 - :func:`resoudre` — une résolution, plusieurs années météo empilées, avec quatre interrupteurs : ``pente`` des
   échanges (``math.inf`` : France isolée), ``plancher_nucleaire`` (production minimale, en part de la puissance
   disponible), ``rampe`` (vitesse de variation maximale, en part de la capacité par heure), ``lacs`` (``jour``,
-  ``semaine``, ``annee``) ;
+  ``semaine``, ``annee`` ; la base, ``lacs_base`` de ``hypotheses.yaml`` : ``semaine``) ;
 - :func:`reference`, :func:`prix_voisins` — le prix français publié, le prix des voisins, par jeu et année météo ;
 - :func:`sonde_batterie` — revenu d'une batterie de 2 h preneuse de prix (la méthode du cas A) sur des séries de prix ;
 - :func:`sondes` — les autres sondes, sans résolution : électrolyseur, turbine de pointe, prix capté du solaire, et la
   forme du prix ;
-- :func:`part_ecart` — la part de l'écart à la référence qu'un interrupteur comble.
+- :func:`part_ecart` — la part de l'écart à la référence qu'un interrupteur comble ; :func:`ecart_lisible` — si cette
+  part a un sens (écart d'au moins 10 % de la base, ``seuil_ecart``, et de même signe sur les années météo).
 
 Les crochets (contraintes posées sur le programme linéaire juste avant la résolution) sont
 :func:`crochet_nucleaire` et :func:`crochet_lacs` ; ``gabarit_crochet.py`` montre comment en écrire un autre.
@@ -134,10 +135,12 @@ def crochet_nucleaire(an: dict[int, S.Annee], cap: float, plancher: float = 0.0,
     return hook
 
 
-def crochet_lacs(an: dict[int, S.Annee], lacs: str = "semaine"):
-    """L'énergie des lacs : par semaine (``lake_hook`` de la brique, la base), par jour (l'énergie de la semaine
-    répartie par jour au prorata : l'eau ne passe pas d'un jour à l'autre), ou sur l'année (la somme des 53 budgets
-    hebdomadaires : l'eau passe librement d'une semaine à l'autre, prévision parfaite de l'hiver)."""
+def crochet_lacs(an: dict[int, S.Annee], lacs: str | None = None):
+    """L'énergie des lacs : par semaine (``lake_hook`` de la brique), par jour (l'énergie de la semaine répartie par
+    jour au prorata : l'eau ne passe pas d'un jour à l'autre), ou sur l'année (un budget annuel, la somme des 53
+    budgets hebdomadaires : l'eau passe librement d'une semaine à l'autre, prévision parfaite de l'hiver ; ni
+    calendrier des apports, ni taille de réservoir). ``None`` : la base, ``lacs_base`` de ``hypotheses.yaml``."""
+    lacs = V("lacs_base") if lacs is None else lacs
     if lacs not in LACS:
         raise ValueError(f"lacs = {lacs!r} hors de {LACS}")
     if lacs == "semaine":
@@ -164,13 +167,13 @@ def crochet_lacs(an: dict[int, S.Annee], lacs: str = "semaine"):
 
 
 def resoudre(ws: list[str] | None = None, jeu: str = "tyndp2026", pente: float | None = None,
-             plancher_nucleaire: float = 0.0, rampe: float | None = None, lacs: str = "semaine",
+             plancher_nucleaire: float = 0.0, rampe: float | None = None, lacs: str | None = None,
              crochet=None, transformer=None, systeme: dict | None = None) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict]:
     """La France de 2035 sur les années météo ``ws`` (défaut : les trois publiées), dans une résolution.
 
     ``jeu`` : prix des voisins (``tyndp2026`` ou ``etage1``) ; ``pente`` (€/MWh par GW, défaut : la pente calée,
     0,25 ; ``math.inf`` : France isolée) ; ``plancher_nucleaire``, ``rampe`` : :func:`crochet_nucleaire` ;
-    ``lacs`` : :func:`crochet_lacs`. Pour retirer une autre simplification (``gabarit_crochet.py``) : ``crochet``, un
+    ``lacs`` (défaut : ``lacs_base`` de ``hypotheses.yaml``, ``semaine``) : :func:`crochet_lacs`. Pour retirer une autre simplification (``gabarit_crochet.py``) : ``crochet``, un
     crochet de plus ; ``transformer(an, voisins)``, une fonction qui modifie en place les données avant la construction
     (``an`` : ``{année d'exploitation: Annee}``, ``voisins`` : ``{année d'exploitation: prix}``) ; ``systeme``, des
     arguments de plus pour :func:`pommes_cases.systeme_fr.france_model` (``capacites``, ``rendement_batterie``…).
@@ -179,6 +182,7 @@ def resoudre(ws: list[str] | None = None, jeu: str = "tyndp2026", pente: float |
     """
     ws = WS if ws is None else list(ws)
     pente = float(V("pente")) if pente is None else float(pente)
+    lacs = V("lacs_base") if lacs is None else lacs
     t0 = time.perf_counter()
     an = annees(ws)
     voisins = {} if math.isinf(pente) else {y: prix_voisins(jeu, a.infos["ws"]) for y, a in an.items()}
@@ -218,8 +222,10 @@ def sonde_batterie(series: dict[str, np.ndarray]) -> tuple[pd.DataFrame, dict]:
 
 def sondes(prix: np.ndarray, ws: str) -> dict:
     """Les sondes sans résolution, sur un prix horaire français de l'année météo ``ws`` : la forme du prix,
-    l'électrolyseur (marge sous le seuil, €/kW/an), la turbine de pointe (rente au-dessus de son coût variable,
-    €/kW/an), le solaire (prix capté, €/MWh, et facteur de valeur)."""
+    l'électrolyseur (marge sous le seuil, €/kW/an ; heures sous le seuil, et heures où le prix vaut exactement le
+    seuil, à 10⁻⁶ €/MWh près : celles où les électrolyseurs du modèle, qui achètent au même seuil, fixent le prix),
+    la turbine de pointe (rente au-dessus de son coût variable, €/kW/an), le solaire (prix capté, €/MWh, et facteur
+    de valeur)."""
     p = np.asarray(prix, dtype=float)
     pv, seuil, cv = profil_solaire(ws), seuil_electrolyseur(), cout_variable_turbine()
     capte = float((p * pv).sum() / pv.sum())
@@ -227,14 +233,29 @@ def sondes(prix: np.ndarray, ws: str) -> dict:
             "heures_bas": int((p < float(V("seuil_bas"))).sum()), "heures_plafond": int((p >= float(V("plafond"))).sum()),
             "electrolyseur_marge": float(np.clip(seuil - p, 0, None).sum() / 1000),
             "electrolyseur_heures": int((p < seuil).sum()),
+            "electrolyseur_heures_au_seuil": int((np.abs(p - seuil) < 1e-6).sum()),
             "turbine_rente": float(np.clip(p - cv, 0, None).sum() / 1000),
             "solaire_prix_capte": capte, "solaire_facteur_valeur": capte / float(p.mean())}
 
 
 def part_ecart(x: float, base: float, ref: float) -> float:
     """Part de l'écart à la référence comblée : 0 au modèle de base, 1 à la référence ; à lire avec l'écart lui-même
-    (``ref − base``) : quand il est petit, la part n'a plus de sens."""
+    (``ref − base``) : quand il est petit, la part n'a plus de sens (:func:`ecart_lisible`)."""
     return (x - base) / (ref - base) if ref != base else float("nan")
+
+
+def ecart_lisible(ecarts: list[float], bases: list[float], seuil: float | None = None) -> list[bool]:
+    """Pour une sonde et un jeu de prix, sur les années météo : la part de l'écart comblée a-t-elle un sens ?
+
+    ``ecarts`` : écart à la référence de chaque année (``référence − base``, dans l'unité de la sonde) ; ``bases`` : la
+    sonde du modèle de base, mêmes années. Une année est lisible si ``|écart| ≥ seuil × |base|`` (``seuil`` : défaut
+    ``seuil_ecart`` de ``hypotheses.yaml``, 10 %). Si l'écart n'a pas le même signe toutes les années (ou s'annule),
+    aucune ne l'est : on ne peut pas dire de quel côté de la référence est le modèle."""
+    seuil = float(V("seuil_ecart")) if seuil is None else float(seuil)
+    signes = {float(np.sign(e)) for e in ecarts}
+    if len(signes) != 1 or signes == {0.0}:
+        return [False] * len(ecarts)
+    return [abs(e) >= seuil * abs(b) for e, b in zip(ecarts, bases)]
 
 
 def monotone(p: np.ndarray, n: int = 25) -> list[float]:

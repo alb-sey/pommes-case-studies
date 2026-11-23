@@ -5,7 +5,7 @@
 
 Le notebook résout deux points en direct (trois années météo chacun) et relit ``results.json`` pour le reste. Il ne
 trace pas la figure du mini-projet (la part de l'écart comblée par chaque interrupteur, sous les deux jeux de prix) :
-c'est le travail du groupe (Tranché du 23/11/2026).
+c'est le travail du groupe (choix du cas).
 """
 
 from pathlib import Path
@@ -35,8 +35,12 @@ instrument, chosen because it depends almost entirely on the shape of prices wit
   National Trends+, draft of June 2026) and POMMES "stage 1" (our model of Europe on the TYNDP assumptions). Each
   set gives both the neighbours' prices and the French reference.
 
-**A textbook case, not a forecast.** The grid (`grid.py` → `results.json`, 24 solves of France and 3 of the battery,
-≈ 6 min) is versioned; this notebook solves two points live and reads the rest."""),
+**A textbook case, not a forecast.** The grid (`grid.py` → `results.json`, 27 solves: 24 of France and 3 of the
+battery, ≈ 7 min and 7.9 GB of memory) is versioned; this notebook solves two points live (≈ 3.5 GB of memory at most)
+and reads the rest.
+
+**On an 8 GB laptop**: solve one weather year per trial (`M.resoudre(["WS037"])`), restart the kernel between two
+trials (memory grows from one solve to the next), and do not run `grid.py`."""),
 C("""import logging, sys
 from pathlib import Path
 logging.disable(logging.WARNING)          # pommes reports every parameter left at its default value
@@ -107,14 +111,18 @@ M("""## 3. The grid: your figure
 French price: for each price set (`jeu`) and each weather year, the base, ten variants with one simplification removed
 (`pente_*`, `plancher_*`, `rampe_*`, `lacs_*`), one combination of two, and France isolated (`jeu = aucun`); plus the
 reference and the neighbours' price alone. Each row carries the probes and, for the battery and the other probes, the
-share of the gap closed (`part_*`) next to the gap itself (`ecart_*`).
+share of the gap closed (`part_*`), the gap of the base (`ecart_*`, reference − base) and the gap left on that row
+(`ecart_net_*`, reference − probe), in the probe's own unit.
+
+**When the share means nothing.** If the gap of the base is under 10 % of the base probe, or changes sign from one
+weather year to another, `part_*` is left empty (NaN): read `ecart_*` and `ecart_net_*` instead.
 
 **The figure of the mini-project is yours to build**: one panel per price set, one line per switch, one dot per
 weather year, the share of the gap closed on the x-axis. The helper below reads one switch; it is applied here to the
 point solved live, and the grid gives the same numbers."""),
 C("""def shares(jeu, variante, probe="batterie_revenu"):
     d = T[(T.jeu == jeu) & (T.variante == variante)].set_index("ws")
-    return d[[probe, f"part_{probe}", f"ecart_{probe}"]]
+    return d[[probe, f"part_{probe}", f"ecart_{probe}", f"ecart_net_{probe}"]]
 
 shares("tyndp2026", "plancher_70")"""),
 C("""print("variants of each price set:", sorted(T[T.jeu == "tyndp2026"].variante.unique()))"""),
@@ -123,7 +131,8 @@ M("""## 4. Does the verdict change?
 The battery pays for itself when its revenue reaches its annual cost: 34.8 €/kW/yr at the TYNDP cost of capital, or
 25.1 at 2025 European prices (case A). How many of the three weather years pass each bar, on the model's price and on
 the reference? Redo the count for every switch: a switch that moves a year across a bar changes the decision, not only
-a number."""),
+a number. Look at the margins too: some years sit less than 1 €/kW/yr from a bar, and the year of the euros of the
+price sets is not checked (about ±5 % on revenue)."""),
 C("""rows = []
 for jeu in M.JEUX:
     for var in ("base", "reference"):
@@ -142,15 +151,17 @@ solve, three other probes: an electrolyser that runs below 42 €/MWh (its margi
 above its variable cost, €/kW/yr) and the solar capture price (€/MWh, and its value factor). They are already in
 `results.json` for every row. On the base and the reference of WS037:"""),
 C("""pd.DataFrame({lab: M.sondes(series[f"{lab}|WS037"], "WS037") for lab in ("model", "reference")}).round(2)"""),
-M("""**A fifth simplification of your own.** `gabarit_crochet.py` shows the two ways to remove one: a hook
-(`M.resoudre(crochet=...)`, example: pumped hydro that only sees the day) or a change of the data before the model is
-built (`transformer=...`: nuclear availability without seasons, a 3-hour time step; `systeme=...`: 5 GW of demand
-that can move within the day). Run it, check that the constraint bites, measure the probe, and compare with the base and
-the reference.
+M("""**A fifth simplification of your own.** A trial can remove a simplification or add one, to measure what it costs.
+`gabarit_crochet.py` shows two ways to change what the model sees: a hook (`M.resoudre(crochet=...)`, example: pumped
+hydro that only sees the day, a simplification removed) or a change of the data before the model is built
+(`transformer=...`: nuclear availability without seasons, a 3-hour time step, two simplifications added;
+`systeme=...`: 5 GW of shiftable demand, written as a lossless storage of 5 GW and 20 GWh, which nothing limits to the
+day). Run it, check that the change bites, measure the probe, and compare with the base and the reference.
 
 **Limits.** The reference is another model, not reality: what "the gap to the reference" measures depends on what that
-model represents. The value of lost load (3,000 €/MWh) is a choice of the case. When a gap is small (a few €/MWh or
-€/kW/yr), the share of it closed is meaningless: read the values themselves. The battery of the probe takes prices as
+model represents. The value of lost load (3,000 €/MWh) is a choice of the case. When a gap is under 10 % of the base
+probe, or changes sign from one weather year to another, the share of it closed is meaningless: read the gaps
+themselves (`ecart_*`, `ecart_net_*`). The battery of the probe takes prices as
 given; a fleet of several GW would move them (market depth, case A)."""),
 ]
 

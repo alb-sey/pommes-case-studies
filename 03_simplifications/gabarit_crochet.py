@@ -1,12 +1,15 @@
-"""Cas 3 — gabarit pour retirer soi-même une cinquième simplification.  ``python 03_simplifications/gabarit_crochet.py``
+"""Cas 3 — gabarit pour essayer soi-même une cinquième simplification.  ``python 03_simplifications/gabarit_crochet.py``
 
-Deux façons de retirer une simplification que le modèle ne voit pas, toutes deux passées à :func:`model.resoudre` :
+Deux façons de changer ce que le modèle voit, toutes deux passées à :func:`model.resoudre` :
 
 1. **un crochet** (``crochet=``) : une fonction ``hook(lp, params)`` appelée juste avant la résolution, qui lit une
    variable du programme linéaire et y ajoute une contrainte. Exemple ci-dessous : les STEP (stations de pompage)
    bouclées chaque jour, c'est-à-dire qui ne voient que la journée ;
 2. **une modification des données** (``transformer=``, ``systeme=``) : changer les séries avant de construire le
    modèle, ou passer d'autres capacités. Exemples en bas du fichier.
+
+Un essai peut retirer une simplification (les STEP qui ne voient que la journée, une demande flexible) ou en ajouter
+une (la disponibilité du nucléaire sans saison, un pas de 3 heures) : dans les deux cas, on mesure ce qu'elle coûte.
 
 Trois règles évitent les erreurs silencieuses :
 
@@ -44,13 +47,15 @@ def step_jour(lp, params):
 # --------------------------------------------------------------------------- modifier les données plutôt qu'écrire un crochet
 
 def disponibilite_sans_saison(an, voisins):
-    """La disponibilité du nucléaire constante sur l'année (sa moyenne), au lieu du calendrier des arrêts."""
+    """Une simplification ajoutée : la disponibilité du nucléaire constante sur l'année (sa moyenne), au lieu du
+    calendrier des arrêts."""
     for a in an.values():
         a.nucleaire_dispo = np.full(M.N, a.nucleaire_dispo.mean())
 
 
 def pas_de_3h(an, voisins):
-    """Un pas de 3 heures : chaque série moyennée par blocs de 3 heures (le modèle garde ses 8 760 heures)."""
+    """Une simplification ajoutée : un pas de 3 heures, chaque série moyennée par blocs de 3 heures (le modèle garde
+    ses 8 760 heures)."""
     bloc = lambda x: np.asarray(x, float).reshape(-1, 3).mean(1).repeat(3)  # noqa: E731
     for y, a in an.items():
         a.demande, a.fixe, a.nucleaire_dispo = bloc(a.demande), bloc(a.fixe), bloc(a.nucleaire_dispo)
@@ -59,8 +64,9 @@ def pas_de_3h(an, voisins):
             voisins[y] = bloc(voisins[y])
 
 
-# Demande flexible : 5 GW de consommation déplaçables dans la journée, écrits comme un stockage sans pertes de 5 GW et
-# 20 GWh (le parc de 2035 n'a pas de batteries ; dans fr_parc, « capacite_batterie_gwh » est en MWh) :
+# Demande flexible : 5 GW de consommation déplaçables, écrits comme un stockage sans pertes de 5 GW et 20 GWh (le parc
+# de 2035 n'a pas de batteries ; dans fr_parc, « capacite_batterie_gwh » est en MWh). Rien ne limite ce stockage à la
+# journée : il peut reporter de la consommation d'un jour à l'autre, ce qu'une demande déplaçable ne fait pas toujours.
 DEMANDE_FLEXIBLE = {"capacites": {"capacite_batterie": 5000.0, "capacite_batterie_gwh": 20000.0}, "rendement_batterie": 1.0}
 
 

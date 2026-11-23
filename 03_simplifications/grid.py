@@ -1,26 +1,42 @@
 """Cas 3 — la grille → ``results.json`` et ``results.csv``.
 
-    python 03_simplifications/grid.py            # 24 résolutions de la France (trois années météo chacune) + 3 de la sonde batterie, ≈ 4 min
+    python 03_simplifications/grid.py            # 24 résolutions de la France (trois années météo chacune) + 3 de la sonde batterie, ≈ 7 min, 7,9 Go
     python 03_simplifications/grid.py --rapide   # contrôle d'installation : WS037, base et production minimale 70 % → results_rapide.json
+
+Pas sur un portable de 8 Go : la grille monte à 7,9 Go de mémoire. ``results.json`` est versionné.
 
 Pour chacun des deux jeux de prix (TYNDP 2026, POMMES étage 1) : la base et dix variantes, une simplification retirée
 à la fois (pente des échanges, production minimale et rampe du nucléaire, lacs), plus une combinaison de deux. La
 France isolée (pente infinie) ne dépend pas du jeu : deux résolutions. Chaque résolution empile les trois années météo
 publiées. Les sondes sont calculées sur chaque prix français, sur la référence (le prix publié) et sur le prix des
 voisins seul ; la batterie demande trois résolutions de plus (28 séries chacune).
+
+La part de l'écart comblée (``part_*``) n'est calculée que si l'écart à la référence est net (:func:`model.ecart_lisible` :
+au moins 10 % de la sonde de base, même signe sur les trois années météo) ; sinon elle vaut NaN (vide dans
+``results.csv``). ``ecart_*`` : l'écart de la base (référence − base) ; ``ecart_net_*`` : l'écart qui reste à chaque
+ligne (référence − sonde), dans l'unité de la sonde.
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 import sys
 import time
+from importlib.metadata import version
 
 import pandas as pd
 
 import model as M
+from pommes_cases import prices
+from pommes_cases.page import git_commit
 from pommes_cases.results import write_results
+
+SONDES = ("batterie_revenu", "electrolyseur_marge", "turbine_rente", "solaire_prix_capte", "heures_bas")
+# Ce dont dépendent les résultats (empreintes sha256 de results.json), comme le cas C
+FICHIERS = ("03_simplifications/model.py", "03_simplifications/grid.py", "03_simplifications/hypotheses.yaml",
+            "pommes_cases/systeme_fr.py", "A_batteries/model.py")
 
 
 def variantes() -> list[tuple[str, dict]]:
@@ -50,8 +66,28 @@ def grille(rapide: bool = False) -> tuple[list[tuple], list[str]]:
     return runs, list(M.WS)
 
 
+def parts(rows: list[dict], ws: list[str]) -> None:
+    """Ajoute à chaque ligne d'un jeu (hors référence et prix des voisins) ``part_*``, ``ecart_*`` et ``ecart_net_*``
+    pour chaque sonde de ``SONDES`` ; la part vaut NaN si l'écart n'est pas net (:func:`model.ecart_lisible`)."""
+    cle = {(r["jeu"], r["variante"], r["ws"]): r for r in rows}
+    for jeu in M.JEUX:
+        if (jeu, "base", ws[0]) not in cle:
+            continue
+        base = {w: cle[(jeu, "base", w)] for w in ws}
+        ref = {w: cle[(jeu, "reference", w)] for w in ws}
+        for s in SONDES:
+            lisible = dict(zip(ws, M.ecart_lisible([ref[w][s] - base[w][s] for w in ws], [base[w][s] for w in ws])))
+            for r in rows:
+                if r["jeu"] == jeu and r["variante"] not in ("reference", "voisins"):
+                    b, f = base[r["ws"]][s], ref[r["ws"]][s]
+                    r[f"part_{s}"] = M.part_ecart(r[s], b, f) if lisible[r["ws"]] else float("nan")
+                    r[f"ecart_{s}"] = f - b
+                    r[f"ecart_net_{s}"] = f - r[s]
+
+
 def main(rapide: bool = False) -> None:
     logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
+    commit = git_commit(M.ICI)  # au départ : une autre session peut commiter pendant la grille
     runs, ws = grille(rapide)
     rows, solves, series = [], [], {}
     for jeu, nom, kw in runs:
@@ -91,17 +127,17 @@ def main(rapide: bool = False) -> None:
         r["batterie_revenu"] = float(bat.loc[r["etiquette"], "revenu"])
         r["batterie_revenu_hors_plafond"] = float(bat.loc[r["etiquette"], "revenu_hors_plafond"])
         r["batterie_cycles"] = float(bat.loc[r["etiquette"], "cycles"])
-    sondes = ("batterie_revenu", "electrolyseur_marge", "turbine_rente", "solaire_prix_capte", "heures_bas")
-    cle = {(r["jeu"], r["variante"], r["ws"]): r for r in rows}
-    for r in rows:  # part de l'écart à la référence du même jeu et de la même année météo
-        if r["jeu"] in M.JEUX and r["variante"] not in ("reference", "voisins"):
-            base, ref = cle[(r["jeu"], "base", r["ws"])], cle[(r["jeu"], "reference", r["ws"])]
-            for s in sondes:
-                r[f"part_{s}"] = M.part_ecart(r[s], base[s], ref[s])
-                r[f"ecart_{s}"] = ref[s] - base[s]
-    meta = {"solveur": "HiGHS", "annee": M.ANNEE, "annees_meteo": ws, "jeux": {k: list(v) for k, v in M.JEUX.items()},
+    parts(rows, ws)  # part de l'écart à la référence du même jeu et de la même année météo
+    pj = prices.price_sets()
+    meta = {"commit": commit, "solveur": "HiGHS", "rapide": rapide, "annee": M.ANNEE, "annees_meteo": ws,
+            "jeux": {k: {"jeu": j, "scenario": sc, "titre": pj[j].meta.get("titre"), "licence": pj[j].meta.get("licence"),
+                         "attribution": pj[j].meta.get("attribution"), "sha256": pj[j].sha256[:12]}
+                     for k, (j, sc) in M.JEUX.items()},
             "couts_batterie": M.couts_batterie(), "seuil_electrolyseur": M.seuil_electrolyseur(),
-            "cout_variable_turbine": M.cout_variable_turbine()}
+            "cout_variable_turbine": M.cout_variable_turbine(), "seuil_ecart": float(M.V("seuil_ecart")),
+            "versions": {"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
+                         "linopy": version("linopy"), "highspy": version("highspy")},
+            "empreintes": {f: hashlib.sha256((M.REPO / f).read_bytes()).hexdigest()[:12] for f in FICHIERS}}
     nom = "results_rapide" if rapide else "results"
     write_results(M.ICI / f"{nom}.json", {"series": rows}, solves, **meta)
     plat = pd.DataFrame([{k: v for k, v in r.items() if k not in ("monotone", "profil_jour")} for r in rows])
