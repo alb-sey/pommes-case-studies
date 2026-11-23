@@ -48,9 +48,9 @@ details summary { cursor: pointer; color: var(--muted); }
   <p class="note" id="perimetre"></p>
 </header>
 
-<section class="card">
+<section class="card" id="verdict">
   <h2 data-t="verdict_h"></h2>
-  <p class="verdict" id="verdict"></p>
+  <p class="verdict" id="verdict_txt"></p>
 </section>
 
 <section class="card">
@@ -82,7 +82,7 @@ details summary { cursor: pointer; color: var(--muted); }
   <ul id="lim" class="note"></ul>
 </section>
 
-<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<section class="card" id="hypotheses"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
 <script>
@@ -170,7 +170,7 @@ function render_verdict() {
   const t = T[S.lang], scan = D.tables.scan, pire = scan[0];
   const v = D.tables.variantes.find(r => r.variante === "base");
   const h2 = D.tables.variantes.find(r => r.variante === "h2_secours") || v;
-  document.getElementById("verdict").innerHTML = t.verdict
+  document.getElementById("verdict_txt").innerHTML = t.verdict
     .replace("{ws}", pire.ws).replace("{sem}", pire.semaine_pire + 1)
     .replace("{residu}", fmt(pire.residu_detecte_gwh)).replace("{shed_sem}", fmt(pire.semaine_pire_gwh))
     .replace("{shed_an}", fmt(pire.defaillance_gwh)).replace("{max}", fmt(pire.defaillance_max_gw, 0))
