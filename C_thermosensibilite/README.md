@@ -200,3 +200,19 @@ Détails, figures et limites : `ete/README.md`.
 - **Hors du coût** : la prime des paliers d'échange guide le solveur mais n'est pas dans le coût d'exploitation compté
   (0,19 à 0,29 Md€/an, `prime_echanges_meur`) ; l'achat des PAC et des chaudières évitées ; le combustible évité est
   compté au prix du gaz, fioul compris (borne basse).
+
+## Tranché
+
+- 23/11/2026 — Le lien entre le cas C et l'outil « parc bâti et thermosensibilité » du parcours (bloc bâtiment du Net
+  Zero Game) est la **thermosensibilité nationale d'hiver S** (GW/°C), mesurée comme RTE et comme l'outil : pente de la
+  demande journalière sur la température journalière, jours sous 15 °C, sans correction de calendrier (2,2 GW/°C pour la
+  demande TYNDP 2035, médiane des 30 années météo). La rénovation, la sobriété, les résistances remplacées par des PAC et
+  les PAC hybrides restent dans l'outil, qui donne S ; le cas n'a pas de levier « part du parc rénovée » à lui.
+- 23/11/2026 — Le levier S du cas multiplie la part chauffage de la demande native (ses 26 coefficients, pentes sous 5
+  et 0 °C comprises) par le facteur qui donne S en médiane des 30 années météo ; la climatisation ne bouge pas. Le
+  surcoût se mesure par rapport à la demande TYNDP 2035 telle quelle (S = 2,2) : sous 2,2, c'est un gain.
+- 23/11/2026 — Le levier « part du chauffage fossile en PAC » reste, et chaque résultat affiche sa thermosensibilité S.
+- 23/11/2026 — Grille de S : 1,5 ; 2,0 ; 2,6 ; 3,0 ; 3,85 ; 5,0 GW/°C, 30 années météo, voisins au prix moyen **et**
+  France isolée (2,6, 3,0 et 3,85 tombent sur les parts de PAC 25, 50 et 100 % : même pente, forme différente).
+- 23/11/2026 — Le COP est corrigé avant le recalcul : la cubique était ajustée en float32 et sous-estimait le grand
+  froid (2,33 au lieu de 2,50 à −10 °C) ; ajustée en float64 (écart max 0,005) et tenue à son minimum sous −12,3 °C.
