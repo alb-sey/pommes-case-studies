@@ -74,9 +74,10 @@ pompes_a_chaleur:
      statut: choix du cas, remarque: "les pentes sous 5 et 0 °C de la régression sont électriques (elles contiennent déjà la baisse du COP) : les garder puis diviser par COP(t) comptait deux fois le COP (pointe des PAC ≈ 20 % trop haute dans la version du 12/11)"}
   - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 157.7, unite: TWh_th,
      formule: "(113,6 + 56) × 0,93", source: model.chaleur_fossile_twh, statut: calculé}
-  - {id: cop, nom: COP horaire des PAC, valeur: "2,3 à −10 °C ; 2,6 à 0 °C ; 3,3 à 15 °C", unite: "-",
-     source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,01) : data/systeme/fr_parc.parquet",
-     statut: calculé}
+  - {id: cop, nom: COP horaire des PAC, valeur: "2,5 à −10 °C ; 2,65 à 0 °C ; 3,25 à 15 °C", unite: "-",
+     source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,005) : data/systeme/fr_parc.parquet",
+     statut: calculé,
+     remarque: "tenu à son minimum (2,50) sous −12,3 °C, où la cubique remonterait ; aucune heure des 30 WS ne descend sous −10,6 °C. Jusqu'au 23/11/2026, la cubique était ajustée en float32 et sous-estimait le grand froid (2,33 au lieu de 2,50 à −10 °C, écart max 0,19)"}
   - {id: erreur_2025, nom: PAC du notebook de 2025 (texte 68 TWh, code 56 TWh), valeur: "56 = 169 / 3 ; 68 = 169 / 2,5",
      unite: TWh, source: "notebook « thermosensitive_load » de l'édition 2025 : le texte annonce un COP de 3 mais 68 TWh",
      statut: calculé,
@@ -112,7 +113,7 @@ pointe:
 sensibilites:
   - {id: sens_cop_m10, nom: COP à −10 °C (sensibilité), valeur: 1.9, unite: "-",
      formule: "COP(t) × [1 − (1 − 1,9 / COP(−10 °C)) × (7 − t) / 17] sous 7 °C",
-     source: "milieu de la plage 1,8 à 2,0 proposée à la relecture pour des PAC air-eau du parc existant par grand froid ; le COP du TYNDP vaut 2,3 à −10 °C",
+     source: "milieu de la plage 1,8 à 2,0 proposée à la relecture pour des PAC air-eau du parc existant par grand froid ; le COP du TYNDP vaut 2,5 à −10 °C",
      statut: choix du cas, remarque: "tout le fossile en PAC, voisins moyens, 30 années météo (3 résolutions) ; model.cop(..., variante)"}
   - {id: sens_cop_pivot, nom: température où la sensibilité du COP commence, valeur: 7, unite: °C,
      source: "point de mesure A7 des PAC air-eau (norme EN 14511) ; choix", statut: choix du cas}

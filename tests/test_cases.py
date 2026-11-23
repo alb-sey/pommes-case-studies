@@ -254,7 +254,7 @@ def test_calendrier_tyndp():
 
 def test_thermosensibilite_demande_reconstruite():
     """Cas C : la régression retrouve l'énergie annuelle des 3 années météo publiées à 1 TWh près ; le COP du TYNDP
-    croît avec la température ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""
+    croît avec la température (2,50 à −10 °C) ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""
     M = _modele("C_thermosensibilite")
     from pommes_cases import systeme_fr as S
     dec = M.decomposition()
@@ -263,7 +263,10 @@ def test_thermosensibilite_demande_reconstruite():
         d = M.demande(dec, M.temperature(M.ANNEE, w)).sum() / 1e6
         ref = S.horaire(M.ANNEE, w)["demande_native"].sum() / 1e6
         assert abs(d - ref) < 1.0, (w, d, ref)
-    assert (np.diff(M.cop(np.linspace(-15, 20, 36))) > 0).all()
+    # le COP croît avec la température, et reste au minimum de la cubique en dessous (≈ −12,3 °C en 2035)
+    assert (np.diff(M.cop(np.linspace(-12, 20, 33))) > 0).all()
+    assert (np.diff(M.cop(np.linspace(-20, -12.5, 16))) == 0).all()
+    assert abs(M.cop(np.array([-10.0]))[0] - 2.505) < 0.01  # COP du TYNDP à −10 °C (FR00, 30 WS)
     assert abs(M.chaleur_fossile_twh() - (113.6 + 56) * 0.93) < 1e-9
     # le profil de chaleur : degrés-heures seuls (sans les pentes sous 5 et 0 °C), une année moyenne donne toute la chaleur
     norm = M.normalisation(dec)

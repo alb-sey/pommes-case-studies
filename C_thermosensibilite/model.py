@@ -162,17 +162,29 @@ def W(k: str, variante: dict | None = None) -> float:
     return float((variante or {}).get(k, V(k)))
 
 
+def _t_cop_min(coef: list[float]) -> float:
+    """La température sous laquelle la cubique du COP cesse de décroître (son minimum entre −40 et 0 °C, sinon −40)."""
+    r = [x.real for x in np.roots(np.polyder(coef)) if abs(x.imag) < 1e-12 and -40 <= x.real <= 0
+         and np.polyval(np.polyder(coef, 2), x.real) > 0]
+    return max(r) if r else -40.0
+
+
 def cop(t: np.ndarray, annee: int = ANNEE, variante: dict | None = None) -> np.ndarray:
     """COP horaire des PAC du TYNDP 2026 (France), cubique de la température pondérée population.
 
     Variante ``{"cop_m10": c}`` (sensibilité « PAC du parc existant par grand froid ») : le COP est multiplié par un
     facteur qui vaut 1 au-dessus de ``sens_cop_pivot`` (7 °C) et décroît linéairement jusqu'à ``c / COP(−10 °C)`` à
     −10 °C (prolongé en dessous).
+
+    La cubique ajustée sur le TYNDP est presque une parabole, dont le minimum (2,50 vers −12 °C en 2035) tombe sous
+    l'heure la plus froide des 30 WS (−10,6 °C) : plus froid, le COP est tenu à ce minimum au lieu de remonter.
     """
     p = S.parc(annee)
-    c = np.polyval([p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]], t)
+    coef = [p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]]
+    poly = lambda x: np.polyval(coef, np.maximum(x, _t_cop_min(coef)))  # noqa: E731
+    c = poly(np.asarray(t, float))
     if variante and "cop_m10" in variante:
-        t0, c10 = V("sens_cop_pivot"), float(np.polyval([p["cop_a3"], p["cop_a2"], p["cop_a1"], p["cop_a0"]], -10.0))
+        t0, c10 = V("sens_cop_pivot"), float(poly(-10.0))
         c = c * (1 - (1 - variante["cop_m10"] / c10) * np.clip((t0 - np.asarray(t, float)) / (t0 + 10), 0, None))
     return c
 

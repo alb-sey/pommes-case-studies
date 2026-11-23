@@ -219,8 +219,11 @@ def parc(data: Path) -> pd.DataFrame:
         cop = pd.read_parquet(f, filters=[("node", "=", "FR00")])
         cop = cop.assign(hour=cop.hour - 1).merge(t[(t.zone == "FR") & (t.annee == ty)], left_on=["ws", "hour"],
                                                   right_on=["meteo", "hour"])
-        coef = np.polyfit(cop.temperature, cop.cop, 3)
-        resid = cop.cop - np.polyval(coef, cop.temperature)
+        # en float64 : la température du PECD est en float32, et polyfit en float32 ajustait mal le grand froid
+        # (écart max 0,19 ; COP 2,33 au lieu de 2,50 à −10 °C en 2035)
+        x, y = cop.temperature.astype(float), cop.cop.astype(float)
+        coef = np.polyfit(x, y, 3)
+        resid = y - np.polyval(coef, x)
         for k, c in zip(("cop_a3", "cop_a2", "cop_a1", "cop_a0"), coef):
             add(ty, k, c, "-", f"Heat/COP_{ty}.xlsx (FR00, {cop.ws.nunique()} WS), ajusté en cubique de la température "
                 f"pondérée population du PECD v4.2 (écart max {np.abs(resid).max():.3f})")
