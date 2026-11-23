@@ -11,9 +11,9 @@ perimetre:
     modèle de transport (capacité par frontière et par sens, sans lois de Kirchhoff ni pertes) ; les échanges avec les
     pays au-delà des sept zones sont ceux du TYNDP, imposés. Ni réseau intérieur, ni contraintes dynamiques des
     centrales, ni réserves ; hydrogène valorisé par une courbe de demande lue dans le TYNDP, sans réseau ni stockage
-    d'hydrogène, plus à partir de 2040 des tranches de rareté sur les turbines à hydrogène (``tranches_h2_rarete``) ;
+    d'hydrogène, plus, à partir de 2040, des tranches de rareté sur les turbines à hydrogène ;
     prévision parfaite. La valeur d'une ligne est un gain de coût d'exploitation du système (surplus) d'une seule
-    année, 2035, comparé à l'annuité de la ligne. Ni sécurité d'approvisionnement, ni réserves, ni renforcements du
+    année, 2035, comparé à l'annuité de la ligne. Ni sécurité d'approvisionnement, ni renforcements du
     réseau intérieur. Un cas d'école, pas une prévision.
   en: >-
     France and its six neighbours (Belgium, Switzerland, Germany, Spain, Northern Italy, Great Britain) in 2035, TYNDP
@@ -21,8 +21,8 @@ perimetre:
     transport model (capacity per border and direction, no Kirchhoff laws, no losses); exchanges with countries beyond
     the seven zones are TYNDP's, imposed. No internal grid, no plant dynamics, no reserves; hydrogen valued by a demand
     curve read in the TYNDP, without hydrogen network or storage, plus from 2040 scarcity tranches on the hydrogen
-    turbines (``tranches_h2_rarete``); perfect foresight. A line's value is a saving in system operating cost (surplus)
-    of a single year, 2035, compared with the line's annuity. No security of supply, no reserves, no internal grid
+    turbines; perfect foresight. A line's value is a saving in system operating cost (surplus)
+    of a single year, 2035, compared with the line's annuity. No security of supply, no internal grid
     reinforcements. A textbook case, not a forecast.
 
 systeme:
