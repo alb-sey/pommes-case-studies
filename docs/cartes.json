@@ -134,6 +134,76 @@
   }
  },
  {
+  "id": "2",
+  "etat": "prêt",
+  "vague": 1,
+  "niveau": "avancé",
+  "duree_tp_h": 3,
+  "titre": {
+   "fr": "Résoudre plus vite sans changer la décision : un parc à dimensionner sur plusieurs années météo",
+   "en": "Solving faster without changing the decision: sizing a fleet over several weather years"
+  },
+  "question": {
+   "fr": "Pour décider quelle puissance de turbines de pointe et de batteries ajouter au parc français de 2035, le modèle doit voir plusieurs années météo à la fois, et il devient lourd. Quelle méthode donne une décision presque aussi bonne, plus vite : regrouper les heures, découper le problème par année météo (la décomposition de Benders), ou les deux ? Jusqu'où peut-on simplifier le problème avant que la décision change ?",
+   "en": "To decide how much peaking turbine and battery capacity to add to the French fleet of 2035, the model has to see several weather years at once, and it becomes heavy. Which method gives an almost equally good decision, faster: grouping hours, splitting the problem by weather year (Benders decomposition), or both? How far can the problem be simplified before the decision changes?"
+  },
+  "resume": {
+   "fr": "La France de 2035, avec le parc du TYNDP 2026 NT+ (le plan décennal du réseau européen, scénario National Trends+). Le modèle n'y choisit que deux capacités, une turbine de pointe au gaz et des batteries, chacune avec son coût annuel. Trois années météo du PECD 2026 (la base climatique européenne qui donne le vent, le soleil et la température heure par heure) sont jouées au pas horaire et partagent ces capacités. Le même problème est résolu de cinq façons : d'un bloc (le monolithe, c'est-à-dire le programme entier résolu en une seule fois), par blocs d'heures consécutives, par la décomposition de Benders, par Benders multi-fidélité (Benders sur des blocs de 24 h, puis de 6 h, puis au pas horaire), et à la main par la méthode graphique sous Excel. Chaque décision est jugée par son coût rejoué au pas horaire (le coût de l'exploitation heure par heure, turbine et batteries imposées), face à la bande des décisions presque optimales : celles qui coûtent moins de 0,1 % de plus que l'optimum. Deux futurs : une coupure de courant coûte 3 000 ou 20 000 €/MWh.",
+   "en": "France in 2035, with the TYNDP 2026 NT+ fleet (the ten-year network development plan of European grid operators, National Trends+ scenario). The model chooses only two capacities, a gas peaking turbine and batteries, each with its annual cost. Three PECD 2026 weather years (the European climate database that gives wind, sun and temperature hour by hour) are run hourly and share these capacities. The same problem is solved in five ways: in one block (the monolith, i.e. the whole programme solved at once), by blocks of consecutive hours, by Benders decomposition, by multi-fidelity Benders (Benders on 24-hour blocks, then 6-hour blocks, then hourly), and by hand with the graphical method in Excel. Each decision is judged by its cost replayed hour by hour (the cost of hourly operation with the turbine and batteries imposed), against the band of near-optimal decisions: those that cost less than 0.1 % more than the optimum. Two futures: a power cut costs 3,000 or 20,000 €/MWh."
+  },
+  "on_apprend": {
+   "fr": [
+    "pourquoi regrouper des heures consécutives donne une borne inférieure du coût (le vrai coût ne peut pas descendre en dessous), et pourquoi la décision peut quand même être mauvaise",
+    "ce que la décomposition de Benders découpe : ce qui descend du problème maître (le petit problème qui choisit les capacités) vers chaque année météo, et ce qui en remonte (son coût et la valeur d'un MW de plus)",
+    "comment la taille du problème monte avec le nombre d'années météo, pour le monolithe et pour Benders",
+    "rendre une décision avec sa bande quand le coût est plat autour de l'optimum, et comparer deux méthodes sur le coût de leur décision plutôt que capacité par capacité"
+   ],
+   "en": [
+    "why grouping consecutive hours gives a lower bound of the cost (the true cost cannot go below it), and why the decision can still be poor",
+    "what Benders decomposition splits: what goes down from the master problem (the small problem that chooses the capacities) to each weather year, and what comes back up (its cost and the value of one more MW)",
+    "how the size of the problem grows with the number of weather years, for the monolith and for Benders",
+    "report a decision with its band when the cost is flat around the optimum, and compare two methods on the cost of their decision rather than capacity by capacity"
+   ]
+  },
+  "prerequis": {
+   "fr": "Python de base ; avoir lancé Benders sur l'exemple de pommes (activité du parcours). Une personne qui ne code pas tient la méthode graphique sous Excel.",
+   "en": "Basic Python; having run Benders on the pommes example (course activity). A person who does not code handles the graphical method in Excel."
+  },
+  "perimetre": {
+   "fr": "La France de 2035 seule, sans échanges avec ses voisins (les représenter est la question du cas 3) ; parc du TYNDP 2026 NT+ fixé, sauf la turbine et les batteries. Les années météo changent le vent, le soleil et la température ; l'hydraulique et la disponibilité du nucléaire sont les mêmes dans toutes (moyenne des trois années publiées). La demande est celle que le TYNDP publie pour ses trois années (WS032, WS037, WS059) ; pour les 27 autres, qui ne servent qu'à mesurer la taille du problème, elle est reconstruite sur la température par la régression du cas C. Les lacs ont un budget d'eau annuel. Un budget par semaine, plus réaliste, relève le coût de 3,3 %, mais la décision prise avec le budget annuel, rejouée avec le budget par semaine, ne coûte que 0,091 % de plus que la meilleure décision à la semaine : elle reste dans la bande. Prévision parfaite. Un cas d'école, pas une prévision.",
+   "en": "France in 2035 alone, with no exchanges with its neighbours (representing them is the question of case 3); TYNDP 2026 NT+ fleet fixed, except the turbine and the batteries. The weather years change wind, sun and temperature; hydro and nuclear availability are the same in all of them (mean of the three published years). Demand is the one the TYNDP publishes for its three years (WS032, WS037, WS059); for the other 27, used only to measure the size of the problem, it is rebuilt from temperature with the regression of case C. The lakes have a yearly water budget. A weekly budget, more realistic, raises the cost by 3.3 %, but the decision taken with the yearly budget, replayed with the weekly one, costs only 0.091 % more than the best weekly decision: it stays in the band. Perfect foresight. A textbook case, not a forecast."
+  },
+  "prix": {
+   "fr": "Pas de jeu de prix publié : le modèle forme ses propres prix. Deux futurs, qui ne diffèrent que par le coût d'une coupure de courant : 3 000 €/MWh (celui du cas C) ou 20 000 €/MWh (celui du texte « méthode graphique » du parcours). Coûts : turbine du cas C (54,7 k€/MW/an, et 170,2 €/MWh de gaz et de CO₂ en 2035), batteries du cas A (TYNDP 2024 ; 34,8 €/kW/an pour une batterie de 2 h).",
+   "en": "No published price set: the model forms its own prices. Two futures, which differ only by the cost of a power cut: 3,000 €/MWh (the one of case C) or 20,000 €/MWh (the one of the course text on the graphical method). Costs: turbine of case C (54.7 k€/MW/yr, and 170.2 €/MWh of gas and CO₂ in 2035), batteries of case A (TYNDP 2024; 34.8 €/kW/yr for a 2-hour battery)."
+  },
+  "point_de_depart": {
+   "fr": "Le model.py du cas (resoudre construit et résout le modèle pour une liste d'années météo, un futur et une méthode) et results.json, qui donne déjà les décisions, les temps et la mémoire de toutes les méthodes, dont les résolutions longues qu'il n'est pas utile de relancer ; residu_3_annees.csv et methode_graphique.xlsx pour la méthode graphique.",
+   "en": "The case's model.py (resoudre builds and solves the model for a list of weather years, a future and a method) and results.json, which already gives the decisions, times and memory of every method, including the long solves there is no point in rerunning; residu_3_annees.csv and methode_graphique.xlsx for the graphical method."
+  },
+  "pistes_mini_projet": {
+   "fr": [
+    "Décider pour l'année moyenne, ou contre la pire ? Avec les poids officiels des années météo, puis contre la pire année, puis contre la moyenne des deux pires, la décision reste-t-elle dans la bande des décisions presque optimales, une fois rejouée au pas horaire ? Que gagne chaque critère sur ce qu'il vise ?",
+    "Peut-on écrire soi-même le problème maître et la boucle de Benders, à partir des deux fonctions fournies (sous_problemes et evaluer) ? Converge-t-il comme celui de pommes, et accepte-t-il un autre critère que la moyenne ?",
+    "La turbine couvre-t-elle son coût avec les prix du modèle, et que lui reste-t-il sans les heures de coupure ? (lien avec le cas 1)",
+    "Une simplification du modèle, comme l'absence de rampe ou de production minimale du nucléaire, fait-elle sortir la décision de la bande des décisions presque optimales, quand on la rejoue dans un modèle qui les contient ? (lien avec le cas 3)",
+    "Des jours types, complétés par les jours les plus tendus, font-ils mieux que des blocs d'heures consécutives ?"
+   ],
+   "en": [
+    "Decide for the average year, or against the worst? With the official weights of the weather years, then against the worst year, then against the mean of the two worst, does the decision stay in the band of near-optimal decisions once replayed hour by hour? What does each criterion gain on what it targets?",
+    "Can you write the master problem and the Benders loop yourself, from the two functions provided (sous_problemes and evaluer)? Does it converge like the one in pommes, and does it accept another criterion than the mean?",
+    "Does the turbine cover its cost with the model's prices, and what is left to it without the hours of power cuts? (link with case 1)",
+    "Does a simplification of the model, such as leaving out a nuclear ramp or minimum output, push the decision out of the band of near-optimal decisions, once replayed in a model that includes them? (link with case 3)",
+    "Do typical days, completed by the tightest days, do better than blocks of consecutive hours?"
+   ]
+  },
+  "dossier": "02_resoudre",
+  "fichiers": {
+   "page": null,
+   "notebook": "02_resoudre/notebook.ipynb"
+  }
+ },
+ {
   "id": "3",
   "etat": "prêt",
   "vague": 1,

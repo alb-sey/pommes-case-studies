@@ -12,6 +12,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
 | [`01_contrat/`](01_contrat/) | Le contrat qui fait construire le solaire et l'éolien vaut-il ce qu'il coûte ? (cas méthodologique) |
+| [`02_resoudre/`](02_resoudre/) | Résoudre plus vite sans changer la décision : un parc à dimensionner sur plusieurs années météo (cas méthodologique) |
 | [`03_simplifications/`](03_simplifications/) | Ce que le modèle ne voit pas : quelle simplification change la réponse ? (cas méthodologique) |
 | [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
 | [`B_ve_pilotes/`](B_ve_pilotes/) | VE pilotés : que deviennent les heures à prix bas ? |
@@ -667,6 +668,12 @@ cas.
   667 k€/an sous le TYNDP 2024, 82 à 92 sous la série centrale ; 174 h de groupes en 2040 (167) ; raccordement à 80 MW
   pendant 177 h, 68 k€/an (72) ; renforcement d'équilibre de 10 à 175 k€/MW à 85 h, 45 à 416 à 177 h, 194 à 919 à
   366 h. Aucune conclusion ne change. Cas M : grille relancée sur `89aaa45` (remarque HTB de ses hypothèses), résultats identiques.
+- 23/11/2026 — **Cas 2 (méthodologique) : résoudre plus vite sans changer la décision** [`02_resoudre/`](02_resoudre/).
+  France 2035 : turbine de pointe et batteries partagées par trois années météo, résolues d'un bloc, par blocs
+  d'heures, par Benders et Benders multi-fidélité, et par la méthode graphique (feuille Excel) ; chaque décision
+  rejouée au pas horaire face à la bande des décisions presque optimales ; coupure à 3 000 ou 20 000 €/MWh ;
+  30 résolutions avec empreintes et versions ; Benders maison et critères « pire année » et CVaR en ouverture.
+  Relu par un relecteur adverse avant la fusion.
 
 ## Licence
 

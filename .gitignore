@@ -27,6 +27,7 @@ data/prix/papier_tyndp.parquet
 # Sorties de contrôle (grille rapide, gabarit exécuté)
 */results_rapide.json
 */results_rapide.csv
+**/.grid_brut.json*
 */page_rapide.html
 _gabarit/results.json
 _gabarit/page.html
