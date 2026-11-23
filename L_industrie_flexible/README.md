@@ -99,7 +99,8 @@ cette France de 2035.
 | chaudière hybride (gaz) | 5,6 | 5,6 | 5,7 | 6,0 | 6,4 | 7,2 | 1,2 |
 | chaudière + stockage 12 h | 9,3 | 9,1 | 8,9 | 8,8 | 8,8 | 8,7 | 11,7 (6,2 au coût bas SINTEF) |
 
-La valeur **baisse à peine** avec la taille : le 12e GW vaut 93 à 95 % du premier MW (l'hybride monte même : le ruban
+La valeur **baisse à peine** avec la taille : le GW marginal entre 8 et 12 GW vaut 93 à 95 % du premier MW (la moyenne
+sur les 12 GW, 95 à 97 %) (l'hybride monte même : le ruban
 rend les heures chères plus chères, et fait délester à 8 et 12 GW). Elle tient à l'écart entre le plateau du nucléaire
 (et les heures bon marché des voisins) et les heures de gaz des voisins, deux bouts que l'industrie ajoutée n'épuise
 pas, dans un modèle où **les voisins ne réagissent pas** et où **le nucléaire module sans contrainte ni coût**. Avec une
