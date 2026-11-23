@@ -88,6 +88,11 @@ details summary { cursor: pointer; color: var(--muted); }
   <ul id="lit"></ul>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <h2 data-t="pistes_h"></h2>
   <ul id="pistes"></ul>
@@ -124,11 +129,18 @@ const T = {
     sens_note: "Toutes les résolutions du port. « 2050 » : capacités en service en 2050 (shore power existant compris). Le coût d'une tonne évitée compare au contrefactuel sans shore power du même tirage.",
     sem_h: "Une semaine chargée de 2040, heure par heure",
     sem_note: "Scénario central, semaine de plus forte demande à quai (début : jour {j}).",
-    lit_h: "Ce que disent les deux articles cités par Eliot Southon",
+    lit_h: "Ce que disent les deux articles de référence du cas (Saeedi 2026 ; Gabrielii 2025)",
     lit: [
       "Saeedi et al. 2026 (Energy Conversion and Management 352, 121053) : port à conteneurs finlandais, 72 h d'exploitation, deux postes OPS de 5 et 4 MW. Face aux moteurs dual-fuel GNL, le shore power divise environ par deux le coût des navires à quai (14 970 € contre 30 130 €) et les émissions (53,7 t contre 103,6 t) ; le coût du port, lui, monte (7 090 € contre 6 280 €). Aucun investissement compté. Le cas reprend son allocation des escales aux postes et son contrefactuel au MGO.",
       "Gabrielii et al. 2025 (Applied Energy 380, 125003) : étude qualitative de quatre ports norvégiens. Des OPS de 8 à 12 MW en projet pour 20 à 200 escales de croisière par an ; la capacité limitée du réseau est le premier frein, d'où la production locale et le stockage. Ni coût ni série d'escales.",
       "Fiches de lecture complètes : M_port_shore_power/lectures.md."
+    ],
+    lim_titre: "Ce que le cas ne compte pas",
+    lim: [
+      "Les escales sont simulées : le nombre de postes, les durées, la distribution des puissances, la tendance du trafic à Mindelo et le raccordement de Mindelo sont des choix du cas (le tableau des hypothèses le dit, ligne par ligne).",
+      "Le coût du renforcement du raccordement n'a pas de source relue (300 k€/MW, statut « mémoire »). L'investissement du shore power est tiré de devis du port de Rotterdam (CE Delft 2022), avec 1 USD pris égal à 1 € et 1 MVA à 1 MW.",
+      "Les émissions des réseaux électriques sont comptées en cycle de vie (Ember), celles du MGO (le gazole marin des navires) du réservoir à l'hélice ; l'intensité carbone du réseau cap-verdien reste constante jusqu'en 2050.",
+      "Un seul tirage du trafic par année, et une prévision parfaite (le modèle connaît d'avance toute l'année) ; 2045 et 2050 reprennent les prix de 2040 de NO3 (la zone de prix norvégienne d'Ålesund) ; pas de tarif de revente.",
     ],
     pistes_h: "Pistes de mini-projet",
     hyp: "Hypothèses : valeur, unité, source, statut",
@@ -141,7 +153,7 @@ const T = {
     leg_sem: {demande: "demande à quai (MW)", ops: "shore power (MW)", aux: "groupes des navires (MW)", pv: "PV (MW)"},
     axe_x: "émissions (kt CO₂/an)", axe_y: "coût (M€/an)",
     postes: n => n + (n > 1 ? " postes équipés" : " poste équipé"),
-    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union."
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union. Code (MIT) et notebook : dossier M_port_shore_power du dépôt pommes-case-studies."
   },
   en: {
     kicker: "POMMES case study · case M (wave 2)",
@@ -168,11 +180,18 @@ const T = {
     sens_note: "All solves for the port. “2050”: capacities in service in 2050 (existing shore power included). The cost of an avoided tonne compares with the no-shore-power counterfactual of the same draw.",
     sem_h: "A busy week of 2040, hour by hour",
     sem_note: "Central scenario, week with the highest berth demand (start: day {j}).",
-    lit_h: "What the two papers cited by Eliot Southon say",
+    lit_h: "What the case's two reference papers say (Saeedi 2026; Gabrielii 2025)",
     lit: [
       "Saeedi et al. 2026 (Energy Conversion and Management 352, 121053): a Finnish container port, 72 h of operation, two OPS berths of 5 and 4 MW. Against LNG dual-fuel engines, shore power roughly halves the ships' cost at berth (€14,970 vs €30,130) and the emissions (53.7 t vs 103.6 t); the port's cost goes up (€7,090 vs €6,280). No investment counted. The case reuses its allocation of calls to berths and its MGO counterfactual.",
       "Gabrielii et al. 2025 (Applied Energy 380, 125003): a qualitative study of four Norwegian ports. 8 to 12 MW shore power planned for 20 to 200 cruise calls a year; limited grid capacity is the main barrier, hence local generation and storage. No costs, no call series.",
       "Full reading notes: M_port_shore_power/lectures.md."
+    ],
+    lim_titre: "What the case leaves out",
+    lim: [
+      "Port calls are simulated: the number of berths, the durations, the distribution of power demands, the traffic trend at Mindelo and Mindelo's grid connection are choices of the case (the assumptions table says so, line by line).",
+      "The cost of reinforcing the grid connection has no reviewed source (300 k€/MW, status “mémoire”, i.e. from memory). The shore power investment is taken from Port of Rotterdam quotes (CE Delft 2022), with 1 USD taken as €1 and 1 MVA as 1 MW.",
+      "Grid emissions are counted over the life cycle (Ember), those of MGO (the ships' marine gas oil) from tank to propeller; the carbon intensity of the Cape Verdean grid stays constant until 2050.",
+      "A single draw of traffic per year, and perfect foresight (the model knows the whole year in advance); 2045 and 2050 reuse the 2040 prices of NO3 (Ålesund's Norwegian price zone); no resale tariff.",
     ],
     pistes_h: "Mini-project ideas",
     hyp: "Assumptions: value, unit, source, status",
@@ -185,7 +204,7 @@ const T = {
     leg_sem: {demande: "berth demand (MW)", ops: "shore power (MW)", aux: "ships' generators (MW)", pv: "PV (MW)"},
     axe_x: "emissions (kt CO₂/yr)", axe_y: "cost (€M/yr)",
     postes: n => n + (n > 1 ? " berths equipped" : " berth equipped"),
-    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union."
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union. Code (MIT) and notebook: folder M_port_shore_power of the pommes-case-studies repository."
   },
 };
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", port: "alesund", scen: null};
@@ -281,6 +300,7 @@ function render() {
   render_verdict(); render_front(); render_traj(); render_sens(); render_sem();
   document.getElementById("lit").innerHTML = t.lit.map(x => `<li>${x}</li>`).join("");
   document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(x => `<li>${x}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
   table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
   const m = D.meta;
   document.getElementById("pied").textContent = t.pied.replace("{pommes}", m.versions.pommes).replace("{craft}", m.versions.pommes_craft)

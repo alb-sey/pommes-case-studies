@@ -143,6 +143,11 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_r"></div>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <ul id="pistes"></ul>
@@ -199,7 +204,17 @@ const T = {
     r_titre: "6. Un réseau d'appoint",
     r_aide: "Le site peut acheter au réseau local à prix plat, sans limite de puissance ni coût de raccordement (borne haute de ce que vaut le réseau). L'hydrogène fait avec n'est plus renouvelable au sens européen, sauf contrat ou réseau très renouvelable.",
     th_r: ["site", "isolé (€/kg)", "réseau à 30 €/MWh", "à 60", "à 90"],
-    p_titre: "7. Pour aller plus loin (pistes de mini-projet)",
+    lim_titre: "7. Ce que le cas ne compte pas",
+    lim: [
+      "Les coûts d'équipement sont les mêmes partout, alors que le PV coûte moins cher au Chili qu'en France et que le transport des éoliennes coûte plus cher en Australie. Le coût du capital par pays est lu sur une carte d'IRENA (2019-2021, PV, avant la remontée des taux, sans prime de risque propre à l'hydrogène).",
+      "Les facteurs de charge ERA5 sont bruts, au point de grille (maille de 25 km) ; le PV est fixe, sans suivi du soleil ; l'éolien n'est pas corrigé de la densité de l'air (le site chilien est à 4 000 m) ; les pertes de 18,9 % sont celles d'un parc américain de référence.",
+      "Une année météo par résolution, connue d'avance : la pire année coûterait plus cher à tenir.",
+      "L'électrolyseur n'a ni charge minimale ni dégradation ; l'hydrogène n'est stocké qu'en réservoirs sous pression (pas de cavité saline) ; le site ne paie ni terrain, ni eau (dessalement), ni raccordement.",
+      "Le transport est compté par des coûts unitaires publiés, pas optimisé : les coûts par distance des navires et des gazoducs de 2050 (IRENA, lus sur figure) sont appliqués en 2030 ; les terminaux et le stockage au port ne sont pas comptés ; la synthèse et la liquéfaction sont payées au coût moyen de l'électricité du site ; le cours du dollar est une valeur de mémoire.",
+      "Le four à cuve (où l'hydrogène réduit le minerai en fer) repose sur deux sources (Verpoort et al. 2024 pour les consommations et l'investissement, Vogl et al. 2018 pour le coût fixe, la durée de vie et les boulettes) ; sa chaleur est supposée électrique ; sa modulation et le stock de fer n'ont pas de source. Les boulettes de minerai ont le même prix partout.",
+      "L'hydrogène fait avec l'électricité du réseau (section 6) n'est pas conforme à la règle européenne de l'hydrogène renouvelable.",
+    ],
+    p_titre: "8. Pour aller plus loin (pistes de mini-projet)",
     hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
     pied: "Météo : {meteo}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Équipements : TYNDP 2024 (millésime 2030). Coût du capital par pays : IRENA 2023. Transport : IRENA 2022 (Global hydrogen trade, Part II), Devlin et al. 2023 ; distances NGA Pub. 151. Four à cuve : Verpoort et al. 2024, Vogl et al. 2018. Pertes éoliennes : NREL 2022. Code (MIT) et notebook : dossier J_h2_ailleurs du dépôt pommes-case-studies.",
@@ -241,7 +256,17 @@ const T = {
     r_titre: "6. A backup grid",
     r_aide: "The site may buy from a local grid at a flat price, with no power limit and no connection cost (an upper bound on what the grid is worth). Hydrogen made with it is no longer renewable in the EU sense, unless under contract or on a very renewable grid.",
     th_r: ["site", "off-grid (€/kg)", "grid at 30 €/MWh", "at 60", "at 90"],
-    p_titre: "7. Going further (mini-project leads)",
+    lim_titre: "7. What the case leaves out",
+    lim: [
+      "Equipment costs are the same everywhere, whereas PV costs less in Chile than in France and transporting wind turbines costs more in Australia. The cost of capital by country is read off an IRENA map (2019-2021, PV, before interest rates rose, with no risk premium specific to hydrogen).",
+      "The ERA5 capacity factors are raw, at the grid point (25 km mesh); PV is fixed, without sun tracking; wind is not corrected for air density (the Chilean site is at 4,000 m); the 18.9 % losses are those of a reference US wind farm.",
+      "One weather year per solve, known in advance: the worst year would cost more to get through.",
+      "The electrolyser has neither minimum load nor degradation; hydrogen is stored in pressure tanks only (no salt cavern); the site pays for neither land, nor water (desalination), nor grid connection.",
+      "Transport is counted with published unit costs, not optimised: the per-distance costs of 2050 ships and pipelines (IRENA, read off a figure) are applied in 2030; terminals and port storage are not counted; synthesis and liquefaction are paid at the site's average electricity cost; the dollar exchange rate is a value from memory.",
+      "The shaft furnace (where hydrogen reduces the ore to iron) rests on two sources (Verpoort et al. 2024 for consumption and investment, Vogl et al. 2018 for the fixed cost, lifetime and pellets); its heat is assumed electric; its modulation and the iron stock have no source. Ore pellets have the same price everywhere.",
+      "Hydrogen made with grid electricity (section 6) does not comply with the European rule for renewable hydrogen.",
+    ],
+    p_titre: "8. Going further (mini-project leads)",
     hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
     th: ["assumption", "value", "unit", "source", "status"],
     pied: "Weather: {meteo}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Equipment: TYNDP 2024 (2030 vintage). Cost of capital by country: IRENA 2023. Transport: IRENA 2022 (Global hydrogen trade, Part II), Devlin et al. 2023; distances NGA Pub. 151. Shaft furnace: Verpoort et al. 2024, Vogl et al. 2018. Wind losses: NREL 2022. Code (MIT) and notebook: folder J_h2_ailleurs of the pommes-case-studies repository.",
@@ -514,6 +539,7 @@ function hyp() {
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
   document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
 }
 
 function render() {

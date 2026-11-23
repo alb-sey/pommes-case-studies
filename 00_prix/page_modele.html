@@ -143,6 +143,11 @@ footer p { margin: 0 0 6px; }
   <ul id="consequences"></ul>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <details>
     <summary data-t="t_titre"></summary>
@@ -158,7 +163,7 @@ const D = /*__DONNEES__*/null;
 const T = {
   fr: {
     kicker: "Cas d'étude POMMES · cas 0", lang: "English",
-    titre: "Les scénarios de prix : pourquoi divergent-ils ?",
+    titre: "Les jeux de prix : pourquoi divergent-ils ?",
     chapo: "Les autres cas placent une batterie, un électrolyseur ou une chaudière face à un prix horaire de l'électricité. Ce prix n'est pas connu : il sort d'un autre modèle, sous d'autres hypothèses. Mettez les jeux publiés côte à côte et regardez où ils s'accordent, et où ils divergent.",
     ecole: "Cas d'école, pas une prévision",
     zone: "Zone", annee: "Année", jeu: "Jeu mis en avant",
@@ -188,6 +193,14 @@ const T = {
       "Un revenu calculé sur un prix de modèle doit dire combien il doit aux <b>heures au plafond</b> : quelques heures à 3 000 €/MWh pèsent autant que des mois de prix modérés. Donnez-le avec et sans elles.",
       "Une valeur de flexibilité calculée sur un prix <b>arrêté à 0 €/MWh</b> ignore les heures négatives du marché réel ; calculée sur des prix observés, elle ignore le futur. Dites lequel vous utilisez.",
     ],
+    lim_titre: "6. Ce que le cas ne compte pas",
+    lim: [
+      "Le périmètre : la France (les six voisins sont sur la page, mais pas dans la section « Pourquoi »), et les années 2030 et 2040 pour les leviers. Les leviers ne se lisent que dans le jeu POMMES, sauf deux : le modèle (POMMES face au TYNDP 2026) et les heures de défaillance, où la demande n'est pas entièrement servie (celles du TYNDP 2024).",
+      "Les prix de modèle : un plancher à 0 €/MWh (aucun prix négatif, alors que le marché en a connu 352 heures en 2024 et 513 en 2025), un plafond de défaillance (3 000 €/MWh, ou de 1 000 à 2 864 €/MWh au TYNDP 2026), et la prévision parfaite d'une année : le modèle qui calcule les prix connaît d'avance toute l'année.",
+      "Un levier à la fois : les effets des leviers ne s'additionnent pas. La pente du gaz (les €/MWh d'électricité gagnés par €/MWh de gaz) dépend par exemple de la demande et de la météo.",
+      "Le TYNDP 2026 est un brouillon (version provisoire de juin 2026) : sa version finale peut changer ses prix.",
+      "Ce que change la trajectoire française « PPE » (programmation pluriannuelle de l'énergie : parc et demande) n'est pas détaillé dans la table des scénarios du dépôt (scenarios.csv). Les paliers non identifiés (85,7 €/MWh dans POMMES, 27,3 €/MWh dans le TYNDP 2024) restent des pistes.",
+    ],
     t_titre: "Tous les chiffres de la zone et de l'année",
     t_aide: "Série centrale, puis [minimum – maximum] sur toutes les séries du jeu. Ce sont les chiffres d'analyse.py, calculés à la construction de la page.",
     th_tout: ["jeu", "séries", "prix moyen (€/MWh)", "écart-type (€/MWh)", "heures < 5 €/MWh", "heures ≥ 1 000 €/MWh"],
@@ -196,7 +209,7 @@ const T = {
   },
   en: {
     kicker: "POMMES case study · case 0", lang: "Français",
-    titre: "Price scenarios: why do they diverge?",
+    titre: "Price sets: why do they diverge?",
     chapo: "The other cases put a battery, an electrolyser or a boiler in front of an hourly electricity price. That price is not known: it comes out of another model, under other assumptions. Put the published sets side by side and see where they agree, and where they diverge.",
     ecole: "A textbook case, not a forecast",
     zone: "Zone", annee: "Year", jeu: "Highlighted set",
@@ -225,6 +238,14 @@ const T = {
       "Every case gives its verdict <b>under several price sets</b>. A verdict that flips from one set to another is the message, not a defect.",
       "A revenue computed on a model price must say how much of it comes from <b>hours at the cap</b>: a few hours at 3,000 €/MWh weigh as much as months of moderate prices. Give it with and without them.",
       "A value of flexibility computed on a price <b>floored at 0 €/MWh</b> misses the negative hours of the real market; computed on observed prices, it misses the future. Say which one you use.",
+    ],
+    lim_titre: "6. What the case leaves out",
+    lim: [
+      "The scope: France (the six neighbours are on the page, but not in the “Why” section), and the years 2030 and 2040 for the levers. The levers can only be read in the POMMES set, except two: the model (POMMES against TYNDP 2026) and the scarcity hours, when demand is not fully served (those of TYNDP 2024).",
+      "Model prices: a floor at 0 €/MWh (no negative price, whereas the market had 352 such hours in 2024 and 513 in 2025), a scarcity cap (3,000 €/MWh, or 1,000 to 2,864 €/MWh in TYNDP 2026), and perfect foresight of one year: the model that computes the prices knows the whole year in advance.",
+      "One lever at a time: the effects of the levers do not add up. The gas slope (the €/MWh of electricity gained per €/MWh of gas), for instance, depends on demand and weather.",
+      "TYNDP 2026 is a draft (provisional version of June 2026): its final version may change its prices.",
+      "What the French “PPE” trajectory (the multi-annual energy plan: fleet and demand) changes is not detailed in the repository's scenario table (scenarios.csv). The unidentified steps (85.7 €/MWh in POMMES, 27.3 €/MWh in TYNDP 2024) remain leads.",
     ],
     t_titre: "All the numbers for the zone and year",
     t_aide: "Central series, then [minimum – maximum] over all series of the set. These are the numbers of analyse.py, computed when the page is built.",
@@ -506,6 +527,7 @@ function render() {
   seg("echelle", "echelle", [["300", t.e300], ["tout", t.etout]]);
   seg("indic", "indic", Object.entries(INDIC[S.lang]).map(([k, v]) => [k, v[0]]));
   document.getElementById("consequences").innerHTML = t.consequences.map(c => `<li>${c}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
   seg("pq_annee", "pq_annee", [[2030, "2030"], [2040, "2040"]]);
   monotone(); strip(); artefacts(); pourquoi(); tout();
   const jeux = JEUX.map(j => { const m = D.meta.jeux[j], cc = (m.licence || "").replace(/-/g, " ").replace("CC BY 4.0", "CC BY 4.0");

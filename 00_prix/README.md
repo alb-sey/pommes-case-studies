@@ -1,4 +1,4 @@
-# Cas 0 — Les scénarios de prix : pourquoi divergent-ils ?
+# Cas 0 — Les jeux de prix : pourquoi divergent-ils ?
 
 Les cas suivants placent une installation (batterie, électrolyseur, chaudière, flotte de VE) face à un prix
 horaire de l'électricité. Ce prix sort d'un autre modèle, sous d'autres hypothèses. Ce cas met côte à côte, pour la

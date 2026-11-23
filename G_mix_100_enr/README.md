@@ -67,9 +67,10 @@ committée à part. Tout tourne hors ligne depuis un clone (données gelées dan
 ## Résultats (grille du 18/11/2026, 21 résolutions, commit `ced2f9b`)
 
 Parc de base, 3 WS publiés pondérés : **107,7 TWh/an délestés** (médiane du scan des 30 WS : 124 TWh/an ; toutes les
-années délestent). Pire année **WS076, semaine 1** (mi-janvier) : résidu détecté 22,2 TWh, **20,4 TWh délestés cette
-semaine**, 122 TWh sur l'année, 140 GW au pire, prix moyen FR 1 072 €/MWh. La pire semaine détectée sur les profils
-est la même que celle du délestage du modèle dans les 30 WS.
+années délestent). Pire année **WS076, semaine 1** (du 8 au 14 janvier) : résidu détecté 22,2 TWh, **20,4 TWh
+délestés cette semaine** quand cette année est résolue seule (20,6 dans le balayage des 30 années, résolues par dix),
+122 TWh sur l'année, 140 GW au pire dans un seul pays (251 GW à la fois sur les quatre), prix moyen FR 1 072 €/MWh.
+La pire semaine détectée sur les profils est celle du délestage du modèle dans 22 des 30 WS.
 
 Leviers (délesté, 3 WS pondérés, TWh/an ; entre parenthèses sur WS076) : EnR ×2 **11,2** (35,4) ; turbine H₂ 5 GW/pays
 **54,5** (79,4) ; nucléaire FR +10 GW 83,5 (103,5) ; batteries ×4 77,3 (90,8) ; STEP ×4 97,2 (112,3) ; +2 GW FR 97,9
