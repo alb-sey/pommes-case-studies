@@ -21,6 +21,9 @@ from pommes_cases.hypotheses import load_hypotheses  # noqa: E402
 from pommes_cases.page import _REMOTE, MARKER  # noqa: E402
 from pommes_cases.results import MAX_SOLVES  # noqa: E402
 
+# Plafonds levés par décision écrite dans la rubrique « Tranché » du README du cas
+PLAFONDS = {"C_thermosensibilite": 63}  # 23/11/2026 : le levier S ajoute 36 résolutions
+
 CASES = [p.parent for p in REPO.glob("*/card.yaml")]
 
 
@@ -66,7 +69,7 @@ def test_pages_autonomes_et_grilles_bornees():
         if (c / "page.html").exists():
             assert not _REMOTE.search((c / "page.html").read_text(encoding="utf-8")), c.name
         if (c / "results.json").exists():
-            assert json.loads((c / "results.json").read_text())["meta"]["n_resolutions"] <= MAX_SOLVES, c.name
+            assert json.loads((c / "results.json").read_text())["meta"]["n_resolutions"] <= PLAFONDS.get(c.name, MAX_SOLVES), c.name
 
 
 def test_arbitrage_valeur_analytique():
@@ -252,9 +255,25 @@ def test_calendrier_tyndp():
     assert inspect.signature(S._calendrier).parameters["jour0"].default == S._jour0_donnees()
 
 
+def test_thermosensibilite_levier_s():
+    """Cas C : la demande TYNDP 2035 a S ≈ 2,2 GW/°C (définition RTE) ; le facteur de la part chauffage redonne le S
+    visé en médiane des 30 années météo ; la climatisation et la part fixe ne bougent pas."""
+    M = _modele("C_thermosensibilite")
+    dec = M.decomposition()
+    ws = M.tous_les_ws()
+    T = {w: M.temperature(M.ANNEE, w) for w in ws}
+    s0 = np.median([M.thermosensibilite(M.demande(dec, T[w]), T[w]) for w in ws])
+    assert abs(s0 - M.V("s_tyndp")) < 0.05, s0
+    for s in (1.5, 5.0):
+        d2 = M.a_l_echelle(dec, M.facteur_chauffage(dec, s))
+        assert abs(np.median([M.thermosensibilite(M.demande(d2, T[w]), T[w]) for w in ws]) - s) < 1e-6
+        t = T["WS037"]
+        assert np.allclose(M.demande(d2, t) - d2.chauffage(t), M.demande(dec, t) - dec.chauffage(t))
+
+
 def test_thermosensibilite_demande_reconstruite():
     """Cas C : la régression retrouve l'énergie annuelle des 3 années météo publiées à 1 TWh près ; le COP du TYNDP
-    croît avec la température ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""
+    croît avec la température (2,50 à −10 °C) ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""
     M = _modele("C_thermosensibilite")
     from pommes_cases import systeme_fr as S
     dec = M.decomposition()
@@ -263,7 +282,10 @@ def test_thermosensibilite_demande_reconstruite():
         d = M.demande(dec, M.temperature(M.ANNEE, w)).sum() / 1e6
         ref = S.horaire(M.ANNEE, w)["demande_native"].sum() / 1e6
         assert abs(d - ref) < 1.0, (w, d, ref)
-    assert (np.diff(M.cop(np.linspace(-15, 20, 36))) > 0).all()
+    # le COP croît avec la température, et reste au minimum de la cubique en dessous (≈ −12,3 °C en 2035)
+    assert (np.diff(M.cop(np.linspace(-12, 20, 33))) > 0).all()
+    assert (np.diff(M.cop(np.linspace(-20, -12.5, 16))) == 0).all()
+    assert abs(M.cop(np.array([-10.0]))[0] - 2.505) < 0.01  # COP du TYNDP à −10 °C (FR00, 30 WS)
     assert abs(M.chaleur_fossile_twh() - (113.6 + 56) * 0.93) < 1e-9
     # le profil de chaleur : degrés-heures seuls (sans les pentes sous 5 et 0 °C), une année moyenne donne toute la chaleur
     norm = M.normalisation(dec)

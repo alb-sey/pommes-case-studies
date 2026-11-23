@@ -430,19 +430,21 @@
    "en": "Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as their efficiency drops in cold spells. What does this peak cost the French power system of 2035, and how much does the answer change from a mild winter to a cold one?"
   },
   "resume": {
-   "fr": "Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026. La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC, 26 hivers sur 30 passent sans délestage si les voisins vendent au prix moyen (borne optimiste ; France isolée : aucun) ; avec tout le fossile en PAC, le surcoût pour le système électrique va de 3,0 à 10,9 Md€/an selon l'hiver (64 à 146 €/MWh de PAC), aux trois quarts de l'énergie, et la capacité ferme qui manque de 0 à 52 GW. En regard, le gaz et le fioul évités valent 12 Md€/an.",
-   "en": "An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026. Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of 30 pass without load shedding if the neighbours sell at the average price (optimistic bound; France isolated: none); with all fossil heating moved to heat pumps, the extra cost for the power system ranges from 3.0 to 10.9 bn€/yr depending on the winter (64 to 146 €/MWh of heat pumps), three quarters of it energy, and the missing firm capacity from 0 to 52 GW. Against it, the avoided gas and oil are worth 12 bn€/yr."
+   "fr": "Un dispatch horaire de la France en 2035 (parc du TYNDP 2026, fixé), rejoué sur les 30 années météo du TYNDP 2026. La demande est séparée en une part fixe et une part thermosensible par une régression sur la température ; les pompes à chaleur remplacent 25 à 100 % du chauffage fossile de 2023, au COP horaire du TYNDP. Résultat : sans PAC, 26 hivers sur 30 passent sans délestage si les voisins vendent au prix moyen (borne optimiste ; France isolée : aucun) ; avec tout le fossile en PAC, le surcoût pour le système électrique va de 3,0 à 10,6 Md€/an selon l'hiver (64 à 145 €/MWh de PAC), aux trois quarts de l'énergie, et la capacité ferme qui manque de 0 à 49 GW. En regard, le gaz et le fioul évités valent 12 Md€/an. Second levier, le lien avec l'outil « parc bâti » du parcours : la thermosensibilité nationale S (2,2 GW/°C pour la demande TYNDP 2035, définition RTE). Chaque GW/°C de plus coûte environ 2 Md€/an en médiane des hivers autour de 2,2 GW/°C, et près de 5 vers 4 à 5 GW/°C ; un parc rénové (S = 1,5) en fait gagner 1,5.",
+   "en": "An hourly dispatch of France in 2035 (TYNDP 2026 fleet, fixed), replayed over the 30 weather years of TYNDP 2026. Demand is split into a fixed part and a temperature-sensitive part by a regression on temperature; heat pumps replace 25 to 100 % of 2023 fossil heating, at the TYNDP hourly COP. Result: without heat pumps, 26 winters out of 30 pass without load shedding if the neighbours sell at the average price (optimistic bound; France isolated: none); with all fossil heating moved to heat pumps, the extra cost for the power system ranges from 3.0 to 10.6 bn€/yr depending on the winter (64 to 145 €/MWh of heat pumps), three quarters of it energy, and the missing firm capacity from 0 to 49 GW. Against it, the avoided gas and oil are worth 12 bn€/yr. Second lever, the link with the course's “building stock” tool: the national temperature sensitivity S (2.2 GW/°C for TYNDP 2035 demand, RTE definition). Each extra GW/°C costs about 2 bn€/yr in the median winter around 2.2 GW/°C, and nearly 5 towards 4 to 5 GW/°C; a retrofitted stock (S = 1.5) saves 1.5."
   },
   "on_apprend": {
    "fr": [
     "séparer une courbe de charge en part fixe et part thermosensible par une régression, et la recalculer pour une autre météo",
     "pourquoi une seule année météo ne suffit pas à dimensionner un système : le même choix coûte du simple au triple et demi selon l'hiver",
+    "relier un scénario de parc bâti au système électrique par une seule grandeur, la thermosensibilité nationale (GW/°C), et voir que son coût croît plus vite qu'elle",
     "séparer un surcoût en énergie et en puissance, et rendre unique une grandeur que le programme linéaire laisse libre (le délestage maximal)",
     "lire le coût marginal horaire sortant du modèle et le comparer aux prix publiés pour les mêmes années météo"
    ],
    "en": [
     "split a load curve into fixed and temperature-sensitive parts with a regression, and recompute it for another weather",
     "why a single weather year is not enough to size a system: the same choice costs one to three and a half times as much depending on the winter",
+    "link a building-stock scenario to the power system through one quantity, the national temperature sensitivity (GW/°C), and see that its cost grows faster than it does",
     "split an extra cost into energy and capacity, and make unique a quantity the linear program leaves free (the largest load shedding)",
     "read the hourly marginal cost out of the model and compare it with the published prices for the same weather years"
    ]
@@ -460,13 +462,13 @@
    "en": "No exogenous price for France: the price comes out of the model, over 30 weather years; neighbours at the TYNDP 2026 NT+ price; benchmark against the published POMMES price for the same 30 weather years."
   },
   "point_de_depart": {
-   "fr": "Le notebook « charge thermosensible » de l'édition 2025 : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3). En moyenne des 30 années, ce cas retombe sur 56 TWh ; ce qui manquait, c'est la dispersion d'un hiver à l'autre (45 à 75 TWh) et la pointe (26 à 52 GW).",
-   "en": "The 2025 “thermosensitive load” notebook: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3). Averaged over the 30 years, this case lands back on 56 TWh; what was missing is the spread from one winter to another (45 to 75 TWh) and the peak (26 to 52 GW)."
+   "fr": "Le notebook « charge thermosensible » de l'édition 2025 : son texte annonçait 68 TWh de PAC, son code 56 (169 TWh de fossile divisés par un COP de 3). En moyenne des 30 années, ce cas retombe sur 56 TWh ; ce qui manquait, c'est la dispersion d'un hiver à l'autre (45 à 75 TWh) et la pointe (26 à 49 GW).",
+   "en": "The 2025 “thermosensitive load” notebook: its text announced 68 TWh of heat pumps, its code 56 (169 TWh of fossil fuel divided by a COP of 3). Averaged over the 30 years, this case lands back on 56 TWh; what was missing is the spread from one winter to another (45 to 75 TWh) and the peak (26 to 49 GW)."
   },
   "pistes_mini_projet": {
    "fr": [
     "Été extrême : un été comme 2026 (chaleur, climatisation, nucléaire bridé par la température des fleuves) peut-il devenir la norme, que coûte-t-il, et que faut-il ajouter au mix (batteries, TAC, solaire) ? Variante prête : C_thermosensibilite/ete/",
-    "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?",
+    "Rénovation contre pompes à chaleur : prendre S dans l'outil « parc bâti » pour chaque scénario (resoudre(..., s_cible=S)), puis reconstruire la forme horaire de chaque technologie, ce que S ne voit pas",
     "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?",
     "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures",
     "Les voisins ont froid aussi : donner aux voisins la météo de chaque année (multi-nœuds, cas F)",
@@ -474,7 +476,7 @@
    ],
    "en": [
     "Extreme summer: can a summer like 2026 (heat, air conditioning, nuclear derated by river temperature) become the norm, what does it cost, and what should the mix add (batteries, OCGTs, solar)? Ready-made variant: C_thermosensibilite/ete/",
-    "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?",
+    "Retrofit versus heat pumps: take S from the “building stock” tool for each scenario (resoudre(..., s_cible=S)), then rebuild the hourly shape of each technology, which S cannot see",
     "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?",
     "Smart heating and building inertia: shifting heating by a few hours",
     "Neighbours are cold too: give the neighbours each year's weather (multi-node, case F)",

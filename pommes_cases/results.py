@@ -29,10 +29,13 @@ def _clean(x):
     return x
 
 
-def write_results(path: Path, tables: dict, solves: list[dict], **meta) -> dict:
-    """Écrit ``path`` : ``{"meta", "resolutions", "tables"}``. ``tables`` : ``{nom: liste de dicts}``."""
-    if len(solves) > MAX_SOLVES:
-        raise ValueError(f"{len(solves)} résolutions : la grille d'un cas en compte {MAX_SOLVES} au plus")
+def write_results(path: Path, tables: dict, solves: list[dict], max_solves: int = MAX_SOLVES, **meta) -> dict:
+    """Écrit ``path`` : ``{"meta", "resolutions", "tables"}``. ``tables`` : ``{nom: liste de dicts}``.
+
+    ``max_solves`` : le plafond de la grille, 30 par défaut ; un cas ne le lève que sur décision écrite dans la
+    rubrique « Tranché » de son README (cas C, 23/11/2026 : 63)."""
+    if len(solves) > max_solves:
+        raise ValueError(f"{len(solves)} résolutions : la grille de ce cas en compte {max_solves} au plus")
     doc = {
         "meta": {"date": date.today().isoformat(), "commit": git_commit(path.parent), "machine": platform.platform(),
                  "n_resolutions": len(solves), "temps_total_s": round(sum(s.get("resolution_s", 0) + s.get(

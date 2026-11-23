@@ -74,9 +74,10 @@ pompes_a_chaleur:
      statut: choix du cas, remarque: "les pentes sous 5 et 0 °C de la régression sont électriques (elles contiennent déjà la baisse du COP) : les garder puis diviser par COP(t) comptait deux fois le COP (pointe des PAC ≈ 20 % trop haute dans la version du 12/11)"}
   - {id: chaleur_fossile, nom: chaleur à fournir par les PAC (tout le fossile), valeur: 157.7, unite: TWh_th,
      formule: "(113,6 + 56) × 0,93", source: model.chaleur_fossile_twh, statut: calculé}
-  - {id: cop, nom: COP horaire des PAC, valeur: "2,3 à −10 °C ; 2,6 à 0 °C ; 3,3 à 15 °C", unite: "-",
-     source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,01) : data/systeme/fr_parc.parquet",
-     statut: calculé}
+  - {id: cop, nom: COP horaire des PAC, valeur: "2,5 à −10 °C ; 2,65 à 0 °C ; 3,25 à 15 °C", unite: "-",
+     source: "TYNDP 2026, Heat/COP_2035.xlsx (France, 30 WS), cubique de la température pondérée population (écart ≤ 0,005) : data/systeme/fr_parc.parquet",
+     statut: calculé,
+     remarque: "tenu à son minimum (2,50) sous −12,3 °C, où la cubique remonterait ; aucune heure des 30 WS ne descend sous −10,6 °C. Jusqu'au 23/11/2026, la cubique était ajustée en float32 et sous-estimait le grand froid (2,33 au lieu de 2,50 à −10 °C, écart max 0,19)"}
   - {id: erreur_2025, nom: PAC du notebook de 2025 (texte 68 TWh, code 56 TWh), valeur: "56 = 169 / 3 ; 68 = 169 / 2,5",
      unite: TWh, source: "notebook « thermosensitive_load » de l'édition 2025 : le texte annonce un COP de 3 mais 68 TWh",
      statut: calculé,
@@ -89,6 +90,22 @@ pompes_a_chaleur:
      formule: "gaz 30,3 €/MWh + 0,205 tCO₂/MWh × 197,5 €/t",
      source: "gaz et CO₂ du TYNDP 2026 NT+ 2035, lus dans data/systeme/fr_parc.parquet (prix_gaz, co2_ccgt, prix_co2)",
      statut: calculé, remarque: "tout au prix du gaz : borne basse (le fioul, 27,6 TWh dans les logements, coûte plus cher et émet plus) ; ni l'investissement des PAC ni celui des chaudières évitées ne sont comptés"}
+
+thermosensibilite:
+  - {id: s_definition, nom: thermosensibilité nationale d'hiver S (définition), valeur: "pente de la demande journalière sur la température journalière, jours sous 15 °C, sans correction de calendrier", unite: GW/°C,
+     source: "définition de RTE (« en hiver, en dessous de 15 °C, une baisse de la température de 1 °C conduit à une augmentation de l'ordre de 2 400 MW », Futurs énergétiques 2050, ch. 8, § 8.3.1), reprise par la pente d'hiver de l'outil « parc bâti et thermosensibilité » du parcours (Net Zero Game, app/blocks/batiment.yaml, winter_slope) ; model.thermosensibilite",
+     statut: choix du cas,
+     remarque: "le lien entre l'outil et le cas (Tranché du 23/11/2026) : l'outil donne S pour un scénario de parc (rénovation, sobriété, PAC, hybrides), le cas en calcule le coût. Avec des effets de mois, comme la régression du cas, la pente tombe à 1,5-1,8 GW/°C : une pente se cite avec sa méthode"}
+  - {id: s_rte_2020, nom: thermosensibilité d'hiver de la consommation française en 2020, valeur: 2.4, unite: GW/°C,
+     source: "RTE, Bilan électrique 2020, p. 19, cité par l'outil « parc bâti » (thermo_winter_ref) ; RTE donne 2,0 à 2,4 GW/°C en 2026 (Bilan du premier semestre 2026, p. 14)",
+     statut: repris, remarque: "ordre de grandeur de contrôle : le cas ne s'en sert pas dans le calcul"}
+  - {id: s_tyndp, nom: thermosensibilité de la demande TYNDP 2035 (sans PAC ajoutées), valeur: 2.2, unite: GW/°C,
+     source: "model.thermosensibilite sur la demande native reconstruite des 30 années météo (médiane ; 2,0 à 2,3 selon l'année) ; 2,21 à 2,29 sur la demande publiée des 3 WS du TYNDP",
+     statut: calculé}
+  - {id: s_grille, nom: thermosensibilité nationale visée (levier S), valeur: [1.5, 2.0, 2.6, 3.0, 3.85, 5.0], unite: GW/°C,
+     source: "balayée (voisins moyens et France isolée, sans PAC ajoutées) : la part chauffage de la demande native est multipliée par le facteur k qui donne S en médiane des 30 années météo (model.facteur_chauffage, k = 0,59 à 2,65). 2,6, 3,0 et 3,85 sont les S des parts de PAC 25, 50 et 100 %",
+     statut: choix du cas,
+     remarque: "S ne dit que la pente : à même S, une PAC dont le COP baisse par grand froid creuse plus la pointe que la demande mise à l'échelle, une hybride moins. Pas de combustible évité pour ce levier : seul l'outil sait quel vecteur perd sa chaleur"}
 
 pointe:
   - {id: tac_invest, nom: investissement d'une turbine à combustion (TAC), valeur: 600000, unite: €/MW,
@@ -112,7 +129,7 @@ pointe:
 sensibilites:
   - {id: sens_cop_m10, nom: COP à −10 °C (sensibilité), valeur: 1.9, unite: "-",
      formule: "COP(t) × [1 − (1 − 1,9 / COP(−10 °C)) × (7 − t) / 17] sous 7 °C",
-     source: "milieu de la plage 1,8 à 2,0 proposée à la relecture pour des PAC air-eau du parc existant par grand froid ; le COP du TYNDP vaut 2,3 à −10 °C",
+     source: "milieu de la plage 1,8 à 2,0 proposée à la relecture pour des PAC air-eau du parc existant par grand froid ; le COP du TYNDP vaut 2,5 à −10 °C",
      statut: choix du cas, remarque: "tout le fossile en PAC, voisins moyens, 30 années météo (3 résolutions) ; model.cop(..., variante)"}
   - {id: sens_cop_pivot, nom: température où la sensibilité du COP commence, valeur: 7, unite: °C,
      source: "point de mesure A7 des PAC air-eau (norme EN 14511) ; choix", statut: choix du cas}

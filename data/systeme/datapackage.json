@@ -57,20 +57,20 @@
       "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
       "licence": "CC-BY-4.0",
       "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
-      "construit": "2026-11-12",
+      "construit": "2026-11-23",
       "script": "data/construire_systeme.py"
     },
     {
       "name": "fr_parc",
       "type": "systeme",
       "path": "fr_parc.parquet",
-      "sha256": "c862e90496f76d90bcc985d8bc6f2b8b499b1fdbf87fdf014d0acb434258b3da",
+      "sha256": "01253812de2c3881a3cbcc1a5f485ca16bd5072b87f6b32a9b7288cd3cfce5f6",
       "titre": "Parc, combustibles, CO₂, effacements, électrolyse, flotte de VE et COP des PAC en France, TYNDP 2026 NT+",
       "source": "ENTSO-E & ENTSOG, TYNDP 2026 Scenarios, National Trends + (version provisoire du 10/06/2026)",
       "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
       "licence": "CC-BY-4.0",
       "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
-      "construit": "2026-11-12",
+      "construit": "2026-11-23",
       "script": "data/construire_systeme.py"
     },
     {
@@ -83,7 +83,7 @@
       "url": "https://2026.entsos-tyndp-scenarios.eu/download/",
       "licence": "CC-BY-4.0",
       "attribution": "« TYNDP 2026 Scenarios », ENTSO-E & ENTSOG (version provisoire, juin 2026), CC BY 4.0",
-      "construit": "2026-11-12",
+      "construit": "2026-11-23",
       "script": "data/construire_systeme.py"
     }
   ]
