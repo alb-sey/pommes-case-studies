@@ -73,6 +73,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <p class="note" data-t="p_aide"></p>
@@ -128,12 +133,12 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_sens"></div>
 </section>
 
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
-  <ul id="limites" class="note" style="padding-left:18px;margin:0"></ul>
+  <ul id="lim" class="note" style="padding-left:18px;margin:0"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hy_titre"></summary>
     <p class="note" data-t="hy_aide"></p>
@@ -152,6 +157,8 @@ const T = {
     titre: "Thermosensibilité : que coûte la pointe d'hiver, selon la météo ?",
     chapo: "Remplacer les chaudières au gaz et au fioul par des pompes à chaleur ajoute de l'électricité surtout quand il fait froid, et d'autant plus que le COP baisse par grand froid. Que coûte cette pointe au système français de 2035, et de combien la réponse change-t-elle d'un hiver à l'autre ? Le même système, rejoué sur les 30 années météo du TYNDP 2026.",
     ecole: "Cas d'école, pas une prévision",
+    verdict_titre: "Le verdict",
+    verdict: "Passer aux pompes à chaleur (PAC) tout le chauffage au gaz et au fioul de 2023 coûte au système électrique français de 2035 de 3,0 à 10,6 Md€/an selon l'hiver (médiane 5,8 Md€/an sur les 30 années météo du TYNDP 2026, voisins vendant au prix horaire moyen), surtout en énergie (76 % du surcoût). La capacité ferme qui manque alors va de 0 à 49 GW (25 GW dans l'hiver médian) : dimensionner sur l'hiver médian ne suffit pas. En regard, le gaz et le fioul que les chaudières ne brûlent plus valent 12,0 Md€/an, plus que le surcoût dans chacun des 30 hivers (ni l'achat des PAC ni celui des chaudières ne sont comptés).",
     p_titre: "1. Le surcoût pour le système électrique, hiver par hiver",
     p_aide: "Chaque barre est une année météo (classées de la moins chère à la plus chère), par rapport à la même année sans PAC. Énergie : le coût d'exploitation en plus, et le combustible d'une turbine à combustion (TAC) pour l'énergie qui serait délestée. Puissance : la capacité ferme qui manque pour ne rien délester, payée au prix annuel d'une TAC. Le trait : le gaz et le fioul que les chaudières ne brûlent plus, au gaz et au CO₂ du TYNDP 2035. Ni l'achat des PAC ni celui des chaudières évitées ne sont comptés.",
     part: "Part du chauffage fossile de 2023 passée aux PAC", voisins: "Voisins",
@@ -188,6 +195,8 @@ const T = {
     titre: "Temperature sensitivity: what does the winter peak cost, depending on the weather?",
     chapo: "Replacing gas and oil boilers with heat pumps adds electricity mostly when it is cold, all the more as the COP drops in cold spells. What does this peak cost the French power system of 2035, and how much does the answer change from one winter to the next? The same system, replayed over the 30 weather years of TYNDP 2026.",
     ecole: "A textbook case, not a forecast",
+    verdict_titre: "The verdict",
+    verdict: "Switching all the 2023 gas and oil heating to heat pumps costs the French power system of 2035 3.0 to 10.6 bn€/yr depending on the winter (median 5.8 bn€/yr over the 30 weather years of TYNDP 2026, neighbours selling at the mean hourly price), mostly in energy (76 % of the extra cost). The firm capacity then missing ranges from 0 to 49 GW (25 GW in the median winter): sizing on the median winter is not enough. By comparison, the gas and oil the boilers no longer burn are worth 12.0 bn€/yr, more than the extra cost in each of the 30 winters (neither buying the heat pumps nor the boilers is counted).",
     p_titre: "1. The extra cost for the power system, winter by winter",
     p_aide: "Each bar is a weather year (sorted from cheapest to most expensive), compared with the same year without heat pumps. Energy: the extra operating cost, and the fuel of a gas turbine (OCGT) for the energy that would be shed. Capacity: the firm capacity missing to shed nothing, paid at the annual cost of an OCGT. The line: the gas and oil the boilers no longer burn, at the TYNDP 2035 gas and CO₂ prices. Neither the heat pumps nor the avoided boilers are paid for.",
     part: "Share of 2023 fossil heating moved to heat pumps", voisins: "Neighbours",
@@ -433,7 +442,7 @@ function sensibilites() {
     : `The median extra cost ranges from ${fmt(Math.min(...m) / 1000, 1)} (${noms(lo)}) to ${fmt(Math.max(...m) / 1000, 1)} bn€/yr (${noms(hi)}), against ${fmt(b.surcout_systeme_meur_med / 1000, 1)} for the case: none of these assumptions changes the order of magnitude, nor the spread between winters. The worst winter reaches ${fmt(pire.surcout_systeme_meur_max / 1000, 1)} bn€/yr with ${court(pire)}, barely above the avoided fuel (${fmt(pire.combustible_evite_meur_med / 1000, 1)}).`;
 }
 
-function limites() { document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x}</li>`).join(""); }
+function limites() { document.getElementById("lim").innerHTML = LIMITES[S.lang].map(x => `<li>${x}</li>`).join(""); }
 
 function hyp() {
   const t = T[S.lang];
