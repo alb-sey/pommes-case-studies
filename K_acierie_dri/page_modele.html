@@ -76,6 +76,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="f_titre"></h2>
   <p class="note" data-t="f_aide"></p>
@@ -137,7 +142,7 @@ footer p { margin: 0 0 6px; }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hyp_titre"></summary>
     <p class="note" data-t="hyp_aide"></p>
@@ -156,6 +161,8 @@ const T = {
     titre: "Une aciérie DRI qui choisit son gaz heure par heure : que vaut sa flexibilité, que lui retire une rampe ?",
     chapo: "Une aciérie à réduction directe et four à arc produit 2 Mt d'acier par an, en ruban. Son four de réduction peut marcher à l'hydrogène (fait sur place par électrolyse), au gaz naturel, ou au gaz avec captage du CO₂. S'il change de mélange au gré du prix de l'électricité, combien épargne-t-il par tonne ? Et si on ne lui permet de basculer qu'en six heures, un jour ou une semaine ?",
     ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    verdict_titre: "Le verdict",
+    verdict: "Sous TYNDP 2026 NT+ en 2030, une aciérie qui choisit librement, heure par heure, entre l'hydrogène et le gaz avec captage du CO₂ épargne 15,0 €/t d'acier par rapport à un four figé (mélange constant toute l'année ; CO₂ du scénario, électrolyseur déjà construit) ; sur les quatre jeux de prix, 4 à 22 €/t en 2030 et 10 à 75 €/t en 2040. En 2030, un four qui ne peut basculer qu'en un jour ne garde que 17 à 41 % de cette valeur, en une semaine 2 à 11 % ; en 2040, sous TYNDP 2026 NT+ et POMMES sur le TYNDP 2026, les heures bon marché viennent par longues séquences et une rampe d'une semaine en garde 73 à 89 %. Cette flexibilité ne paie pas l'électrolyseur (≈ 109 €/t d'annuité et de coût fixe en 2030) : libre de le dimensionner, le modèle n'en construit qu'en 2040, au CO₂ de 297,5 €/t de ces deux jeux.",
     f_titre: "1. Ce que vaut la flexibilité du four, selon la rampe",
     f_aide: "Électrolyseur de taille fixée (de quoi tout faire à l'hydrogène, ≈ 1 050 MW électriques en 2030). Valeur de la flexibilité : ce que le four épargne, par tonne d'acier, par rapport au même four au mélange figé toute l'année, sans réservoir. La rampe dit en combien d'heures le four peut basculer complètement d'un mode à l'autre. Série centrale de chaque jeu de prix ; gaz du scénario qui a produit ces prix.",
     annee: "Année", co2: "Prix du CO₂", res: "Réservoir d'hydrogène", jeu: "Jeu de prix", config: "Four",
@@ -193,6 +200,8 @@ const T = {
     titre: "A DRI steelworks choosing its gas hour by hour: what is its flexibility worth, what does a ramp take away?",
     chapo: "A direct-reduction and electric-arc-furnace steelworks produces 2 Mt of steel a year, flat. Its reduction shaft can run on hydrogen (made on site by electrolysis), on natural gas, or on gas with CO₂ capture. If it changes its mix with the electricity price, how much does it save per tonne? And if it may only switch over in six hours, a day or a week?",
     ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    verdict_titre: "The verdict",
+    verdict: "Under TYNDP 2026 NT+ in 2030, a steelworks that freely chooses, hour by hour, between hydrogen and gas with CO₂ capture saves 15.0 €/t of steel compared with a fixed furnace (constant mix all year; scenario CO₂, electrolyser already built); across the four price sets, 4 to 22 €/t in 2030 and 10 to 75 €/t in 2040. In 2030, a furnace that can only switch over a day keeps just 17 to 41 % of this value, over a week 2 to 11 %; in 2040, under TYNDP 2026 NT+ and POMMES on TYNDP 2026, cheap hours come in long runs and a one-week ramp keeps 73 to 89 % of it. This flexibility does not pay for the electrolyser (≈ 109 €/t of annuity and fixed cost in 2030): free to size it, the model only builds one in 2040, at the 297.5 €/t CO₂ price of these two sets.",
     f_titre: "1. What the shaft's flexibility is worth, by ramp",
     f_aide: "Fixed-size electrolyser (enough to run all on hydrogen, ≈ 1,050 MW electric in 2030). Value of flexibility: what the shaft saves, per tonne of steel, compared with the same shaft at a mix frozen all year, without a tank. The ramp says in how many hours the shaft can switch fully from one mode to another. Central series of each price set; gas from the scenario that produced these prices.",
     annee: "Year", co2: "CO₂ price", res: "Hydrogen tank", jeu: "Price set", config: "Shaft",

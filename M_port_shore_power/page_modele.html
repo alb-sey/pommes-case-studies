@@ -52,9 +52,9 @@ details summary { cursor: pointer; color: var(--muted); }
   <div class="ports" id="ports"></div>
 </header>
 
-<section class="card">
+<section class="card" id="verdict">
   <h2 data-t="verdict_h"></h2>
-  <p class="verdict" id="verdict"></p>
+  <p class="verdict" id="verdict_txt"></p>
 </section>
 
 <section class="card">
@@ -98,7 +98,7 @@ details summary { cursor: pointer; color: var(--muted); }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<section class="card" id="hypotheses"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
 <script>
@@ -229,7 +229,7 @@ function render_verdict() {
   const eq = a.ops_mw.filter(x => x > 0.05).length;
   const tonne = r.cout_tonne_evitee === null ? "" : (r.cout_tonne_evitee < 0 ? t.tonne_neg.replace("{t}", fmt(-r.cout_tonne_evitee))
     : t.tonne_pos.replace("{t}", fmt(r.cout_tonne_evitee)));
-  document.getElementById("verdict").textContent = t.verdict.replace("{port}", t.port[S.port].split(" — ")[0]).replace("{co2}", fmt(r.prix_co2))
+  document.getElementById("verdict_txt").textContent = t.verdict.replace("{port}", t.port[S.port].split(" — ")[0]).replace("{co2}", fmt(r.prix_co2))
     .replace("{ops}", fmt(a.ops_total_mw, 1)).replace("{postes}", t.postes(eq))
     .replace("{reseau}", a.renforcement_mw > 0.05 ? t.reseau.replace("{r}", fmt(a.renforcement_mw, 1)) : "")
     .replace("{pv}", a.pv_mw > 0.05 ? t.pv.replace("{pv}", fmt(a.pv_mw, 1)).replace("{b}", fmt(a.batterie_mwh || 0, 1)) : "")

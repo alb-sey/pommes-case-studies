@@ -82,6 +82,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="a_titre"></h2>
   <p class="note" data-t="a_aide"></p>
@@ -162,7 +167,7 @@ footer p { margin: 0 0 6px; }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hyp_titre"></summary>
     <p class="note" data-t="hyp_aide"></p>
@@ -181,6 +186,8 @@ const T = {
     titre: "À quel prix du CO₂ l'industrie française change-t-elle de procédé, et qu'est-ce qui se verrouille ?",
     chapo: "Acier, ciment, verre, ammoniac, méthanol, oléfines : le modèle pommes-industry, réduit à la France, choisit année par année les procédés qui servent la demande au moindre coût, en connaissant d'avance tous les prix. On balaie le prix du CO₂ de 0 à 300 €/t sous quatre jeux de prix de l'électricité, et on regarde ce qui bascule, ce que cela demande au système électrique, et ce que coûte un prix annoncé trop bas.",
     ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    verdict_titre: "Le verdict",
+    verdict: "Sous TYNDP 2026 NT+, plus de la moitié de l'acier primaire français quitte les procédés fossiles pour le captage du CO₂ ou l'hydrogène dès 125 €/t de CO₂ en 2030 et dès 50 €/t en 2040 (de 125 à 150 €/t, puis de 50 à 100 €/t, sur les quatre jeux de prix). Le clinker (le constituant du ciment cuit au four) fait de même dès 50 €/t en 2040 sous les quatre jeux, mais jamais en 2030, même à 300 €/t. Un prix annoncé à 0 ou 50 €/t, puis porté à 200 €/t en 2035, laisse de 14 à 26 Mt de CO₂ de plus de 2026 à 2050 qu'un prix connu d'avance (TYNDP 2026 NT+ et TYNDP 2024) : ce verrou vient du plafond annuel de construction des fours à clinker avec captage.",
     produit: "Produit", annee: "Année", jeu: "Jeu de prix", co2: "Prix du CO₂", vecteur: "Demande", annonce: "Prix annoncé",
     scen: "scénario", elec: "électricité", h2: "hydrogène",
     a_titre: "1. Les procédés retenus, selon le prix du CO₂",
@@ -228,6 +235,8 @@ const T = {
     titre: "At what CO₂ price does French industry switch processes, and what gets locked in?",
     chapo: "Steel, cement, glass, ammonia, methanol, olefins: the pommes-industry model, reduced to France, chooses year by year the processes that meet demand at least cost, knowing all prices in advance. We sweep the CO₂ price from 0 to 300 €/t under four electricity price sets, and look at what switches, what it asks of the power system, and what an announced price that is too low costs.",
     ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    verdict_titre: "The verdict",
+    verdict: "Under TYNDP 2026 NT+, more than half of French primary steel leaves fossil processes for CO₂ capture or hydrogen from 125 €/t of CO₂ in 2030 and from 50 €/t in 2040 (125 to 150 €/t, then 50 to 100 €/t, across the four price sets). Clinker (the kiln-fired base of cement) does the same from 50 €/t in 2040 under all four sets, but never in 2030, even at 300 €/t. A price announced at 0 or 50 €/t, then raised to 200 €/t in 2035, leaves 14 to 26 Mt more CO₂ from 2026 to 2050 than a price known in advance (TYNDP 2026 NT+ and TYNDP 2024): this lock comes from the annual cap on building clinker kilns with capture.",
     produit: "Product", annee: "Year", jeu: "Price set", co2: "CO₂ price", vecteur: "Demand", annonce: "Announced price",
     scen: "scenario", elec: "electricity", h2: "hydrogen",
     a_titre: "1. The processes chosen, by CO₂ price",

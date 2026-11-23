@@ -73,6 +73,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="c_titre"></h2>
   <p class="note" data-t="c_aide"></p>
@@ -153,7 +158,7 @@ footer p { margin: 0 0 6px; }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hyp_titre"></summary>
     <p class="note" data-t="hyp_aide"></p>
@@ -172,6 +177,8 @@ const T = {
     titre: "Produire l'hydrogène ou le fer réduit ailleurs dans le monde ?",
     chapo: "Une usine isolée, sans réseau, alimentée par ses propres panneaux solaires et éoliennes, doit livrer 100 MW d'hydrogène en continu (≈ 26 000 t par an). pommes choisit la taille des panneaux, des éoliennes, des batteries, de l'électrolyseur et des réservoirs au moindre coût, sur quatre sites et dix années de météo réelle. Où est-ce le moins cher ? Et une fois l'hydrogène — ou le fer qu'il sert à réduire — rendu à Rotterdam ?",
     ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    verdict_titre: "Le verdict",
+    verdict: "Avec un coût du capital de 8 % partout et la météo de 2019, l'hydrogène produit en continu par un site isolé (100 MW) coûte 4,84 €/kg au Chili, 5,21 en Australie, 5,56 au Maroc et 5,76 en France ; le Chili reste le moins cher sur les dix années météo de 2015 à 2024 (4,66 à 4,87 €/kg), quand le coût français va de 5,33 à 7,58 €/kg selon l'année. Le coût du capital pèse plus que le soleil : le passer de 4 à 12 % renchérit l'hydrogène de 83 à 84 % partout, et aux coûts du capital observés pour le solaire dans chaque pays, la France passe devant, de peu (3,92 €/kg, contre 3,94 pour l'Australie). Rendu à Rotterdam, l'hydrogène importé coûte de 6,05 €/kg (gazoduc depuis le Maroc) à 11,1 €/kg (ammoniac reconverti en hydrogène), plus que celui fait en France, alors que le fer préréduit (le minerai réduit à l'hydrogène) voyage bien : fait au Chili et expédié, 575 €/t rendu en Europe, contre 639 à 710 €/t pour le fer fait sur le site français.",
     c_titre: "1. Le coût de l'hydrogène sur le site",
     c_aide: "Coût complet d'un kg livré en ruban sur le site : annuités à 8 % et coûts fixes de chaque équipement, mêmes coûts d'équipement partout (TYNDP 2024, mise en service 2030). Le trait fin donne l'écart entre la meilleure et la pire des dix années météo 2015-2024, chacune dimensionnée à part.",
     meteo: "Année météo", site: "Site", niveau: "Coûts des chaînes de transport", four: "Four",
@@ -224,6 +231,8 @@ const T = {
     titre: "Produce hydrogen or reduced iron elsewhere in the world?",
     chapo: "An isolated plant, with no grid, powered by its own solar panels and wind turbines, must deliver 100 MW of hydrogen continuously (≈ 26,000 t a year). pommes sizes the panels, turbines, batteries, electrolyser and tanks at least cost, at four sites and over ten years of real weather. Where is it cheapest? And once the hydrogen — or the iron it reduces — reaches Rotterdam?",
     ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    verdict_titre: "The verdict",
+    verdict: "With an 8 % cost of capital everywhere and the 2019 weather, hydrogen produced around the clock by an isolated site (100 MW) costs 4.84 €/kg in Chile, 5.21 in Australia, 5.56 in Morocco and 5.76 in France; Chile stays the cheapest over the ten weather years from 2015 to 2024 (4.66 to 4.87 €/kg), while the French cost ranges from 5.33 to 7.58 €/kg depending on the year. The cost of capital weighs more than the sun: raising it from 4 to 12 % makes hydrogen 83 to 84 % dearer everywhere, and at the cost of capital observed for solar in each country, France moves ahead, narrowly (3.92 €/kg, against 3.94 for Australia). Delivered to Rotterdam, imported hydrogen costs from 6.05 €/kg (pipeline from Morocco) to 11.1 €/kg (ammonia converted back into hydrogen), more than hydrogen made in France, whereas direct reduced iron (ore reduced with hydrogen) travels well: made in Chile and shipped, 575 €/t delivered in Europe, against 639 to 710 €/t for iron made at the French site.",
     c_titre: "1. The cost of hydrogen at the site",
     c_aide: "Full cost of a kg delivered flat at the site: annuities at 8 % and fixed costs of each piece of equipment, the same equipment costs everywhere (TYNDP 2024, commissioned in 2030). The thin line spans the best and worst of the ten weather years 2015-2024, each sized on its own.",
     meteo: "Weather year", site: "Site", niveau: "Transport chain costs", four: "Furnace",
