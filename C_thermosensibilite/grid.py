@@ -45,6 +45,8 @@ from pommes_cases.results import write_results
 PARTS = tuple(float(x) for x in M.H.value("parts"))
 PARTS_ISOLEE = (0.0, max(PARTS))
 S_GRILLE = tuple(float(x) for x in M.H.value("s_grille"))
+# 63 résolutions au lieu des 30 du dépôt : levier S compris (Tranché du 23/11/2026, README du cas)
+MAX_RESOLUTIONS = 63
 PAR_RESOLUTION = 10
 # Le WS central du TYNDP en 2035, et l'hiver le plus froid des 30 (température moyenne de janvier-février et décembre
 # la plus basse ; WS042 a l'heure la plus froide, −10,6 °C)
@@ -208,7 +210,7 @@ def main(rapide: bool = False) -> None:
     write_results(out, {"ws": df[cols].to_dict("records"), "ws_sensibilites": df_sens[cols].to_dict("records"),
                         "sensibilites": sens, "synthese_s": syn_s, "extraits": [{"cle": k, **v} for k, v in ext.items()],
                         **controles(dec)},
-                  s1 + s2 + s_s, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
+                  s1 + s2 + s_s, max_solves=MAX_RESOLUTIONS, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE,
                   chaleur_fossile_twh=M.chaleur_fossile_twh(), cout_tac=M.cout_tac(), cout_variable_tac=M.cout_variable_tac(),
                   prix_combustible_evite=M.combustible_evite_meur(1.0)[1] / M.combustible_evite_meur(1.0)[0],
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),

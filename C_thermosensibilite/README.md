@@ -18,9 +18,9 @@ la défaillance (3 000 €/MWh). Un cas d'école, pas une prévision. Repart du 
 |---|---|
 | `card.yaml` | la carte du cas (question, ce qu'on apprend, niveau, pistes de mini-projet) |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle les lit |
-| `model.py` | `decomposition` (régression de la demande sur la température), `validation_croisee`, `demande`, `cop`, `chaleur`, `pac`, `resoudre` (plusieurs années météo dans une résolution) |
+| `model.py` | `decomposition` (régression de la demande sur la température), `validation_croisee`, `demande`, `thermosensibilite` et `facteur_chauffage` (le levier S), `cop`, `chaleur`, `pac`, `resoudre` (plusieurs années météo dans une résolution) |
 | `grid.py` → `results.json` | les 27 résolutions (270 années de dispatch, dont 9 résolutions de sensibilités) de la page et du notebook, le surcoût pour le système électrique (énergie, puissance), le combustible évité, les contrôles |
-| `figures.py` → `figures/` | `pointe_{fr,en}.png`, `hiver_{fr,en}.png` |
+| `figures.py` → `figures/` | `pointe_{fr,en}.png`, `hiver_{fr,en}.png`, `pente_{fr,en}.png` |
 | `build_page.py` + `page_modele.html` → `page.html` | la page « jouer », autonome, FR/EN (`?lang=en`) |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties |
 
@@ -60,6 +60,18 @@ profil horaire des degrés-heures de la régression (sans les pentes sous 5 et 0
 moyenne des 30 fournisse toute la chaleur, divisés par le COP horaire du TYNDP 2026 (2,3 à −10 °C, 3,3 à 15 °C). Tout le
 fossile en PAC fait 55,7 TWh d'électricité en moyenne des 30 années (54,4 en médiane), de 45 à 75 TWh selon l'hiver ; la
 pointe des PAC va de 26 à 52 GW.
+
+**Le second levier : la thermosensibilité nationale S** (Tranché du 23/11/2026). C'est le lien avec l'outil « parc
+bâti et thermosensibilité » du parcours (bloc bâtiment du Net Zero Game), qui donne S pour un scénario de parc :
+rénovation, sobriété, résistances remplacées par des PAC, PAC hybrides. S est mesurée comme RTE et comme l'outil :
+pente de la demande journalière sur la température journalière, jours sous 15 °C, sans correction de calendrier
+(`model.thermosensibilite`). La demande TYNDP 2035 telle quelle a S = 2,2 GW/°C (médiane des 30 années météo, 2,0 à
+2,3 ; RTE donnait 2,4 en 2020). La régression du cas, elle, a un gradient de 1,74 GW/°C : ses effets de mois absorbent
+une partie de la pente, d'où l'intérêt de fixer la définition. Le levier multiplie la part chauffage de la demande
+native (ses 26 coefficients, pentes sous 5 et 0 °C comprises ; pas la climatisation) par le facteur k qui donne S en
+médiane des 30 années (`model.facteur_chauffage` : S est affine en k, S ≈ 0,48 + 1,74·k), sans PAC ajoutées. La grille
+prend S = 1,5 ; 2,0 ; 2,6 ; 3,0 ; 3,85 ; 5,0 GW/°C (k = 0,59 à 2,65). 2,6, 3,0 et 3,85 sont les S des parts de PAC 25,
+50 et 100 % : à même pente, la comparaison montre ce que S ne dit pas, la forme de la pointe.
 
 **La puissance qui manque, rendue unique.** Le programme ne paie que l'énergie délestée : lacs (budget hebdomadaire) et
 STEP déplacent le délestage d'une heure à l'autre à coût égal, et son maximum changeait de plusieurs GW d'un calcul à
@@ -214,5 +226,7 @@ Détails, figures et limites : `ete/README.md`.
 - 23/11/2026 — Le levier « part du chauffage fossile en PAC » reste, et chaque résultat affiche sa thermosensibilité S.
 - 23/11/2026 — Grille de S : 1,5 ; 2,0 ; 2,6 ; 3,0 ; 3,85 ; 5,0 GW/°C, 30 années météo, voisins au prix moyen **et**
   France isolée (2,6, 3,0 et 3,85 tombent sur les parts de PAC 25, 50 et 100 % : même pente, forme différente).
+- 23/11/2026 — Le cas C lève pour lui seul la limite de 30 résolutions du dépôt : sa grille en compte 63 (27, plus 36
+  pour le levier S), environ 30 min sur le Mac (`grid.MAX_RESOLUTIONS`, `write_results(..., max_solves=…)`).
 - 23/11/2026 — Le COP est corrigé avant le recalcul : la cubique était ajustée en float32 et sous-estimait le grand
   froid (2,33 au lieu de 2,50 à −10 °C) ; ajustée en float64 (écart max 0,005) et tenue à son minimum sous −12,3 °C.
