@@ -133,7 +133,8 @@ américain de référence. Une année météo par résolution, connue d'avance :
 terrain, ni eau (dessalement), ni raccordement. Transport compté par des coûts unitaires publiés, pas optimisé :
 pentes des navires et des gazoducs de 2050 (IRENA, lues sur figure) appliquées en 2030, terminaux et stockage au port
 non comptés, synthèse et liquéfaction payées au coût moyen de l'électricité du site, cours du dollar en mémoire. Four
-à cuve : une seule source (Verpoort et al. 2024) ; chaleur supposée électrique ; modulation et stock de fer sans
+à cuve : deux sources (Verpoort et al. 2024 pour les consommations et l'investissement, Vogl et al. 2018 pour le
+coût fixe, la durée de vie et les boulettes) ; chaleur supposée électrique ; modulation et stock de fer sans
 source. Même prix des boulettes partout. Hydrogène fait avec le réseau non conforme à la règle européenne de
 l'hydrogène renouvelable.
 
