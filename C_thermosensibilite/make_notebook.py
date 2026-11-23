@@ -46,7 +46,8 @@ from pommes_cases.results import read_results
 pd.set_option("display.precision", 1)
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 110})
 RES = read_results(HERE / "results.json")
-WS = pd.DataFrame(RES["tables"]["ws"])"""),
+ALL = pd.DataFrame(RES["tables"]["ws"])
+WS, WSS = ALL[ALL.s_cible.isna()], ALL[ALL.s_cible.notna()]  # levier PAC (part), levier S (thermosensibilité)"""),
 M("""## 1. Splitting the demand
 
 TYNDP 2026 publishes the hourly French demand for **3 weather years only** (WS032, WS037, WS059). To get the 27
@@ -155,11 +156,11 @@ print("share of the variance between winters:",
 print(f"correlation with the mean winter temperature: {np.corrcoef(a.t_hiver, a.surcout_systeme_meur)[0, 1]:.2f}, "
       f"with the coldest hour: {np.corrcoef(a.t_min, a.surcout_systeme_meur)[0, 1]:.2f}")"""),
 M("""**The verdict changes by a factor of three and a half from one winter to another.** Moving all fossil heating to heat
-pumps costs the power system from 3.0 bn€ a year (WS045, a mild winter) to 10.9 bn€ (WS042, the coldest hour of the 30),
-5.9 bn€ in the median winter — 64 to 146 € per MWh of heat-pump electricity. **It is mostly energy**: about three
+pumps costs the power system from 3.0 bn€ a year (WS045, a mild winter) to 10.6 bn€ (WS042, the coldest hour of the 30),
+5.8 bn€ in the median winter — 64 to 145 € per MWh of heat-pump electricity. **It is mostly energy**: about three
 quarters of the extra cost is extra operation (fuel, CO₂, imports, demand response, and the turbine fuel for the
 energy that would be shed); the missing firm capacity weighs more in the spread between winters than in the level.
-Sizing the backup on the median winter (26 GW missing) leaves the coldest one 52 GW short.
+Sizing the backup on the median winter (25 GW missing) leaves the coldest one 49 GW short.
 
 **Against it**, the boilers no longer burn 169.6 TWh of gas and oil: 12.0 bn€ a year at the TYNDP 2035 gas and CO₂
 prices, more than the extra cost of the power system in all 30 winters. This is not a cost-benefit analysis — the heat
@@ -175,7 +176,7 @@ M("""### Sensitivities
 
 Four assumptions that the review asked to test, all fossil heating on heat pumps, neighbours at the average price, the
 30 weather years rerun for each (`grid.SENSIBILITES`, block `sensibilites` of `hypotheses.yaml`): a COP of 1.9 instead
-of 2.3 at −10 °C (existing air-to-water heat pumps in cold spells; the COP is lowered linearly below 7 °C); boilers at
+of 2.5 at −10 °C (existing air-to-water heat pumps in cold spells; the COP is lowered linearly below 7 °C); boilers at
 0.85 instead of 0.93 (less heat to supply for the same fuel); office heating at 64 TWh instead of 56 (the 2020 SDES
 series, gas in GCV: an upper bound); and the OCGT annual cost ± 30 % (no new solve: only the capacity part changes).
 Min / median / max over the 30 winters:"""),
@@ -183,6 +184,39 @@ C("""sens = pd.DataFrame(RES["tables"]["sensibilites"]).set_index("variante")
 cols = [f"{c}_{q}" for c in ("pac_pointe_gw", "pointe_manquante_gw", "surcout_systeme_meur", "systeme_par_mwh_pac")
         for q in ("min", "med", "max")]
 sens[cols].round(0)"""),
+M("""### National temperature sensitivity: the link with the building-stock tool
+
+The course's “building stock and temperature sensitivity” tool (the building block of the Net Zero Game) describes the
+stock — retrofit, sufficiency, heat pumps instead of electric radiators, hybrid heat pumps — and gives one number:
+the **national winter temperature sensitivity S**, the extra GW France demands for each degree colder. Measured as RTE
+does (`model.thermosensibilite`: slope of daily demand on daily temperature, days below 15 °C, no calendar), TYNDP
+2035 demand has S ≈ 2.2 GW/°C (RTE: 2.4 in 2020). Beware the definition: the case's own regression gradient (1.74,
+above) is lower because its monthly effects absorb part of the slope.
+
+The S lever (`M.resoudre(..., s_cible=S)`) scales the heating part of native demand so that S, in the median of the 30
+weather years, takes the value given by the tool (`model.facteur_chauffage`), without added heat pumps:"""),
+C("""for s in (1.5, 3.85, 5.0):
+    print(f"S = {s} GW/°C: heating part × {M.facteur_chauffage(dec, s):.2f}")
+print("S of the heat-pump shares (median of 30 years):",
+      WS[WS.voisins == "moyens"].groupby("part").thermosensibilite.median().round(2).to_dict())"""),
+C("""fig = F.figure_pente(RES, "en")"""),
+C("""syn = [r for r in RES["tables"]["synthese_s"] if r["s_cible"] is None]
+pd.DataFrame([{"neighbours": r["voisins"], "S from": x["de"], "S to": x["a"],
+               "bn€/yr per GW/°C (median)": x["pente_surcout_systeme_meur_med"] / 1000,
+               "bn€/yr per GW/°C (worst)": x["pente_surcout_systeme_meur_max"] / 1000,
+               "GW missing per GW/°C (median)": x["pente_pointe_manquante_gw_med"]}
+              for r in syn for x in r["segments"]]).round(2)"""),
+M("""**The extra cost is convex in S.** With neighbours at the average price, each extra GW/°C costs the power system
+about 2 bn€ a year in the median winter around today's slope (1.5 to 2.6 GW/°C), and about 5 bn€ between 3.85 and
+5 GW/°C (8 in the worst winter). Below 2.2 GW/°C — a retrofitted stock — the extra cost becomes a gain: 1.5 bn€ a year
+in the median winter at S = 1.5. Once the system sheds load, each extra GW/°C requires about **22 GW** of firm
+capacity in the median winter — the slope times the 20-odd degrees between 15 °C and the coldest days. France isolated,
+the same slopes are 1.5 times steeper (3 to 6 bn€ per GW/°C).
+
+**Same slope, same cost — here.** At S = 3.85 GW/°C, all fossil heating moved to heat pumps costs 5.8 bn€ in the median
+winter (10.6 at worst), the scaled TYNDP demand 6.0 (11.4): the slope carries most of the answer. What S cannot see is
+the shape of each technology in a cold spell — the COP sensitivity (1.9 instead of 2.5 at −10 °C) raises the heat-pump
+peak by 27 %, and a hybrid heat pump would do the opposite. The building-stock tool gives S; this case gives its cost."""),
 M("""## 5. Checks against published prices
 
 POMMES has been run on the TYNDP 2026 assumptions for the same 30 weather years (price set `etage1_tyndp2026`, context
@@ -203,9 +237,9 @@ the multi-node model of case F does — and a mini-project here.
 
 Its text announced **68 TWh** of heat pumps for the 169 TWh of fossil heating; its code used **56 TWh**. 169 / 3 = 56:
 the code was right *for a COP of 3*; 68 = 169 / 2.5. Both divided *fuel* by a COP: the heat is 0.93 × 169.6 = 157.7 TWh,
-and the COP is not constant — it is 2.3 at −10 °C. Yet on average the two omissions cancel out: over the 30 weather
+and the COP is not constant — it is 2.5 at −10 °C. Yet on average the two omissions cancel out: over the 30 weather
 years this case finds **55.7 TWh** (54.4 in the median winter), the 2025 code's 56. What one year and a constant COP
-could not show is the **spread** (45 to 75 TWh depending on the winter) and above all the **peak** (26 to 52 GW)."""),
+could not show is the **spread** (45 to 75 TWh depending on the winter) and above all the **peak** (26 to 49 GW)."""),
 C("""p = WS[(WS.voisins == "moyens") & (WS.part == 1)]
 print(f"heat-pump electricity: mean {p.pac_twh.mean():.1f}, median {p.pac_twh.median():.1f}, "
       f"{p.pac_twh.min():.0f} to {p.pac_twh.max():.0f} TWh; peak {p.pac_pointe_gw.min():.0f} to {p.pac_pointe_gw.max():.0f} GW")"""),
@@ -216,7 +250,8 @@ M("""## 7. Limitations
   when the cold comes). Prices are bounded between 0 €/MWh (free curtailment) and 3,000 €/MWh (value of lost load).
 * **Missing capacity** is the firm capacity needed to shed nothing, at the price of a new gas turbine — not the optimal
   peaking fleet, which would leave the rarest hours shed (`M.resoudre(..., pointe="tac")` is the starting point).
-* **Heat**: 2023 fossil heating is at actual climate, and 2023 was mild; no retrofit, no resistive backup; the 0.93
+* **Heat**: 2023 fossil heating is at actual climate, and 2023 was mild; no resistive backup for the added heat
+  pumps (retrofit goes through the S lever, which only gives the slope, not the shape of the peak); the 0.93
   boiler efficiency applied to the existing stock is a choice of the case. Below −4 °C (smoothed), the regression
   extrapolates.
 * **Same for all 30 years**: hydro, nuclear availability (its best weekly envelope in TYNDP) and EV charging.
@@ -225,7 +260,8 @@ M("""## 7. Limitations
 
 ## 8. Going further (mini-projects)
 
-* **Retrofit versus heat pumps**: lower the heating gradient (`dec.coef_chauffage`) instead of adding heat pumps.
+* **Retrofit versus heat pumps**: take S from the building-stock tool for a retrofit scenario and for a heat-pump
+  scenario (`M.resoudre(..., s_cible=S)`); then ask what S cannot see — rebuild the hourly shape of each technology.
 * **Hybrid heat pumps**: keep a gas boiler for the coldest hours — how much gas, for how much peak avoided?
 * **Smart heating**: let part of the heat-pump load move by a few hours (a `FlexibleDemand` in pommes).
 * **Neighbours are cold too**: the multi-node model of case F with each year's weather.
