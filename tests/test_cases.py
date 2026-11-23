@@ -637,6 +637,39 @@ def test_data_center_analytique():
     assert 240 <= pointe.sum() <= 270, pointe.sum()
 
 
+def test_ete_bridage():
+    """Variante d'été du cas C (``C_thermosensibilite/ete``) : le bridage vaut 0 sous t0 et u_max au-dessus de t1, la
+    disponibilité reste sous l'enveloppe du cas C ; l'été construit atteint l'été 2026 et le calage redonne les t0, t1
+    et la perte de hypotheses.yaml ; la fréquence de 2035 donne 2 étés comme 2003 et aucun comme 2026 ; coûts annuels
+    affichés = calculés ; la sécheresse ne touche que l'été. Sans résolution, ≈ 10 s."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("model_ete", REPO / "C_thermosensibilite" / "ete" / "model.py")
+    M = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = M
+    spec.loader.exec_module(M)
+    c = M.Courbe.du_cas()
+    assert c.u_max == M.V("u_max") and abs(M.V("u_max") - (13.4 - 1.8) / (13.4 / 0.29)) < 0.005
+    assert (c.u(np.zeros(M.N)) == 0).all() and np.allclose(c.u(np.full(M.N, c.t1 + 5))[500:], c.u_max)
+    tc = M.temperature(M.CONSTRUIT)
+    env = M.S.communs(M.ANNEE)["nucleaire_dispo"]
+    assert (M.bridage(tc) <= env + 1e-12).all() and abs(M.indice_ete(tc) - M.SEUIL_2026) < 1e-9
+    assert abs(M.SEUIL_2026 - M.V("jja_2026")) < 0.05
+    k = M.calage()
+    assert abs(k.t0 - c.t0) < 0.02 and abs(k.t1 - c.t1) < 0.02, (k, c)
+    assert abs(M.perte_nucleaire(tc)[0] - M.V("perte_cible")) < 0.1
+    f = {x["fenetre"]: x for x in M.frequence([2035])}
+    assert (f[2035]["n_2003"], f[2035]["n_2026"]) == (2, 0) and f[2035]["ws_2003"] == ["WS043", "WS045"]
+    assert abs(M.cout_batterie() - M.V("batteries_annuel")) < 0.05 and abs(M.cout_pv() - M.V("pv_annuel")) < 0.05
+    dec = M.C.decomposition()
+    ref, sec = (M.annee(M.CONSTRUIT, M.SCENARIOS[s], dec) for s in ("reference", "pire"))
+    hors = np.ones(M.N, bool)
+    hors[M.ETE.start - 168:M.ETE.stop + 168] = False
+    assert np.allclose(ref.fixe[hors], sec.fixe[hors]) and (sec.fixe[M.ETE] <= ref.fixe[M.ETE]).all()
+    assert (sec.lac_hebdo <= ref.lac_hebdo).all() and sec.lac_hebdo.sum() < ref.lac_hebdo.sum()
+    assert np.allclose(sec.demande - ref.demande, dec.clim(tc))  # clim × 2 : une part clim en plus
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

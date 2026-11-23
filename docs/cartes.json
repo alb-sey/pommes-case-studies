@@ -255,6 +255,7 @@
   },
   "pistes_mini_projet": {
    "fr": [
+    "Été extrême : un été comme 2026 (chaleur, climatisation, nucléaire bridé par la température des fleuves) peut-il devenir la norme, que coûte-t-il, et que faut-il ajouter au mix (batteries, TAC, solaire) ? Variante prête : C_thermosensibilite/ete/",
     "Rénovation contre pompes à chaleur : quel mélange abaisse le plus la pointe, à coût égal ?",
     "PAC hybrides (avec appoint gaz) : combien de gaz garder pour passer les vagues de froid ?",
     "Pilotage du chauffage et inertie des bâtiments : décaler la chauffe de quelques heures",
@@ -262,6 +263,7 @@
     "Dimensionner la pointe : quelle capacité de pointe pour ne délester qu'un hiver sur dix ? (point de départ : la TAC à investir, resoudre(..., pointe=\"tac\"))"
    ],
    "en": [
+    "Extreme summer: can a summer like 2026 (heat, air conditioning, nuclear derated by river temperature) become the norm, what does it cost, and what should the mix add (batteries, OCGTs, solar)? Ready-made variant: C_thermosensibilite/ete/",
     "Retrofit versus heat pumps: which mix lowers the peak most, at equal cost?",
     "Hybrid heat pumps (with gas backup): how much gas to keep for cold spells?",
     "Smart heating and building inertia: shifting heating by a few hours",

@@ -1,0 +1,104 @@
+# Hypothèses de la variante d'été du cas C « Un été comme 2026 dans la France de 2035 » — valeur, unité, source,
+# statut. Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris ·
+# choix du cas (paramètre, pas un fait) · mémoire. Lu par ete/model.py (H.value("<id>")). Le reste (parc, demande,
+# voisins, TAC) vient du cas C : C_thermosensibilite/hypotheses.yaml.
+
+perimetre:
+  fr: >-
+    La France seule en 2035, parc du TYNDP 2026 NT+ fixé, dispatch heure par heure d'une année, rejoué sur les 30 années
+    météo du TYNDP 2026 (cas C). En plus : une disponibilité du nucléaire qui baisse quand l'eau des fleuves chauffe
+    (proxy : la température de l'air lissée sur 7 jours, une seule courbe pour tout le parc), une climatisation qui se
+    développe, un été construit aussi chaud que celui de 2026, une option sécheresse. Voisins au prix horaire d'années
+    moyennes (ils n'ont pas chaud en même temps que la France) ou France isolée. Ni réseau, ni réglementation centrale
+    par centrale, ni débits, ni prévision imparfaite. Un cas d'école, pas une prévision.
+  en: >-
+    France alone in 2035, fixed TYNDP 2026 NT+ fleet, hourly dispatch of one year, replayed over the 30 TYNDP 2026
+    weather years (case C). On top: nuclear availability that drops when river water warms up (proxy: air temperature
+    smoothed over 7 days, one curve for the whole fleet), growing air conditioning, a constructed summer as hot as
+    2026, a drought option. Neighbours at the hourly price of average years (they are not hot when France is) or
+    France isolated. No grid, no plant-by-plant regulation, no river flows, no imperfect foresight. A textbook case,
+    not a forecast.
+
+ete_2026:
+  - {id: rte_indispo_max, nom: indisponibilité « climatique » maximale du nucléaire à l'été 2026, valeur: 13.4, unite: GW,
+     source: "RTE, Premières analyses sur le fonctionnement du système électrique au cours de l'été 2026 (septembre 2026), p. 3 : le 17 août, de 3 h à 10 h, 15 réacteurs dans 8 centrales",
+     statut: vérifié}
+  - {id: rte_meduses, nom: dont méduses à Gravelines, valeur: 1.8, unite: GW, source: "idem, p. 3", statut: vérifié,
+     remarque: "pas une contrainte de température : retirée du calage"}
+  - {id: rte_part_dispo, nom: part de la capacité qui aurait été disponible, valeur: 0.29, unite: "-",
+     source: "idem, p. 3 : « 21 % du parc installé et 29 % de la capacité qui aurait été disponible sans ces contraintes environnementales »",
+     statut: vérifié}
+  - {id: rte_energie_2026, nom: énergie perdue, été 2026 (borne haute), valeur: 10, unite: TWh,
+     source: "idem, p. 3 : « volume maximal d'environ 10 TWh » (différence entre potentiel et production, qui contient des arrêts qui auraient eu lieu sans aléa) ; records précédents : 6 TWh en 2003 (cadre réglementaire plus contraint), 3 TWh en 2020",
+     statut: vérifié, remarque: "centrales concernées surtout : Chooz (débit de la Meuse), Saint-Alban, Golfech, Bugey, Cattenom"}
+  - {id: rte_gradient_ete, nom: gradient de la consommation en été, valeur: "0,7 à 1,1", unite: GW/°C,
+     source: "idem, p. 2 : « entre +0,7 GW et +1,1 GW pour chaque degré supplémentaire au-dessus de 25 °C en fonction de l'heure de la journée » ; maximum décalé vers le début de soirée en 2026 ; pointe d'été ≈ 60 GW",
+     statut: vérifié}
+  - {id: rte_hydraulique, nom: production hydraulique de juin à août 2026, valeur: 10.8, unite: TWh,
+     source: "idem, p. 4 : 10,8 TWh contre 12,3 TWh en 2025 ; 10,2 TWh en 2022, la plus basse en 50 ans", statut: vérifié}
+  - {id: itn_2026, nom: indicateur thermique national, été 2026, valeur: 3.6, unite: "°C d'écart à la normale 1991-2020",
+     source: "Météo-France, Bilan climatique de l'été 2026 : 24,0 °C, +3,6 °C, devant 2003 (+2,7 °C) et 2022 (+2,3 °C)",
+     statut: vérifié}
+  - {id: itn_2003, nom: indicateur thermique national, été 2003, valeur: 2.7, unite: "°C d'écart à la normale 1991-2020",
+     source: "idem", statut: vérifié}
+
+frequence:
+  - {id: era5_jja_ref, nom: température moyenne de juin à août, 1991-2019 (ERA5), valeur: 19.22, unite: °C,
+     source: "Copernicus C3S, PECD v4.2, ERA5, population_weighted_temperature, zone FR00 (Code/Data/Meteo/PECD_v42/input/ERA5) ; ete/ancrages.py",
+     statut: calculé, remarque: "même grandeur que la température des 30 années météo (température pondérée par la population, PECD v4.2) ; la fenêtre ERA5 locale s'arrête en 2019"}
+  - {id: era5_jja_2003, nom: température moyenne de juin à août 2003 (ERA5), valeur: 21.89, unite: °C,
+     source: "idem ; écart à 1991-2019 : +2,67 °C, l'écart de l'indicateur thermique national de Météo-France (+2,7 °C)",
+     statut: calculé}
+  - {id: jja_2026, nom: un été comme 2026 sur cette échelle, valeur: 22.8, unite: °C,
+     formule: "19,22 + 3,6 (écart de l'indicateur thermique national)", source: model.SEUIL_2026, statut: calculé,
+     remarque: "transpose l'écart de Météo-France (30 stations) à la température pondérée par la population : l'écart de 2003 se transpose à 0,03 °C près"}
+  - {id: fenetres, nom: fenêtres climatiques comptées, valeur: [2030, 2035, 2040], unite: "-",
+     source: "les 30 années météo du TYNDP 2026 de chaque année cible (data/meteo, pecd2026) : 3 modèles climatiques (CMR5, ECE3, MEHR) × 10 années simulées autour de l'année cible, scénario SSP2-4.5",
+     statut: choix du cas, remarque: "les fenêtres 2030 (2025-2034) et 2035 (2030-2039) se recouvrent"}
+
+ete_construit:
+  - {id: ws_construit, nom: année météo de l'été construit, valeur: WS045, unite: "-",
+     source: "l'été le plus chaud des 30 années météo de 2035 (22,04 °C de juin à août)", statut: choix du cas}
+  - {id: rampe_jours, nom: raccord du réchauffement, valeur: 14, unite: jours,
+     source: "choix : le décalage monte en demi-cosinus sur les 14 jours avant le 1er juin et redescend sur les 14 jours après le 31 août ; la moyenne de juin à août est décalée exactement",
+     statut: choix du cas}
+
+nucleaire:
+  - {id: tau_fleuve, nom: constante de temps du proxy de la température des fleuves, valeur: 168, unite: h,
+     source: "choix : l'eau d'un fleuve suit la température de l'air avec un retard de quelques jours (régression air-eau : Mohseni, Stefan et Erickson, 1998, Water Resources Research 34(10), 2685-2692) ; température de l'air lissée par moyenne exponentielle (C_thermosensibilite/model.lisse)",
+     statut: choix du cas, remarque: "sensibilité 72 et 336 h, recalée (sans dispatch)"}
+  - {id: u_max, nom: bridage maximal, valeur: 0.25, unite: "part de la capacité disponible",
+     formule: "(13,4 − 1,8) / (13,4 / 0,29) = 11,6 / 46,2", source: "rte_indispo_max, rte_meduses, rte_part_dispo",
+     statut: calculé,
+     remarque: "une seule courbe pour tout le parc ; les centrales citées par RTE font ≈ 17 GW (27 % du parc). L'enveloppe de disponibilité du modèle vaut ≈ 41 GW à la mi-août (46 GW en 2026 d'après RTE) : la perte maximale y fait 10,2 GW"}
+  - {id: perte_cible, nom: énergie perdue visée pour l'été construit, valeur: 8, unite: TWh,
+     source: "choix : sous la borne haute de RTE (≈ 10 TWh, qui contient des arrêts qui auraient eu lieu sans aléa), au-dessus du record de 2003 (6 TWh)",
+     statut: choix du cas, remarque: "mesurée sur le potentiel (enveloppe × capacité), pas sur la production"}
+  - {id: t1, nom: proxy au bridage maximal, valeur: 27.03, unite: °C,
+     source: "le proxy le plus chaud de l'été construit : la pointe de 2026 y est atteinte (model.calage)", statut: calculé}
+  - {id: t0, nom: proxy où le bridage commence, valeur: 21.44, unite: °C,
+     source: "calé pour que l'été construit perde perte_cible (model.calage) ; contrôle (ete/ancrages.py) : ERA5 2003 → 3,3 TWh et 9,0 GW au plus (RTE : 6 TWh, sous une réglementation plus stricte), ERA5 2019 → 1,1 TWh, WS037 → 0,3 TWh",
+     statut: calculé, remarque: "un calage sur un seul été, pas une validation"}
+
+climatisation:
+  - {id: clim, nom: multiplicateur de la climatisation, valeur: [1, 1.5, 2], unite: "-",
+     source: "choix : la part de la demande au-dessus de 20 °C (régression du cas C, calée sur la demande du TYNDP 2035, qui contient déjà sa climatisation : 0,6 à 1,5 GW/°C selon l'heure) multipliée par 1,5 ou 2. Taux d'équipement des ménages : 14 % en 2016, 25 % en 2020 (ADEME, La climatisation de confort dans les bâtiments résidentiels et tertiaires, 2021)",
+     statut: choix du cas, remarque: "× 2 ≈ un doublement du parc installé par rapport à celui du TYNDP ; la forme horaire reste celle du TYNDP (le décalage vers le soir observé en 2026 n'y est pas)"}
+
+secheresse:
+  - {id: secheresse, nom: hydraulique de juin à août en année sèche, valeur: 0.85, unite: "× hydraulique moyenne",
+     source: "choix, entre 2026 (10,8 / 12,3 = 0,88) et 2022 (10,2 / 12,3 = 0,83) ; s'applique aux budgets hebdomadaires des lacs et au fil de l'eau des semaines de juin à août",
+     statut: choix du cas}
+
+investissement:
+  - {id: batteries_mw, nom: batteries ajoutées, valeur: [5000, 10000], unite: MW, source: "choix", statut: choix du cas}
+  - {id: batteries_duree, nom: durée des batteries, valeur: 4, unite: h, source: "choix (le TYNDP 2024 donne un coût pour 4 h)", statut: choix du cas}
+  - {id: batteries_annuel, nom: coût annuel d'une batterie de 4 h, valeur: 59.3, unite: k€/MW/an,
+     formule: "annuité(4 %, 30 ans) × 716,5 + 17,9 = 0,0578 × 716,5 + 17,9",
+     source: "ENTSO-E & ENTSOG, TYNDP 2024 Scenarios, Final Supply Inputs (03/11/2023), « Utility-Scale Battery Storage - 4Hr », 2030 : 716 480 €/MW, 17 912 €/MW/an, 30 ans (repris de A_batteries/hypotheses.yaml, lignes tyndp2024_doc_*) ; taux 4 % comme la TAC",
+     statut: calculé}
+  - {id: pv_mw, nom: PV au sol ajouté, valeur: 20000, unite: MW, source: "choix", statut: choix du cas}
+  - {id: pv_annuel, nom: coût annuel d'un MW de PV au sol, valeur: 28.4, unite: k€/MW/an,
+     formule: "annuité(4 %, 40 ans) × 376,2 + 9,4",
+     source: "TYNDP 2024 via pommes-tyndp, solar_pv, 2030 : 376 200 €/MW, 9 405 €/MW/an, 40 ans (comme D_electrolyseur/hypotheses.yaml)",
+     statut: calculé}

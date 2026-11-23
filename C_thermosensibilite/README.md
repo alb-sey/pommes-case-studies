@@ -168,6 +168,15 @@ fossile, son code 56 TWh. 169 / 3 = 56 : le code avait raison pour un COP de 3 (
 froid) se compensent. Ce qui manquait au notebook de 2025, c'est la dispersion (45 à 75 TWh selon l'hiver) et surtout la
 pointe (26 à 52 GW), qu'une seule année et un COP constant ne pouvaient pas montrer.
 
+## Variante d'été
+
+`ete/` pose la question inverse, pour l'été : un été comme 2026 (chaleur, climatisation, nucléaire bridé par la
+température des fleuves, sécheresse) peut-il devenir la norme, et que coûte-t-il à la France de 2035 ? Même modèle
+(elle réutilise `model.py`), plus un bridage du nucléaire calé sur l'été 2026 de RTE, un été construit aussi chaud que
+2026, et trois investissements (batteries, PV, TAC). En bref : aucun été de ce type dans les 30 années de 2035 (deux
+comme 2003) ; il coûte 0,2 à 0,6 Md€ si les voisins vendent, jusqu'à 1,2 Md€ et 5 GW qui manquent le soir sans eux.
+Détails, figures et limites : `ete/README.md`.
+
 ## Limites
 
 - **Périmètre** : les voisins n'ont pas la météo française : un hiver froid en France n'est pas froid en Allemagne, ce
