@@ -123,6 +123,11 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_d"></div>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <ul id="pistes"></ul>
@@ -167,7 +172,14 @@ const T = {
     d_titre: "5. Décomposition du coût et ce que construit l'usine",
     d_aide: "Configuration choisie (même jeu de prix, année 2030, CO₂ de cimenterie sauf mention). Postes en €/L, annuités à 8 % et coûts fixes compris.",
     th_d: ["poste", "€/L", "€/t"],
-    p_titre: "6. Pour aller plus loin (pistes de mini-projet)",
+    lim_titre: "6. Ce que le cas ne compte pas",
+    lim: [
+      "L'électricité de la synthèse (0,38 MWh par tonne de kérosène) exclut la RWGS, la réaction qui transforme le CO₂ en monoxyde de carbone, que la littérature compte à ≈ 12 kWh/kg : la synthèse est sous-estimée (convention de pommes-industry, branche SAF).",
+      "La règle RFNBO est simplifiée comme dans le cas D : pas d'additionnalité (l'article 4(2), qui demande des centrales nouvelles), clause de prix bas appliquée aux deux règles, hydrogène stocké compté comme produit, PPA plafonné à 2 × la consommation de l'électrolyseur. La règle de 2041 sur l'origine du CO₂ (règlement 2023/1185 : biogénique ou atmosphérique seulement) n'est pas une contrainte ici.",
+      "Le modèle connaît d'avance toute l'année (prévision parfaite) ; le prix de l'électricité ne descend pas sous 0 €/MWh ; il n'y a ni taxes ni tarif de réseau. L'année météo des profils du PPA est celle de la série de prix (une année PECD par défaut pour le TYNDP 2024 et fos-sur-mer ; le PECD est la base météo du TYNDP).",
+      "Un seul site, une seule année. Aucun chiffre ne vient d'une étude interne ni d'un rapport non public : sources publiques uniquement (le statut de chaque valeur est dans le tableau des hypothèses).",
+    ],
+    p_titre: "7. Pour aller plus loin (pistes de mini-projet)",
     hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
     pied: "Jeux de prix : {jeux}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Électrolyseur, réservoir, PPA et règle RFNBO : mêmes valeurs et même code que le cas D. Synthèse FT et DAC : pommes-industry (CC BY 4.0). CO₂ : AIE 2020 (fig. 3.4). Prix de référence : EASA 2025. Code (MIT) et notebook : dossier I_e_kerosene du dépôt pommes-case-studies.",
@@ -197,7 +209,14 @@ const T = {
     d_titre: "5. Cost breakdown and what the plant builds",
     d_aide: "Chosen configuration (same price set, year 2030, cement-plant CO₂ unless stated). Items in €/L, annuities at 8 % and fixed costs included.",
     th_d: ["item", "€/L", "€/t"],
-    p_titre: "6. Going further (mini-project leads)",
+    lim_titre: "6. What the case leaves out",
+    lim: [
+      "The electricity of the synthesis (0.38 MWh per tonne of kerosene) excludes the RWGS, the reaction that turns CO₂ into carbon monoxide, which the literature puts at ≈ 12 kWh/kg: the synthesis is underestimated (pommes-industry convention, SAF branch).",
+      "The RFNBO rule is simplified as in case D: no additionality (article 4(2), which requires new plants), low-price clause applied to both rules, stored hydrogen counted as product, PPA capped at 2 × the electrolyser's consumption. The 2041 rule on the origin of CO₂ (Regulation 2023/1185: biogenic or atmospheric only) is not a constraint here.",
+      "The model knows the whole year in advance (perfect foresight); the electricity price does not go below 0 €/MWh; there are no taxes and no grid tariff. The weather year of the PPA profiles is that of the price series (a default PECD year for TYNDP 2024 and fos-sur-mer; the PECD is the TYNDP's weather database).",
+      "A single site, a single year. No number comes from an internal study or a non-public report: public sources only (the status of each value is in the assumptions table).",
+    ],
+    p_titre: "7. Going further (mini-project leads)",
     hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
     th: ["assumption", "value", "unit", "source", "status"],
     pied: "Price sets: {jeux}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Electrolyser, tank, PPA and RFNBO rule: same values and same code as case D. FT synthesis and DAC: pommes-industry (CC BY 4.0). CO₂: IEA 2020 (fig. 3.4). Reference prices: EASA 2025. Code (MIT) and notebook: folder I_e_kerosene of the pommes-case-studies repository.",
@@ -409,6 +428,7 @@ function render() {
   const cfgs = detail() || [];
   seg("config", "config", cfgs.map(c => [c, t.leviers[c] || c]));
   cout(); leviers(); regle(); origines(); hyp();
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
   const v = D.meta.versions || {};
   const jeuxTxt = JEUX.map(j => { const g = D.meta.jeux[j]; return `${D.meta.jeux_noms[j]} (${g.licence})`; }).join(", ");
   document.getElementById("pied").innerHTML = `<p>${t.pied.replace("{jeux}", jeuxTxt).replace("{pommes}", v.pommes).replace("{craft}", v.pommes_craft)
