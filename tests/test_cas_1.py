@@ -131,6 +131,29 @@ def test_readme_egal_results():
     assert len(t["verdicts"]) == 112 and "112 verdicts" in readme
 
 
+def test_readme_egal_etage2():
+    """Les nombres du second étage cités par le README sont ceux de etage2.json."""
+    p = CAS / "etage2.json"
+    if not p.exists():
+        return
+    e = json.loads(p.read_text(encoding="utf-8"))
+    readme = (CAS / "README.md").read_text(encoding="utf-8")
+    lignes = {(r["filiere"], r["ajout_gw"]): r for r in e["tables"]["etage2"]}
+    attendus = []
+    for f in A.FILIERES:
+        attendus.append(_fr(lignes[(f, 0.0)]["prix_exercice"], 1))
+        for a in (0.0, 10.0, 20.0, 40.0):
+            attendus += [_fr(lignes[(f, a)]["facteur_valeur"], 3), _fr(lignes[(f, a)]["paiement_kw"], 1)]
+        hausse = lignes[(f, 40.0)]["paiement_kw"] / lignes[(f, 0.0)]["paiement_kw"] - 1
+        attendus += [f"{round(100 * hausse)} %", _fr(lignes[(f, 40.0)]["prix_moyen"], 1)]
+    pub = next(r for r in e["tables"]["base"] if r["prix"].startswith("publié"))
+    attendus += [_fr(lignes[("pv", 0.0)]["prix_moyen"], 1), _fr(pub["prix_moyen"], 1),
+                 f"{lignes[('pv', 0.0)]['heures_sous_5']} heures", f"contre {pub['heures_sous_5']}"]
+    assert e["meta"]["n_resolutions"] == 10 and "Dix résolutions" in readme
+    manquants = [a for a in attendus if a not in readme]
+    assert not manquants, f"nombres de etage2.json absents du README : {manquants}"
+
+
 if __name__ == "__main__":
     for nom, f in list(globals().items()):
         if nom.startswith("test_") and callable(f):

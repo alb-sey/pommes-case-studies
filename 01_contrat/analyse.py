@@ -326,7 +326,12 @@ def _xlsx(path: Path, feuilles: dict[str, list[list]]) -> None:
         return f'<c r="{ref}" t="inlineStr"><is><t xml:space="preserve">{escape(v)}</t></is></c>'
 
     noms = list(feuilles)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+
+    class _Zip(zipfile.ZipFile):   # date fixe : le même contenu donne le même fichier
+        def writestr(self, nom, data):
+            super().writestr(zipfile.ZipInfo(nom, date_time=(2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+
+    with _Zip(path, "w") as z:
         z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'

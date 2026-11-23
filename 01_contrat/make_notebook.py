@@ -187,8 +187,9 @@ C("""T["temoin_pointe"][["meteo", "rente_mw", "heures_au_dessus", "heures_1000",
 M("""## 9. For fast groups
 
 - **Second stage — what if the plants pushed the price down?** Case F's multi-country model, with 10, 20 then 40 GW
-  more solar or onshore wind in France (`etage2.py`, precomputed in `etage2.json`: about 10 GB of memory per solve).
-  Do not use the France-only block (`systeme_fr`) for this: its price copies the neighbours'.
+  more solar, onshore or offshore wind in France (`etage2.py`, ten HiGHS solves precomputed in `etage2.json`; about
+  5 GB of memory each according to case F's README). Read differences, not levels: the starting multi-node price is
+  not the published one. Do not use the France-only block (`systeme_fr`) for this: its price copies the neighbours'.
 - **Contract design**: your own rule (section 7), and the strike price the producer would ask.
 - **Links**: with case 2 (prices of a park chosen by an investment model, where the turbine pays exactly), with case 3
   (does the verdict hold on the price of a simplified model?), with cases A, D and F."""),

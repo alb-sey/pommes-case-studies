@@ -35,10 +35,11 @@ python 01_contrat/grid.py            # results.json, results.csv, tableur.xlsx :
 python 01_contrat/make_notebook.py
 jupyter nbconvert --to notebook --execute --inplace 01_contrat/notebook.ipynb    # 11 s
 python tests/test_cas_1.py           # ou : pytest tests/test_cas_1.py
-python 01_contrat/etage2.py          # facultatif : sept résolutions du multi-nœuds, une par une
+python 01_contrat/etage2.py          # facultatif : le second étage, résolutions une par une (voir plus bas)
 ```
 
-Temps mesurés le 23/11/2026 sur un MacBook Pro M3 Max (36 Go) chargé par d'autres calculs.
+Temps mesurés le 23/11/2026 sur un MacBook Pro M3 Max (36 Go) chargé par d'autres calculs. Le test commun
+(`tests/test_cases.py`, tous les cas) prend environ 20 min ; `tests/test_cas_1.py` seul, 3 s.
 
 ## La méthode, en quatre étapes
 
@@ -104,6 +105,29 @@ d'une autre année fait passer le facteur de valeur médian de l'éolien terrest
   sur 199 heures, pour une annuité de 32 006 ; aucune heure à 1 000 €/MWh ou plus. Le parc NT+ est imposé par les
   politiques nationales, pas choisi par un marché : le revenu manque à toutes les filières, pas seulement aux
   renouvelables.
+
+## Le second étage : et si les parcs faisaient baisser le prix ?
+
+Pour les groupes rapides. Le cœur suppose que le parc ne change pas le prix, alors que le contrat sert à en faire
+construire beaucoup. `etage2.py` ajoute 10, 20 puis 40 GW de solaire, d'éolien terrestre ou d'éolien en mer en France
+dans le modèle à plusieurs pays du cas F (sept zones modélisées, parc du TYNDP 2026 NT+, 2035, année météo WS037), et
+relit le paiement du contrat d'un parc mis en service en 2035 (prix d'exercice : 57,3 €/MWh pour le solaire, 50,3 pour
+l'éolien terrestre, 80,0 en mer). Dix résolutions HiGHS précalculées dans `etage2.json` (3,2 millions de variables
+chacune, 45 s à 2 min, 9 min en tout ; ≈ 5 Go de mémoire d'après le README du cas F) :
+
+| ajout en France | solaire : facteur de valeur | solaire : paiement (€/kW/an) | éolien terrestre : facteur de valeur | éolien terrestre : paiement | éolien en mer : facteur de valeur | éolien en mer : paiement |
+|---|---:|---:|---:|---:|---:|---:|
+| + 0 GW | 0,605 | 40,8 | 0,783 | 54,6 | 0,877 | 201,3 |
+| + 10 GW | 0,552 | 44,3 | 0,751 | 66,4 | 0,843 | 234,0 |
+| + 20 GW | 0,514 | 46,7 | 0,721 | 75,6 | 0,821 | 253,7 |
+| + 40 GW | 0,441 | 51,0 | 0,693 | 87,4 | 0,799 | 278,3 |
+
+À +40 GW, le contrat coûte 25 % de plus pour le solaire, 60 % pour l'éolien terrestre, 38 % pour l'éolien en mer : le
+prix moyen français tombe de 39,1 à 34,5 €/MWh avec le solaire, à 27,1 avec l'éolien terrestre, à 21,0 avec l'éolien en
+mer. On lit des écarts, pas des niveaux : le multi-nœuds de départ n'est pas le prix publié (39,1 contre 42,0 €/MWh ;
+215 heures sous 5 €/MWh contre 673). Le paiement est compté sur la production possible, sans retirer ce que le modèle
+écrête. Ne pas faire ce calcul avec la brique France seule (`pommes_cases.systeme_fr`) : son prix recopie celui des
+voisins, et le parc ajouté n'y ferait presque rien bouger.
 
 ## Limites
 

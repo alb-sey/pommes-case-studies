@@ -1,0 +1,342 @@
+{
+"meta": {
+"date": "2026-11-23",
+"commit": "ceb504a + modifs",
+"machine": "macOS-26.6.2-arm64-arm-64bit",
+"n_resolutions": 10,
+"temps_total_s": 544.4,
+"solveur": "HiGHS",
+"annee": 2035,
+"ws": "WS037",
+"modele": "F_interconnexion, configuration « europe » (sept zones modélisées), parc du TYNDP 2026 NT+",
+"versions": {
+"pommes": "0.11.0",
+"pommes_craft": "0.6.0",
+"linopy": "0.10.1",
+"highspy": "1.15.1"
+},
+"empreintes": {
+"01_contrat/etage2.py": "981cb73a40a7",
+"01_contrat/analyse.py": "8994226062f9",
+"F_interconnexion/model.py": "ec46aca19df6",
+"F_interconnexion/hypotheses.yaml": "3437c70cf1ce",
+"pommes_cases/europe.py": "b9c121057f1f"
+}
+},
+"resolutions": [
+{
+"id": "base_+0",
+"construction_s": 4.92,
+"resolution_s": 37.16,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 47.1
+},
+{
+"id": "pv_+10",
+"construction_s": 4.22,
+"resolution_s": 35.21,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 45.1
+},
+{
+"id": "pv_+20",
+"construction_s": 4.94,
+"resolution_s": 40.53,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 50.5
+},
+{
+"id": "pv_+40",
+"construction_s": 4.58,
+"resolution_s": 35.34,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 44.8
+},
+{
+"id": "eolien_terrestre_+10",
+"construction_s": 4.38,
+"resolution_s": 35.77,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 44.8
+},
+{
+"id": "eolien_terrestre_+20",
+"construction_s": 4.24,
+"resolution_s": 40.93,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 52.3
+},
+{
+"id": "eolien_terrestre_+40",
+"construction_s": 9.31,
+"resolution_s": 57.15,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 75.0
+},
+{
+"id": "eolien_mer_+10",
+"construction_s": 8.77,
+"resolution_s": 100.45,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 118.9
+},
+{
+"id": "eolien_mer_+20",
+"construction_s": 6.37,
+"resolution_s": 62.31,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 75.2
+},
+{
+"id": "eolien_mer_+40",
+"construction_s": 5.51,
+"resolution_s": 42.28,
+"variables": 3198474,
+"contraintes": 3137440,
+"total_s": 61.3
+}
+],
+"tables": {
+"etage2": [
+{
+"filiere": "eolien_mer",
+"ajout_gw": 0.0,
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 34.2572,
+"facteur_valeur": 0.877,
+"revenu_kw": 150.7466,
+"paiement_kw": 201.2798,
+"prix_exercice": 79.9981,
+"heures_sous_5": 215
+},
+{
+"filiere": "eolien_mer",
+"ajout_gw": 10.0,
+"prix_moyen_DE": 45.5313,
+"prix_moyen_ES": 33.7122,
+"prix_moyen": 31.8131,
+"prix_capte": 26.8117,
+"facteur_valeur": 0.8428,
+"revenu_kw": 117.983,
+"paiement_kw": 234.0434,
+"prix_exercice": 79.9981,
+"heures_sous_5": 328
+},
+{
+"filiere": "eolien_mer",
+"ajout_gw": 20.0,
+"prix_moyen_DE": 44.3248,
+"prix_moyen_ES": 29.3266,
+"prix_moyen": 27.21,
+"prix_capte": 22.3429,
+"facteur_valeur": 0.8211,
+"revenu_kw": 98.3186,
+"paiement_kw": 253.7077,
+"prix_exercice": 79.9981,
+"heures_sous_5": 492
+},
+{
+"filiere": "eolien_mer",
+"ajout_gw": 40.0,
+"prix_moyen_DE": 42.8199,
+"prix_moyen_ES": 24.3803,
+"prix_moyen": 20.9808,
+"prix_capte": 16.7555,
+"facteur_valeur": 0.7986,
+"revenu_kw": 73.7313,
+"paiement_kw": 278.295,
+"prix_exercice": 79.9981,
+"heures_sous_5": 942
+},
+{
+"filiere": "eolien_terrestre",
+"ajout_gw": 0.0,
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 30.6067,
+"facteur_valeur": 0.7835,
+"revenu_kw": 84.7698,
+"paiement_kw": 54.5869,
+"prix_exercice": 50.3157,
+"heures_sous_5": 215
+},
+{
+"filiere": "eolien_terrestre",
+"ajout_gw": 10.0,
+"prix_moyen_DE": 46.5378,
+"prix_moyen_ES": 36.0239,
+"prix_moyen": 35.063,
+"prix_capte": 26.3415,
+"facteur_valeur": 0.7513,
+"revenu_kw": 72.9566,
+"paiement_kw": 66.4001,
+"prix_exercice": 50.3157,
+"heures_sous_5": 276
+},
+{
+"filiere": "eolien_terrestre",
+"ajout_gw": 20.0,
+"prix_moyen_DE": 45.8021,
+"prix_moyen_ES": 34.2226,
+"prix_moyen": 31.9314,
+"prix_capte": 23.0334,
+"facteur_valeur": 0.7213,
+"revenu_kw": 63.7944,
+"paiement_kw": 75.5623,
+"prix_exercice": 50.3157,
+"heures_sous_5": 398
+},
+{
+"filiere": "eolien_terrestre",
+"ajout_gw": 40.0,
+"prix_moyen_DE": 44.4061,
+"prix_moyen_ES": 29.764,
+"prix_moyen": 27.1053,
+"prix_capte": 18.7739,
+"facteur_valeur": 0.6926,
+"revenu_kw": 51.9971,
+"paiement_kw": 87.3596,
+"prix_exercice": 50.3157,
+"heures_sous_5": 655
+},
+{
+"filiere": "pv",
+"ajout_gw": 0.0,
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 23.6421,
+"facteur_valeur": 0.6052,
+"revenu_kw": 28.6909,
+"paiement_kw": 40.7889,
+"prix_exercice": 57.2534,
+"heures_sous_5": 215
+},
+{
+"filiere": "pv",
+"ajout_gw": 10.0,
+"prix_moyen_DE": 47.0882,
+"prix_moyen_ES": 38.2176,
+"prix_moyen": 37.6229,
+"prix_capte": 20.7774,
+"facteur_valeur": 0.5523,
+"revenu_kw": 25.2143,
+"paiement_kw": 44.2655,
+"prix_exercice": 57.2534,
+"heures_sous_5": 340
+},
+{
+"filiere": "pv",
+"ajout_gw": 20.0,
+"prix_moyen_DE": 46.743,
+"prix_moyen_ES": 37.1576,
+"prix_moyen": 36.5338,
+"prix_capte": 18.7925,
+"facteur_valeur": 0.5144,
+"revenu_kw": 22.8056,
+"paiement_kw": 46.6742,
+"prix_exercice": 57.2534,
+"heures_sous_5": 469
+},
+{
+"filiere": "pv",
+"ajout_gw": 40.0,
+"prix_moyen_DE": 46.1856,
+"prix_moyen_ES": 35.1675,
+"prix_moyen": 34.4647,
+"prix_capte": 15.2001,
+"facteur_valeur": 0.441,
+"revenu_kw": 18.4461,
+"paiement_kw": 51.0337,
+"prix_exercice": 57.2534,
+"heures_sous_5": 709
+}
+],
+"base": [
+{
+"filiere": "pv",
+"prix": "multi-nœuds, +0 GW",
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 23.6421,
+"facteur_valeur": 0.6052,
+"revenu_kw": 28.6909,
+"paiement_kw": 40.7889,
+"prix_exercice": 57.2534,
+"heures_sous_5": 215
+},
+{
+"filiere": "pv",
+"prix": "publié, TYNDP 2026 NT+",
+"prix_moyen": 41.9642,
+"prix_capte": 22.7821,
+"facteur_valeur": 0.5429,
+"revenu_kw": 27.6472,
+"paiement_kw": 41.8327,
+"prix_exercice": 57.2534,
+"heures_sous_5": 673
+},
+{
+"filiere": "eolien_terrestre",
+"prix": "multi-nœuds, +0 GW",
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 30.6067,
+"facteur_valeur": 0.7835,
+"revenu_kw": 84.7698,
+"paiement_kw": 54.5869,
+"prix_exercice": 50.3157,
+"heures_sous_5": 215
+},
+{
+"filiere": "eolien_terrestre",
+"prix": "publié, TYNDP 2026 NT+",
+"prix_moyen": 41.9642,
+"prix_capte": 34.6398,
+"facteur_valeur": 0.8255,
+"revenu_kw": 95.9402,
+"paiement_kw": 43.4165,
+"prix_exercice": 50.3157,
+"heures_sous_5": 673
+},
+{
+"filiere": "eolien_mer",
+"prix": "multi-nœuds, +0 GW",
+"prix_moyen_DE": 47.6125,
+"prix_moyen_ES": 38.9618,
+"prix_moyen": 39.0626,
+"prix_capte": 34.2572,
+"facteur_valeur": 0.877,
+"revenu_kw": 150.7466,
+"paiement_kw": 201.2798,
+"prix_exercice": 79.9981,
+"heures_sous_5": 215
+},
+{
+"filiere": "eolien_mer",
+"prix": "publié, TYNDP 2026 NT+",
+"prix_moyen": 41.9642,
+"prix_capte": 37.7941,
+"facteur_valeur": 0.9006,
+"revenu_kw": 166.3106,
+"paiement_kw": 185.7157,
+"prix_exercice": 79.9981,
+"heures_sous_5": 673
+}
+]
+}
+}
