@@ -34,11 +34,20 @@ def meta(case_dir: Path, **extra) -> dict:
     return {"date": date.today().isoformat(), "commit": git_commit(case_dir), **extra}
 
 
+# Charte commune des pages « jouer » (décision du 23/11/2026, parcours du cours ES) : un encadré verdict en tête, la
+# section des limites et le tableau des hypothèses, repérés par ces identifiants (voir _gabarit/page_modele.html).
+SECTIONS = ("verdict", "limites", "hypotheses")
+
+
 def render_page(template: Path, data: dict, out: Path, max_kb: int = 2000) -> int:
     """Écrit ``out`` à partir de ``template`` et ``data`` ; renvoie sa taille en octets."""
     html = template.read_text(encoding="utf-8")
     if MARKER not in html:
         raise ValueError(f"{template.name} : marqueur {MARKER} absent")
+    manquantes = [s for s in SECTIONS if f'id="{s}"' not in html]
+    if manquantes:
+        raise ValueError(f"{template.parent.name}/{template.name} : section(s) {manquantes} absente(s) "
+                         "(charte des pages : verdict, limites, hypothèses ; voir _gabarit/page_modele.html)")
     remote = _REMOTE.search(html)
     if remote:
         raise ValueError(f"{template.name} charge une ressource distante ({remote.group(0)!r}) : la page doit être autonome")

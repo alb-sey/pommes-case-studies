@@ -38,19 +38,29 @@ footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
   <p><span class="badge" data-t="ecole"></span></p>
   <p class="note" id="perimetre"></p>
 </header>
+<section class="card" id="verdict"><h2 data-t="verdict_titre"></h2><p data-t="verdict"></p></section>
 <section class="card"><div class="tablewrap"><table id="res"></table></div></section>
-<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<section class="card" id="limites"><h2 data-t="lim_titre"></h2><ul id="lim" class="note"></ul></section>
+<section class="card" id="hypotheses"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
 <script>
 const D = /*__DONNEES__*/null;
 const T = {
   fr: {kicker: "Cas d'étude POMMES · cas X", lang: "English", titre: "Question du cas", ecole: "Cas d'école, pas une prévision",
+       verdict_titre: "Le verdict",
+       verdict: "À écrire : une à trois phrases qui répondent à la question, avec le chiffre et son unité, le jeu de prix et l'année, et l'étendue sur les jeux.",
+       lim_titre: "Ce que le cas ne compte pas",
+       lim: ["À écrire : les limites du README du cas, une par puce."],
        hyp: "Hypothèses : valeur, unité, source, statut", th: ["hypothèse", "valeur", "unité", "source", "statut"],
-       pied: "Calcul : pommes, pommes_craft, HiGHS ; {n} résolutions, commit {commit}, {date}."},
+       pied: "Calcul : pommes, pommes_craft, HiGHS ; {n} résolutions, commit {commit}, {date}. Code (MIT) et notebook : dossier X du dépôt pommes-case-studies."},
   en: {kicker: "POMMES case study · case X", lang: "Français", titre: "Question of the case", ecole: "A textbook case, not a forecast",
+       verdict_titre: "The verdict",
+       verdict: "To write: one to three sentences that answer the question, with the figure and its unit, the price set and the year, and the range across sets.",
+       lim_titre: "What the case leaves out",
+       lim: ["To write: the limits from the case's README, one per bullet."],
        hyp: "Assumptions: value, unit, source, status", th: ["assumption", "value", "unit", "source", "status"],
-       pied: "Computation: pommes, pommes_craft, HiGHS; {n} solves, commit {commit}, {date}."},
+       pied: "Computation: pommes, pommes_craft, HiGHS; {n} solves, commit {commit}, {date}. Code (MIT) and notebook: folder X of the pommes-case-studies repository."},
 };
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr"};
 function table(id, head, rows) {
@@ -62,6 +72,7 @@ function render() {
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
   document.getElementById("lang").textContent = t.lang;
   document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  document.getElementById("lim").innerHTML = t.lim.map(l => `<li>${l}</li>`).join("");
   const pts = Object.values(D.tables)[0];  // première table de results.json
   table("res", Object.keys(pts[0]), pts.map(r => Object.values(r)));
   table("hyp", t.th, D.hyp.map(h => [h.nom, h.valeur, h.unite, h.source, h.statut]));

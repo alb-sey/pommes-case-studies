@@ -124,12 +124,14 @@ def ntc_levier(delta_gw: float) -> dict:
     return n
 
 
+# Les leviers lisent leurs valeurs dans hypotheses.yaml (bloc « leviers ») ; les clés sont les noms des variantes dans
+# results.json et sur la page, écrits pour les valeurs du fichier (×2, ×4).
 VARIANTES = {
     "base": {},
-    "vre_x2": {"vre": 2},
-    "batterie_x2": {"batterie": 2},
-    "batterie_x4": {"batterie": 4},
-    "step_x4": {"step": 4},
+    "vre_x2": {"vre": V("vre_x")},
+    "batterie_x2": {"batterie": float(H.value("batterie_x")[0])},
+    "batterie_x4": {"batterie": float(H.value("batterie_x")[1])},
+    "step_x4": {"step": V("step_x")},
     "h2_secours": {"h2_gw": V("h2_secours_gw_par_pays")},
     "nuc_fr": {"nuc_fr_gw": V("nuc_fr_gw")},
     "ntc_plus": {"ntc_gw": V("ntc_plus_gw")},
