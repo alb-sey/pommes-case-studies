@@ -38,7 +38,7 @@ reglementation:
 
 escales:
   - {id: puissance_escale_croisiere_mw, nom: "puissance appelée par une escale de croisière", valeur: 15, unite: MW,
-     source: "projet CENAQ, port de Marseille, cité dans la note de contexte Cas_etude_port_Eliot.md (mail « Re: Cours de décembre », 14/10/2026) ; ordre de grandeur de la littérature : 6,5-16 MW par navire de croisière à quai",
+     source: "projet CENAQ, port de Marseille, cité dans la note de contexte du cas ; ordre de grandeur de la littérature : 6,5-16 MW par navire de croisière à quai",
      statut: repris,
      remarque: "ni Saeedi 2026 ni Gabrielii 2025 ne donnent de puissance appelée par un paquebot ; la fourchette 6,5-16 MW n'a pas de source relue"}
   - {id: saeedi_horizon_h, nom: "horizon de la simulation d'exploitation de Saeedi (pas une fenêtre d'escale)", valeur: 72, unite: h,
@@ -70,9 +70,9 @@ escales_alesund:
      source: "Ålesundregionens Havnevesen, Strategisk havneplan 2025-2034, p. 7 : « I 2023 mottok havnen 284 cruiseanløp, og 290 i 2024. For 2025 er prognosen 280 » (relu le 21/11/2026) ; 281 escales réalisées en 2025 selon NRK (20/01/2026), qui cite Kystverket",
      statut: vérifié}
   - {id: alesund_croissance, nom: "Ålesund — croissance annuelle du nombre d'escales", valeur: 0.01, unite: "-/an",
-     source: "choix du cas : tendance faible, à remplacer par les scénarios d'Eliot Southon", statut: choix du cas}
+     source: "choix du cas : tendance faible, à remplacer par les scénarios du projet ORION", statut: choix du cas}
   - {id: alesund_variabilite, nom: "Ålesund — aléa du trafic d'une année sur l'autre (écart-type du logarithme)", valeur: 0.15, unite: "-",
-     source: "choix du cas : le générateur d'Eliot fait varier le trafic d'une année à l'autre (mail du 14/10/2026), sans chiffre publié", statut: choix du cas}
+     source: "choix du cas : le générateur d'escales du projet ORION fait varier le trafic d'une année à l'autre, sans chiffre publié", statut: choix du cas}
   - {id: alesund_mois, nom: "Ålesund — poids des mois dans la saison des croisières (janvier à décembre)", valeur: [0.3, 0.3, 0.6, 1.5, 4, 5, 5, 5, 4, 1.5, 0.6, 0.3], unite: "-",
      source: "choix du cas : pointe de juin à août ; en Norvège, 728 escales en juin et 62 en janvier en 2024 (Kystverket, cité par la recherche documentaire du 21/11/2026) ; le plan du port voit la croissance venir de l'arrière-saison et de l'hiver",
      statut: choix du cas}
@@ -93,10 +93,10 @@ escales_alesund:
 
 escales_mindelo:
   - {id: mindelo_escales_2025, nom: "Mindelo — escales de porte-conteneurs par an (2025)", valeur: 300, unite: escales/an,
-     source: "choix du cas, à remplacer par les données d'Eliot Southon : environ un cinquième des quelque 1 600 escales annuelles de Porto Grande (395 navires au 3e trimestre 2025, Expresso das Ilhas du 15/12/2025, qui cite le bulletin statistique de l'ENAPOR)",
+     source: "choix du cas, à remplacer par les données du projet ORION : environ un cinquième des quelque 1 600 escales annuelles de Porto Grande (395 navires au 3e trimestre 2025, Expresso das Ilhas du 15/12/2025, qui cite le bulletin statistique de l'ENAPOR)",
      statut: choix du cas, remarque: "Mindelo reçoit aussi des paquebots (69 escales en 2023/24, Expresso das Ilhas du 11/10/2024) et a ouvert en 2025 un terminal de croisière, qui prépare un shore power pour deux navires (MedCruise, 24/02/2025) : piste de mini-projet"}
   - {id: mindelo_croissance, nom: "Mindelo — croissance annuelle du nombre d'escales", valeur: 0.02, unite: "-/an",
-     source: "choix du cas, à remplacer par les scénarios d'Eliot Southon", statut: choix du cas}
+     source: "choix du cas, à remplacer par les scénarios du projet ORION", statut: choix du cas}
   - {id: mindelo_variabilite, nom: "Mindelo — aléa du trafic d'une année sur l'autre (écart-type du logarithme)", valeur: 0.15, unite: "-",
      source: "choix du cas, comme Ålesund", statut: choix du cas}
   - {id: mindelo_mois, nom: "Mindelo — poids des mois (janvier à décembre)", valeur: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], unite: "-",
@@ -113,16 +113,16 @@ escales_mindelo:
      source: "aucun shore power aux quais de conteneurs connu ; le projet du terminal de croisière (MedCruise 2025, don UE/BEI de 34 M€ selon DredgeWire, 26/01/2026) n'est pas dans le cas",
      statut: choix du cas}
   - {id: mindelo_postes, nom: "Mindelo — postes à quai pour porte-conteneurs", valeur: 3, unite: postes,
-     source: "choix du cas, à demander à Eliot Southon (Saeedi : deux postes OPS) ; avec deux postes, le trafic tiré pour 2050 laisse plus d'un tiers des navires en rade", statut: choix du cas}
+     source: "choix du cas, à confirmer avec le porteur du cas (Saeedi : deux postes OPS) ; avec deux postes, le trafic tiré pour 2050 laisse plus d'un tiers des navires en rade", statut: choix du cas}
 
 reseau:
   - {id: alesund_raccordement_mw, nom: "Ålesund — puissance simultanée disponible pour le shore power en 2030", valeur: 20, unite: MW,
      source: "EnergiPartner (2022) : « Total samtidig kapasitet er begrenset til 20 MVA ved 11 kV », trois points de prise (lu par la recherche documentaire du 21/11/2026, source secondaire)",
-     statut: repris, remarque: "MVA pris égaux à des MW ; à confirmer par Eliot Southon"}
+     statut: repris, remarque: "MVA pris égaux à des MW ; à confirmer avec le porteur du cas"}
   - {id: mindelo_raccordement_mw, nom: "Mindelo — capacité de raccordement disponible pour le shore power en 2030", valeur: 2, unite: MW,
-     source: "choix du cas, à demander à Eliot Southon (réseau « déjà sous tension », mail du 06/10/2026)", statut: choix du cas}
+     source: "choix du cas, à confirmer avec le porteur du cas (réseau décrit comme « déjà sous tension »)", statut: choix du cas}
   - {id: renforcement_eur_mw, nom: "coût du renforcement du raccordement (poste source, câbles), à la charge du port", valeur: 300000, unite: "€/MW",
-     source: "ordre de grandeur sans source relue : CE Delft 2022 (tabl. 3) inclut la part socialisée du raccordement dans le coût du shore power mais exclut « the actual cost that may be incurred by the grid operator » ; à demander à Eliot Southon",
+     source: "ordre de grandeur sans source relue : CE Delft 2022 (tabl. 3) inclut la part socialisée du raccordement dans le coût du shore power mais exclut « the actual cost that may be incurred by the grid operator » ; à confirmer avec le porteur du cas",
      statut: mémoire, remarque: "ancrage sur le réseau de transport français : 60 à 132 k€/MW de renforcement amont (quotes-parts HTB2/HTB3 de la CRE, délibérations 2026-21, 2025-255 et 2025-274, relues le 23/11/2026 pour le cas N) ; ne vaut pas pour la distribution (port raccordé en 11 kV à Ålesund, petit réseau à Mindelo), où aucune valeur n'a été trouvée"}
   - {id: duree_vie_reseau_ans, nom: "durée de vie du raccordement", valeur: 40, unite: ans, source: "choix du cas", statut: choix du cas}
   - {id: alesund_acheminement_eur_mwh, nom: "Ålesund — tarif d'acheminement ajouté au coût marginal du TYNDP", valeur: 7, unite: "€/MWh",
@@ -150,9 +150,9 @@ scenario:
 
 ports:
   - {id: ports_cas, nom: "ports archétypes du cas", valeur: "Ålesund (NO), Mindelo (CV)", unite: "-",
-     source: "choix d'Eliot Southon, note de contexte Cas_etude_port_Eliot.md, Tranché du 20/11/2026", statut: choix du cas}
+     source: "choix du porteur du cas (note de contexte)", statut: choix du cas}
   - {id: horizon_planification_ans, nom: "horizon de planification", valeur: "15-25", unite: ans,
-     source: "périmètre posé par Eliot (note de contexte) ; modélisation retenue : 2030-2050 en multi-années pommes (year_inv / year_op)",
+     source: "périmètre posé par le porteur du cas (note de contexte) ; modélisation retenue : 2030-2050 en multi-années pommes (year_inv / year_op)",
      statut: choix du cas}
 
 couts:
