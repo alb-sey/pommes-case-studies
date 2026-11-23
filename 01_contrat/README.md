@@ -34,9 +34,9 @@ Depuis la racine du dépôt, venv activé (`requirements.txt`), sans réseau :
 ```bash
 python 01_contrat/grid.py            # results.json, results.csv, tableur.xlsx : 6 s, 2 Go de mémoire
 python 01_contrat/make_notebook.py
-jupyter nbconvert --to notebook --execute --inplace 01_contrat/notebook.ipynb    # 15 s
-python tests/test_cas_1.py           # 10 s
-python 01_contrat/etage2.py          # facultatif : les dix résolutions du second étage, une par une (voir plus bas)
+jupyter nbconvert --to notebook --execute --inplace 01_contrat/notebook.ipynb    # 7 s
+python tests/test_cas_1.py           # 2 s
+python 01_contrat/etage2.py          # facultatif : les dix résolutions du second étage, une par une : 5 min 23 s
 ```
 
 Temps mesurés le 23/11/2026 sur un MacBook Pro M3 Max (36 Go) chargé par d'autres calculs. `results.json` et
@@ -162,8 +162,8 @@ relit le prix capté, le facteur de valeur et le paiement du contrat d'un parc m
 `hypotheses.yaml` (bloc `etage2`).
 
 Dix résolutions HiGHS précalculées dans `etage2.json` : le multi-nœuds sans ajout, puis chaque filière à +10, +20 et
-+40 GW. Chacune a 3,2 millions de variables, prend 45 s à 2 min et **5 à 11 Go de mémoire** : pas sur un portable de
-8 Go ; les résultats sont précalculés. La commande `python 01_contrat/etage2.py` les refait toutes, une par une, dans un
++40 GW. Chacune a 3,2 millions de variables, prend 30 s à 2 min selon la charge de la machine et demande **5 à 11 Go
+de mémoire par résolution** : pas sur un portable de 8 Go ; résultats précalculés. La commande `python 01_contrat/etage2.py` les refait toutes, une par une, dans un
 seul processus (`--reprendre` garde les points déjà faits sur le même commit après une interruption).
 
 On lit des écarts, pas des niveaux : le multi-nœuds de départ n'est pas le prix publié (39,1 contre 42,0 €/MWh ;

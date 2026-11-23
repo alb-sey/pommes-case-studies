@@ -1,108 +1,130 @@
 {
 "meta": {
 "date": "2026-11-23",
-"commit": "ceb504a + modifs",
+"commit": "406887a",
 "machine": "macOS-26.6.2-arm64-arm-64bit",
 "n_resolutions": 10,
-"temps_total_s": 544.4,
+"temps_total_s": 287.3,
 "solveur": "HiGHS",
 "annee": 2035,
 "ws": "WS037",
+"empreinte": "1aa35efcc49b",
+"empreintes": {
+"01_contrat/etage2.py": "dad8be1915cd",
+"01_contrat/analyse.py": "d8f3e01302d5",
+"01_contrat/hypotheses.yaml": "f6cf6513dedc",
+"F_interconnexion/model.py": "ec46aca19df6",
+"F_interconnexion/hypotheses.yaml": "3437c70cf1ce",
+"pommes_cases/europe.py": "b9c121057f1f"
+},
 "modele": "F_interconnexion, configuration « europe » (sept zones modélisées), parc du TYNDP 2026 NT+",
 "versions": {
 "pommes": "0.11.0",
 "pommes_craft": "0.6.0",
 "linopy": "0.10.1",
 "highspy": "1.15.1"
-},
-"empreintes": {
-"01_contrat/etage2.py": "981cb73a40a7",
-"01_contrat/analyse.py": "8994226062f9",
-"F_interconnexion/model.py": "ec46aca19df6",
-"F_interconnexion/hypotheses.yaml": "3437c70cf1ce",
-"pommes_cases/europe.py": "b9c121057f1f"
 }
 },
 "resolutions": [
 {
 "id": "base_+0",
-"construction_s": 4.92,
-"resolution_s": 37.16,
+"construction_s": 3.8,
+"resolution_s": 25.45,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 47.1
+"total_s": 32.3,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "pv_+10",
-"construction_s": 4.22,
-"resolution_s": 35.21,
+"construction_s": 3.69,
+"resolution_s": 25.66,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 45.1
+"total_s": 32.4,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "pv_+20",
-"construction_s": 4.94,
-"resolution_s": 40.53,
+"construction_s": 3.64,
+"resolution_s": 25.75,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 50.5
+"total_s": 32.5,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "pv_+40",
-"construction_s": 4.58,
-"resolution_s": 35.34,
+"construction_s": 3.69,
+"resolution_s": 26.27,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 44.8
+"total_s": 33.1,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_terrestre_+10",
-"construction_s": 4.38,
-"resolution_s": 35.77,
+"construction_s": 3.58,
+"resolution_s": 24.19,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 44.8
+"total_s": 30.6,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_terrestre_+20",
-"construction_s": 4.24,
-"resolution_s": 40.93,
+"construction_s": 3.35,
+"resolution_s": 23.96,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 52.3
+"total_s": 30.2,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_terrestre_+40",
-"construction_s": 9.31,
-"resolution_s": 57.15,
+"construction_s": 3.43,
+"resolution_s": 23.82,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 75.0
+"total_s": 30.3,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_mer_+10",
-"construction_s": 8.77,
-"resolution_s": 100.45,
+"construction_s": 3.63,
+"resolution_s": 25.88,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 118.9
+"total_s": 32.7,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_mer_+20",
-"construction_s": 6.37,
-"resolution_s": 62.31,
+"construction_s": 3.61,
+"resolution_s": 25.63,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 75.2
+"total_s": 32.2,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "id": "eolien_mer_+40",
-"construction_s": 5.51,
-"resolution_s": 42.28,
+"construction_s": 3.44,
+"resolution_s": 24.82,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 61.3
+"total_s": 31.1,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 }
 ],
 "tables": {
@@ -118,7 +140,10 @@
 "revenu_kw": 150.7466,
 "paiement_kw": 201.2798,
 "prix_exercice": 79.9981,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.0
 },
 {
 "filiere": "eolien_mer",
@@ -131,7 +156,10 @@
 "revenu_kw": 117.983,
 "paiement_kw": 234.0434,
 "prix_exercice": 79.9981,
-"heures_sous_5": 328
+"heures_sous_5": 328,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.1628
 },
 {
 "filiere": "eolien_mer",
@@ -144,7 +172,10 @@
 "revenu_kw": 98.3186,
 "paiement_kw": 253.7077,
 "prix_exercice": 79.9981,
-"heures_sous_5": 492
+"heures_sous_5": 492,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.2605
 },
 {
 "filiere": "eolien_mer",
@@ -157,7 +188,10 @@
 "revenu_kw": 73.7313,
 "paiement_kw": 278.295,
 "prix_exercice": 79.9981,
-"heures_sous_5": 942
+"heures_sous_5": 942,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.3826
 },
 {
 "filiere": "eolien_terrestre",
@@ -170,7 +204,10 @@
 "revenu_kw": 84.7698,
 "paiement_kw": 54.5869,
 "prix_exercice": 50.3157,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.0
 },
 {
 "filiere": "eolien_terrestre",
@@ -183,7 +220,10 @@
 "revenu_kw": 72.9566,
 "paiement_kw": 66.4001,
 "prix_exercice": 50.3157,
-"heures_sous_5": 276
+"heures_sous_5": 276,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.2164
 },
 {
 "filiere": "eolien_terrestre",
@@ -196,7 +236,10 @@
 "revenu_kw": 63.7944,
 "paiement_kw": 75.5623,
 "prix_exercice": 50.3157,
-"heures_sous_5": 398
+"heures_sous_5": 398,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.3843
 },
 {
 "filiere": "eolien_terrestre",
@@ -209,7 +252,10 @@
 "revenu_kw": 51.9971,
 "paiement_kw": 87.3596,
 "prix_exercice": 50.3157,
-"heures_sous_5": 655
+"heures_sous_5": 655,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.6004
 },
 {
 "filiere": "pv",
@@ -222,7 +268,10 @@
 "revenu_kw": 28.6909,
 "paiement_kw": 40.7889,
 "prix_exercice": 57.2534,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.0
 },
 {
 "filiere": "pv",
@@ -235,7 +284,10 @@
 "revenu_kw": 25.2143,
 "paiement_kw": 44.2655,
 "prix_exercice": 57.2534,
-"heures_sous_5": 340
+"heures_sous_5": 340,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.0852
 },
 {
 "filiere": "pv",
@@ -248,7 +300,10 @@
 "revenu_kw": 22.8056,
 "paiement_kw": 46.6742,
 "prix_exercice": 57.2534,
-"heures_sous_5": 469
+"heures_sous_5": 469,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.1443
 },
 {
 "filiere": "pv",
@@ -261,7 +316,10 @@
 "revenu_kw": 18.4461,
 "paiement_kw": 51.0337,
 "prix_exercice": 57.2534,
-"heures_sous_5": 709
+"heures_sous_5": 709,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b",
+"hausse_paiement": 0.2512
 }
 ],
 "base": [
@@ -276,7 +334,9 @@
 "revenu_kw": 28.6909,
 "paiement_kw": 40.7889,
 "prix_exercice": 57.2534,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "filiere": "pv",
@@ -287,7 +347,9 @@
 "revenu_kw": 27.6472,
 "paiement_kw": 41.8327,
 "prix_exercice": 57.2534,
-"heures_sous_5": 673
+"heures_sous_5": 673,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "filiere": "eolien_terrestre",
@@ -300,7 +362,9 @@
 "revenu_kw": 84.7698,
 "paiement_kw": 54.5869,
 "prix_exercice": 50.3157,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "filiere": "eolien_terrestre",
@@ -311,7 +375,9 @@
 "revenu_kw": 95.9402,
 "paiement_kw": 43.4165,
 "prix_exercice": 50.3157,
-"heures_sous_5": 673
+"heures_sous_5": 673,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "filiere": "eolien_mer",
@@ -324,7 +390,9 @@
 "revenu_kw": 150.7466,
 "paiement_kw": 201.2798,
 "prix_exercice": 79.9981,
-"heures_sous_5": 215
+"heures_sous_5": 215,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 },
 {
 "filiere": "eolien_mer",
@@ -335,7 +403,9 @@
 "revenu_kw": 166.3106,
 "paiement_kw": 185.7157,
 "prix_exercice": 79.9981,
-"heures_sous_5": 673
+"heures_sous_5": 673,
+"commit": "406887a",
+"empreinte": "1aa35efcc49b"
 }
 ]
 }

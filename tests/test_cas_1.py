@@ -3,7 +3,7 @@ on connaît la réponse, effet de volume, taux d'équilibre et robustesse sur de
 classeur, carte, provenance de results.json et d'etage2.json, nombres du README égaux à ceux des résultats, et la
 réponse de la première piste absente du README.
 
-    python tests/test_cas_1.py                  # tous les tests (≈ 10 s ; les prix chargés prennent ≈ 2 Go)
+    python tests/test_cas_1.py                  # tous les tests (≈ 2 s, 0,6 Go)
     python tests/test_cas_1.py test_tri test_x  # seulement les tests dont le nom commence ainsi
 """
 
