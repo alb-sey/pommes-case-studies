@@ -252,6 +252,22 @@ def test_calendrier_tyndp():
     assert inspect.signature(S._calendrier).parameters["jour0"].default == S._jour0_donnees()
 
 
+def test_thermosensibilite_levier_s():
+    """Cas C : la demande TYNDP 2035 a S ≈ 2,2 GW/°C (définition RTE) ; le facteur de la part chauffage redonne le S
+    visé en médiane des 30 années météo ; la climatisation et la part fixe ne bougent pas."""
+    M = _modele("C_thermosensibilite")
+    dec = M.decomposition()
+    ws = M.tous_les_ws()
+    T = {w: M.temperature(M.ANNEE, w) for w in ws}
+    s0 = np.median([M.thermosensibilite(M.demande(dec, T[w]), T[w]) for w in ws])
+    assert abs(s0 - M.V("s_tyndp")) < 0.05, s0
+    for s in (1.5, 5.0):
+        d2 = M.a_l_echelle(dec, M.facteur_chauffage(dec, s))
+        assert abs(np.median([M.thermosensibilite(M.demande(d2, T[w]), T[w]) for w in ws]) - s) < 1e-6
+        t = T["WS037"]
+        assert np.allclose(M.demande(d2, t) - d2.chauffage(t), M.demande(dec, t) - dec.chauffage(t))
+
+
 def test_thermosensibilite_demande_reconstruite():
     """Cas C : la régression retrouve l'énergie annuelle des 3 années météo publiées à 1 TWh près ; le COP du TYNDP
     croît avec la température (2,50 à −10 °C) ; la chaleur à fournir vaut (113,6 + 56) × 0,93."""

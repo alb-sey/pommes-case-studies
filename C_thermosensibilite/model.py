@@ -18,6 +18,12 @@ fournissaient ces chaudières (énergie finale × rendement) est fournie par des
 COP des PAC déjà dans la demande du TYNDP qui baisse, l'appoint résistif qui s'allume), les garder puis diviser par
 COP(t) compterait deux fois la baisse du COP. ``part`` = la part du chauffage fossile de 2023 qui passe aux PAC.
 
+**Le second levier : la thermosensibilité nationale d'hiver S** (GW/°C, :func:`thermosensibilite`, mesurée comme RTE :
+pente de la demande journalière sur la température journalière, jours sous 15 °C). C'est le lien avec l'outil « parc
+bâti » du parcours, qui donne S pour un scénario de parc (rénovation, sobriété, PAC, hybrides) : la part chauffage de
+la demande native est multipliée par le facteur qui donne S en médiane des 30 années météo (:func:`facteur_chauffage`),
+sans PAC ajoutées. La demande TYNDP 2035 telle quelle a S ≈ 2,2 GW/°C.
+
 **Le reste de la demande** : la recharge des VE du TYNDP (telle qu'il l'a pilotée, moyenne des 3 WS) ; les
 électrolyseurs consomment quand le prix est bas (valeur de l'hydrogène calée, :mod:`pommes_cases.systeme_fr`).
 
@@ -154,6 +160,43 @@ def demande(dec: Decomposition, t: np.ndarray) -> np.ndarray:
     return dec.base + dec.chauffage(t) + dec.clim(t)
 
 
+# --------------------------------------------------------------------------- thermosensibilité nationale
+
+
+def thermosensibilite(d: np.ndarray, t: np.ndarray) -> float:
+    """Thermosensibilité nationale d'hiver (GW/°C) d'une demande horaire ``d`` (MW), mesurée comme RTE et comme l'outil
+    « parc bâti » du parcours : pente de la demande journalière sur la température journalière, jours sous 15 °C,
+    sans correction de calendrier (comptée positive : les GW de plus par degré de moins)."""
+    dj, tj = np.asarray(d, float).reshape(-1, 24).mean(1) / 1e3, np.asarray(t, float).reshape(-1, 24).mean(1)
+    h = tj < V("seuil_chauffage")
+    return -float(np.polyfit(tj[h], dj[h], 1)[0])
+
+
+def facteur_chauffage(dec: Decomposition, s_cible: float, annee: int = ANNEE) -> float:
+    """Le facteur k de la part chauffage de la demande native (:attr:`Decomposition.coef_chauffage`, pentes sous 5 et
+    0 °C comprises) qui donne la thermosensibilité ``s_cible`` en médiane des 30 années météo.
+
+    S d'une année est affine en k (la demande l'est) : S_i(k) = a_i + b_i·k ; la médiane se résout par dichotomie.
+    """
+    ab = []
+    for w in tous_les_ws(annee):
+        t = temperature(annee, w)
+        s0 = thermosensibilite(dec.base + dec.clim(t), t)
+        ab.append((s0, thermosensibilite(demande(dec, t), t) - s0))
+    a, b = np.array(ab).T
+    lo, hi = 0.0, 20.0
+    for _ in range(60):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if np.median(a + b * k) < s_cible else (lo, k)
+    return (lo + hi) / 2
+
+
+def a_l_echelle(dec: Decomposition, k: float) -> Decomposition:
+    """La décomposition dont la part chauffage est multipliée par ``k`` (la climatisation ne bouge pas)."""
+    return Decomposition(base=dec.base, coef_chauffage=dec.coef_chauffage * k, coef_clim=dec.coef_clim, r2=dec.r2,
+                         rmse_mw=dec.rmse_mw)
+
+
 # --------------------------------------------------------------------------- pompes à chaleur
 
 
@@ -262,18 +305,25 @@ def prime_echanges(lp, ech: S.Echanges, y: int) -> float:
 
 def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Decomposition | None = None,
              norm: Normalisation | None = None, extraits: tuple[str, ...] = (),
-             pointe: str = "minmax", variante: dict | None = None) -> tuple[pd.DataFrame, dict, dict]:
+             pointe: str = "minmax", variante: dict | None = None, s_cible: float | None = None
+             ) -> tuple[pd.DataFrame, dict, dict]:
     """Les années météo ``ws_list`` (une année d'exploitation chacune) dans une résolution.
 
     ``pointe`` : ``"minmax"`` (défaut, délestage maximal unique, :func:`pommes_cases.systeme_fr.peak_hook`), ``"tac"``
     (une TAC à investir dans chaque année, :func:`pommes_cases.systeme_fr.tac_hook` : la capacité choisie est
     ``tac_gw``) ou ``"aucune"`` (le programme d'avant : délestage maximal non unique). ``variante`` : des valeurs
-    d'hypothèses remplacées (sensibilités : ``rendement_chaudiere``, ``fossile_tertiaire``, ``cop_m10``).
+    d'hypothèses remplacées (sensibilités : ``rendement_chaudiere``, ``fossile_tertiaire``, ``cop_m10``). ``s_cible``
+    : la thermosensibilité nationale d'hiver (GW/°C, :func:`thermosensibilite`) que donne la part chauffage de la
+    demande native, mise à l'échelle par :func:`facteur_chauffage` ; à prendre avec ``part = 0`` (S contient déjà
+    toute l'électrification du chauffage). La normalisation reste celle de ``dec`` avant la mise à l'échelle : avec
+    ``part > 0``, la chaleur des PAC suit le facteur, comme une rénovation.
     Renvoie (bilan par WS, temps et taille de la résolution, extraits horaires des WS de ``extraits`` : deux semaines
     autour de l'heure la plus froide).
     """
     dec = dec or decomposition()
     norm = norm or normalisation(dec)
+    k = 1.0 if s_cible is None else facteur_chauffage(dec, s_cible)
+    dec = a_l_echelle(dec, k) if s_cible is not None else dec
     annees, pacs, ve = {}, {}, S.ve_tyndp(ANNEE)
     for i, w in enumerate(ws_list, start=1):
         t = temperature(ANNEE, w)
@@ -298,7 +348,9 @@ def resoudre(ws_list: list[str], part: float, voisins: str = "moyens", dec: Deco
         p = pacs[y]
         hv = hiver()
         ev_twh, ev_meur = combustible_evite_meur(part, variante=variante)
-        rows.append({"pac_twh": p.sum() / 1e6, "pac_pointe_gw": p.max() / 1e3,
+        rows.append({"s_cible": s_cible, "k_chauffage": k,
+                     "thermosensibilite": thermosensibilite(demande(dec, t) + p, t),
+                     "pac_twh": p.sum() / 1e6, "pac_pointe_gw": p.max() / 1e3,
                      "combustible_evite_twh": ev_twh, "combustible_evite_meur": ev_meur,
                      "prix_pac": float((prix[y] * p).sum() / p.sum()) if p.sum() else None,
                      "prix_hiver": float(prix[y][hv].mean()),
