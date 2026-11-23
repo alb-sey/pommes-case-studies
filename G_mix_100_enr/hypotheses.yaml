@@ -53,6 +53,8 @@ stockage:
      source: "brique europe (HURDLE), test d'égalité", statut: choix du cas}
 
 leviers:
+  - {id: vre_x, nom: multiplicateur de l'éolien et du solaire (variante « surdimensionnement »), valeur: 2, unite: "-",
+     source: "variante : le facteur d'échelle des renouvelables de chaque pays multiplié (EnR ×2)", statut: choix du cas}
   - {id: batterie_x, nom: multiplicateur des batteries (GW et GWh), valeur: [2, 4], unite: "-",
      source: "balayé ; parc TYNDP 2040 : batterie ×1 en base", statut: choix du cas}
   - {id: step_x, nom: multiplicateur de l'énergie STEP, valeur: 4, unite: "-",
