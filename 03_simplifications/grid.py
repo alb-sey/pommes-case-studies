@@ -1,9 +1,10 @@
 """Cas 3 — la grille → ``results.json`` et ``results.csv``.
 
-    python 03_simplifications/grid.py            # 24 résolutions de la France (trois années météo chacune) + 3 de la sonde batterie, ≈ 7 min, 7,9 Go
+    python 03_simplifications/grid.py            # 24 résolutions de la France (trois années météo chacune) + 3 de la sonde batterie, 4 à 7 min
     python 03_simplifications/grid.py --rapide   # contrôle d'installation : WS037, base et production minimale 70 % → results_rapide.json
 
-Pas sur un portable de 8 Go : la grille monte à 7,9 Go de mémoire. ``results.json`` est versionné.
+Pas sur un portable de 8 Go : la grille monte à 8 à 10 Go de mémoire (selon la charge de la machine ; mesure du
+dernier passage dans le README). ``results.json`` est versionné.
 
 Pour chacun des deux jeux de prix (TYNDP 2026, POMMES étage 1) : la base et dix variantes, une simplification retirée
 à la fois (pente des échanges, production minimale et rampe du nucléaire, lacs), plus une combinaison de deux. La
