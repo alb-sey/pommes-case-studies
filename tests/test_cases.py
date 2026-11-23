@@ -21,6 +21,9 @@ from pommes_cases.hypotheses import load_hypotheses  # noqa: E402
 from pommes_cases.page import _REMOTE, MARKER  # noqa: E402
 from pommes_cases.results import MAX_SOLVES  # noqa: E402
 
+# Plafonds levés par décision écrite dans la rubrique « Tranché » du README du cas
+PLAFONDS = {"C_thermosensibilite": 63}  # 23/11/2026 : le levier S ajoute 36 résolutions
+
 CASES = [p.parent for p in REPO.glob("*/card.yaml")]
 
 
@@ -66,7 +69,7 @@ def test_pages_autonomes_et_grilles_bornees():
         if (c / "page.html").exists():
             assert not _REMOTE.search((c / "page.html").read_text(encoding="utf-8")), c.name
         if (c / "results.json").exists():
-            assert json.loads((c / "results.json").read_text())["meta"]["n_resolutions"] <= MAX_SOLVES, c.name
+            assert json.loads((c / "results.json").read_text())["meta"]["n_resolutions"] <= PLAFONDS.get(c.name, MAX_SOLVES), c.name
 
 
 def test_arbitrage_valeur_analytique():
