@@ -127,6 +127,11 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_o"></div>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <ul id="pistes"></ul>
@@ -168,7 +173,17 @@ const T = {
     o_titre: "4. Et si pommes choisissait la taille de l'électrolyseur ?",
     o_aide: "Électrolyseur optimisé : pommes le construit s'il paie son investissement (TYNDP 2024 : 1 961 €/kWe en 2030, 1 277 en 2040, annuités à 8 %). Four libre, sans et avec réservoir ; CO₂ du scénario et 150 €/t.",
     th_o: ["année", "jeu de prix", "CO₂ (€/t)", "électrolyseur (MWe)", "réservoir s'il est offert (h)", "part H₂", "€/t épargnés (libre)", "coût (€/t)", "coût avec l'électrolyseur fixé (€/t)"],
-    p_titre: "5. Pour aller plus loin (pistes de mini-projet)",
+    lim_titre: "5. Ce que le cas ne compte pas",
+    lim: [
+      "Le captage du CO₂ n'a ni investissement ni coût d'exploitation, hors transport et stockage (aucun n'est publié) : le mode « gaz + captage » est avantagé, et le verdict de la section 4 (l'électrolyseur dont pommes choisit la taille) en dépend.",
+      "Les consommations du four sont reprises d'une seule source par mode, et n'ont pas été relues. Les 80 kg d'hydrogène par tonne supposent que le gaz réducteur est réchauffé à l'hydrogène ; les usines en construction le réchauffent à l'électricité : ≈ 55 kg par tonne de fer préréduit (DRI) + 0,7 MWh.",
+      "La rampe (le temps qu'il faut au four pour changer de mélange) n'a pas de source.",
+      "L'électrolyseur n'a ni charge minimale ni coût de démarrage.",
+      "Le cas ne compte pas de tarif d'acheminement (le tarif de réseau) : un site de ≈ 1 GW paierait une puissance souscrite et un raccordement au réseau de transport.",
+      "Les prix sont des prix de modèle (plancher à 0 €/MWh, paliers, plafond de défaillance). L'usine ne fait pas bouger les prix qu'elle suit, alors qu'elle pèse ≈ 1 GW.",
+      "Les prix fos-sur-mer et TYNDP 2024 n'ont pas la météo du TYNDP 2026 (sans effet ici : le cas n'utilise aucun profil météo).",
+    ],
+    p_titre: "6. Pour aller plus loin (pistes de mini-projet)",
     hyp_titre: "Hypothèses : valeur, unité, source, statut", hyp_aide: "Elles sont lues par le modèle (hypotheses.yaml) : en changer une change le calcul. « Choix du cas » : un paramètre, pas un fait.",
     th: ["hypothèse", "valeur", "unité", "source", "statut"],
     pied: "Prix : {jeux}. Calcul : pommes {pommes}, pommes_craft {craft}, HiGHS ; {n} résolutions, commit {commit}, {date}. Consommations du four : Benavides et al. 2024, Zang et al. 2023, Duarte et al. 2010 (repris). Électrolyseur et réservoir : TYNDP 2024. Rampe : choix du cas, sans source. Artefacts des prix de modèle : paliers, plancher à 0 €/MWh, plafond de défaillance. Code (MIT) et notebook : dossier K_acierie_dri du dépôt pommes-case-studies.",
@@ -195,7 +210,17 @@ const T = {
     o_titre: "4. What if pommes chose the electrolyser's size?",
     o_aide: "Optimised electrolyser: pommes builds it if it pays its investment (TYNDP 2024: 1,961 €/kWe in 2030, 1,277 in 2040, annuities at 8 %). Free shaft, without and with a tank; the scenario's CO₂ and 150 €/t.",
     th_o: ["year", "price set", "CO₂ (€/t)", "electrolyser (MWe)", "tank if offered (h)", "H₂ share", "€/t saved (free)", "cost (€/t)", "cost with the fixed electrolyser (€/t)"],
-    p_titre: "5. Going further (mini-project leads)",
+    lim_titre: "5. What the case leaves out",
+    lim: [
+      "CO₂ capture has neither investment nor operating cost, apart from transport and storage (none is published): the “gas + capture” mode is favoured, and the verdict of section 4 (the electrolyser whose size pommes chooses) depends on it.",
+      "The shaft's consumptions are taken from a single source per mode, and have not been reviewed. The 80 kg of hydrogen per tonne assume that the reducing gas is heated with hydrogen; the plants under construction heat it with electricity: ≈ 55 kg per tonne of direct reduced iron (DRI) + 0.7 MWh.",
+      "The ramp (the time the shaft needs to change its mix) has no source.",
+      "The electrolyser has neither minimum load nor start-up cost.",
+      "The case counts no transmission tariff (the grid tariff): a site of ≈ 1 GW would pay a contracted capacity and a connection to the transmission grid.",
+      "Prices are model prices (floor at 0 €/MWh, steps, scarcity cap). The plant does not move the prices it follows, although it weighs ≈ 1 GW.",
+      "The fos-sur-mer and TYNDP 2024 prices do not have the weather of TYNDP 2026 (no effect here: the case uses no weather profile).",
+    ],
+    p_titre: "6. Going further (mini-project leads)",
     hyp_titre: "Assumptions: value, unit, source, status", hyp_aide: "They are read by the model (hypotheses.yaml): changing one changes the result. « Choix du cas »: a parameter, not a fact.",
     th: ["assumption", "value", "unit", "source", "status"],
     pied: "Prices: {jeux}. Computation: pommes {pommes}, pommes_craft {craft}, HiGHS; {n} solves, commit {commit}, {date}. Shaft consumptions: Benavides et al. 2024, Zang et al. 2023, Duarte et al. 2010 (taken over). Electrolyser and tank: TYNDP 2024. Ramp: a choice of the case, unsourced. Model price artefacts: steps, floor at 0 €/MWh, scarcity cap. Code (MIT) and notebook: folder K_acierie_dri of the pommes-case-studies repository.",
@@ -398,6 +423,7 @@ function hyp() {
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
   document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
 }
 
 function render() {
