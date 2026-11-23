@@ -1,0 +1,143 @@
+# Hypothèses du cas 1 « Le contrat qui fait construire le solaire et l'éolien vaut-il ce qu'il coûte ? » — valeur,
+# unité, source, statut.
+# Statuts : vérifié (lu dans la source) · calculé (dérivé ici, formule donnée) · lu sur figure · repris (valeur d'une
+# source secondaire ou d'un autre cas, source primaire non relue) · choix du cas (paramètre, pas un fait) · mémoire.
+# Lu par analyse.py (H.value("<id>")) : changer une valeur ici change le calcul.
+
+perimetre:
+  fr: >-
+    Un MW de solaire au sol, d'éolien terrestre ou d'éolien en mer posé, en France, mis en service en 2030 ou en 2040,
+    qui vend sa production au prix horaire d'un jeu de prix (preneur de prix : le parc ne change pas le prix). Énergie
+    seule : ni mécanisme de capacité, ni garanties d'origine, ni services système, ni tarif d'injection. Profils de
+    production nationaux (PECD 2026), de la même année météo que les prix. Coûts de RTE 2026 interpolés à l'année de
+    mise en service, coûts du cas D (TYNDP 2024) en second axe. Taux de rentabilité avant impôt. Pas d'optimisation :
+    des sommes heure par heure. Un cas d'école, pas une prévision.
+  en: >-
+    One MW of ground-mounted solar, onshore wind or fixed offshore wind in France, commissioned in 2030 or 2040, selling
+    its output at the hourly price of a price set (price taker: the plant does not move the price). Energy only: no
+    capacity mechanism, no guarantees of origin, no ancillary services, no injection tariff. National production
+    profiles (PECD 2026), same weather year as the prices. RTE 2026 costs interpolated to the commissioning year, case D
+    costs (TYNDP 2024) as a second axis. Internal rates of return before tax. No optimisation: hour-by-hour sums. A
+    textbook case, not a forecast.
+
+# Coûts de RTE (avril 2026), annexe de l'actualisation des Futurs énergétiques 2050, onglet « Coûts hors nucléaire » :
+# € 2025, hors raccordement, « valeur en 2024 » et « 1ères estimations des évolutions possibles de coûts entre 2024 et
+# 2050 » (des propositions soumises à consultation). Fichier :
+# https://assets.rte-france.com/prod/public/2026-04/RTE%20-%20Actualisation%20des%20FE%202050%20-%20consultation%20publique%202026%20-%20annexes.xlsx
+couts_rte:
+  - {id: pv_materiel, nom: solaire au sol — CAPEX matériel en 2024, valeur: 562, unite: €/kW,
+     source: "RTE 2026, annexe, Coûts hors nucléaire, PV au sol, lignes 46-49 : modules 217 + onduleur 40 + BoS électrique 159 + structures 146",
+     statut: vérifié}
+  - {id: pv_autres, nom: solaire au sol — autres CAPEX en 2024, valeur: 246, unite: €/kW,
+     source: "idem, lignes 50-51 : développement 84 + installation 162", statut: vérifié}
+  - {id: pv_evol_materiel, nom: solaire au sol — évolution du CAPEX matériel 2024-2050, valeur: -0.15, unite: "-",
+     source: "idem, ligne 46, colonne « 1ères estimations des évolutions possibles » (amplitude envisagée : −5 à −50 %)",
+     statut: vérifié}
+  - {id: pv_opex, nom: solaire au sol — OPEX en 2024, valeur: 21, unite: €/kW/an,
+     source: "idem, lignes 52-54 : O&M 8 + location 4 + frais divers 9", statut: vérifié}
+  - {id: pv_evol_opex, nom: solaire au sol — évolution des OPEX 2024-2050, valeur: -0.15, unite: "-",
+     source: "idem, ligne 52 (amplitude envisagée : −10 à −30 %)", statut: vérifié}
+  - {id: eol_materiel, nom: éolien terrestre — CAPEX matériel en 2024, valeur: 1367, unite: €/kW,
+     source: "RTE 2026, annexe, Coûts hors nucléaire, éolien terrestre, lignes 4-6 : turbines 1 183 + équipements électriques 69 + fondations 115",
+     statut: vérifié}
+  - {id: eol_autres, nom: éolien terrestre — autres CAPEX en 2024, valeur: 306, unite: €/kW,
+     source: "idem, lignes 7-9 : développement 140 + installation 133 + démantèlement 33", statut: vérifié}
+  - {id: eol_evol_materiel, nom: éolien terrestre — évolution du CAPEX matériel 2024-2050, valeur: -0.5, unite: "-",
+     source: "idem, ligne 4 (amplitude envisagée : 0 à −70 %)", statut: vérifié}
+  - {id: eol_opex, nom: éolien terrestre — OPEX en 2024, valeur: 40, unite: €/kW/an,
+     source: "idem, lignes 10-12 : O&M 18 + location 5 + frais divers 17", statut: vérifié}
+  - {id: eol_evol_opex, nom: éolien terrestre — évolution des OPEX 2024-2050, valeur: -0.2, unite: "-",
+     source: "idem, ligne 10 (amplitude envisagée : 0 à −30 %)", statut: vérifié}
+  - {id: mer_materiel, nom: éolien en mer posé — CAPEX matériel en 2024, valeur: 2387, unite: €/kW,
+     source: "RTE 2026, annexe, Coûts hors nucléaire, éolien en mer posé, lignes 13-15 : turbines 1 569 + fondations 630 + BoS électrique 188",
+     statut: vérifié, remarque: "hors raccordement : en France, RTE le paie et le facture par le tarif de réseau"}
+  - {id: mer_autres, nom: éolien en mer posé — autres CAPEX en 2024, valeur: 1623, unite: €/kW,
+     source: "idem, lignes 16-19 : développement 152 + installation 805 + démantèlement 212 + contingences 454", statut: vérifié}
+  - {id: mer_evol_materiel, nom: éolien en mer posé — évolution du CAPEX matériel 2024-2050, valeur: -0.3, unite: "-",
+     source: "idem, ligne 13 (amplitude envisagée : +15 à −60 %)", statut: vérifié}
+  - {id: mer_opex, nom: éolien en mer posé — OPEX en 2024, valeur: 94, unite: €/kW/an,
+     source: "idem, lignes 20-22 : maintenance 63 + opérations 18 + frais divers 13", statut: vérifié}
+  - {id: mer_evol_opex, nom: éolien en mer posé — évolution des OPEX 2024-2050, valeur: -0.15, unite: "-",
+     source: "idem, ligne 20 (amplitude envisagée : +15 à −30 %)", statut: vérifié}
+  - {id: regle_evolution, nom: règle d'évolution des coûts, valeur: "ligne droite de 2024 à 2050, appliquée à toute la catégorie",
+     unite: "-", source: "choix du cas", statut: choix du cas,
+     formule: "coût(année) = valeur 2024 × (1 + évolution × (année − 2024) / 26) ; « autres CAPEX » constants",
+     remarque: "l'annexe met l'évolution sur la première ligne d'une catégorie (cellules fusionnées) : on l'applique à toute la catégorie, CAPEX matériel comme OPEX ; à confirmer"}
+  - {id: annee_couts, nom: année des valeurs de coûts, valeur: 2024, unite: an, source: "RTE 2026, annexe, colonne « Valeur en 2024 » (€ 2025)",
+     statut: vérifié}
+  - {id: horizon_evolution, nom: horizon des évolutions de coûts, valeur: 2050, unite: an, source: "RTE 2026, annexe, en-tête de colonne",
+     statut: vérifié}
+  - {id: duree_vie, nom: durée de vie (solaire, éolien terrestre et en mer), valeur: 25, unite: ans,
+     source: "AIE-AEN (2020), Projected Costs of Generating Electricity, § 2.2, « Lifetimes », p. 36 du rapport (p. 38 du PDF)",
+     statut: vérifié, remarque: "RTE ne publie pas de durée de vie dans l'annexe 2026 ; beaucoup d'études récentes prennent 30 ans pour le solaire"}
+  - {id: chantier, nom: durée de chantier, valeur: 1, unite: an,
+     source: "AIE-AEN (2020), § 2.2, « Construction cost profiles », p. 38 du rapport (p. 40 du PDF) : 1 an pour les renouvelables hors hydraulique et géothermie",
+     statut: vérifié, formule: "dépense au milieu de l'année de chantier : CAPEX × (1 + taux)^0,5",
+     remarque: "convention simplificatrice ; un parc en mer se construit en 2 à 3 ans"}
+  - {id: fc_normatif_pv, nom: solaire — facteur de charge normatif de RTE, valeur: 0.145, unite: "-",
+     source: "RTE 2026, annexe, onglet « Mix de production - 2050 », scénario M0, cas de base : 349,3 TWh / 275 GW (cellules C33 et C11), tout le solaire",
+     statut: calculé, formule: "énergie / (puissance × 8 760 h)",
+     remarque: "sert au contrôle des LCOE ; le cas lit la production horaire du PECD 2026"}
+  - {id: fc_normatif_eol, nom: éolien terrestre — facteur de charge normatif de RTE, valeur: 0.28, unite: "-",
+     source: "idem : 269,8 TWh / 110 GW (cellules C31 et C9)", statut: calculé, formule: "énergie / (puissance × 8 760 h)"}
+  - {id: fc_normatif_mer, nom: éolien en mer — facteur de charge normatif de RTE, valeur: 0.39, unite: "-",
+     source: "idem : 205 TWh / 60 GW (cellules C32 et C10)", statut: calculé, formule: "énergie / (puissance × 8 760 h)",
+     remarque: "les profils PECD 2026 de la France donnent davantage (production_moyenne dans results.json) : le cas chiffre l'écart (cout_etat_fc_rte)"}
+
+# Le second axe : les coûts du cas D (TYNDP 2024 via pommes-tyndp, sans évolution), lus dans
+# D_electrolyseur/hypotheses.yaml par analyse.py (rien n'est recopié ici). Le cas D n'a pas d'éolien en mer : le second
+# axe ne vaut que pour le solaire et l'éolien terrestre.
+couts_cas_d:
+  - {id: couts_cas_d, nom: coûts du cas D (solaire au sol et éolien terrestre),
+     valeur: "pv_invest, pv_fixe, pv_duree, eol_invest, eol_fixe, eol_duree de D_electrolyseur/hypotheses.yaml",
+     unite: "€/MW, €/MW/an, ans (convertis en €/kW)",
+     source: "D_electrolyseur/hypotheses.yaml (TYNDP 2024 via pommes-tyndp : conversion_inv1.csv et conversion_op1.csv, 2030)",
+     statut: repris, formule: "CAPEX (€/kW) = invest / 1000 ; OPEX (€/kW/an) = fixe / 1000"}
+
+financement:
+  - {id: taux_contrat, nom: taux d'un parc sous contrat pour différence, valeur: 0.04, unite: "réel, avant impôt",
+     source: "choix du cas ; ordre de grandeur : 2,5 à 4 % pour le solaire avec les mécanismes de soutien actuels (AIE, World Energy Outlook 2020, citée par RTE, Futurs énergétiques 2050, chapitre 11, 2022, § 11.2.3, p. 509 du rapport complet, p. 9 du PDF du chapitre)",
+     statut: choix du cas}
+  - {id: taux_marche, nom: taux d'un parc vendu au marché sans contrat, valeur: 0.08, unite: "réel, avant impôt",
+     source: "choix du cas ; ordres de grandeur : 6,5 à 9,5 % pour le solaire sans soutien (AIE, citée par RTE 2022, même page) ; un contrat pour différence bidirectionnel baisse de 3,7 à 5 points le coût du capital de l'éolien en mer face à un projet sans soutien (Commission européenne, Communication C/2025/6701, JO C du 19/12/2025, p. 7)",
+     statut: choix du cas, remarque: "RTE (2026) prend 6 % réel après impôt pour comparer des mix ; le TRI du cas est avant impôt"}
+  - {id: taux_marche_variantes, nom: taux de marché essayés pour la robustesse des camps, valeur: [0.07, 0.09], unite: "réel, avant impôt",
+     source: "choix du cas (± 1 point autour du taux de marché)", statut: choix du cas}
+  - {id: annees_service, nom: années de mise en service, valeur: [2030, 2040], unite: an, source: "choix du cas", statut: choix du cas}
+  - {id: sensibilite_revenu, nom: sensibilité du revenu (année des euros des prix), valeur: 0.05, unite: "±, part du revenu",
+     source: "choix du cas", statut: choix du cas,
+     remarque: "les jeux de prix ne disent pas toujours leur année d'euros ; les coûts de RTE sont en € 2025 : ± 5 % de revenu bornent l'écart ; un verdict dont la marge est plus petite que 5 % du revenu lissé peut changer de camp"}
+
+contrat:
+  - {id: prix_exercice, nom: prix d'exercice du contrat, valeur: "annuité au taux du contrat ÷ production moyenne", unite: €/MWh,
+     source: "choix du cas", statut: choix du cas,
+     formule: "K = annuité(taux_contrat) / production moyenne des 90 profils PECD 2026 de la France (30 années météo × 2030, 2035, 2040)",
+     remarque: "fixé d'avance, le même dans tous les futurs, en euros constants (non indexé) ; le producteur récupère son annuité si la production est celle de la moyenne"}
+  - {id: seuil_prix_nul, nom: heure à prix nul, valeur: 0, unite: €/MWh, source: "choix du cas (plancher des prix de modèle, data/prix/README.md)",
+     statut: choix du cas, formule: "heure où le prix est ≤ 0 €/MWh"}
+  - {id: seuil_prix_bas, nom: heure à prix presque nul (indicateur), valeur: 5, unite: €/MWh, source: "convention du cas 0 (heures sous 5 €/MWh)",
+     statut: choix du cas}
+  - {id: annee_formes, nom: année de comparaison des formes de contrat, valeur: 2040, unite: an,
+     source: "choix du cas : 30 années météo de l'étage 1 au gaz du TYNDP (nuage_gtyndp-d1000)", statut: choix du cas}
+
+temoin:
+  - {id: pointe_variable, nom: turbine de pointe — coût variable, valeur: 110, unite: €/MWh,
+     source: "valeur d'exercice de la compétence « Mesurer ce que l'énergie seule rapporte à une centrale de pointe » du parcours ES 2026",
+     statut: choix du cas}
+  - {id: pointe_invest, nom: turbine de pointe — investissement, valeur: 500, unite: €/kW, source: "idem", statut: choix du cas}
+  - {id: pointe_duree, nom: turbine de pointe — durée de vie, valeur: 25, unite: ans, source: "idem", statut: choix du cas,
+     remarque: "annuité au taux du contrat (4 %) et au taux de marché (8 %)"}
+  - {id: seuil_rarete, nom: heure de rareté (indicateur du témoin), valeur: 1000, unite: €/MWh, source: "choix du cas",
+     statut: choix du cas, formule: "heure où le prix est ≥ 1 000 €/MWh"}
+
+# Le second étage (etage2.py) : le modèle à plusieurs pays du cas F, une année cible et une année météo.
+etage2:
+  - {id: etage2_annee, nom: année cible du second étage, valeur: 2035, unite: an, source: "choix du cas (année du cas F)",
+     statut: choix du cas}
+  - {id: etage2_meteo, nom: année météo du second étage, valeur: WS037, unite: "-",
+     source: "l'année météo de plus grand poids du TYNDP 2026 pour 2035 (data/meteo/datapackage.json, poids_meteo)",
+     statut: choix du cas}
+  - {id: etage2_ajouts, nom: capacités ajoutées en France, valeur: [0, 10, 20, 40], unite: GW,
+     source: "choix du cas", statut: choix du cas, remarque: "0 : le multi-nœuds sans ajout, référence des écarts"}
+  - {id: etage2_filieres, nom: filières ajoutées, valeur: [pv, eolien_terrestre, eolien_mer], unite: "-",
+     source: "choix du cas", statut: choix du cas, remarque: "1 + 3 × 3 = 10 résolutions"}
