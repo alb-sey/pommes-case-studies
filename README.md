@@ -11,6 +11,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | cas | question |
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
+| [`03_simplifications/`](03_simplifications/) | Ce que le modèle ne voit pas : quelle simplification change la réponse ? (cas méthodologique) |
 | [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
 | [`B_ve_pilotes/`](B_ve_pilotes/) | VE pilotés : que deviennent les heures à prix bas ? |
 | [`C_thermosensibilite/`](C_thermosensibilite/) | Thermosensibilité : que coûte la pointe d'hiver, selon la météo ? |
@@ -646,6 +647,11 @@ cas.
   - Grille de 29 résolutions (≈ 5 min, ≈ 8 Go au plus dans un seul processus) relancée sur le commit `13918dc`, arbre
     propre ; retirés de la grille : les groupes plafonnés à 50 h dans le système (10 GW) et le raccordement à C = 90 % ;
     les variantes du raccordement ne tournent plus que sur la série centrale.
+- 23/11/2026 — **Cas 3 (méthodologique) : ce que le modèle ne voit pas** [`03_simplifications/`](03_simplifications/).
+  La France de 2035 face aux prix publiés pour la même année météo (TYNDP 2026 NT+ et étage 1) ; quatre
+  interrupteurs (pente des échanges, production minimale et rampe du nucléaire, lacs au jour, à la semaine ou à
+  l'année) ; sonde : le revenu d'une batterie de 2 h ; 27 résolutions avec empreintes et versions ; part de l'écart
+  laissée vide sous un seuil de 10 % de l'écart. Relu par un relecteur adverse avant la fusion.
 
 ## Licence
 
