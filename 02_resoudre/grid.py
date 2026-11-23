@@ -19,9 +19,10 @@ relance sur le même commit, sans fichier suivi du cas modifié, relit ces réso
 sinon elle recommence tout. ``.grid_brut.json`` est retiré le temps d'écrire ``results.json``, dont le commit est celui
 de l'arbre au moment de l'écriture (:func:`pommes_cases.results.write_results`), puis remis : ``--tables`` s'en sert.
 
-**Mémoire.** Chaque résolution donne le pic de mémoire résidente du processus pendant qu'elle tourne (``memoire_go``,
-relevé toutes les 20 ms par :class:`model.PicMemoire`), dont ce que le processus occupait déjà au départ
-(``memoire_depart_go``). Une seule résolution lourde à la fois : pas de parallélisme.
+**Mémoire.** Chaque résolution donne le pic de mémoire du processus pendant qu'elle tourne (``memoire_go``, relevé
+toutes les 20 ms par :class:`model.PicMemoire` ; sur macOS, l'empreinte physique, celle du Moniteur d'activité), dont
+ce que le processus occupait déjà au départ (``memoire_depart_go``). Les résolutions de la taille (10 et 30 années)
+viennent en dernier, la plus grosse à la fin. Une seule résolution lourde à la fois : pas de parallélisme.
 """
 
 from __future__ import annotations
@@ -57,11 +58,12 @@ def travaux() -> list[dict]:
         t.append({"type": "resoudre", "futur": f, "methode": "multi_fidelite", "tol": 1e-4})
         t += [{"type": "blocs", "futur": f, "bloc": b} for b in BLOCS]
         t += [{"type": "bande", "futur": f, "turbine_gw": x} for x in BANDE[f]]
-    t.append({"type": "resoudre", "futur": "A", "methode": "monolithe", "annees": 10})
-    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 10})
-    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 30})
     t.append({"type": "resoudre", "futur": "A", "methode": "monolithe", "lacs": "semaine"})
     t.append({"type": "blocs", "futur": "B", "bloc": 2, "decaler_h": 1})
+    # la taille, le plus gros en dernier : la mémoire qu'une résolution garde ne compte pas dans celles qui la suivent
+    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 10})
+    t.append({"type": "resoudre", "futur": "A", "methode": "benders", "tol": 1e-4, "annees": 30})
+    t.append({"type": "resoudre", "futur": "A", "methode": "monolithe", "annees": 10})
     return t
 
 

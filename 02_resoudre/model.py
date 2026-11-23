@@ -243,44 +243,80 @@ def revenu_turbine(lp, params, defaillance: float) -> dict:
 # --------------------------------------------------------------------------- les méthodes
 
 
-class PicMemoire:
-    """Le pic de mémoire résidente du processus (Go) pendant un bloc ``with`` : ``pic`` et ``depart`` (la mémoire au
-    début du bloc, que le pic comprend).
+@functools.lru_cache(maxsize=1)
+def _lecteur_memoire():
+    """La fonction qui lit la mémoire occupée par le processus, en Go.
 
-    Un fil d'exécution relève la mémoire résidente toutes les ``pas`` secondes ; HiGHS relâche le GIL pendant qu'il
-    résout, le fil continue donc de mesurer. Le pic d'un bloc court (moins de ``pas``) peut échapper au relevé. Sans
-    ``psutil`` (installé avec jupyter), ``pic`` est le pic de toute la vie du processus (``ru_maxrss``).
+    Sur macOS, l'**empreinte physique** (``phys_footprint`` de ``proc_pid_rusage``, ce que montre le Moniteur
+    d'activité) : la mémoire privée réellement occupée. La mémoire résidente ne convient pas dans un processus qui
+    enchaîne les résolutions : macOS y laisse comptées les pages libérées mais pas encore reprises, et elle monte d'une
+    résolution à l'autre (mesuré le 23/11/2026 : 1,55 puis 1,74, 1,92 et 2,00 Go pour quatre résolutions d'une année,
+    contre une empreinte qui revient à 0,45 Go entre deux). Ailleurs, la mémoire résidente (``psutil``) ; ``None`` si
+    rien n'est lisible.
+    """
+    if sys.platform == "darwin":
+        try:
+            import ctypes
+            import os
+
+            class _RusageInfoV2(ctypes.Structure):  # struct rusage_info_v2 de <sys/resource.h>
+                _fields_ = [("ri_uuid", ctypes.c_uint8 * 16)] + [(n, ctypes.c_uint64) for n in (
+                    "ri_user_time", "ri_system_time", "ri_pkg_idle_wkups", "ri_interrupt_wkups", "ri_pageins",
+                    "ri_wired_size", "ri_resident_size", "ri_phys_footprint", "ri_proc_start_abstime",
+                    "ri_proc_exit_abstime", "ri_child_user_time", "ri_child_system_time", "ri_child_pkg_idle_wkups",
+                    "ri_child_interrupt_wkups", "ri_child_pageins", "ri_child_elapsed_abstime",
+                    "ri_diskio_bytesread", "ri_diskio_byteswritten")]
+            libc, pid = ctypes.CDLL("/usr/lib/libSystem.B.dylib"), os.getpid()
+
+            def empreinte():
+                ri = _RusageInfoV2()
+                return ri.ri_phys_footprint / 1e9 if libc.proc_pid_rusage(pid, 2, ctypes.byref(ri)) == 0 else None
+            if empreinte() is not None:
+                return empreinte
+        except (OSError, AttributeError):
+            pass
+    try:
+        import psutil
+        proc = psutil.Process()
+        return lambda: proc.memory_info().rss / 1e9
+    except ImportError:
+        return None
+
+
+class PicMemoire:
+    """Le pic de mémoire du processus (Go) pendant un bloc ``with`` : ``pic``, et ``depart``, la mémoire au début du
+    bloc, que le pic comprend. La mémoire est lue par :func:`_lecteur_memoire` (l'empreinte physique sur macOS).
+
+    Un fil d'exécution relève la mémoire toutes les ``pas`` secondes ; HiGHS relâche le GIL pendant qu'il résout, le
+    fil continue donc de mesurer. Le pic d'un bloc plus court que ``pas`` peut échapper au relevé. Sans lecteur,
+    ``pic`` est le pic de toute la vie du processus (``ru_maxrss``) et ``depart`` reste NaN.
     """
 
     def __init__(self, pas: float = 0.02):
         self.pas, self.pic, self.depart = pas, float("nan"), float("nan")
-        self._stop = threading.Event()
+        self._stop, self._lire = threading.Event(), _lecteur_memoire()
 
     def __enter__(self) -> "PicMemoire":
         gc.collect()
-        try:
-            import psutil
-            self._proc = psutil.Process()
-        except ImportError:
-            self._proc = None
+        if self._lire is None:
             return self
-        self.depart = self.pic = self._proc.memory_info().rss / 1e9
+        self.depart = self.pic = self._lire()
 
         def relever():
             while not self._stop.wait(self.pas):
-                self.pic = max(self.pic, self._proc.memory_info().rss / 1e9)
+                self.pic = max(self.pic, self._lire())
         self._fil = threading.Thread(target=relever, daemon=True)
         self._fil.start()
         return self
 
     def __exit__(self, *exc) -> None:
-        if self._proc is None:
+        if self._lire is None:
             r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             self.pic = r / 1e9 if sys.platform == "darwin" else r / 1e6
             return
         self._stop.set()
         self._fil.join()
-        self.pic = max(self.pic, self._proc.memory_info().rss / 1e9)
+        self.pic = max(self.pic, self._lire())
 
 
 def resoudre(ws_list: list[str], futur: str = "A", methode: str = "monolithe", tol: float | None = None,
