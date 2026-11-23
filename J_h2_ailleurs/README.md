@@ -102,8 +102,8 @@ Coût de l'hydrogène sur le site, €/kg, 100 MW en ruban, coût du capital de 
   de jours de l'année : 111 h en France (bon vent, soleil d'hiver faible), 25 h en Australie.
 - **Soleil et vent se complètent.** Sans éolien, la France passe à 8,21 €/kg (+43 %) ; ailleurs le PV seul ne coûte
   que 0 à 3 % de plus. L'éolien seul est cher partout (7,2 à 14 €/kg). Sans batteries, +0 à +8 %.
-- **Le coût du capital pèse plus que le soleil.** De 4 à 12 %, le coût monte de 83 à 84 % (≈ 2,9 €/kg), trois fois
-  l'écart entre sites. Au coût du capital observé pour le PV dans chaque pays (IRENA 2023, lu sur figure), le
+- **Le coût du capital pèse plus que le soleil.** De 4 à 12 %, le coût monte de 83 à 84 % (de 2,9 €/kg au Chili à 3,5 €/kg en France), trois à
+  quatre fois l'écart entre sites de 2019 (0,92 €/kg). Au coût du capital observé pour le PV dans chaque pays (IRENA 2023, lu sur figure), le
   classement se retourne : France 3,92 €/kg (3,4 %), Australie 3,94 (4,6 %), Chili 4,03 (5,7 %), Maroc 6,03 (9,1 %).
 - **Rendu à Rotterdam** (chaînes d'IRENA 2022, paramètres bas / hauts) : gazoduc depuis le Maroc 6,05 €/kg ;
   hydrogène liquide 6,61-7,43 (Chili), 6,94-7,74 (Maroc), 7,44-8,28 (Australie) ; ammoniac craqué en hydrogène
