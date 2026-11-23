@@ -77,6 +77,11 @@ details summary { cursor: pointer; color: var(--muted); }
   <div class="tablewrap"><table id="mix"></table></div>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
 <footer id="pied"></footer>
 </main>
@@ -103,7 +108,15 @@ const T = {
     th_lev: ["levier", "délesté 3 WS pondéré (GWh/an)", "max (GW)", "coût (M€/an)", "pire année : délesté (GWh)", "dont pire semaine (GWh)"],
     th_mix: ["pays", "facteur EnR", "demande (TWh)", "EnR dispo (TWh)", "lacs (TWh)", "PV (GW)", "éolien T (GW)", "éolien M (GW)", "batt. (GWh)", "STEP (GW)"],
     th_hyp: ["hypothèse", "valeur", "unité", "source", "statut"],
-    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, commit {commit}, {date}. Profils météo PECD du TYNDP 2026 et parc TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0).",
+    lim_titre: "Ce que le cas ne compte pas",
+    lim: [
+      "Quatre pays sont modélisés (France, Allemagne, Espagne, Italie). Le reste de l'Europe (Belgique, Suisse, Grande-Bretagne) garde ses flux du TYNDP : il ne subit pas la semaine sans vent en même temps.",
+      "Pour les 27 années météo (WS) que le TYNDP ne publie pas, la demande, les flux et les lacs sont la moyenne horaire des 3 années publiées : seuls les profils de vent et de soleil suivent l'année (les voisins ne « prennent pas froid » avec la France).",
+      "Le parc est fixé, pas dimensionné : le facteur d'échelle des renouvelables est calé sur l'énergie annuelle d'une année moyenne. Le dimensionnement (combien de GW de quoi) est une piste de mini-projet.",
+      "Les stockages sont ceux du TYNDP (petites batteries, STEP, les stations de pompage), multipliés dans les leviers. Il n'y a pas de stockage d'hydrogène de long terme : seulement une turbine de secours, dont le combustible est acheté à prix fixe.",
+      "Le modèle n'a ni réseau à l'intérieur de chaque pays, ni réserves, ni aléas ; il connaît d'avance toute l'année (prévision parfaite) ; le délestage (la consommation coupée) coûte 3 000 €/MWh.",
+    ],
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, commit {commit}, {date}. Profils météo PECD du TYNDP 2026 et parc TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0). Code (MIT) et notebook : dossier G_mix_100_enr du dépôt pommes-case-studies.",
     levier: {base: "parc de base", vre_x2: "EnR ×2 (surdimensionné)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
              step_x4: "énergie STEP ×4", h2_secours: "turbine H₂ 5 GW/pays", nuc_fr: "+10 GW nucléaire FR",
              ntc_plus: "+2 GW d'interconnexion FR", sans_stockage: "sans batteries ni STEP"},
@@ -129,7 +142,15 @@ const T = {
     th_lev: ["lever", "shed 3 WS weighted (GWh/yr)", "max (GW)", "cost (M€/yr)", "worst year: shed (GWh)", "of which worst week (GWh)"],
     th_mix: ["country", "RES factor", "demand (TWh)", "RES available (TWh)", "lakes (TWh)", "PV (GW)", "onshore wind (GW)", "offshore wind (GW)", "batt. (GWh)", "PSH (GW)"],
     th_hyp: ["assumption", "value", "unit", "source", "status"],
-    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, commit {commit}, {date}. Weather profiles PECD and TYNDP 2026 NT+ fleet (ENTSO-E & ENTSOG, CC BY 4.0).",
+    lim_titre: "What the case leaves out",
+    lim: [
+      "Four countries are modelled (France, Germany, Spain, Italy). The rest of Europe (Belgium, Switzerland, Great Britain) keeps its TYNDP flows: it does not go through the windless week at the same time.",
+      "For the 27 weather years (WS) that the TYNDP does not publish, demand, flows and lakes are the hourly average of the 3 published years: only the wind and solar profiles follow the year (the neighbours do not “catch cold” with France).",
+      "The fleet is fixed, not sized: the renewables scaling factor is set on the annual energy of an average year. Sizing (how many GW of what) is a mini-project lead.",
+      "Storage is the TYNDP's (small batteries, PSH, i.e. pumped hydro), multiplied in the levers. There is no long-term hydrogen storage: only a backup turbine, whose fuel is bought at a fixed price.",
+      "The model has no grid inside each country, no reserves and no random events; it knows the whole year in advance (perfect foresight); load shedding (cut consumption) costs 3,000 €/MWh.",
+    ],
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, commit {commit}, {date}. Weather profiles PECD and TYNDP 2026 NT+ fleet (ENTSO-E & ENTSOG, CC BY 4.0). Code (MIT) and notebook: folder G_mix_100_enr of the pommes-case-studies repository.",
     levier: {base: "base fleet", vre_x2: "RES ×2 (oversized)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
              step_x4: "PSH energy ×4", h2_secours: "H₂ turbine 5 GW/country", nuc_fr: "+10 GW nuclear FR",
              ntc_plus: "+2 GW FR interconnection", sans_stockage: "no batteries, no PSH"},
@@ -203,6 +224,7 @@ function render() {
   const sel = document.getElementById("variante");
   sel.innerHTML = D.tables.extraits.map(e => `<option value="${e.variante}"${e.variante === S.variante ? " selected" : ""}>${t.levier[e.variante] || e.variante}</option>`).join("");
   render_verdict(); render_scan(); render_leviers(); render_mix(); render_chart();
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
   table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
   const m = D.meta;
   document.getElementById("pied").textContent = t.pied.replace("{pommes}", m.versions.pommes).replace("{craft}", m.versions.pommes_craft)
