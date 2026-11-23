@@ -53,11 +53,12 @@ empreintes de `model.py`, `grid.py`, `hypotheses.yaml` sans « + modifs ».
 - **Coût du litre, usine de base en ruban sans règle** : **3,00–3,12 €/L en 2030** selon les quatre jeux (TYNDP 2026
   NT+ : 3,04 €/L = 3 802 €/t — électricité 2 078 €/t (55 %), électrolyseur 815, CO₂ 443, synthèse 437, annuités 8 %
   comprises ; réservoir nul) ; **2,33–2,75 €/L en 2040**. Kérosène fossile de référence (EASA 2025) : 0,51 €/L.
-- **Levier heures (2030)** : profil libre, l'optimum est ≈ 80 % des heures à pleine puissance (3,00 €/L au TYNDP
+- **Levier heures (2030)** : profil libre, l'optimum tourne à pleine puissance 80 à 82 % des heures sous TYNDP 2026 et POMMES, 95 à 97 % sous
+  fos-sur-mer et TYNDP 2024 (3,00 €/L au TYNDP
   2026, prix payé 47,3 contre 57,5 €/MWh en ruban) ; au plus 50 % des heures : 3,17–3,34 €/L ; 25 % : 3,87–4,04 €/L.
-  Le ruban imposé coûte donc ≈ 1–4 % de plus que le libre, et concentrer plus que ça coûte cher en investissement.
+  Le ruban imposé coûte donc 1,0 à 1,6 % de plus que le libre (3 à 5 centimes par litre), et concentrer plus que ça coûte cher en investissement.
 - **Levier règle RFNBO (2030)** : corrélation mensuelle ≈ sans règle (3,00–3,12 €/L) ; **horaire 3,15–3,24 €/L, soit
-  +0,11 à +0,13 €/L (+4 %)** — PPA de 0,4–1,1 GW de PV et 2,2–2,7 GW d'éolien, réservoir 6,2–7,0 GWh, plafond du PPA
+  +0,12 à +0,16 €/L (+3,8 à +5,2 %)** — PPA de 0,4–1,1 GW de PV et 2,2–2,7 GW d'éolien, réservoir 6,2–7,0 GWh, plafond du PPA
   atteint (2,0 × la consommation de l'électrolyseur), part RFNBO 1,0, 1 788–2 520 h de clause de prix bas. En 2040 au
   CO₂ de 297,5 €/t (TYNDP 2026), le seuil de la clause monte à 107 €/MWh (7 160 h exemptées) : la règle ne mord
   presque plus (2,74 €/L, réservoir 18,6 GWh).
