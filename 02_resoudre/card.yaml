@@ -62,15 +62,17 @@ perimetre:
     l'hydraulique et la disponibilité du nucléaire sont les mêmes dans toutes (moyenne des trois années publiées). La
     demande est celle que le TYNDP publie pour ses trois années (WS032, WS037, WS059) ; pour les 27 autres, qui ne
     servent qu'à mesurer la taille du problème, elle est reconstruite sur la température par la régression du cas C.
-    Les lacs ont un budget d'eau annuel ; un budget par semaine, plus réaliste, est chiffré dans results.json.
-    Prévision parfaite. Un cas d'école, pas une prévision.
+    Les lacs ont un budget d'eau annuel ; un budget par semaine, plus réaliste, coûte 3,3 % de plus et fait choisir
+    0,31 GW de turbine de moins et 0,78 GW de batteries de plus. Prévision parfaite. Un cas d'école, pas une
+    prévision.
   en: >-
     France in 2035 alone, with no exchanges with its neighbours (representing them is the question of case 3); TYNDP
     2026 NT+ fleet fixed, except the turbine and the batteries. The weather years change wind, sun and temperature;
     hydro and nuclear availability are the same in all of them (mean of the three published years). Demand is the one
     the TYNDP publishes for its three years (WS032, WS037, WS059); for the other 27, used only to measure the size of
     the problem, it is rebuilt from temperature with the regression of case C. The lakes have a yearly water budget; a
-    weekly budget, more realistic, is costed in results.json. Perfect foresight. A textbook case, not a forecast.
+    weekly budget, more realistic, costs 3.3 % more and leads to 0.31 GW less turbine and 0.78 GW more batteries.
+    Perfect foresight. A textbook case, not a forecast.
 prix:
   fr: >-
     Pas de jeu de prix publié : le modèle forme ses propres prix. Deux futurs, qui ne diffèrent que par le coût d'une
