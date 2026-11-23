@@ -646,6 +646,15 @@ cas.
   - Grille de 29 résolutions (≈ 5 min, ≈ 8 Go au plus dans un seul processus) relancée sur le commit `13918dc`, arbre
     propre ; retirés de la grille : les groupes plafonnés à 50 h dans le système (10 GW) et le raccordement à C = 90 % ;
     les variantes du raccordement ne tournent plus que sur la série centrale.
+- 23/11/2026 — **Cas N : valeurs des groupes sourcées, grille relancée, chiffres mis à jour.** PCI du gazole du JEC
+  (9,96 kWh/l), CO₂ du gazole du GIEC 2006 (0,69 t/MWh électrique au lieu de 0,73), fioul du TYNDP 2024 pour ses séries
+  (11,7 €/GJ), usure des onduleurs tirée du PNNL 2022 (30 €/MWh, inchangée) ; coût de marche des groupes 238 / 318 /
+  399 €/MWh (TYNDP 2026, 2030 / 2035 / 2040) et 187 €/MWh (TYNDP 2024, fos-sur-mer), au lieu de 241 / 326 / 411 et 253.
+  Grille de 29 résolutions relancée sur le commit `89aaa45`, arbre propre (≈ 5 min, ≈ 9,4 Go au plus dans un seul
+  processus) ; README, carte et récit du notebook mis à jour depuis `results.json`. Chiffres : groupes ≤ 500 h de 574 à
+  667 k€/an sous le TYNDP 2024, 82 à 92 sous la série centrale ; 174 h de groupes en 2040 (167) ; raccordement à 80 MW
+  pendant 177 h, 68 k€/an (72) ; renforcement d'équilibre de 10 à 175 k€/MW à 85 h, 45 à 416 à 177 h, 194 à 919 à
+  366 h. Aucune conclusion ne change.
 
 ## Licence
 

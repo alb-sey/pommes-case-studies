@@ -26,8 +26,8 @@ Two levels:
 
 1. **The site** (price taker): a data centre with 100 MW of requested connection drawing a flat 85 MW, under six
    published French hourly price series. Its levers: backup generators (running cost from the oil and CO₂ prices of
-   the scenario behind each price series: €241/MWh in 2030, €326/MWh in 2035, €411/MWh in 2040; 0.73 t CO₂/MWh;
-   ≤ 500 h/yr), UPS (with a wear cost), an optional 2 h battery, compute shifting within the day (3 %), compute
+   the scenario behind each price series: €238/MWh in 2030, €318/MWh in 2035, €399/MWh in 2040, €187/MWh under
+   TYNDP 2024; 0.69 t CO₂/MWh; ≤ 500 h/yr), UPS (with a wear cost), an optional 2 h battery, compute shifting within the day (3 %), compute
    throttling (30 %, at a cost of lost compute) and shutdown. We build the **merit order** of these levers, then ask the
    **flexible connection** question in three layers: (1) request what you use (85 MW rather than 100); (2) accept
    only C = 80 to 60 MW during the hours of highest French residual demand — who covers the gap, at what cost and with
@@ -93,7 +93,7 @@ M("""**Reading.** On energy prices alone, the generators run only a handful of h
 of 2030-2035; storage-like levers (compute shifting, the battery) earn steadily on daily spreads, the UPS little once
 its wear is paid. Where the levers earn more (2040, TYNDP 2024, PPE, fos-sur-mer), it comes from the series' most
 expensive hours: without the price-cap hours, most of the generators' gain vanishes in three series. A capacity
-mechanism would pay 7 times the energy gain under TYNDP 2026 2030-2035, but only 1.4 to 2.6 times under PPE and
+mechanism would pay 7 times the energy gain under TYNDP 2026 2030-2035, but only 1.4 to 2.4 times under PPE and
 TYNDP 2024, and less than energy under the 2040 series and fos-sur-mer — and the two do not add up: they pay for the
 same scarcity."""),
 M("""## 4. The flexible connection, in three layers
@@ -178,7 +178,8 @@ M("""## 6. Limits and leads
 * **Connection**: national peak hours known in advance (perfect foresight); real offers limit many more hours
   (≈ 1,000-1,500 h, calendar-based); time gained is only valued through the capacity charge.
 * **Costs**: cost of lost compute is a parameter (IEA: ≈ $700/MWh to overprovision for shifting, not an upper bound;
-  hardware annuity alone ≈ €740/MWh); UPS wear is a judgement call; TYNDP 2024 oil price replaced by TYNDP 2026's.
+  hardware annuity alone ≈ €740/MWh); UPS wear is taken from a lithium battery (PNNL 2022, €21-40/MWh, an upper
+  bound); generators at the wholesale oil price, without a delivery margin.
 * **No investment** in the system level; three weather years; neighbours do not react except through the price slope.
 
 Leads (see `card.yaml`): the Irish rule (dispatchable capacity ≥ import capacity, sold on the market), Texas SB 6,
