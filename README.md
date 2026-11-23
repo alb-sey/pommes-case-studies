@@ -11,6 +11,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 | cas | question |
 |---|---|
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
+| [`01_contrat/`](01_contrat/) | Le contrat qui fait construire le solaire et l'éolien vaut-il ce qu'il coûte ? (cas méthodologique) |
 | [`03_simplifications/`](03_simplifications/) | Ce que le modèle ne voit pas : quelle simplification change la réponse ? (cas méthodologique) |
 | [`A_batteries/`](A_batteries/) | Batteries : que rapporte l'arbitrage au n-ième GW ? |
 | [`B_ve_pilotes/`](B_ve_pilotes/) | VE pilotés : que deviennent les heures à prix bas ? |
@@ -652,6 +653,11 @@ cas.
   interrupteurs (pente des échanges, production minimale et rampe du nucléaire, lacs au jour, à la semaine ou à
   l'année) ; sonde : le revenu d'une batterie de 2 h ; 27 résolutions avec empreintes et versions ; part de l'écart
   laissée vide sous un seuil de 10 % de l'écart. Relu par un relecteur adverse avant la fusion.
+- 23/11/2026 — **Cas 1 (méthodologique) : le contrat qui fait construire le solaire et l'éolien** [`01_contrat/`](01_contrat/).
+  Sans optimisation : valeur captée à météo égale, coûts RTE 2026 à l'année de mise en service (cas D en second axe),
+  TRI sur trajectoire, contrat pour différence à prix d'exercice fixé d'avance et ses formes (`evaluer`), marge de
+  chaque verdict ; classeur pour le tableur ; second étage précalculé (multi-nœuds du cas F, +10 à +40 GW, dix
+  résolutions de 5 à 11 Go). Relu par un relecteur adverse avant la fusion.
 
 ## Licence
 
