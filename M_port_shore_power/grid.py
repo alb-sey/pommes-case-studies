@@ -19,20 +19,22 @@ from importlib.metadata import version
 import model as M
 from pommes_cases.results import write_results
 
-CO2 = (0, 50, 100, 200, 400, 800)
+CO2 = tuple(M.H.value("grille_prix_co2"))  # prix du CO₂ balayés (hypotheses.yaml, bloc « grille »)
 
 
 def points(rapide: bool) -> list[tuple[str, dict]]:
     if rapide:
         return [(f"{p}_central", {"port": p, "extrait": True}) for p in M.PORTS]
     c = M.V("prix_co2_central")
+    cbas, chaut = (float(x) for x in M.H.value("grille_capex_mult"))  # variantes du coût d'investissement
+    graines = [int(g) for g in M.H.value("grille_graines")]           # autres tirages du trafic
     out = []
     for p in M.PORTS:
         out += [(f"{p}_co2_{x}", {"port": p, "prix_co2": x, "extrait": x == c}) for x in CO2]
         out += [(f"{p}_obligation", {"port": p, "part_ops_min": M.V("afr_art9_part_escales")}),
-                (f"{p}_capex_bas", {"port": p, "capex_mult": 0.5}), (f"{p}_capex_haut", {"port": p, "capex_mult": 2.0}),
-                (f"{p}_graine_2", {"port": p, "graine": 2}), (f"{p}_graine_3", {"port": p, "graine": 3}),
-                (f"{p}_trafic_haut", {"port": p, "trafic": 1.5})]
+                (f"{p}_capex_bas", {"port": p, "capex_mult": cbas}), (f"{p}_capex_haut", {"port": p, "capex_mult": chaut}),
+                *[(f"{p}_graine_{g}", {"port": p, "graine": g}) for g in graines],
+                (f"{p}_trafic_haut", {"port": p, "trafic": M.V("grille_trafic_haut")})]
     out.append(("mindelo_sans_pv", {"port": "mindelo", "pv": False, "batterie": False}))
     return out
 

@@ -249,3 +249,13 @@ prix:
      source: "calculé depuis Saeedi, Aghamohammadloo, Haakana, Lassila 2026, Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053, tabl. 3 p. 9 (670 €/t, 11,84 MWh/t, η 40 %)", statut: calculé,
      formule: "670 €/t ÷ (11,84 MWh/t × 0,40) = 141 €/MWh",
      remarque: "le prix plafond d'un shore power pour l'armateur à Mindelo, hors maintenance et carbone ; à comparer au tarif OPS de 50 €/MWh chez Saeedi"}
+
+grille:
+  - {id: grille_prix_co2, nom: prix du CO₂ balayés par la grille, valeur: [0, 50, 100, 200, 400, 800], unite: €/t,
+     source: "choix du cas : de zéro à un prix très élevé, pour tracer l'arbitrage entre coût total et émissions", statut: choix du cas}
+  - {id: grille_capex_mult, nom: multiplicateurs du coût d'investissement du shore power (variantes basse et haute), valeur: [0.5, 2.0], unite: "-",
+     source: "choix du cas : la sensibilité ×0,5 / ×2 couvre l'écart entre les sources de coût (bloc « couts »)", statut: choix du cas}
+  - {id: grille_graines, nom: autres tirages du trafic (graines du générateur d'escales), valeur: [2, 3], unite: "-",
+     source: "choix du cas : deux autres tirages aléatoires des escales, pour voir ce que le hasard du trafic change", statut: choix du cas}
+  - {id: grille_trafic_haut, nom: multiplicateur du trafic (variante haute), valeur: 1.5, unite: "-",
+     source: "choix du cas : un trafic moitié plus élevé que le scénario central", statut: choix du cas}
