@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas 3</title>
+<!-- Cas 3 : squelette du gabarit, gardé pour les contrôles du dépôt (tests/test_cases.py). La page « jouer » n'est pas
+     construite avant le cours (choix du cas, version réduite) : ni build_page.py ni page.html. -->
+<style>
+:root { --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; }
+}
+:root[data-theme="dark"] { --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0; }
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 6px 0 10px; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><span class="kicker" data-t="kicker"></span><button class="lang" id="lang" type="button"></button></div>
+  <h1 data-t="titre"></h1>
+  <p><span class="badge" data-t="ecole"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+<section class="card"><div class="tablewrap"><table id="res"></table></div></section>
+<section class="card"><details><summary data-t="hyp"></summary><div class="tablewrap"><table id="hyp"></table></div></details></section>
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {kicker: "Cas d'étude POMMES · cas 3", lang: "English", titre: "Ce que le modèle ne voit pas : quelle simplification change la réponse ?", ecole: "Cas d'école, pas une prévision",
+       hyp: "Hypothèses : valeur, unité, source, statut", th: ["hypothèse", "valeur", "unité", "source", "statut"],
+       pied: "Calcul : pommes, pommes_craft, HiGHS ; {n} résolutions, commit {commit}, {date}."},
+  en: {kicker: "POMMES case study · case 3", lang: "Français", titre: "What the model does not see: which simplification changes the answer?", ecole: "A textbook case, not a forecast",
+       hyp: "Assumptions: value, unit, source, status", th: ["assumption", "value", "unit", "source", "status"],
+       pied: "Computation: pommes, pommes_craft, HiGHS; {n} solves, commit {commit}, {date}."},
+};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr"};
+function table(id, head, rows) {
+  document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+function render() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("lang").textContent = t.lang;
+  document.getElementById("perimetre").textContent = D.perimetre[S.lang];
+  const pts = Object.values(D.tables)[0];  // première table de results.json
+  table("res", Object.keys(pts[0]), pts.map(r => Object.values(r)));
+  table("hyp", t.th, D.hyp.map(h => [h.nom, h.valeur, h.unite, h.source, h.statut]));
+  document.getElementById("pied").textContent = t.pied.replace("{n}", D.meta.n_resolutions)
+    .replace("{commit}", D.meta.commit).replace("{date}", D.meta.date);
+}
+document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr"; render(); };
+render();
+</script>
+</body>
+</html>
