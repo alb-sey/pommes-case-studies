@@ -59,8 +59,10 @@ def recalculer(path: Path) -> bool:
 
 def figer_dates(path: Path, quand: datetime) -> None:
     """Fixe les dates de création et de modification du classeur (``docProps/core.xml``) et l'horodatage de chaque
-    entrée de l'archive, que LibreOffice et openpyxl mettent à l'heure de l'écriture."""
+    entrée de l'archive, que LibreOffice et openpyxl mettent à l'heure de l'écriture ; renumérote dans l'ordre les
+    identifiants des axes des graphiques, que LibreOffice tire au hasard. Deux relances donnent alors le même fichier."""
     iso = quand.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+    axe = rb'(<c:(?:axId|crossAx) val=")(\d+)(")'
     with zipfile.ZipFile(path) as z:
         entrees = [(i, z.read(i.filename)) for i in z.infolist()]
     buf = io.BytesIO()
@@ -68,6 +70,9 @@ def figer_dates(path: Path, quand: datetime) -> None:
         for info, data in entrees:
             if info.filename == "docProps/core.xml":
                 data = re.sub(rb"(<dcterms:(created|modified)[^>]*>)[^<]*(</dcterms:)", lambda m: m.group(1) + iso + m.group(3), data)
+            if re.fullmatch(r"xl/charts/chart\d+\.xml", info.filename):
+                ids = {v: str(i).encode() for i, v in enumerate(dict.fromkeys(m.group(2) for m in re.finditer(axe, data)), 1)}
+                data = re.sub(axe, lambda m: m.group(1) + ids[m.group(2)] + m.group(3), data)
             zi = zipfile.ZipInfo(info.filename, date_time=quand.timetuple()[:6])
             zi.compress_type, zi.external_attr = zipfile.ZIP_DEFLATED, info.external_attr
             z.writestr(zi, data)
