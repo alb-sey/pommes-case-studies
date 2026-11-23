@@ -105,7 +105,7 @@ rend les heures chères plus chères, et fait délester à 8 et 12 GW). Elle tie
 pas, dans un modèle où **les voisins ne réagissent pas** et où **le nucléaire module sans contrainte ni coût**. Avec une
 pente quatre fois plus forte (1 €/MWh par GW), la France est plus seule : 157 heures sous 10 €/MWh au départ, 7 avec
 8 GW flexibles, et la valeur à 8 GW perd 3 à 6 % (l’hybride gagne un peu). Pour comparaison, le pilotage des VE dans le même système (cas B,
-contre le profil du TYNDP) vaut 17,5 → 15,2 €/MWh de 23 à 96 TWh. Sous les prix publiés, le premier MW vaut de 10 à
+contre le profil du TYNDP) vaut 16,7 → 14,6 €/MWh de 23 à 96 TWh. Sous les prix publiés, le premier MW vaut de 10 à
 30 €/MWh pour le réservoir selon le jeu : le jeu de prix compte bien plus que la taille.
 
 **Se paie-t-elle ?** La demande annuelle d'hydrogène paie à peu près son électrolyseur surdimensionné et sa cavité
