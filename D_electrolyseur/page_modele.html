@@ -73,6 +73,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="h_titre1"></h2>
   <p class="note" data-t="h_aide1"></p>
@@ -110,12 +115,12 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_plaf"></div>
 </section>
 
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
-  <ul id="limites" class="note" style="padding-left:18px;margin:0"></ul>
+  <ul id="lim" class="note" style="padding-left:18px;margin:0"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hyp_titre"></summary>
     <p class="note" data-t="hyp_aide"></p>
@@ -134,6 +139,8 @@ const T = {
     titre: "Électrolyseur : hybridation, stockage, et que coûte la corrélation horaire de 2030 ?",
     chapo: "Un site industriel consomme 100 MW d'hydrogène jour et nuit, produit aujourd'hui par un reformeur au gaz. Électrolyseur seul, avec des réservoirs ou une cavité saline, reformeur gardé en appoint : pommes dimensionne chaque solution au moindre coût. Puis la règle européenne de l'hydrogène renouvelable : produire dans le même mois que l'électricité renouvelable achetée, ou, dès 2030, dans la même heure.",
     ecole: "Cas d'école, pas une prévision",
+    verdict_titre: "Le verdict",
+    verdict: "En 2030, sans règle, le reformeur au gaz existant reste le moins cher sous les quatre jeux de prix : 2,15 à 2,47 €/kg d'hydrogène, contre 4,4 à 4,9 €/kg pour l'électrolyseur au réseau, avec ou sans stockage (série centrale de chaque jeu). Produire l'hydrogène renouvelable dans la même heure que l'électricité renouvelable achetée, et non plus dans le même mois, coûte 0,24 à 0,31 €/kg de plus (5,0 à 6,8 %). En 2040, le verdict dépend du jeu : au CO₂ du TYNDP 2026 (297,5 €/t ; TYNDP 2026 NT+ et POMMES), l'électrolyseur avec cavité saline au réseau devient le moins cher (2,4 à 2,6 €/kg, contre 4,4 €/kg pour le reformeur) ; au CO₂ du TYNDP 2024 (147 €/t ; TYNDP 2024 et fos-sur-mer), le reformeur reste devant (2,3 €/kg).",
     h_titre1: "1. Électrolyseur, stockage ou reformeur ?",
     h_aide1: "Sans règle : l'électrolyseur achète l'électricité du réseau au prix horaire, et son hydrogène n'est pas renouvelable au sens de l'UE (pas RFNBO). Série centrale de chaque jeu ; gaz et CO₂ du même scénario. Coût complet : annuités (8 %), exploitation, énergie. « Prix écrêtés » : chaque heure au-dessus de 300 €/MWh y est ramenée.",
     annee: "Année", capex: "Coût de l'électrolyseur", capex_a: "TYNDP de l'année", capex_b: "bas (TYNDP 2050)",
@@ -158,6 +165,8 @@ const T = {
     titre: "Electrolyser: hybridisation, storage, and what does the 2030 hourly matching rule cost?",
     chapo: "An industrial site consumes 100 MW of hydrogen day and night, today produced by a gas reformer. Electrolyser alone, with tanks or a salt cavern, reformer kept as backup: pommes sizes each option at least cost. Then the EU renewable hydrogen rule: produce in the same month as the renewable electricity bought, or, from 2030, in the same hour.",
     ecole: "A textbook case, not a forecast",
+    verdict_titre: "The verdict",
+    verdict: "In 2030, with no rule, the existing gas reformer stays the cheapest under all four price sets: 2.15 to 2.47 €/kg of hydrogen, against 4.4 to 4.9 €/kg for the grid-connected electrolyser, with or without storage (central series of each set). Producing renewable hydrogen in the same hour as the renewable electricity bought, rather than in the same month, costs 0.24 to 0.31 €/kg more (5.0 to 6.8 %). In 2040, the verdict depends on the set: at the CO₂ price of TYNDP 2026 (297.5 €/t; TYNDP 2026 NT+ and POMMES), the grid-connected electrolyser with a salt cavern becomes the cheapest (2.4 to 2.6 €/kg, against 4.4 €/kg for the reformer); at the CO₂ price of TYNDP 2024 (147 €/t; TYNDP 2024 and fos-sur-mer), the reformer stays ahead (2.3 €/kg).",
     h_titre1: "1. Electrolyser, storage or reformer?",
     h_aide1: "No rule: the electrolyser buys grid electricity at the hourly price, and its hydrogen is not renewable in the EU sense (not RFNBO). Central series of each set; gas and CO₂ from the same scenario. Full cost: annuities (8 %), O&M, energy. “Capped prices”: every hour above 300 €/MWh is brought down to it.",
     annee: "Year", capex: "Electrolyser cost", capex_a: "TYNDP of the year", capex_b: "low (TYNDP 2050)",
@@ -383,7 +392,7 @@ function limites() {
   const ecarts = JEUX.map(j => [j, get("central", 2040, j, "electrolyseur_cavite").cout_kg - get("central", 2040, j, "reformeur").cout_kg])
     .filter(([, d]) => d > 0 && d < KG_SMR);
   const jeux = ecarts.length ? ecarts.map(([j, d]) => `${N[j]} (${fmt(d, 2)} €/kg)`).join(", ") : "—";
-  document.getElementById("limites").innerHTML = LIMITES[S.lang].map(x => `<li>${x.replace("{smr}", fmt(KG_SMR, 2)).replace("{jeux_smr}", jeux)}</li>`).join("");
+  document.getElementById("lim").innerHTML = LIMITES[S.lang].map(x => `<li>${x.replace("{smr}", fmt(KG_SMR, 2)).replace("{jeux_smr}", jeux)}</li>`).join("");
 }
 
 function hyp() {
