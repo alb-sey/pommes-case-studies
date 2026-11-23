@@ -1,10 +1,10 @@
 {
 "meta": {
-"date": "2026-11-21",
-"commit": "6bbc3cc",
+"date": "2026-11-23",
+"commit": "89aaa45",
 "machine": "macOS-26.6.2-arm64-arm-64bit",
 "n_resolutions": 25,
-"temps_total_s": 1334.6,
+"temps_total_s": 1310.5,
 "solveur": "HiGHS",
 "rapide": false,
 "annees": [
@@ -28,7 +28,7 @@
 "M_port_shore_power/model.py": "9885b2a27bb5",
 "M_port_shore_power/escales.py": "524df6b097ed",
 "M_port_shore_power/grid.py": "ecdba091a4b1",
-"M_port_shore_power/hypotheses.yaml": "290e7f701e52",
+"M_port_shore_power/hypotheses.yaml": "49090a28a558",
 "M_port_shore_power/donnees/pv_pvgis.csv": "6830973a7ad3",
 "data/prix/tyndp2026_no3.parquet": "95606a29f9d2"
 }
@@ -36,176 +36,176 @@
 "resolutions": [
 {
 "id": "alesund_co2_0",
-"construction_s": 1.8707,
-"resolution_s": 4.9788,
+"construction_s": 1.7415,
+"resolution_s": 4.8854,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_co2_50",
-"construction_s": 1.5109,
-"resolution_s": 4.8743,
+"construction_s": 1.3713,
+"resolution_s": 4.6745,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_co2_100",
-"construction_s": 1.4682,
-"resolution_s": 4.9688,
+"construction_s": 1.3721,
+"resolution_s": 4.7205,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_co2_200",
-"construction_s": 1.7881,
-"resolution_s": 5.5048,
+"construction_s": 1.597,
+"resolution_s": 4.9062,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_co2_400",
-"construction_s": 1.4482,
-"resolution_s": 5.2224,
+"construction_s": 1.4006,
+"resolution_s": 4.9201,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_co2_800",
-"construction_s": 1.7115,
-"resolution_s": 4.9662,
+"construction_s": 1.5363,
+"resolution_s": 4.7429,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_obligation",
-"construction_s": 1.5075,
-"resolution_s": 6.8348,
+"construction_s": 1.4299,
+"resolution_s": 7.3044,
 "colonnes": 1095275,
 "lignes": 876505
 },
 {
 "id": "alesund_capex_bas",
-"construction_s": 1.5045,
-"resolution_s": 4.847,
+"construction_s": 1.3743,
+"resolution_s": 4.7266,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_capex_haut",
-"construction_s": 1.8493,
-"resolution_s": 4.9431,
+"construction_s": 1.6657,
+"resolution_s": 4.6933,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_graine_2",
-"construction_s": 1.4828,
-"resolution_s": 4.8453,
+"construction_s": 1.3548,
+"resolution_s": 4.5117,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_graine_3",
-"construction_s": 1.6617,
-"resolution_s": 4.911,
+"construction_s": 1.5264,
+"resolution_s": 4.453,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "alesund_trafic_haut",
-"construction_s": 1.5812,
-"resolution_s": 5.5054,
+"construction_s": 1.3972,
+"resolution_s": 5.2048,
 "colonnes": 1095275,
 "lignes": 876500
 },
 {
 "id": "mindelo_co2_0",
-"construction_s": 1.4709,
-"resolution_s": 92.818,
+"construction_s": 1.3302,
+"resolution_s": 106.5521,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_co2_50",
-"construction_s": 1.814,
-"resolution_s": 108.0127,
+"construction_s": 1.5991,
+"resolution_s": 116.9188,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_co2_100",
-"construction_s": 1.3953,
-"resolution_s": 106.3997,
+"construction_s": 1.4483,
+"resolution_s": 103.0187,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_co2_200",
-"construction_s": 1.5182,
-"resolution_s": 77.3345,
+"construction_s": 1.8343,
+"resolution_s": 84.7523,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_co2_400",
-"construction_s": 1.3648,
-"resolution_s": 79.7371,
+"construction_s": 1.4785,
+"resolution_s": 66.3017,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_co2_800",
-"construction_s": 1.3682,
-"resolution_s": 41.7623,
+"construction_s": 1.4076,
+"resolution_s": 50.5439,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_obligation",
-"construction_s": 1.4273,
-"resolution_s": 131.3816,
+"construction_s": 1.5234,
+"resolution_s": 155.2669,
 "colonnes": 1051455,
 "lignes": 832660
 },
 {
 "id": "mindelo_capex_bas",
-"construction_s": 1.3905,
-"resolution_s": 111.9622,
+"construction_s": 1.4043,
+"resolution_s": 102.0807,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_capex_haut",
-"construction_s": 1.7697,
-"resolution_s": 95.8319,
+"construction_s": 1.7136,
+"resolution_s": 79.8466,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_graine_2",
-"construction_s": 1.3481,
-"resolution_s": 102.4312,
+"construction_s": 1.3397,
+"resolution_s": 92.6498,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_graine_3",
-"construction_s": 1.5314,
-"resolution_s": 114.0639,
+"construction_s": 1.5543,
+"resolution_s": 121.8123,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_trafic_haut",
-"construction_s": 1.3515,
-"resolution_s": 170.414,
+"construction_s": 1.4284,
+"resolution_s": 132.4416,
 "colonnes": 1051455,
 "lignes": 832655
 },
 {
 "id": "mindelo_sans_pv",
-"construction_s": 0.9789,
-"resolution_s": 1.892,
+"construction_s": 0.9709,
+"resolution_s": 1.7924,
 "colonnes": 876205,
 "lignes": 613580
 }
@@ -374,8 +374,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.8707,
-"resolution_s": 4.9788,
+"construction_s": 1.7415,
+"resolution_s": 4.8854,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -544,8 +544,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.5109,
-"resolution_s": 4.8743,
+"construction_s": 1.3713,
+"resolution_s": 4.6745,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -714,8 +714,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.4682,
-"resolution_s": 4.9688,
+"construction_s": 1.3721,
+"resolution_s": 4.7205,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -884,8 +884,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.7881,
-"resolution_s": 5.5048,
+"construction_s": 1.597,
+"resolution_s": 4.9062,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -1054,8 +1054,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.4482,
-"resolution_s": 5.2224,
+"construction_s": 1.4006,
+"resolution_s": 4.9201,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -1224,8 +1224,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.7115,
-"resolution_s": 4.9662,
+"construction_s": 1.5363,
+"resolution_s": 4.7429,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -1394,8 +1394,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.5075,
-"resolution_s": 6.8348,
+"construction_s": 1.4299,
+"resolution_s": 7.3044,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876505
@@ -1564,8 +1564,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.5045,
-"resolution_s": 4.847,
+"construction_s": 1.3743,
+"resolution_s": 4.7266,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -1734,8 +1734,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.8493,
-"resolution_s": 4.9431,
+"construction_s": 1.6657,
+"resolution_s": 4.6933,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -1904,8 +1904,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.4828,
-"resolution_s": 4.8453,
+"construction_s": 1.3548,
+"resolution_s": 4.5117,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -2074,8 +2074,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.6617,
-"resolution_s": 4.911,
+"construction_s": 1.5264,
+"resolution_s": 4.453,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -2244,8 +2244,8 @@
 "batterie_mwh": -0.0
 }
 ],
-"construction_s": 1.5812,
-"resolution_s": 5.5054,
+"construction_s": 1.3972,
+"resolution_s": 5.2048,
 "taille": {
 "colonnes": 1095275,
 "lignes": 876500
@@ -2374,7 +2374,7 @@
 "pv_mw": 2.138,
 "ops_mwh": 2179.7788,
 "aux_mwh": 8600.8743,
-"pv_mwh": 2280.4399,
+"pv_mwh": 2280.4398,
 "reseau_mwh": 0.0,
 "cout_meur": 1.6369,
 "co2_t": 6398.6052,
@@ -2414,8 +2414,8 @@
 "batterie_mwh": 14.3466
 }
 ],
-"construction_s": 1.4709,
-"resolution_s": 92.818,
+"construction_s": 1.3302,
+"resolution_s": 106.5521,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -2544,7 +2544,7 @@
 "pv_mw": 5.2754,
 "ops_mwh": 5192.0021,
 "aux_mwh": 5588.651,
-"pv_mwh": 5453.4271,
+"pv_mwh": 5453.4269,
 "reseau_mwh": 0.0,
 "cout_meur": 1.6832,
 "co2_t": 4363.3192,
@@ -2584,8 +2584,8 @@
 "batterie_mwh": 23.8166
 }
 ],
-"construction_s": 1.814,
-"resolution_s": 108.0127,
+"construction_s": 1.5991,
+"resolution_s": 116.9188,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -2714,7 +2714,7 @@
 "pv_mw": 6.6141,
 "ops_mwh": 6343.2115,
 "aux_mwh": 4437.4416,
-"pv_mwh": 6673.3427,
+"pv_mwh": 6673.3425,
 "reseau_mwh": 0.0,
 "cout_meur": 1.7409,
 "co2_t": 3585.475,
@@ -2754,8 +2754,8 @@
 "batterie_mwh": 29.9362
 }
 ],
-"construction_s": 1.3953,
-"resolution_s": 106.3997,
+"construction_s": 1.4483,
+"resolution_s": 103.0187,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -2884,7 +2884,7 @@
 "pv_mw": 8.8547,
 "ops_mwh": 8022.3733,
 "aux_mwh": 2758.2798,
-"pv_mwh": 8443.4931,
+"pv_mwh": 8443.4934,
 "reseau_mwh": 0.0,
 "cout_meur": 1.9185,
 "co2_t": 2450.9062,
@@ -2924,8 +2924,8 @@
 "batterie_mwh": 38.6893
 }
 ],
-"construction_s": 1.5182,
-"resolution_s": 77.3345,
+"construction_s": 1.8343,
+"resolution_s": 84.7523,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -3054,7 +3054,7 @@
 "pv_mw": 11.2171,
 "ops_mwh": 9402.1093,
 "aux_mwh": 1378.5438,
-"pv_mwh": 9905.8845,
+"pv_mwh": 9905.8871,
 "reseau_mwh": 0.0,
 "cout_meur": 2.1967,
 "co2_t": 1518.6522,
@@ -3094,8 +3094,8 @@
 "batterie_mwh": 49.5495
 }
 ],
-"construction_s": 1.3648,
-"resolution_s": 79.7371,
+"construction_s": 1.4785,
+"resolution_s": 66.3017,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -3224,7 +3224,7 @@
 "pv_mw": 13.3093,
 "ops_mwh": 10631.1576,
 "aux_mwh": 149.4955,
-"pv_mwh": 10709.9397,
+"pv_mwh": 10709.9427,
 "reseau_mwh": 474.5211,
 "cout_meur": 2.5546,
 "co2_t": 907.4429,
@@ -3264,8 +3264,8 @@
 "batterie_mwh": 55.4031
 }
 ],
-"construction_s": 1.3682,
-"resolution_s": 41.7623,
+"construction_s": 1.4076,
+"resolution_s": 50.5439,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -3434,8 +3434,8 @@
 "batterie_mwh": 42.5682
 }
 ],
-"construction_s": 1.4273,
-"resolution_s": 131.3816,
+"construction_s": 1.5234,
+"resolution_s": 155.2669,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832660
@@ -3535,7 +3535,7 @@
 "pv_mw": 7.5065,
 "ops_mwh": 6839.3688,
 "aux_mwh": 3420.4016,
-"pv_mwh": 7189.0853,
+"pv_mwh": 7189.0758,
 "reseau_mwh": 0.0,
 "cout_meur": 1.6262,
 "co2_t": 2929.7803,
@@ -3564,7 +3564,7 @@
 "pv_mw": 8.1111,
 "ops_mwh": 7559.8722,
 "aux_mwh": 3220.7809,
-"pv_mwh": 7940.5679,
+"pv_mwh": 7940.5677,
 "reseau_mwh": 0.0,
 "cout_meur": 1.663,
 "co2_t": 2763.407,
@@ -3604,8 +3604,8 @@
 "batterie_mwh": 33.3291
 }
 ],
-"construction_s": 1.3905,
-"resolution_s": 111.9622,
+"construction_s": 1.4043,
+"resolution_s": 102.0807,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -3676,7 +3676,7 @@
 "pv_mw": 3.7315,
 "ops_mwh": 3925.4454,
 "aux_mwh": 6930.917,
-"pv_mwh": 4137.86,
+"pv_mwh": 4137.8604,
 "reseau_mwh": 0.0,
 "cout_meur": 1.7588,
 "co2_t": 5091.3476,
@@ -3734,7 +3734,7 @@
 "pv_mw": 4.4436,
 "ops_mwh": 4417.695,
 "aux_mwh": 6362.9581,
-"pv_mwh": 4652.7611,
+"pv_mwh": 4652.7609,
 "reseau_mwh": 0.0,
 "cout_meur": 1.83,
 "co2_t": 4886.4997,
@@ -3774,8 +3774,8 @@
 "batterie_mwh": 22.6855
 }
 ],
-"construction_s": 1.7697,
-"resolution_s": 95.8319,
+"construction_s": 1.7136,
+"resolution_s": 79.8466,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -3944,8 +3944,8 @@
 "batterie_mwh": 24.4288
 }
 ],
-"construction_s": 1.3481,
-"resolution_s": 102.4312,
+"construction_s": 1.3397,
+"resolution_s": 92.6498,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -4074,7 +4074,7 @@
 "pv_mw": 7.57,
 "ops_mwh": 7365.0241,
 "aux_mwh": 4676.7794,
-"pv_mwh": 7748.2776,
+"pv_mwh": 7748.2781,
 "reseau_mwh": 0.0,
 "cout_meur": 1.9061,
 "co2_t": 3613.2991,
@@ -4114,8 +4114,8 @@
 "batterie_mwh": 21.2518
 }
 ],
-"construction_s": 1.5314,
-"resolution_s": 114.0639,
+"construction_s": 1.5543,
+"resolution_s": 121.8123,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -4215,7 +4215,7 @@
 "pv_mw": 9.9663,
 "ops_mwh": 10321.4157,
 "aux_mwh": 3443.9425,
-"pv_mwh": 10866.834,
+"pv_mwh": 10866.8347,
 "reseau_mwh": 0.0,
 "cout_meur": 2.4644,
 "co2_t": 4216.3185,
@@ -4244,7 +4244,7 @@
 "pv_mw": 10.9776,
 "ops_mwh": 11995.8772,
 "aux_mwh": 3568.4346,
-"pv_mwh": 12627.7238,
+"pv_mwh": 12627.7233,
 "reseau_mwh": 0.0,
 "cout_meur": 2.5367,
 "co2_t": 4037.7859,
@@ -4273,7 +4273,7 @@
 "pv_mw": 14.524,
 "ops_mwh": 16738.3413,
 "aux_mwh": 2871.1301,
-"pv_mwh": 17646.6613,
+"pv_mwh": 17646.6618,
 "reseau_mwh": 0.0,
 "cout_meur": 3.6405,
 "co2_t": 7024.1466,
@@ -4284,8 +4284,8 @@
 "batterie_mwh": 41.2495
 }
 ],
-"construction_s": 1.3515,
-"resolution_s": 170.414,
+"construction_s": 1.4284,
+"resolution_s": 132.4416,
 "taille": {
 "colonnes": 1051455,
 "lignes": 832655
@@ -4444,8 +4444,8 @@
 "part_ops": 0.0
 }
 ],
-"construction_s": 0.9789,
-"resolution_s": 1.892,
+"construction_s": 0.9709,
+"resolution_s": 1.7924,
 "taille": {
 "colonnes": 876205,
 "lignes": 613580

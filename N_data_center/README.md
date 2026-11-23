@@ -41,8 +41,8 @@ une résolution. Les leviers, de capacité imposée :
 
 | levier | représentation | paramètres (`hypotheses.yaml`) |
 |---|---|---|
-| groupes de secours | production au coût de marche, plafond d'heures pleine puissance (crochet) | fioul et CO₂ du scénario qui a fait les prix (`cout_groupes`) : 241, 326 et 410 €/MWh en 2030, 2035 et 2040 (TYNDP 2026), 253 €/MWh pour le TYNDP 2024 et fos-sur-mer ; 0,73 t CO₂/MWh ; ≤ 500 h/an (directive MCP, ICPE 2910) ou ≤ 50 h/an (règle américaine) |
-| onduleurs | stockage de 5 min à pleine charge, usure par MWh rendu (terme d'objectif du crochet) | rendement 91 % ; 30 €/MWh |
+| groupes de secours | production au coût de marche, plafond d'heures pleine puissance (crochet) | fioul et CO₂ du scénario qui a fait les prix (`cout_groupes`) : 238, 318 et 399 €/MWh en 2030, 2035 et 2040 (TYNDP 2026), 187 €/MWh pour le TYNDP 2024 et fos-sur-mer ; 0,69 t CO₂/MWh (gazole, GIEC 2006) ; ≤ 500 h/an (directive MCP, ICPE 2910) ou ≤ 50 h/an (règle américaine) |
+| onduleurs | stockage de 5 min à pleine charge, usure par MWh rendu (terme d'objectif du crochet) | rendement 91 % ; 30 €/MWh (PNNL 2022 : 21 à 40 €/MWh) |
 | batterie dédiée (variante) | stockage de 25 MW / 50 MWh, chiffré à part en annuités | coûts du TYNDP 2024 (cas A), 8 %, 25 ans |
 | report du calcul | batterie virtuelle sans pertes, 3 % de la charge, 12 h | Ember 2026 ; Google 2021 |
 | bridage | production virtuelle au coût du calcul perdu, ≤ 30 % de la charge | 620 €/MWh (AIE : coût de surdimensionner pour décaler, pas une borne haute) ; 150, 350 et 1 200 en variante |
@@ -71,7 +71,7 @@ paie.
 **Le système** (`france`). La France de 2035 du cas L (`pommes_cases.systeme_fr` : parc fixé du TYNDP 2026 NT+, trois
 années météo publiées empilées, voisins au prix horaire, défaillance à 3 000 €/MWh), à laquelle on ajoute 2 à 10 GW
 moyens de data centers : en ruban (`rigide`) ; avec des groupes qui couvrent toute leur charge au-dessus de leur coût
-de marche (326 €/MWh), sous le plafond d'heures (`groupes`) ; avec 3 % de calcul reporté dans la journée et 30 % de
+de marche (318 €/MWh), sous le plafond d'heures (`groupes`) ; avec 3 % de calcul reporté dans la journée et 30 % de
 bridage au coût du calcul perdu (`flexible`). En sensibilité, le ruban à 0, 6 et 10 GW avec une capacité d'import
 réduite d'un quart (16,5 GW au lieu de 22). On lit le coût du système, le prix moyen, les heures au-dessus de 300 €/MWh,
 le délestage et la **profondeur demandée** : le délestage horaire le plus fort du ruban rigide rapporté à sa taille,
@@ -93,10 +93,10 @@ python tests/test_cases.py
 
 `results.json` est versionné : le notebook et la page n'ont pas besoin de la grille (le notebook refait en direct une
 résolution du site, ≈ 5 s). Temps et mémoire mesurés (MacBook Pro M3 Max, pommes 0.11.0 / pommes_craft 0.6.0, HiGHS,
-23/11/2026, grille au commit 13918dc) : une résolution d'ordre de mérite (12 à 14 sites, 1,5 à 1,7 M variables) ≈ 5 s ;
+23/11/2026, grille au commit 89aaa45) : une résolution d'ordre de mérite (12 à 14 sites, 1,5 à 1,7 M variables) ≈ 5 s ;
 une résolution du raccordement (7 à 14 sites, 0,9 à 1,3 M variables) 10 à 18 s ; une résolution du système (trois
 années météo, 1,05 M variables) 6 à 10 s ; la grille entière ≈ 5 min dans un seul processus, dont la mémoire monte
-jusqu'à ≈ 8 Go (les résolutions successives ne la rendent pas toute ; une résolution seule tient sous 4,5 Go). 16 Go de
+jusqu'à ≈ 9,4 Go (les résolutions successives ne la rendent pas toute ; une résolution seule tient sous 4,5 Go). 16 Go de
 mémoire vive suffisent ; avec 8 Go, lancer les étages un par un.
 
 ## Ce que dit le point de départ
@@ -105,31 +105,31 @@ mémoire vive suffisent ; avec 8 Go, lancer les étages un par un.
 
 | levier | tyndp2026 2030 | tyndp2026 2035 | tyndp2026 2040 | tyndp2024 2030 | PPE g30 +7,5 % 2035 | fos-sur-mer 2030 |
 |---|---|---|---|---|---|---|
-| coût de marche des groupes (€/MWh) | 241 | 326 | 411 | 253 | 326 | 253 |
+| coût de marche des groupes (€/MWh) | 238 | 318 | 399 | 187 | 318 | 187 |
 | heures au plafond de la série | 0 | 0 | 3 | 2 | 6 | 15 |
 | onduleurs (5 min, usure comprise) | 38 | 35 | 79 | 67 | 61 | 141 |
 | report du calcul (3 %) | 271 | 241 | 364 | 304 | 291 | 482 |
 | bridage à 620 €/MWh | 0 | 0 | 431 | 121 | 339 | 885 |
 | bridage à 1 200 €/MWh | 0 | 0 | 121 | 92 | 250 | 663 |
-| groupes ≤ 500 h | 9 | 82 | 3 313 | 574 | 1 439 | 3 417 |
-| groupes, sans heures au plafond | 9 | 82 | 2 854 | 124 | 249 | 0 |
-| tous les leviers existants | 317 | 354 | 3 664 | 907 | 1 720 | 3 867 |
-| tous, sans heures au plafond | 317 | 354 | 3 205 | 457 | 530 | 442 |
+| groupes ≤ 500 h | 10 | 92 | 3 486 | 667 | 1 465 | 3 501 |
+| groupes, sans heures au plafond | 10 | 92 | 3 026 | 216 | 275 | 0 |
+| tous les leviers existants | 317 | 364 | 3 833 | 995 | 1 746 | 3 947 |
+| tous, sans heures au plafond | 317 | 364 | 3 373 | 544 | 556 | 442 |
 | batterie dédiée 2 h (brut) | 623 | 589 | 893 | 806 | 725 | 1 350 |
 
 Les groupes ne tournent que si le prix dépasse leur coût de marche : 1 h en 2030 et 16 h en 2035 (série centrale), 15 à
-39 h dans les séries qui ont des heures au plafond, 167 h sur la série 2040 du TYNDP 2026 (10 kt de CO₂). Ce nombre est
+39 h dans les séries qui ont des heures au plafond, 174 h sur la série 2040 du TYNDP 2026 (10 kt de CO₂). Ce nombre est
 très sensible au coût de marche : la série centrale de 2035 a 6 heures à 462 €/MWh, 6 à 350 €/MWh pile (le prix des
-effacements du TYNDP), et 16 au-dessus de 326 €/MWh ; avec un gazole livré (≈ 440 €/MWh), il n'en resterait que 6. Sous
+effacements du TYNDP), 4 à 326 €/MWh, soit 16 au-dessus de 318 €/MWh ; avec un gazole livré (≈ 435 €/MWh), il n'en resterait que 6. Sous
 le TYNDP 2024, la PPE et fos-sur-mer, l'essentiel du gain des groupes vient des **heures au plafond** (2 à 15 heures de
-défaillance du modèle de prix) : sans elles, il tombe de 574 à 124, de 1 439 à 249 et de 3 417 à 0 k€/an. Les leviers de
+défaillance du modèle de prix) : sans elles, il tombe de 667 à 216, de 1 465 à 275 et de 3 501 à 0 k€/an. Les leviers de
 type stockage (onduleurs, report du calcul) gagnent sur l'écart de prix entre heures, peu mais tous les jours ; les
 onduleurs, une fois leur usure payée (30 €/MWh rendu, ≈ 180 cycles par an), ne rapportent que 35 à 141 k€/an, et des
 batteries au plomb ne tiendraient pas ces cycles.
 
 Pour situer, hors modèle : 85 MW de groupes certifiés au mécanisme de capacité rapporteraient 2,4 M€/an (28 183 €/MW,
-CRE 2026-147), soit 7 fois l'énergie de tous les leviers existants sous le TYNDP 2026 de 2030 et 2035, 2,6 fois sous le
-TYNDP 2024, 1,4 fois sous la PPE, mais **moins** que l'énergie sous la série 2040 (3,7 M€) et sous fos-sur-mer (3,9 M€).
+CRE 2026-147), soit 7 fois l'énergie de tous les leviers existants sous le TYNDP 2026 de 2030 et 2035, 2,4 fois sous le
+TYNDP 2024, 1,4 fois sous la PPE, mais **moins** que l'énergie sous la série 2040 (3,8 M€) et sous fos-sur-mer (3,9 M€).
 Ces chiffres ne s'additionnent pas : énergie et capacité paient la même rareté, et le TYNDP 2026 n'a presque pas de rente
 de rareté (462 €/MWh au plus en 2035). L'éligibilité de groupes de secours diesel au mécanisme de capacité n'est pas
 vérifiée, et le plafond de 500 h/an est un seuil d'allègement des valeurs limites d'émission, pas un droit de les faire
@@ -145,30 +145,30 @@ c'est le prix de ces heures, pas le nombre de leviers, qui décide.** Rapporté 
 | C | surcoût, 85 h | 177 h | 366 h | renforcement amont évité (100 k€/MW) | part capacitaire (30 k€/MW/an) |
 |---|---|---|---|---|---|
 | 85 MW (demander juste) | — | — | 6 | 126 (15 MW) | 450 |
-| 80 MW | 28 | 72 | 146 | 42 (5 MW) | 150 |
-| 70 MW | 131 | 352 | 828 | 126 (15 MW) | 450 |
-| 60 MW | 237 | 641 | 1 524 | 210 (25 MW) | 750 |
+| 80 MW | 26 | 68 | 140 | 42 (5 MW) | 150 |
+| 70 MW | 124 | 336 | 795 | 126 (15 MW) | 450 |
+| 60 MW | 225 | 612 | 1 463 | 210 (25 MW) | 750 |
 
 - **Couche 1, demander juste.** Le site qui consomme 85 MW n'a rien à couvrir tant que C ≥ 85 MW : demander 85 MW au lieu
   de 100 évite 15 MW de renforcement (126 k€/an d'annuité, 450 k€/an de part capacitaire) presque sans rien coûter.
   C'est le premier constat de la note : la puissance demandée dépasse la puissance consommée.
 - **Couche 2, la flexibilité.** En dessous de 85 MW, les groupes couvrent presque tout l'écart (à C = 60 MW et 366 h,
-  7 700 MWh de plus pendant les heures limitées, 106 h pleine puissance, 5,6 kt de CO₂ de plus) ; plafonnés à 50 h
+  7 700 MWh de plus pendant les heures limitées, 106 h pleine puissance, 5,3 kt de CO₂ de plus) ; plafonnés à 50 h
   (règle américaine), ils laissent le bridage prendre le relais à 366 h (2,7 M€/an) ; sans groupes, le même raccordement
   à 60 MW coûte 0,8 à 3,9 M€/an de calcul bridé ; avec la batterie dédiée, le surcoût baisse de 2 à 46 % selon C et N.
 - **Couche 3, l'économie.** Le renforcement d'équilibre (surcoût ÷ MW évités ÷ annuité) va, sur la série centrale, de
-  66 à 348 k€/MW à C = 80 MW et de 113 à 727 k€/MW à C = 60 MW selon N ; sur les six séries, de 11 à 182 k€/MW à 85 h,
-  49 à 430 à 177 h, 209 à 950 à 366 h. **Au prix des quotes-parts de la CRE (60-132 k€/MW), la limitation ne paie guère qu'à
+  63 à 334 k€/MW à C = 80 MW et de 107 à 698 k€/MW à C = 60 MW selon N ; sur les six séries, de 10 à 175 k€/MW à 85 h,
+  45 à 416 à 177 h, 194 à 919 à 366 h. **Au prix des quotes-parts de la CRE (60-132 k€/MW), la limitation ne paie guère qu'à
   85 h (et à 177 h à C = 80 MW dans les séries les plus tendues) ; au-delà, elle coûte plus que le renforcement qu'elle
   évite.** Comptée en délai gagné, elle paie
-  souvent : le surcoût par MW évité est de 1 à 15 k€/MW/an à 85 h, 4 à 36 à 177 h, 18 à 80 à 366 h, contre 20 à
+  souvent : le surcoût par MW évité est de 1 à 15 k€/MW/an à 85 h, 4 à 35 à 177 h, 16 à 77 à 366 h, contre 20 à
   40 k€/MW/an de part capacitaire. Un raccordement flexible vaut d'abord pendant l'attente des travaux.
-- **Selon la série.** Le surcoût est plus faible en 2040 (à 80 MW : 5, 21 et 87 k€/an, contre 28, 72 et 146 en 2035) :
-  aux heures limitées de 2040, le prix dépasse souvent le coût de marche des groupes (411 €/MWh), qui tournent déjà pour
+- **Selon la série.** Le surcoût est plus faible en 2040 (à 80 MW : 4, 19 et 81 k€/an, contre 26, 68 et 140 en 2035) :
+  aux heures limitées de 2040, le prix dépasse souvent le coût de marche des groupes (399 €/MWh), qui tournent déjà pour
   le prix ; la limitation ne coûte alors rien de plus. Ailleurs, chaque MWh à couvrir coûte le coût de marche moins le
   prix, et le prix médian aux heures limitées est bien plus haut en 2040 qu'en 2035. À l'inverse, sous le contexte POMMES
   le moins cher (PPE, demande du TYNDP, 188 €/MWh au plus), les groupes ne tournent jamais pour le prix, et la limitation
-  coûte le plus cher (renforcement d'équilibre de 95 à 950 k€/MW).
+  coûte le plus cher (renforcement d'équilibre de 91 à 919 k€/MW).
 
 **3. Le système français de 2035** (moyenne des trois années météo) :
 
@@ -190,7 +190,7 @@ soit leur taille : la profondeur demandée vaut donc 1 − 3,49 / GW, 65 % à 10
 sur trois années météo dont une seule déleste. Avec un quart d'import en moins, la France de 2035 déleste déjà 2 GW sans
 data centers, et dès 6 GW elle manque de plus que toute leur consommation : la profondeur atteint 100 %, comme dans les
 régions américaines de l'EPRI. Ce n'est donc pas une réfutation de l'EPRI, c'est la France de 2035 à parc figé et
-exportatrice ; la piste 3 la rend plus dure. Avec des groupes (326 €/MWh), le délestage disparaît ; avec du calcul
+exportatrice ; la piste 3 la rend plus dure. Avec des groupes (318 €/MWh), le délestage disparaît ; avec du calcul
 flexible, il baisse (1,9 GWh/an à 10 GW). Le système gagne 23 M€/an avec des groupes et 47 M€/an avec du calcul flexible
 à 10 GW, soit 2,3 et 4,7 k€ par MW et par an : bien moins que la capacité.
 
@@ -200,7 +200,11 @@ maintenant séparée en « demander juste » et flexibilité, au prix des quotes
 flexibilité ne paie plus guère qu'à 85 h, sauf comptée en délai gagné. Les groupes coûtaient 360 €/MWh partout (CO₂ à 75 €/t), à 0,2 € du fioul du TYNDP :
 ils suivent désormais le scénario. La profondeur « jamais plus de 90 % » et les « 78 % » (un artefact : les groupes
 remplaçaient les centrales au fioul) sont remplacés par la formule de la marge et la sensibilité à l'import. Le verdict
-« la capacité rapporte un ordre de grandeur de plus » ne tenait que sous le TYNDP 2026 de 2030-2035.
+« la capacité rapporte un ordre de grandeur de plus » ne tenait que sous le TYNDP 2026 de 2030-2035. Puis, le même
+jour, les valeurs de mémoire des groupes ont été sourcées (PCI du gazole JEC, CO₂ du gazole GIEC 2006 : 0,69 t/MWh au
+lieu de 0,73 ; fioul du TYNDP 2024 pour ses séries ; usure des onduleurs PNNL 2022) et la grille relancée : coût de
+marche de 238, 318 et 399 €/MWh (TYNDP 2026) et 187 €/MWh (TYNDP 2024, fos-sur-mer), gain des groupes un peu plus
+fort (667 au lieu de 574 k€/an sous le TYNDP 2024), raccordement flexible un peu moins cher ; aucune conclusion ne change.
 
 ## Limites
 
@@ -212,8 +216,8 @@ remplaçaient les centrales au fioul) sont remplacés par la formule de la marge
   raccordement est calculé sur les trois séries tyndp2026 et trois contextes etage1_tyndp2026 de 2035 (WS037), pas sur
   tyndp2024 ni fos-sur-mer, dont les années météo ne correspondent à aucune année publiée du TYNDP 2026.
 - Charge plate : aucune source primaire trouvée sur le profil horaire d'un centre classique.
-- Coût du calcul perdu en paramètre ; usure des onduleurs au jugé (`choix du cas`) ; fioul du TYNDP 2024 remplacé par
-  celui du TYNDP 2026 ; arrêt à 3 000 €/MWh, bien sous la valeur de l'énergie non servie d'un data center.
+- Coût du calcul perdu en paramètre ; usure des onduleurs au milieu de la fourchette d'une batterie lithium (PNNL 2022,
+  21 à 40 €/MWh), un majorant ; groupes au prix de gros du fioul, sans marge de livraison ; arrêt à 3 000 €/MWh, bien sous la valeur de l'énergie non servie d'un data center.
 - Système à parc fixé, voisins qui ne réagissent que par la pente, trois années météo ; les leviers des data centers et
   les groupes sont imposés, aucun investissement.
 - Revenus de capacité, de réserve et d'interruptibilité comptés hors modèle, pour situer, pas pour additionner.

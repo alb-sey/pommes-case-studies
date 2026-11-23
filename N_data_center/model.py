@@ -74,20 +74,21 @@ VIRTUELS = {"groupes": "groupes", "bridage": "bridage", "arret": "arret"}  # lev
 RENDEMENT = {"onduleurs": V("batterie_rendement"), "batterie": V("batterie_rendement"), "deplacable": 1.0}
 _ETA_G = 1.0 / (V("groupes_conso_l_kwh") * V("gazole_pci_kwh_l"))
 assert abs(_ETA_G - V("groupes_rendement")) < 1e-3, "groupes_rendement ne suit plus la consommation et le PCI"
-assert abs(S.parc(2035)["co2_fioul"] / _ETA_G - V("groupes_co2")) < 0.01, "groupes_co2 ne suit plus le parc du TYNDP"
+assert abs(V("gazole_co2_t_mwh") / _ETA_G - V("groupes_co2")) < 0.01, "groupes_co2 ne suit plus le facteur du gazole"
 
 
 def cout_groupes(jeu: str, annee: int) -> float:
     """Coût de marche des groupes (€/MWh) avec le carburant et le CO₂ du scénario qui a fait la série de prix.
 
-    Fioul des centrales du TYNDP 2026 NT+ de l'année (le prix du fioul du TYNDP 2024 n'est pas dans le dépôt : celui du
-    TYNDP 2026 de la même année le remplace) ; CO₂ du TYNDP 2026 (jeux ``tyndp2026``, ``etage1_tyndp2026`` et toute
-    autre série) ou du TYNDP 2024 (jeux ``tyndp2024``, ``fos_sur_mer``, qui en reprend les hypothèses).
+    Fioul léger et CO₂ du TYNDP 2026 NT+ de l'année (jeux ``tyndp2026``, ``etage1_tyndp2026`` et toute autre série),
+    ou du TYNDP 2024 en 2030 (jeux ``tyndp2024`` et ``fos_sur_mer``, qui en reprend les hypothèses).
     """
-    a = annee if annee in (2030, 2035, 2040) else ANNEE_SYS
-    p = S.parc(a)
-    co2 = V(f"co2_tyndp2024_{a}") if jeu in ("tyndp2024", "fos_sur_mer") else p["prix_co2"]
-    return p["prix_fioul"] / V("groupes_rendement") + V("groupes_co2") * co2
+    if jeu in ("tyndp2024", "fos_sur_mer"):
+        fioul, co2 = V("fioul_tyndp2024_2030"), V("co2_tyndp2024_2030")
+    else:
+        p = S.parc(annee if annee in (2030, 2035, 2040) else ANNEE_SYS)
+        fioul, co2 = p["prix_fioul"], p["prix_co2"]
+    return fioul / V("groupes_rendement") + V("groupes_co2") * co2
 
 
 def sans_plafond(p: np.ndarray) -> np.ndarray:

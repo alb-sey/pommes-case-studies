@@ -609,7 +609,8 @@ def test_data_center_analytique():
             return M.cout_groupes("tyndp2026", 2035)
 
     L, cg = 0.85 * M.P_MW, M.cout_groupes("tyndp2026", 2035)
-    assert 320 < cg < 330 and abs(cg - 350) > 1 and abs(cg - 360.3) > 1, cg  # 2035 : pas d'égalité avec les effacements ni le fioul
+    assert 310 < cg < 325 and abs(cg - 350) > 1 and abs(cg - 360.3) > 1, cg  # 2035 : pas d'égalité avec les effacements ni le fioul
+    assert abs(M.cout_groupes("tyndp2024", 2030) - (42.12 / M.V("groupes_rendement") + M.V("groupes_co2") * 113.4)) < 1e-9
     cs = [M.Config("rigide"), M.Config("g500", ["groupes"]), M.Config("g50", ["groupes"], plafond_h=50),
           M.Config("b620", ["bridage"]), M.Config("stock", ["onduleurs", "batterie", "deplacable"])]
     df, _ = M.site(Fixe("plat", np.full(8760, 50.0)), cs)

@@ -46,19 +46,29 @@ site:
 groupes:
   - {id: groupes_conso_l_kwh, nom: "consommation spécifique des groupes diesel", valeur: 0.26, unite: l/kWh,
      source: "note § 7 (fiches constructeurs de groupes de secours, cité)", statut: repris}
-  - {id: gazole_pci_kwh_l, nom: "pouvoir calorifique inférieur du gazole", valeur: 9.97, unite: kWh/l,
-     source: "valeur usuelle (35,9 MJ/l)", statut: mémoire}
+  - {id: gazole_pci_kwh_l, nom: "pouvoir calorifique inférieur du gazole", valeur: 9.96, unite: kWh/l,
+     source: "JEC Tank-to-Wheels report v5, Heavy duty vehicles (JRC117564, 2020), tab. 10, p. 17 : gazole B0 (EN 590 sans biodiesel), masse volumique 832,0 kg/m³, PCI 43,1 MJ/kg ; https://publications.jrc.ec.europa.eu/repository/bitstream/JRC117564/jec_ttw_v5_hdv_117564_final.pdf",
+     statut: vérifié, formule: "0,832 kg/l × 43,1 MJ/kg = 35,86 MJ/l = 9,96 kWh/l",
+     remarque: "recoupements : GIEC 2006, vol. 2, chap. 1, tab. 1.2, p. 1.18 (gas/diesel oil, 43,0 TJ/Gg) ; gazole B7 du marché, 836,1 kg/m³ et 42,7 MJ/kg (même tableau JEC), 9,92 kWh/l"}
   - {id: groupes_rendement, nom: "rendement électrique des groupes", valeur: 0.386, unite: "-",
-     source: "calculé à partir des deux lignes précédentes ; lu par model.py", statut: calculé, formule: "1 / (0,26 l/kWh × 9,97 kWh/l) = 0,386"}
-  - {id: groupes_co2, nom: "émissions des groupes par MWh électrique", valeur: 0.73, unite: t CO₂/MWh,
-     source: "facteur du fioul des centrales du TYNDP 2026 (0,281 t CO₂/MWh PCI, data/systeme/fr_parc.parquet) divisé par le rendement ; la note donne 0,7 à 0,9 (AIE 2025)",
-     statut: calculé, formule: "0,281 / 0,386 = 0,728 ; model.py vérifie l'accord avec le parc"}
+     source: "calculé à partir des deux lignes précédentes ; lu par model.py", statut: calculé, formule: "1 / (0,26 l/kWh × 9,96 kWh/l) = 0,386"}
+  - {id: gazole_co2_t_mwh, nom: "facteur d'émission du gazole, par MWh PCI", valeur: 0.2668, unite: t CO₂/MWh PCI,
+     source: "GIEC 2006, Guidelines for National Greenhouse Gas Inventories, vol. 2, chap. 1, tab. 1.4, p. 1.23 : gas/diesel oil, 74 100 kg CO₂/TJ (intervalle 72 600-74 800) ; https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf",
+     statut: vérifié, formule: "74,1 t/TJ × 0,0036 TJ/MWh = 0,2668",
+     remarque: "le TYNDP 2024 retient 0,267 pour le pétrole (Scenarios Methodology Report, tab. 6, p. 30) ; le fioul léger des centrales du TYNDP 2026 est à 0,281 (data/systeme/fr_parc.parquet), 5 % de plus ; le gazole B0 du JEC, 73,2 g/MJ (0,264)"}
+  - {id: groupes_co2, nom: "émissions des groupes par MWh électrique", valeur: 0.69, unite: t CO₂/MWh,
+     source: "facteur du gazole (ligne précédente) divisé par le rendement des groupes ; la note donne 0,7 à 0,9 (AIE 2025)",
+     statut: calculé, formule: "0,2668 / 0,386 = 0,691 ; model.py vérifie l'accord"}
   - {id: co2_tyndp2024_2030, nom: "CO₂, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 113.4, unite: €/t,
-     source: "comme les cas D, E, I et K (D_electrolyseur/hypotheses.yaml)", statut: vérifié}
-  - {id: groupes_cout, nom: "coût de marche des groupes, selon la série de prix", valeur: "241 (TYNDP 2026, 2030) · 326 (2035) · 410 (2040) · 253 (TYNDP 2024 et fos-sur-mer, 2030)", unite: €/MWh,
-     source: "carburant et CO₂ du scénario qui a fait les prix : fioul des centrales du TYNDP 2026 NT+ (65,7 / 70,2 / 74,7 €/MWh PCI en 2030 / 2035 / 2040) et CO₂ du même scénario (97,5 / 197,5 / 297,5 €/t ; 113,4 €/t pour le TYNDP 2024) ; le prix du fioul du TYNDP 2024 n'est pas dans le dépôt, celui du TYNDP 2026 de 2030 le remplace ; calculé par model.cout_groupes",
-     statut: calculé, formule: "prix du fioul / 0,386 + 0,73 × prix du CO₂ ; 2035 : 70,2 / 0,386 + 0,73 × 197,5 = 182 + 144 = 326",
-     remarque: "aucune égalité avec les effacements du TYNDP (350 €/MWh) ni avec ses centrales au fioul (360,3 €/MWh en 2035) : les groupes passent avant eux. Prix de gros du fioul : un gazole livré à 1,15 €/l HT ajouterait ≈ 120 €/MWh (443 €/MWh en 2035), et les groupes tourneraient encore moins. Un site de plus de 20 MW thermiques relève du SEQE : le CO₂ y est payé"}
+     source: "TYNDP 2024 Scenarios Methodology Report, version finale (janvier 2025), tab. 8, p. 31 ; comme les cas D, E, I et K (D_electrolyseur/hypotheses.yaml)", statut: vérifié}
+  - {id: fioul_tyndp2024_2030, nom: "fioul léger, TYNDP 2024 (et fos-sur-mer), 2030", valeur: 42.12, unite: €/MWh PCI,
+     source: "TYNDP 2024 Scenarios Methodology Report, version finale (janvier 2025), tab. 7, p. 31 : light oil 11,7 €/GJ en 2030 (11,4 en 2040), pétrole brut de l'AIE (WEO 2022, APS) majoré de 28 % (p. 73) ; https://2024.entsos-tyndp-scenarios.eu/wp-content/uploads/2025/01/TYNDP_2024_Scenarios_Methodology_Report_Final_Version_250128.pdf",
+     statut: vérifié, formule: "11,7 €/GJ × 3,6 GJ/MWh = 42,12 €/MWh",
+     remarque: "le TYNDP 2026 met le fioul léger à 65,7 €/MWh en 2030 : 56 % de plus"}
+  - {id: groupes_cout, nom: "coût de marche des groupes, selon la série de prix", valeur: "238 (TYNDP 2026, 2030) · 318 (2035) · 399 (2040) · 187 (TYNDP 2024 et fos-sur-mer, 2030)", unite: €/MWh,
+     source: "carburant et CO₂ du scénario qui a fait les prix : fioul léger des centrales du TYNDP 2026 NT+ (65,7 / 70,2 / 74,7 €/MWh PCI en 2030 / 2035 / 2040) et CO₂ du même scénario (97,5 / 197,5 / 297,5 €/t) ; fioul léger (42,12 €/MWh PCI) et CO₂ (113,4 €/t) du TYNDP 2024 pour les jeux tyndp2024 et fos_sur_mer ; calculé par model.cout_groupes",
+     statut: calculé, formule: "prix du fioul / 0,386 + 0,69 × prix du CO₂ ; 2035 : 70,2 / 0,386 + 0,69 × 197,5 = 182 + 136 = 318 ; TYNDP 2024 : 42,12 / 0,386 + 0,69 × 113,4 = 109 + 78 = 187",
+     remarque: "aucune égalité avec les effacements du TYNDP (350 €/MWh) ni avec ses centrales au fioul (267 €/MWh en 2030, 360 en 2035) : aucune heure des séries n'est à moins de 1 €/MWh du coût des groupes. Prix de gros du fioul : un gazole livré à 1,15 €/l HT (115 €/MWh PCI) ajouterait ≈ 117 €/MWh (435 €/MWh en 2035), et les groupes tourneraient encore moins. Un site de plus de 20 MW thermiques relève du SEQE : le CO₂ y est payé"}
   - {id: groupes_part, nom: "puissance des groupes mobilisable, rapportée à la charge", valeur: 1.0, unite: "-",
      source: "groupes installés à 120-200 % de la pointe du site (note, constat 6) : le cas les laisse couvrir toute la charge, sans plus (pas de revente)",
      statut: choix du cas}
@@ -72,8 +82,9 @@ flexibilites:
   - {id: onduleurs_minutes, nom: "autonomie des onduleurs mobilisable pour le marché", valeur: 5, unite: min à pleine charge,
      source: "choix du cas : autonomie de quelques minutes (note § 9), dont on n'engage que la moitié pour garder le secours", statut: choix du cas}
   - {id: onduleurs_cyclage, nom: "usure des batteries d'onduleur, par MWh rendu", valeur: 30, unite: €/MWh,
-     source: "ordre de grandeur : 171 000 €/MWh de batterie (cas A) / 6 000 cycles complets d'une batterie lithium-fer-phosphate (non sourcé) ≈ 29 €/MWh ; fourchette 20 à 50 €/MWh",
-     statut: choix du cas, remarque: "les batteries d'onduleur sont payées pour le secours : les faire cycler pour le marché use une capacité qui sert d'abord à la sûreté. Des batteries au plomb ne tiendraient pas les centaines de cycles par an que le marché leur demanderait : le levier n'existe alors pas"}
+     source: "PNNL, Energy Storage Grand Challenge Cost and Performance Assessment 2022 (PNNL-33283), § 4.1.4.2, tab. 4.3, p. 22 : batterie lithium-fer-phosphate, 2 400 cycles à 80 % de profondeur jusqu'à 80 % de l'énergie nominale (2 475 à 6 250 selon les constructeurs, 4 550 en bas de fourchette du LCOS), autant d'énergie ensuite jusqu'à la fin de vie (60 %), + 10 % en 2030 (p. 21-22) ; coût de l'énergie stockée du cas A (171 000 €/MWh) ; https://www.pnnl.gov/sites/default/files/media/file/ESGC%20Cost%20Performance%20Report%202022%20PNNL-33283.pdf",
+     statut: calculé, formule: "171 000 €/MWh / (2 × 0,8 × 2 400 × 1,1 = 4 224 MWh déchargés par MWh) = 40 €/MWh ; avec 4 550 cycles : 171 000 / 8 008 = 21 €/MWh ; valeur du cas : 30, milieu de la fourchette",
+     remarque: "majorant : le coût du cas A comprend des équipements que l'usure ne remplace pas. Les batteries d'onduleur sont payées pour le secours : les faire cycler pour le marché use une capacité qui sert d'abord à la sûreté. Des batteries au plomb tiennent 1 370 cycles à 80 % de profondeur (même rapport, tab. 4.5, p. 30) : à environ 180 cycles par an (le calcul du cas, usure comprise), sept ans et demi ; le levier rapporte peu (35 à 141 k€/an)"}
   - {id: batterie_part, nom: "batterie dédiée (variante), puissance rapportée à P", valeur: 0.25, unite: "-",
      source: "choix du cas ; repères : Google Saint-Ghislain 2,75 MW / 5,5 MWh, Microsoft Suède 12 MW / 16 MWh (note §§ 6-7)", statut: choix du cas}
   - {id: batterie_heures, nom: "batterie dédiée — durée", valeur: 2, unite: h, source: "note § 9 : batterie dédiée en variante (2 h)", statut: choix du cas}
@@ -165,7 +176,7 @@ systeme:
   - {id: rendement_step, nom: "rendement d'un cycle des STEP", valeur: 0.75, unite: "-", source: "comme le cas L", statut: choix du cas}
   - {id: rendement_batterie, nom: "rendement d'un cycle des batteries", valeur: 0.9, unite: "-", source: "comme le cas L (sans objet en 2035)", statut: choix du cas}
   - {id: seuil_rarete, nom: "seuil des heures de rareté", valeur: 300, unite: €/MWh,
-     source: "choix du cas : au-dessus, il devient rentable de faire tourner des groupes (241 à 410 €/MWh) ; les effacements du TYNDP sont à 350 €/MWh", statut: choix du cas}
+     source: "choix du cas : au-dessus, il devient rentable de faire tourner des groupes (187 à 399 €/MWh selon le scénario de prix) ; les effacements du TYNDP sont à 350 €/MWh", statut: choix du cas}
   - {id: profondeur_epri, nom: "seuil de l'effacement « profond »", valeur: 0.9, unite: "de la charge",
      source: "Johnson, Blanford et Bistline (EPRI, arXiv:2611.00462, 2026) : 7 régions sur 16 exigent plus de 90 % d'effacement pendant au moins une heure avec 25 GW ajoutés (note § 6)",
      statut: repris, remarque: "dans le cas, la profondeur demandée est le délestage horaire le plus fort du ruban rigide rapporté à sa taille : 1 − marge / GW, où la marge est ce que le système peut encore servir à l'heure critique"}
