@@ -96,6 +96,9 @@ def test_benders_maison_converge():
     r = bm.benders_maison(["WS032"], "B", tol=1e-3, verbeux=False)
     vrai = M.resoudre(["WS032"], "B")["cout_meur"]
     assert r["borne_inf_meur"] <= vrai * (1 + 1e-6) and r["borne_sup_meur"] <= vrai * (1 + 1.1e-3)
+    # la décision rendue est le meilleur plan évalué : rejouée au pas horaire, elle coûte la borne supérieure
+    rejeu = M.cout_decision(["WS032"], "B", r["turbine_gw"], (r["batteries_gw"], r["batteries_gwh"]))
+    assert math.isclose(rejeu["cout_rejoue_meur"], r["borne_sup_meur"], rel_tol=1e-6)
 
 
 def _grille():

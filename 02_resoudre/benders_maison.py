@@ -3,7 +3,7 @@
 Essayez d'abord de l'écrire vous-même : `model.sous_problemes` et `model.evaluer` sont fournis ; il reste le problème
 maître et la boucle. Changer de critère (la pire année au lieu de la moyenne), c'est changer trois lignes du maître.
 
-    python 02_resoudre/benders_maison.py 1            # une année météo, futur A (≈ 1 min)
+    python 02_resoudre/benders_maison.py 1 B          # une année météo, futur B (≈ 25 s)
     python 02_resoudre/benders_maison.py 3 A pire     # trois années, contre la pire
 """
 
@@ -45,11 +45,13 @@ def benders_maison(ws, futur="A", critere="moyenne", tol=1e-4, max_iter=100, ver
     else:
         maitre.add_objective(theta.sum())
     xb = {k: 0.0 for k in bornes}                           # premier plan : rien de nouveau
-    haut, histo, t0 = float("inf"), [], time.perf_counter()
+    haut, meilleur, histo, t0 = float("inf"), xb, [], time.perf_counter()
     for it in range(1, max_iter + 1):
         vals = {w: M.evaluer(subs[w], xb) for w in ws}      # coût de chaque année et ses pentes au plan xb
         c = [v[0] for v in vals.values()]
-        haut = min(haut, sum(c) if critere == "moyenne" else len(ws) * max(c))
+        cout_xb = sum(c) if critere == "moyenne" else len(ws) * max(c)
+        if cout_xb < haut:                                  # le meilleur plan évalué : la borne supérieure
+            haut, meilleur = cout_xb, dict(xb)
         for w, (cout, pente) in vals.items():                # une coupe par année
             maitre.add_constraints(theta.sel(annee=w) - sum(pente[k] * x[k] for k in bornes)
                                    >= cout - sum(pente[k] * xb[k] for k in bornes), name=f"coupe_{w}_{it}")
@@ -61,9 +63,10 @@ def benders_maison(ws, futur="A", critere="moyenne", tol=1e-4, max_iter=100, ver
                   f"{xb['batteries_mwh'] / 1e3:6.2f} GWh   bornes {bas:10.1f} {haut:10.1f} M€")
         if haut - bas <= tol * haut:
             break
+    # la décision rendue est le meilleur plan évalué (son coût est la borne supérieure), pas le dernier point du maître
     return {"iterations": it, "temps_s": time.perf_counter() - t0, "borne_inf_meur": bas, "borne_sup_meur": haut,
-            "turbine_gw": xb["turbine"] / 1e3, "batteries_gw": xb["batteries_mw"] / 1e3,
-            "batteries_gwh": xb["batteries_mwh"] / 1e3, "historique": histo}
+            "turbine_gw": meilleur["turbine"] / 1e3, "batteries_gw": meilleur["batteries_mw"] / 1e3,
+            "batteries_gwh": meilleur["batteries_mwh"] / 1e3, "historique": histo}
 
 
 if __name__ == "__main__":
