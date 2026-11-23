@@ -26,7 +26,8 @@ button, select { font: inherit; font-size: 14px; background: var(--surface); col
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 button:disabled { opacity: .4; }
 .ctrl { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: 14px; }
-.ctrl .grp { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.ctrl .grp { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; min-width: 0; max-width: 100%; }
+.ctrl select { min-width: 0; }
 .ctrl label { color: var(--muted); margin-right: 2px; }
 section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
 section.warn { border-left: 4px solid var(--sun); }
