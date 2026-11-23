@@ -36,7 +36,7 @@ instrument, chosen because it depends almost entirely on the shape of prices wit
   set gives both the neighbours' prices and the French reference.
 
 **A textbook case, not a forecast.** The grid (`grid.py` → `results.json`, 27 solves: 24 of France and 3 of the
-battery, ≈ 7 min and 7.9 GB of memory) is versioned; this notebook solves two points live (≈ 3.5 GB of memory at most)
+battery, 4 to 7 min and 8.7 to 9.4 GB of memory) is versioned; this notebook solves two points live (3.4 GB of memory at most)
 and reads the rest.
 
 **On an 8 GB laptop**: solve one weather year per trial (`M.resoudre(["WS037"])`), restart the kernel between two
