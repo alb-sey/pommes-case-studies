@@ -152,6 +152,11 @@ footer p { margin: 0 0 6px; }
   <div class="tablewrap"><table id="tab_boucle_r"></table></div>
 </section>
 
+<section class="card" id="limites">
+  <h2 data-t="lim_titre"></h2>
+  <ul id="lim" class="note"></ul>
+</section>
+
 <section class="card">
   <h2 data-t="p_titre"></h2>
   <ul id="pistes"></ul>
@@ -200,7 +205,14 @@ const T = {
     e_aide: "Outil Economie_routes (une usine, ses coûts et ceux de la référence fossile, aux prix d'électricité et de gaz du cas) : le prix du CO₂ qui égalise la route et la référence, au tarif continu et au tarif des 50 % d'heures les moins chères. Parc : le premier prix du balayage où la route fait 10 %, puis 50 %, de la production française dans pommes-industry.",
     th_e: ["produit", "route", "usine, tarif continu (€/t)", "usine, tarif 50 % (€/t)", "parc : 10 % (€/t)", "parc : 50 % (€/t)"],
     jamais: "jamais (≤ 300)",
-    p_titre: "7. Pour aller plus loin (pistes de mini-projet)",
+    lim_titre: "7. Ce que le cas ne compte pas",
+    lim: [
+      "Les prix de l'électricité sont figés : ils sortent de modèles où le CO₂ a sa propre valeur, et balayer le CO₂ de l'industrie sans bouger celui de l'électricité devient incohérent aux prix hauts. La boucle H ↔ L (section 6) mesure l'effet de la demande de l'industrie sur ces prix en 2035 : 1,6 à 3,5 GW moyens ajoutés relèvent les tarifs de 0,4 à 1,8 €/MWh, et la boucle converge en deux ou trois itérations vers les résultats de la grille du cas, à moins de 2 TWh près. Elle ne dit rien du CO₂ de l'électricité elle-même.",
+      "Les données de pommes-industry : des valeurs non sourcées (voir data/SOURCES.md du dépôt source). Les déchets municipaux n'ont pas de plafond (≈ 1,8 €/t, facteur d'émission négatif) : la chaleur du four à clinker vient des déchets à tout prix du CO₂. Les oléfines passent au méthanol (MTO, des oléfines tirées du méthanol) sur gaz naturel dès 0 €/t, quand les vapocraqueurs ferment. La gazéification de biomasse avec captage du CO₂ fournit l'hydrogène bas carbone le moins cher. L'acier demande 51 kg d'hydrogène par tonne (réduction seule, chauffage électrique).",
+      "La prévision parfaite et l'effet de bord : le modèle connaît d'avance toutes les années jusqu'en 2050, où s'arrête son horizon. L'annuité (le remboursement annuel d'un investissement) n'est payée que jusqu'en 2050 ; un prix constant dès 2026 est anticipé dès 2025 ; le coût du CO₂ est planché à zéro par zone et par année (les émissions négatives ne rapportent rien).",
+      "Le pas annuel et le prix subi : ni pointe ni profil horaire, et la demande d'électricité de l'industrie ne change pas le prix qu'elle paie (elle est preneuse de prix). Une demande d'électricité qui ne croît pas toujours avec le prix du CO₂ (biomasse et électrolyse se disputent l'hydrogène) est à expliquer avant d'être citée.",
+    ],
+    p_titre: "8. Pour aller plus loin (pistes de mini-projet)",
     hl_titre: "6. La boucle H ↔ L : la demande de l'industrie fait le prix, le prix fait la demande",
     hl_aide: "Ce cas tient ses prix de l'électricité pour donnés (sorties de modèles) : la boucle H ↔ L les fait bouger. Aller : la demande d'électricité de l'industrie à 2035 (séries elec_<secteur>) est lue dans results.json, passée au cas L en GW moyens (TWh ÷ 8,76) — en ruban ou en flexible — qui refait l'équilibre offre-demande de la France de 2035. Retour : sur la courbe des prix horaires de L, on calcule l'équivalent de chacun des trois tarifs de ce cas (moyenne de toutes les heures, des 50 % et des 25 % d'heures les moins chères) ; chaque tarif reçoit l'écart que la demande ajoutée provoque sur le sien (réseau gardé, écart nul à CO₂ nul), et le choix des procédés est refait. Calcul : boucle_HL/boucle.py → boucle_HL/results.json.",
     hl_res: "Table du haut, aller H → L (moyenne des trois années météo) : itération, prix du CO₂, configuration du cas L, GW moyens ajoutés (supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, pour ne pas compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs), les trois tarifs équivalents de L et le prix payé par l'industrie. Table du bas, retour L → H (écarts lus sur la configuration électrolyse annuelle) : les trois écarts renvoyés, les trois tarifs de ce cas à 2035 qui en résultent (réseau compris), puis sa demande d'électricité et ses émissions à 2035 après le nouveau choix (itération 0 = la grille ci-dessus, sans retour).",
@@ -240,7 +252,14 @@ const T = {
     e_aide: "Economie_routes tool (one plant, its costs and those of the fossil reference, at the case's electricity and gas prices): the CO₂ price that equalises the route and the reference, at the baseload tariff and at the tariff of the cheapest 50 % of hours. Fleet: the first swept price at which the route makes 10 %, then 50 %, of French output in pommes-industry.",
     th_e: ["product", "route", "plant, baseload (€/t)", "plant, 50 % tariff (€/t)", "fleet: 10 % (€/t)", "fleet: 50 % (€/t)"],
     jamais: "never (≤ 300)",
-    p_titre: "7. Going further (mini-project leads)",
+    lim_titre: "7. What the case leaves out",
+    lim: [
+      "Electricity prices are frozen: they come from models in which CO₂ has its own value, and sweeping the CO₂ price of industry without moving that of electricity becomes inconsistent at high prices. The H ↔ L loop (section 6) measures the effect of industry demand on these prices in 2035: 1.6 to 3.5 average GW added raise the tariffs by 0.4 to 1.8 €/MWh, and the loop converges in two or three iterations towards the results of the case's grid, within 2 TWh. It says nothing about the CO₂ of electricity itself.",
+      "The pommes-industry data: unsourced values (see data/SOURCES.md in the source repository). Municipal waste has no cap (≈ 1.8 €/t, negative emission factor): the heat of the clinker kiln comes from waste at any CO₂ price. Olefins switch to methanol (MTO, olefins made from methanol) on natural gas from 0 €/t, when the steam crackers close. Biomass gasification with CO₂ capture supplies the cheapest low-carbon hydrogen. Steel takes 51 kg of hydrogen per tonne (reduction only, electric heating).",
+      "Perfect foresight and the end effect: the model knows every year up to 2050, where its horizon stops, in advance. The annuity (the yearly repayment of an investment) is only paid until 2050; a constant price from 2026 is anticipated from 2025; the CO₂ cost is floored at zero per zone and per year (negative emissions earn nothing).",
+      "Annual time step and price taking: neither peak nor hourly profile, and industry's electricity demand does not change the price it pays (it is a price taker). An electricity demand that does not always rise with the CO₂ price (biomass and electrolysis compete for hydrogen) must be explained before being quoted.",
+    ],
+    p_titre: "8. Going further (mini-project leads)",
     hl_titre: "6. The H ↔ L loop: industry demand makes the price, the price makes the demand",
     hl_aide: "This case takes its electricity prices as given (model outputs): the H ↔ L loop makes them move. Outward: the industry electricity demand in 2035 (series elec_<sector>) is read from results.json and passed to case L in average GW (TWh ÷ 8.76) — flat or flexible — which redoes the 2035 French supply-demand balance. Return: on L's hourly price curve, the equivalent of each of this case's three tariffs is computed (mean of all hours, of the cheapest 50 % and 25 % of hours); each tariff receives the shift the added demand causes on its own (grid fee kept, zero shift at zero CO₂), and the process choice is redone. Computation: boucle_HL/boucle.py → boucle_HL/results.json.",
     hl_res: "Top table, outward H → L (average of the three weather years): iteration, CO₂ price, case-L configuration, average GW added (supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice), L's three tariff equivalents and the price paid by industry. Bottom table, return L → H (shifts read on the annual-demand electrolysis configuration): the three shifts sent back, the resulting three tariffs of this case in 2035 (grid fee included), then its electricity demand and emissions in 2035 after the new choice (iteration 0 = the grid above, no return).",
@@ -482,6 +501,7 @@ function hyp() {
   document.getElementById("hyp").innerHTML = `<thead><tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     D.hyp.map(h => `<tr><td>${h.nom}</td><td>${h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("") + "</tbody>";
   document.getElementById("pistes").innerHTML = D.pistes[S.lang].map(p => `<li>${p}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
 }
 
 function render() {
