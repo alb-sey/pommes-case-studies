@@ -448,15 +448,17 @@ def france(config: str, gw: float, plafond_h: float | None = None, import_part: 
         if gw > 0:
             # la profondeur demandée : ce que le système ne peut pas servir à son heure la plus tendue, rapporté aux data
             # centers ; 1 − marge / GW, où la marge est ce qu'il peut encore leur servir à cette heure
-            row["profondeur_max"] = float(ens.max() / (gw * 1000))
-            row["marge_gw"] = float(gw - ens.max() / 1000) if ens.max() > 1 else None
+            # (plafonnée à 100 % : au-delà, le système déleste aussi d'autres consommateurs)
+            row["profondeur_max"] = float(min(ens.max(), gw * 1000) / (gw * 1000))
+            row["marge_gw"] = float(max(gw - ens.max() / 1000, 0.0)) if ens.max() > 1 else None
+            row["delestage_au_dela_gw"] = float(max(ens.max() - gw * 1000, 0.0) / 1000)
             row["heures_profondeur_90"] = int((ens >= V("profondeur_epri") * gw * 1000 - 1e-3).sum())
             # la baisse fournie : leviers et délestage qui reste, rapportés à la charge (configurations flexibles)
-            row["baisse_max"] = float((retire + ens).max() / (gw * 1000))
+            row["baisse_max"] = float(min((retire + ens).max(), gw * 1000) / (gw * 1000))
             row["heures_baisse_90"] = int((retire + ens >= V("profondeur_epri") * gw * 1000 - 1e-3).sum())
         else:
-            row.update({"profondeur_max": 0.0, "marge_gw": None, "heures_profondeur_90": 0, "baisse_max": 0.0,
-                        "heures_baisse_90": 0})
+            row.update({"profondeur_max": 0.0, "marge_gw": None, "delestage_au_dela_gw": float(ens.max() / 1000),
+                        "heures_profondeur_90": 0, "baisse_max": 0.0, "heures_baisse_90": 0})
         row["co2_groupes_mt"] = row.get("groupes_dc_gwh", 0.0) * V("groupes_co2") / 1e3
         rows.append(row)
     df = pd.concat([b.reset_index(drop=True), pd.DataFrame(rows)], axis=1)

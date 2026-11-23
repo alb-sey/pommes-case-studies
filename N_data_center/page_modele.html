@@ -179,6 +179,7 @@ const T = {
     kpi_sys: ["prix moyen (€/MWh)", "heures ≥ {s} €/MWh", "délestage (GWh/an)", "profondeur demandée", "data centers / pointe"],
     prof_txt: "Profondeur demandée = délestage le plus fort ÷ taille des data centers = 1 − marge ÷ GW, où la marge est ce que le système peut encore leur servir à son heure la plus tendue : ici {marge} GW pour {gw} GW, soit {prof} %. Pour dépasser 90 %, il faudrait plus de {seuil} GW de data centers à cette marge. Elle repose sur ≈ {imp} GW d'import toujours disponibles à prix presque plat, et sur trois années météo dont une seule déleste : ce n'est pas une réfutation de l'EPRI, c'est la France de 2035 à parc figé et exportatrice.",
     prof_rien: "Aucun délestage dans les trois années météo publiées : le système sert toute la consommation des data centers.",
+    prof_au_dela: "Ici le système manque de plus que la consommation des data centers ({x} GW de plus à l'heure la plus tendue) : il déleste aussi d'autres consommateurs, et la profondeur est plafonnée à 100 %. Sans data centers, avec le même import, il délestait déjà jusqu'à {z} GW.",
     prof_flex: "Dans cette configuration, les leviers des data centers fournissent jusqu'à {b} % de baisse ; la profondeur demandée se lit sur le ruban rigide de même taille.",
     th_ws: ["année météo", "coût du système (M€)", "prix moyen", "heures de rareté", "délestage (GWh)", "délestage max (GW)", "marge (GW)", "groupes (GWh / h)", "bridage (GWh / h)", "profondeur", "exports (TWh)", "CO₂ (Mt)"],
     marg_h: "Le n-ième GW : ce qu'il coûte au système, et ce que vaut sa flexibilité",
@@ -252,6 +253,7 @@ const T = {
     kpi_sys: ["average price (€/MWh)", "hours ≥ {s} €/MWh", "load shedding (GWh/yr)", "depth asked", "data centres / peak"],
     prof_txt: "Depth asked = largest load shedding ÷ data-centre size = 1 − margin ÷ GW, where the margin is what the system can still serve them at its tightest hour: here {marge} GW for {gw} GW, i.e. {prof} %. Exceeding 90 % would take more than {seuil} GW of data centres at this margin. It rests on ≈ {imp} GW of import always available at an almost flat price, and on three weather years of which only one sheds load: not a refutation of EPRI, but France in 2035 with a frozen, exporting fleet.",
     prof_rien: "No load shedding in the three published weather years: the system serves all the data centres' consumption.",
+    prof_au_dela: "Here the system lacks more than the data centres' consumption ({x} GW more at the tightest hour): it sheds other consumers too, and depth is capped at 100 %. Without data centres, with the same import, it already shed up to {z} GW.",
     prof_flex: "In this configuration the data centres' levers provide up to a {b} % cut; the depth asked is read on the rigid block of the same size.",
     th_ws: ["weather year", "system cost (€M)", "average price", "scarcity hours", "shedding (GWh)", "max shedding (GW)", "margin (GW)", "generators (GWh / h)", "throttling (GWh / h)", "depth", "exports (TWh)", "CO₂ (Mt)"],
     marg_h: "The n-th GW: what it costs the system, and what its flexibility is worth",
@@ -420,6 +422,8 @@ function render_sys() {
     if (rig.profondeur_max > 0 && rig.marge_gw !== null) pt = fill(t.prof_txt, {marge: fmt(rig.marge_gw, 2), gw: fmt(S.gw), prof: fmt(100 * rig.profondeur_max),
       seuil: fmt(rig.marge_gw / (1 - P.profondeur_epri)), imp: fmt(rig.ntc_import_gw)});
     else pt = t.prof_rien;
+    if (rig.delestage_au_dela_gw > 0.01) { const z = sysRow(S.config === "rigide_imp75" ? "rigide_0_imp75" : "rigide_0");
+      pt += " " + fill(t.prof_au_dela, {x: fmt(rig.delestage_au_dela_gw, 1), z: z ? fmt(z.defaillance_max_gw, 1) : "—"}); }
     if (rig !== m) pt += " " + fill(t.prof_flex, {b: fmt(100 * m.baisse_max)});
   }
   document.getElementById("sys_prof").textContent = pt;

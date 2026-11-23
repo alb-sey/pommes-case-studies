@@ -64,14 +64,15 @@ def systeme(rows: list[dict]) -> dict:
     df = pd.DataFrame(rows)
     num = ["cout_objectif_meur", "prix_moyen", "heures_rarete", "heures_defaillance", "defaillance_gwh",
            "defaillance_max_gw", "profondeur_max", "heures_profondeur_90", "baisse_max", "heures_baisse_90", "retire_gwh",
-           "co2_total_mt", "export_twh", "effacement_gwh", "prix_max", "pointe_gw", "import_part", "ntc_import_gw"]
+           "co2_total_mt", "export_twh", "effacement_gwh", "prix_max", "pointe_gw", "import_part", "ntc_import_gw",
+           "delestage_au_dela_gw"]
     for c in ("groupes_dc_gwh", "groupes_dc_heures", "bridage_dc_gwh", "bridage_dc_heures", "deplacable_dc_gwh"):
         if c in df:
             num.append(c)
     df[num] = df[num].fillna(0.0)
     ws = df[["id", "config", "gw", "plafond_h", "ws", "marge_gw", *num]].to_dict("records")
     moy = df.groupby(["id", "config", "gw", "plafond_h"], as_index=False)[num].mean()
-    for c in ("profondeur_max", "baisse_max", "heures_profondeur_90", "pointe_gw"):
+    for c in ("profondeur_max", "baisse_max", "heures_profondeur_90", "pointe_gw", "delestage_au_dela_gw", "defaillance_max_gw"):
         moy[c] = df.groupby("id")[c].max().reindex(moy.id).values
     moy["marge_gw"] = df.groupby("id").marge_gw.min().reindex(moy.id).values
     rig = moy[(moy.config == "rigide") & (moy.import_part == 1.0)].sort_values("gw")

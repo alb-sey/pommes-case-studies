@@ -154,7 +154,7 @@ systeme:
      source: "choix du cas ; repères : RTE, 21 à 32 TWh en 2035 (≈ 2,4 à 3,7 GW moyens) ; 18 GW de demandes de raccordement signées en mai 2026 (note § 2-3)",
      statut: choix du cas}
   - {id: tailles_flexibles, nom: "tailles des configurations flexibles", valeur: [2, 6, 10], unite: GW, source: "choix du cas ; lues par grid.py", statut: choix du cas}
-  - {id: tailles_import_reduit, nom: "tailles de la sensibilité à l'import", valeur: [6, 10], unite: GW, source: "choix du cas ; lues par grid.py", statut: choix du cas}
+  - {id: tailles_import_reduit, nom: "tailles de la sensibilité à l'import", valeur: [0, 6, 10], unite: GW, source: "choix du cas ; lues par grid.py", statut: choix du cas}
   - {id: import_part_reduit, nom: "capacité d'import de la sensibilité, rapportée à celle du TYNDP", valeur: 0.75, unite: "-",
      source: "choix du cas : la marge de la France à l'heure critique repose sur ≈ 22 GW d'import toujours disponibles à prix presque plat ; on la réduit d'un quart", statut: choix du cas}
   - {id: pente, nom: "pente des échanges", valeur: 0.25, unite: €/MWh par GW,

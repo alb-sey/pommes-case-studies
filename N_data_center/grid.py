@@ -1,4 +1,4 @@
-"""Cas N — la grille (28 résolutions) → ``results.json``.
+"""Cas N — la grille (29 résolutions) → ``results.json``.
 
     python N_data_center/grid.py            # ≈ 6 min sur un portable récent
     python N_data_center/grid.py --rapide   # 3 résolutions (un point de chaque table) → results_rapide.json
@@ -13,7 +13,7 @@
    dédiée (trois résolutions). Les leviers existants seulement (une résolution chacune) sur les séries tyndp2026 de
    2030 et 2040 et sur trois contextes POMMES de 2035 à la même année météo que la série centrale.
 3. **Le système** : 0 à 10 GW de data centers en ruban dans la France de 2035 ; 2, 6 et 10 GW avec groupes, et avec
-   une part de calcul flexible ; 6 et 10 GW en ruban avec une capacité d'import réduite d'un quart. Une résolution par
+   une part de calcul flexible ; 0, 6 et 10 GW en ruban avec une capacité d'import réduite d'un quart. Une résolution par
    point (3 années météo).
 """
 
