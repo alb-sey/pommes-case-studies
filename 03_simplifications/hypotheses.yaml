@@ -1,0 +1,72 @@
+# Hypothèses du cas 3 — valeur, unité, source, statut (pommes_cases.hypotheses les contrôle). Le modèle les lit
+# (H.value("<id>")). Le cas ne change ni le parc ni les hypothèses du système de 2035 : il retire des
+# simplifications du modèle et compare son prix au prix publié pour la même année météo (la référence).
+
+perimetre:
+  fr: >-
+    La France de 2035 du TYNDP 2026 NT+ (parc fixé, dispatch horaire, voisins résumés par leur prix horaire et une
+    pente), sur les trois années météo publiées, comparée au prix français publié par deux modèles de toute l'Europe
+    (TYNDP 2026 et POMMES étage 1). Ni réseau intérieur, ni réserves, ni aléas ; prévision parfaite ; prix bornés entre
+    0 €/MWh et le coût de la défaillance. Un cas d'école, pas une prévision.
+  en: >-
+    France in 2035 from TYNDP 2026 NT+ (fixed fleet, hourly dispatch, neighbours summarised by their hourly price and
+    a slope), over the three published weather years, compared with the French price published by two models of the
+    whole of Europe (TYNDP 2026 and POMMES stage 1). No internal grid, no reserves, no outages; perfect foresight;
+    prices bounded by 0 €/MWh and the value of lost load. A textbook case, not a forecast.
+
+systeme:
+  - {id: annee, nom: année cible, valeur: 2035, unite: an, source: "comme les cas C et L (brique pommes_cases.systeme_fr)", statut: choix du cas}
+  - {id: annees_meteo, nom: années météo, valeur: [WS032, WS037, WS059], unite: "-",
+     source: "les trois années météo publiées par le TYNDP 2026 pour 2035 (data/systeme, fr_horaire ; data/prix)", statut: vérifié,
+     remarque: "trois années simulées du climat autour de 2035 (PECD 2026) ; les seules où le prix publié et la demande existent"}
+  - {id: parc, nom: parc et demande, valeur: "TYNDP 2026 NT+ 2035", unite: "-",
+     source: "data/systeme (data/construire_systeme.py), ENTSO-E, version provisoire de juin 2026, CC BY 4.0", statut: repris}
+  - {id: pente, nom: pente des échanges de la base, valeur: 0.25, unite: €/MWh par GW,
+     source: "calée sur le TYNDP 2026 NT+ 2035 (pommes_cases.systeme_fr.PENTE_CALEE), comme les cas B, C et L", statut: calculé,
+     remarque: "le prix d'achat aux voisins monte, et le prix de vente baisse, de 0,25 €/MWh par GW échangé, dans la limite des capacités d'échange"}
+  - {id: valeur_h2, nom: valeur de l'hydrogène des électrolyseurs du TYNDP, valeur: 60, unite: €/MWh H2,
+     source: "calée (pommes_cases.systeme_fr.VALEUR_H2_CALEE), comme les cas C et L", statut: calculé}
+  - {id: defaillance, nom: coût de la défaillance, valeur: 3000, unite: €/MWh, source: "plafond des prix des jeux publiés (cas B, C et L)", statut: choix du cas,
+     remarque: "en France isolée, la batterie gagne surtout aux heures payées à ce prix : le cas montre aussi son revenu hors de ces heures"}
+  - {id: rendement_step, nom: rendement d'un cycle des STEP, valeur: 0.75, unite: "-",
+     source: "ordre de grandeur courant d'un cycle pompage-turbinage (70 à 80 %), comme le cas L", statut: choix du cas}
+  - {id: rendement_batterie, nom: rendement d'un cycle des batteries du parc, valeur: 0.9, unite: "-",
+     source: "sans objet : le TYNDP 2026 n'a pas de batteries françaises de réseau en 2035 (la batterie de la sonde est hors du système)", statut: choix du cas}
+  - {id: lacs_base, nom: gestion des lacs dans la base, valeur: semaine, unite: "-",
+     source: "pommes_cases.systeme_fr.lake_hook : énergie de chaque semaine bornée par la moyenne des trois années publiées", statut: choix du cas,
+     remarque: "les lacs de la base ne connaissent donc pas l'hiver de l'année : leur énergie hebdomadaire est une moyenne"}
+
+references:
+  - {id: jeu_tyndp, nom: référence TYNDP 2026, valeur: [tyndp2026, NT+], unite: "jeu, scénario",
+     source: "data/prix/datapackage.json (ENTSO-E, version provisoire de juin 2026, CC BY 4.0)", statut: vérifié,
+     remarque: "sert de prix des voisins et, pour la France, de référence"}
+  - {id: jeu_etage1, nom: référence POMMES étage 1, valeur: [etage1_tyndp2026, tyndp_gtyndp-d1000], unite: "jeu, scénario",
+     source: "data/prix/datapackage.json (POMMES sur les hypothèses du TYNDP 2026 NT+, gaz du TYNDP, sept zones)", statut: vérifié}
+
+interrupteurs:
+  - {id: pentes, nom: pentes des échanges essayées, valeur: [1.0, 2.0, 4.0], unite: €/MWh par GW, source: "choix du cas ; la pente infinie est la France isolée", statut: choix du cas}
+  - {id: planchers, nom: production minimale du nucléaire, valeur: [0.5, 0.7], unite: part de la puissance disponible,
+     source: "choix du cas (Tranché du 23/11/2026) : balayé, sans valeur sourcée unique ; la sourcer est une tâche du mini-projet", statut: choix du cas}
+  - {id: rampes, nom: rampe du nucléaire, valeur: [0.05, 0.20], unite: part de la capacité par heure,
+     source: "choix du cas (Tranché du 23/11/2026) : balayé, sans valeur sourcée unique", statut: choix du cas}
+  - {id: lacs_positions, nom: gestion des lacs essayée, valeur: [jour, annee], unite: "-",
+     source: "choix du cas : jour = l'énergie de la semaine répartie par jour au prorata ; annee = la somme des 53 budgets hebdomadaires sur l'année", statut: choix du cas}
+  - {id: combinaison, nom: deux simplifications retirées ensemble, valeur: {plancher: 0.7, pente: 2.0}, unite: "-", source: "choix du cas", statut: choix du cas}
+
+sondes:
+  - {id: batterie_duree, nom: durée de la batterie de la sonde, valeur: 2, unite: h, source: "comme le cas A", statut: choix du cas}
+  - {id: batterie_puissance_gw, nom: puissance de la batterie de la sonde, valeur: 1.0, unite: GW,
+     source: "choix du cas : preneuse de prix (A_batteries.arbitrage, sans profondeur de marché), son revenu par kW ne dépend pas de sa taille", statut: choix du cas}
+  - {id: couts_batterie, nom: coûts annuels comparés, valeur: [tyndp2024, bnef_europe], unite: "variantes du cas A",
+     source: "A_batteries.model.cout_annuel(2, variante) : 34,8 €/kW/an (TYNDP 2024, millésime 2030) et 25,1 (prix Europe 2025)", statut: choix du cas}
+  - {id: seuil_electrolyseur, nom: règle de l'électrolyseur de la sonde, valeur: "produit quand le prix est sous valeur_h2 × rendement_electrolyse", unite: €/MWh,
+     source: "règle de seuil, celle des électrolyseurs du modèle (rendement 0,70 du parc 2035, fr_parc) : 42 €/MWh ; ce n'est pas le modèle du cas D", statut: choix du cas,
+     formule: "marge = Σ max(0, seuil − prix) / 1000, en €/kW/an"}
+  - {id: turbine, nom: turbine de pointe de la sonde, valeur: ocgt, unite: "-",
+     source: "turbine à combustion du parc 2035 (fr_parc) : coût variable = (prix du gaz + facteur CO₂ × prix du CO₂) / rendement + coût variable", statut: calculé,
+     formule: "rente = Σ max(0, prix − coût variable) / 1000, en €/kW/an"}
+  - {id: solaire, nom: profil solaire de la sonde, valeur: pv, unite: "-",
+     source: "PV au sol de la même année météo (data/meteo, PECD 2026)", statut: choix du cas,
+     formule: "prix capté = Σ prix × production / Σ production ; facteur de valeur = prix capté / prix moyen"}
+  - {id: seuil_bas, nom: seuil des heures à prix presque nul, valeur: 5, unite: €/MWh, source: "pommes_cases.price_stats.LOW, comme le cas 0", statut: choix du cas}
+  - {id: plafond, nom: heures au plafond, valeur: 1000, unite: €/MWh, source: "comme le cas A (A_batteries/hypotheses.yaml, plafond)", statut: choix du cas}
