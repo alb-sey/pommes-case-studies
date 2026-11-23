@@ -71,6 +71,10 @@ footer p { margin: 0 0 6px; }
   <p><span class="badge" data-t="ecole"></span> <span class="badge" data-t="vague"></span></p>
   <p class="note" id="perimetre"></p>
 </header>
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
 <section class="card">
   <h2 data-t="c_titre"></h2>
   <p class="note" data-t="c_aide"></p>
@@ -120,7 +124,7 @@ footer p { margin: 0 0 6px; }
   <div class="tablewrap"><table id="tab_boucle_a"></table></div>
   <div class="tablewrap"><table id="tab_boucle_r"></table></div>
 </section>
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
   <ul class="note" id="lim"></ul>
 </section>
@@ -128,7 +132,7 @@ footer p { margin: 0 0 6px; }
   <h2 data-t="m_titre"></h2>
   <ul class="note" id="pistes"></ul>
 </section>
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hy_titre"></summary>
     <p class="note" data-t="hy_aide"></p>
@@ -145,6 +149,8 @@ const T = {
     titre: "Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ?",
     chapo: "On ajoute à la France de 2035 de 2 à 12 GW moyens d'industrie électrifiée — de l'électrolyse ou des chaudières électriques — rigide ou flexible. Le modèle refait l'équilibre offre-demande heure par heure : l'industrie qui module fait-elle baisser ou monter les prix, remplit-elle les heures bon marché, et combien rapporte chaque GW flexible de plus ?",
     ecole: "Cas d'école, pas une prévision", vague: "Vague 2 : un point de départ, les groupes construisent la suite",
+    verdict_titre: "Le verdict",
+    verdict: "En France en 2035 (parc du TYNDP 2026 NT+, moyenne des trois années météo), 12 GW moyens d'industrie électrifiée en plus font monter le prix moyen de l'électricité de 49,7 à 54,6 €/MWh s'ils consomment en ruban (la même puissance à toute heure), mais seulement à 52,1–53,2 €/MWh s'ils sont flexibles ; environ 1 000 heures par an restent au coût du nucléaire, 15,6 €/MWh. La valeur de la flexibilité pour le système baisse à peine avec la taille : le premier MW d'électrolyse avec réservoir de 24 h vaut 13,2 €/MWh, et encore 12,5 €/MWh en moyenne sur 12 GW (au premier MW, de 5,6 à 25,0 €/MWh selon le procédé), parce que, dans ce modèle, les voisins ne réagissent pas et le nucléaire module sans coût. Le jeu de prix compte bien plus que la taille : sous les prix publiés de 2030 à 2040, le premier MW d'électrolyse avec réservoir vaut de 10 à 30 €/MWh selon le jeu.",
     c_titre: "Cinq façons de servir la même usine",
     c_aide: "Même hydrogène ou même vapeur sur l'année ; seule change la manière de soutirer l'électricité. La valeur de la flexibilité est le coût du système avec le ruban moins le coût avec la configuration, même année météo, même taille.",
     cfg: {rigide: "ruban", electrolyse_reservoir: "électrolyse + réservoir", electrolyse_annuelle: "électrolyse, demande annuelle", chaudiere_hybride: "chaudière hybride (gaz)", chaudiere_stockage: "chaudière + stockage"},
@@ -217,6 +223,8 @@ const T = {
     titre: "When electrified industry modulates its demand, what becomes of prices, and what is the n-th flexible GW worth?",
     chapo: "We add to France in 2035 from 2 to 12 average GW of electrified industry — electrolysis or electric boilers — rigid or flexible. The model redoes the supply-demand balance hour by hour: does a modulating industry lower or raise prices, does it fill the cheap hours, and how much does each extra flexible GW earn?",
     ecole: "A textbook case, not a forecast", vague: "Wave 2: a starting point, groups build the rest",
+    verdict_titre: "The verdict",
+    verdict: "In France in 2035 (TYNDP 2026 NT+ fleet, average of the three weather years), 12 average GW of extra electrified industry raise the mean electricity price from 49.7 to 54.6 €/MWh if they draw a flat band (the same power at every hour), but only to 52.1–53.2 €/MWh if they are flexible; about 1,000 hours a year stay at the cost of nuclear, 15.6 €/MWh. The value of flexibility for the system barely falls with size: the first MW of electrolysis with a 24 h tank is worth 13.2 €/MWh, and still 12.5 €/MWh on average over 12 GW (at the first MW, 5.6 to 25.0 €/MWh depending on the process), because, in this model, the neighbours do not react and nuclear modulates at no cost. The price set matters far more than size: under the published prices from 2030 to 2040, the first MW of electrolysis with a tank is worth 10 to 30 €/MWh depending on the set.",
     c_titre: "Five ways to serve the same plant",
     c_aide: "Same hydrogen or same steam over the year; only the way electricity is drawn changes. The value of flexibility is the system cost with the flat block minus the cost with the configuration, same weather year, same size.",
     cfg: {rigide: "flat", electrolyse_reservoir: "electrolysis + tank", electrolyse_annuelle: "electrolysis, annual demand", chaudiere_hybride: "hybrid boiler (gas)", chaudiere_stockage: "boiler + storage"},
