@@ -76,7 +76,7 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
-<section class="card">
+<section class="card" id="verdict">
   <h2 data-t="v_titre"></h2>
   <p class="note" data-t="v_aide"></p>
   <div class="controls">
@@ -109,12 +109,12 @@ footer p { margin: 0 0 6px; }
   <div class="readout" id="read_g"></div>
 </section>
 
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
-  <ul id="limites"></ul>
+  <ul id="lim"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="h_titre"></summary>
     <p class="note" data-t="h_aide"></p>
@@ -373,7 +373,7 @@ function render() {
   seg("res", "res", [["0", t.res_0], ["1", t.res_1]]);
   document.querySelector('[data-ctl="sto"]').closest("label").style.display = S.co2 === "ets2" && S.res === "0" ? "" : "none";
   document.querySelector('[data-ctl="res"]').closest("label").style.display = S.co2 === "ets2" && S.sto === "central" ? "" : "none";
-  document.getElementById("limites").innerHTML = t.limites.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("lim").innerHTML = t.limites.map(x => `<li>${x}</li>`).join("");
   bars(); strip(); gas(); hyp();
   const jeux = JEUX.map(j => { const m = D.meta.jeux[j], a = m.attribution || NOMS[S.lang][j];
     return a.includes((m.licence || "").replace(/-/g, " ")) ? a : `${a} (${m.licence})`; }).join(" ; ");
