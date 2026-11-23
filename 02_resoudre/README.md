@@ -36,7 +36,7 @@ européenne) partagent ces capacités. Prévision parfaite. **Un cas d'école, p
 | `card.yaml` | la carte du cas (question, ce qu'on apprend, niveau, pistes de mini-projet) |
 | `hypotheses.yaml` | chaque hypothèse : valeur, unité, source, statut ; le modèle et la grille les lisent |
 | `model.py` | `modele` (le modèle pommes_craft d'une liste d'années météo), `resoudre` (une résolution par l'une des quatre méthodes), `cout_decision` (une décision rejouée au pas horaire), `point_bande` (la turbine imposée, les batteries réoptimisées), `duales_turbine`, `revenu_turbine`, `residu`, et pour l'ouverture `sous_problemes` et `evaluer` |
-| `grid.py` → `results.json`, `results.csv`, `residu_3_annees.csv` | les 30 résolutions, l'une après l'autre dans un seul processus ; une relance reprend où la grille s'était arrêtée ; `results.csv` s'ouvre dans un tableur (séparateur `;`, virgule décimale) |
+| `grid.py` → `results.json`, `results.csv`, `residu_3_annees.csv` | les 30 résolutions, l'une après l'autre dans un seul processus ; une relance reprend où la grille s'était arrêtée ; les deux CSV s'ouvrent dans un tableur réglé en français (séparateur `;`, virgule décimale) |
 | `methode_graphique_xlsx.py` → `methode_graphique.xlsx` | la méthode graphique sous Excel : la monotone et la lecture de la turbine, par formules, pour les deux futurs |
 | `benders_maison.py` | le corrigé de l'ouverture : son propre Benders, en une trentaine de lignes |
 | `make_notebook.py` → `notebook.ipynb` | le récit, en anglais, exécuté avec ses sorties (une année météo résolue en direct) |
@@ -64,10 +64,12 @@ thermosensible). Dans les deux cas s'y ajoute la recharge des véhicules électr
 **Les lacs** ont un budget d'eau annuel (`max_yearly_production` de pommes_craft) : la somme des 53 budgets
 hebdomadaires du TYNDP, utilisable à tout moment de l'année. C'est natif, donc accepté par Benders ; le budget semaine
 par semaine des cas C, L et 3 est un crochet, que `solve_benders` ne prend pas. **Ce que coûte ce choix**, mesuré au
-monolithe sur les trois années, au futur A : avec un budget par semaine, le coût monte de 3,3 % (15 123,0 M€ au lieu de
-14 632,8 M€), la turbine passe de 2,83 à 2,53 GW et les batteries de 1,79 GW / 3,58 GWh à 2,57 GW / 7,72 GWh. La
-turbine reste dans la bande des décisions presque optimales du futur A (ci-dessous) ; le coût, lui, bouge bien plus que
-l'écart entre les méthodes exactes.
+monolithe sur les trois années, au futur A. Avec un budget par semaine, le coût monte de 3,3 % (15 123,0 M€ au lieu de
+14 632,8 M€) : c'est le niveau du coût qui bouge, parce que le modèle à la semaine a moins de latitude ; ce n'est pas
+une erreur de décision. La décision optimale change peu : la turbine passe de 2,83 à 2,53 GW et les batteries de
+1,79 GW / 3,58 GWh à 2,57 GW / 7,72 GWh. Pour juger le choix du budget annuel avec le critère du cas (la bande
+ci-dessous), on rejoue la décision du cœur dans le modèle à la semaine : elle y coûte 15 136,7 M€, soit +0,091 % de
+plus que la meilleure décision à la semaine. Elle reste dans la bande, de peu.
 
 **Les deux capacités que le modèle choisit**, chacune avec son coût annuel (une annuité, pas un investissement) :
 
@@ -117,17 +119,37 @@ python 02_resoudre/model.py                    # une année météo, d'un bloc, 
 python 02_resoudre/grid.py --essai             # contrôle de la chaîne : une année, 15 travaux ; n'écrit rien
 python 02_resoudre/grid.py                     # la grille : 30 résolutions → results.json, results.csv
 python 02_resoudre/benders_maison.py 1 B       # l'ouverture : son propre Benders, une année, futur B
-pip install openpyxl==3.1.5                    # absent de requirements.txt ; methode_graphique.xlsx est versionné
-python 02_resoudre/methode_graphique_xlsx.py   # la feuille Excel de la méthode graphique
+pip install openpyxl==3.1.5                    # absent de requirements.txt (un venv à part suffit) ; le .xlsx est versionné
+python 02_resoudre/methode_graphique_xlsx.py   # la feuille Excel de la méthode graphique (recalculée par LibreOffice s'il est là)
 python 02_resoudre/make_notebook.py && jupyter nbconvert --to notebook --execute --inplace 02_resoudre/notebook.ipynb
-python tests/test_cas_2.py                     # huit contrôles
+python tests/test_cas_2.py                     # dix contrôles
 ```
 
-**Temps mesurés** le 23/11/2026 (HiGHS 1.15.1, pommes 0.11.0, MacBook Pro M3 Max partagé avec d'autres calculs, grille
-au commit `84ed6f3`) : `model.py`, 7,6 s ; l'essai, 1 min 56 s ; la grille, 24 min 42 s au mur, avec une mémoire de
-1,72 Go au plus (l'empreinte physique du processus, celle du Moniteur d'activité ; sa mémoire résidente est montée à
-6,1 Go, des pages libérées que macOS reprend à la demande) ; le Benders maison, 24 s ; la feuille Excel, 0,8 s ; le
-notebook, 36 s ; le test, 59 s. `results.json` est versionné : le notebook n'a pas besoin de la grille.
+**Temps et mémoire mesurés** le 23/11/2026 (HiGHS 1.15.1, pommes 0.11.0, MacBook Pro M3 Max partagé avec d'autres
+calculs, grille au commit `91268a1`) : la grille, 23 min 11 s de calcul, avec une mémoire de 2,41 Go au plus
+(l'empreinte physique du processus, celle du Moniteur d'activité, atteinte par le monolithe sur 10 années). Tous les
+temps de ce README viennent de cette même grille, et ses trois lancers répétés varient de moins de 2 %. D'une grille à
+l'autre, en revanche, un même calcul peut varier d'un facteur 4 : sur le même modèle, le monolithe du futur B a pris
+52,5 s dans la grille précédente (`results.json` du commit `9be3537`) et 13,3 s dans celle-ci. Les rapports entre
+méthodes d'une même grille se comparent ; une seule mesure de temps ne fait pas un classement. `results.json` est
+versionné : le notebook n'a pas besoin de la grille. Il garde le commit, les versions des bibliothèques, l'empreinte
+(sha256) des fichiers dont dépendent les résultats, et la licence de chaque jeu de données.
+
+**Sur un portable de 8 Go.** Une année météo à la fois, comme le notebook : environ 0,7 Go d'empreinte et 2,3 à 2,8 Go
+de mémoire résidente pour une suite de résolutions d'une année dans un même processus (le test : 0,70 Go et 2,35 Go,
+puis 0,72 Go et 2,77 Go avec un contrôle de plus). Trois années, enchaînées dans un même processus (monolithe, blocs et
+rejeux) : 1,0 Go d'empreinte et 3,1 Go de mémoire résidente ; relancer le noyau entre deux essais de trois années. Ne
+pas lancer `grid.py` : selon le passage, sa mémoire résidente monte à 5,3 ou 6,1 Go et son empreinte à 1,7 ou 2,4 Go
+(macOS ne reprend qu'à la demande les pages que le processus a libérées).
+
+**Données et licences.** Le parc, la demande et la recharge des voitures viennent du TYNDP 2026 (`data/systeme` :
+« TYNDP 2026 Scenarios », ENTSO-E et ENTSOG, version provisoire de juin 2026, CC BY 4.0). Les facteurs de charge et la
+température viennent du PECD 2026, la base de données climatique paneuropéenne du TYNDP 2026 (`data/meteo`, jeu
+`pecd2026` : « TYNDP 2026 Scenarios », ENTSO-E et ENTSOG ; Copernicus Climate Change Service (C3S), Pan-European
+Climate Database v4.2 ; CC BY 4.0). `residu_3_annees.csv` et la feuille « résidu » de `methode_graphique.xlsx`
+redistribuent des données dérivées de ces deux sources : la demande résiduelle, calculée par le cas. Pour les
+réutiliser, citer ces deux attributions. `results.json` garde le titre, la licence, l'attribution et l'empreinte de
+chaque jeu lu.
 
 **La grille tourne dans un seul processus**, une résolution après l'autre, et **reprend où elle s'était arrêtée** :
 après chaque résolution, `.grid_brut.json` (hors git) garde ce qui est fait et le commit du code ; une relance sur le
@@ -140,43 +162,50 @@ qu'elle tourne (`memoire_go`), dont ce qu'il occupait déjà au départ (`memoir
 
 Trois années météo (WS032, WS037, WS059) ; « coût de la méthode » : le coût que la méthode annonce, comparé à l'optimum
 (négatif pour les blocs : une borne inférieure) ; « surcoût rejoué » : le coût de sa décision rejouée au pas horaire,
-comparé à l'optimum. En gras : dans la bande (moins de 0,1 %).
+comparé à l'optimum. En gras : dans la bande (moins de 0,1 %). Les blocs de 2 h sont aussi résolus décalés d'une heure,
+pour voir si leur décision dépend du calage des blocs sur les pointes.
 
 **Futur A, une coupure à 3 000 €/MWh** (optimum : 14 632,8 M€ sur les trois années)
 
 | méthode | turbine (GW) | batteries (GW / GWh) | coût de la méthode | surcoût rejoué | temps |
 |---|---|---|---|---|---|
-| monolithe | 2,83 | 1,79 / 3,58 | optimum | **0** | 17,8 s |
-| Benders, écart 1e-4 (15 itérations) | 2,86 | 1,81 / 4,04 | +0,0018 % | **+0,0018 %** | 26,1 s |
-| Benders, écart 1e-3 (12 itérations) | 2,95 | 2,11 / 4,90 | +0,018 % | **+0,018 %** | 23,6 s |
-| multi-fidélité, écart 1e-4 (17 itérations) | 2,72 | 1,82 / 3,70 | +0,0025 % | **+0,0025 %** | 24,8 s |
-| blocs de 2 h | 2,72 | 1,12 / 2,25 | −0,58 % | **+0,049 %** | 6,8 s |
-| blocs de 3 h | 2,44 | 0,77 / 2,32 | −1,42 % | +0,142 % | 4,4 s |
-| blocs de 6 h | 1,85 | 0 | −3,50 % | +0,666 % | 2,1 s |
-| blocs de 24 h | 1,96 | 0 | −10,20 % | +0,602 % | 1,2 s |
+| monolithe | 2,83 | 1,79 / 3,58 | optimum | **0** | 21,6 s |
+| Benders, écart 1e-4 (15 itérations) | 2,93 | 1,61 / 3,76 | +0,0033 % | **+0,0033 %** | 26,2 s |
+| multi-fidélité, écart 1e-4 (17 itérations) | 2,72 | 1,82 / 3,70 | +0,0025 % | **+0,0025 %** | 24,6 s |
+| blocs de 2 h | 2,72 | 1,12 / 2,25 | −0,58 % | **+0,049 %** | 7,0 s |
+| blocs de 2 h, décalés d'une heure | 2,73 | 0,79 / 2,06 | −0,87 % | **+0,092 %** | 6,9 s |
+| blocs de 3 h | 2,44 | 0,77 / 2,32 | −1,42 % | +0,142 % | 4,2 s |
+| blocs de 6 h | 1,85 | 0 | −3,50 % | +0,666 % | 2,3 s |
+| blocs de 24 h | 1,96 | 0 | −10,20 % | +0,602 % | 1,4 s |
 
 **Futur B, une coupure à 20 000 €/MWh** (optimum : 15 626,2 M€)
 
 | méthode | turbine (GW) | batteries (GW / GWh) | coût de la méthode | surcoût rejoué | temps |
 |---|---|---|---|---|---|
-| monolithe | 8,25 | 6,82 / 23,20 | optimum | **0** | 52,5 s (un lancer) |
-| Benders, écart 1e-4 (16 itérations) | 8,33 | 6,49 / 22,11 | +0,0048 % | **+0,0048 %** | 26,7 s |
-| multi-fidélité, écart 1e-4 (17 itérations) | 8,28 | 6,39 / 21,90 | +0,0054 % | **+0,0054 %** | 26,1 s |
+| monolithe | 8,25 | 6,82 / 23,20 | optimum | **0** | 13,3 s (un lancer) |
+| Benders, écart 1e-4 (15 itérations) | 8,25 | 6,59 / 22,54 | +0,0026 % | **+0,0026 %** | 25,7 s |
+| multi-fidélité, écart 1e-4 (17 itérations) | 8,28 | 6,39 / 21,89 | +0,0054 % | **+0,0054 %** | 26,9 s |
 | blocs de 2 h | 9,17 | 3,56 / 7,11 | −1,12 % | +0,710 % | 6,3 s |
-| blocs de 3 h | 7,84 | 6,61 / 19,83 | −1,83 % | +0,329 % | 4,4 s |
-| blocs de 6 h | 10,87 | 0 | −4,13 % | +0,970 % | 2,4 s |
-| blocs de 24 h | 1,96 | 0 | −15,91 % | +24,05 % | 1,4 s |
+| blocs de 2 h, décalés d'une heure | 8,22 | 5,12 / 20,46 | −0,37 % | +0,386 % | 6,6 s |
+| blocs de 3 h | 7,84 | 6,61 / 19,83 | −1,83 % | +0,329 % | 4,1 s |
+| blocs de 6 h | 10,87 | 0 | −4,13 % | +0,970 % | 2,3 s |
+| blocs de 24 h | 1,96 | 0 | −15,91 % | +24,05 % | 1,3 s |
 
-- **Le verdict.** À 3 000 €/MWh, des blocs de 2 h suffisent : leur décision reste dans la bande, en 6,8 s au lieu de
-  17,8 s pour le monolithe ; dès 3 h, elle en sort. À 20 000 €/MWh, aucun bloc ne suffit : la décision dépend de
-  quelques heures d'une seule pointe, que les blocs lissent. Benders et la multi-fidélité restent dans la bande sous
-  les deux futurs.
+- **Le verdict.** À 3 000 €/MWh, la décision des blocs de 2 h reste dans la bande de justesse, selon le calage des
+  blocs : +0,049 % tels quels, +0,092 % décalés d'une heure. Sa marge passe de 51 % à 8 % du seuil. Elle vient en
+  7,0 s au lieu de 21,6 s pour le monolithe ; dès 3 h, la décision sort de la bande. À 20 000 €/MWh, aucun bloc ne
+  suffit : la décision dépend de quelques heures d'une seule pointe, que les blocs lissent.
+- **Benders et la multi-fidélité restent dans la bande par construction.** Leur écart toléré (10⁻⁴) est sous le seuil
+  de la bande (10⁻³), et leur décision, rejouée, coûte leur borne supérieure.
+- **La bande ne se connaît que grâce aux méthodes exactes.** Le surcoût d'un bloc se mesure contre l'optimum du
+  monolithe. Sans lui, les blocs n'ont que leur propre borne inférieure et le coût rejoué de leur décision : pour les
+  blocs de 2 h du futur A, ces deux nombres ne garantissent qu'un écart de 0,63 %, six fois le seuil.
 - **La borne inférieure descend avec la taille des blocs** (de −0,58 % à −10,20 %, puis de −1,12 % à −15,91 %), mais
   la qualité de la décision ne suit pas cet ordre. Avec des blocs de 24 h, la journée est lissée : il n'y a plus aucune
   coupure, et le problème relâché est le même dans les deux futurs (13 140,3 M€, 1,96 GW de turbine). Au futur B, sa
   décision coûte 24 % de plus que l'optimum.
-- **Benders n'est pas plus rapide sur trois années** au futur A (26,1 s contre 17,8 s) ; il l'est au futur B (26,7 s
-  contre 52,5 s), où le monolithe est plus lent. Le gain vient avec le nombre d'années (ci-dessous).
+- **Benders n'est pas plus rapide sur trois années** : 26,2 s contre 21,6 s pour le monolithe au futur A, 25,7 s contre
+  13,3 s au futur B. Le gain vient avec le nombre d'années (ci-dessous).
 
 ### Pourquoi des blocs de 2 h font pire que des blocs de 3 h à 20 000 €/MWh
 
@@ -191,26 +220,28 @@ Ce n'est pas un défaut de la méthode de contrôle, deux vérifications le mont
   blocs de 3 h. Année par année, la décision des blocs de 2 h perd 309,7 M€ sur WS037 et en regagne 86,2 sur WS032 et
   112,6 sur WS059 ; décalés, 142,0 M€ sur WS037.
 
-**L'explication, en une phrase** : dans les cinq décisions par blocs qui construisent des batteries, leur durée
-(énergie divisée par puissance) est un multiple exact de la taille b du bloc, puisqu'une batterie s'y charge et s'y
-décharge par blocs entiers (2,0 h ou 4,0 h pour des blocs de 2 h selon leur calage, 3,0 h pour des blocs de 3 h), alors
-que l'optimum horaire du futur B en veut 3,4 h pour passer la longue pointe de WS037 : les blocs de 3 h en tombent
-simplement le plus près. Au futur A, l'optimum veut des batteries de 2,0 h, et ce sont les blocs de 2 h qui le
-rejoignent.
+**Une observation sur ces décisions, pas une loi.** Regardons la durée des batteries (énergie divisée par puissance).
+Dans cinq des six décisions par blocs qui construisent des batteries, elle est un multiple exact de la taille du bloc :
+2,0 h pour les blocs de 2 h sous les deux futurs, 4,0 h pour les blocs de 2 h décalés au futur B, 3,0 h pour les blocs
+de 3 h. Dans le problème relâché, une batterie se charge et se décharge par blocs entiers, ce qui peut y pousser.
+L'optimum horaire du futur B veut des batteries de 3,4 h pour passer la longue pointe de WS037, et les blocs de 3 h en
+tombent le plus près ; au futur A, il en veut de 2,0 h, et les blocs de 2 h le rejoignent. Mais la sixième décision ne
+suit pas : décalés d'une heure au futur A, les blocs de 2 h donnent des batteries de 2,62 h. Rien n'oblige donc la durée
+à être un multiple du bloc ; c'est une piste pour lire ces décisions, pas une explication générale.
 
 ### La taille : 3, 10 et 30 années météo (futur A, écart 1e-4)
 
 | méthode | années | variables | itérations | temps | mémoire (au départ) | turbine (GW) |
 |---|---|---|---|---|---|---|
-| monolithe | 3 | 552 030 | — | 17,8 s | 0,96 Go (0,37) | 2,83 |
-| Benders | 3 | — | 15 | 26,1 s | 0,61 Go (0,47) | 2,86 |
-| monolithe | 10 | 1 840 065 | — | 362,4 s | 1,72 Go (0,92) | 2,95 |
-| Benders | 10 | — | 13 | 79,3 s | 0,87 Go (0,64) | 3,06 |
-| Benders | 30 | — | 12 | 217,5 s | 1,56 Go (0,73) | 5,34 |
+| monolithe | 3 | 552 030 | — | 21,6 s | 0,94 Go (0,38) | 2,83 |
+| Benders | 3 | — | 15 | 26,2 s | 0,59 Go (0,48) | 2,93 |
+| monolithe | 10 | 1 840 065 | — | 204,3 s | 2,41 Go (0,94) | 2,95 |
+| Benders | 10 | — | 14 | 85,4 s | 0,95 Go (0,69) | 2,96 |
+| Benders | 30 | — | 12 | 213,8 s | 1,64 Go (0,79) | 5,33 |
 
-Le monolithe passe de 17,8 à 362,4 s quand on passe de 3 à 10 années ; Benders, de 26,1 à 79,3 s, avec moins
-d'itérations. À 10 années, Benders va 4,6 fois plus vite et prend deux fois moins de mémoire. Sur 30 années, il tient
-en 217,5 s. La mémoire est celle du processus qui enchaîne les résolutions : elle comprend ce qu'il occupait déjà (entre
+Le monolithe passe de 21,6 à 204,3 s quand on passe de 3 à 10 années ; Benders, de 26,2 à 85,4 s, avec moins
+d'itérations. À 10 années, Benders va 2,4 fois plus vite et prend 2,5 fois moins de mémoire. Sur 30 années, il tient
+en 213,8 s. La mémoire est celle du processus qui enchaîne les résolutions : elle comprend ce qu'il occupait déjà (entre
 parenthèses), et les trois grosses résolutions passent en dernier, la plus grosse à la fin, pour que l'une ne compte
 pas dans la suivante. La turbine change avec le nombre d'années : chaque année ajoutée apporte ses propres pointes,
 avec une demande reconstruite par une régression. C'est une autre décision, pas une autre méthode.
@@ -263,8 +294,9 @@ la feuille Excel.
 - **L'hydraulique et le nucléaire sont les mêmes chaque année** : une année sèche, ou une faible disponibilité du
   nucléaire, ne sont pas représentées. Les lacs ont un budget annuel (son effet est chiffré plus haut).
 - **Prévision parfaite**, ni réseau intérieur, ni réserves, ni pannes, ni contraintes dynamiques des centrales.
-- **Les temps dépendent de la machine et de sa charge** : ils ont été mesurés sur un portable partagé avec d'autres
-  calculs, et les rapports entre méthodes sont plus sûrs que les valeurs. Le monolithe du futur B n'a eu qu'un lancer.
+- **Les temps dépendent de la machine et de sa charge** : ils viennent d'une même grille, sur un portable partagé avec
+  d'autres calculs. D'une grille à l'autre, un même calcul peut varier d'un facteur 4 (plus haut) : les rapports entre
+  méthodes d'une même grille sont plus sûrs que les valeurs. Le monolithe du futur B n'a eu qu'un lancer.
 - **La mémoire est mesurée dans un seul processus** : le pic comprend ce que le processus occupait déjà au départ.
   Mesurée processus par processus, elle serait un peu plus basse pour les résolutions de fin de grille.
 - **La bande est lue sur des cordes** entre cinq points et l'optimum : la vraie bande est un peu plus large.
@@ -284,10 +316,17 @@ sur le coût de chaque année (la variable `annualised_totex` de pommes), posé 
 - la **pire année** : une variable au-dessus du coût de chaque année, qu'on minimise (trois lignes de plus) ;
 - la **moyenne des deux pires années** sur trois (une CVaR : quatre variables, trois lignes).
 
-La turbine reste-t-elle dans la bande (1,97 à 3,94 GW au futur A) ? Pour le dire, rejouer la décision et comparer son
-coût moyen à l'optimum du cœur. Les poids officiels entrent dans pommes (`operation_year_weight`), donc dans
-`solve_benders` ; la pire année et la CVaR n'y entrent pas, car `solve_benders` minimise une somme pondérée. Seul le
-problème maître change : un Benders écrit par le groupe les traite.
+Le critère change-t-il la décision assez pour la faire sortir de la bande ? Pour le dire, la juger comme les méthodes :
+rejouer au pas horaire sa turbine et ses batteries (`cout_decision`), puis comparer son coût moyen, à poids égaux, à
+l'optimum du cœur. Regarder la turbine seule ne suffit pas : une turbine dans l'intervalle de la bande (1,97 à 3,94 GW
+au futur A) peut venir avec des batteries qui coûtent. Puis retourner la question : que gagne chaque critère sur ce
+qu'il vise (le coût de la pire année, la moyenne des deux pires), par rapport à la décision du cœur ? La réponse
+serait-elle la même au futur B, où une seule année porte presque toute la valeur de la turbine ? Avec la pire année ou
+la CVaR, le monolithe met plusieurs minutes : une résolution à la fois.
+
+Les poids officiels entrent dans pommes (`operation_year_weight`), donc dans `solve_benders` ; la pire année et la CVaR
+n'y entrent pas, car `solve_benders` minimise une somme pondérée. Seul le problème maître change : un Benders écrit par
+le groupe les traite.
 
 **Une étape laissée au groupe**, au choix :
 
@@ -295,8 +334,8 @@ problème maître change : un Benders écrit par le groupe les traite.
   année météo, la turbine et les batteries fixées par trois contraintes dont on change le second membre) et `evaluer`
   (le coût de l'année et ses pentes, les valeurs duales de ces contraintes). Le groupe écrit le problème maître en
   linopy (trois capacités, un coût par année, l'objectif) et la boucle : évaluer chaque année, ajouter une coupe par
-  année, résoudre le maître, comparer les bornes, garder le meilleur plan évalué. Corrigé : `benders_maison.py` (une
-  année, futur B : 17 itérations, 24 s). Changer de critère, c'est changer trois lignes du maître
+  année, résoudre le maître, comparer les bornes, garder le meilleur plan évalué. Corrigé : `benders_maison.py`, que
+  le notebook exécute sur une année au futur B. Changer de critère, c'est changer trois lignes du maître
   (`python 02_resoudre/benders_maison.py 3 A pire`) ;
 - **acheter la turbine par tranches de 250 MW** : une variable entière. Telle quelle, la réponse est l'une des deux
   tranches qui encadrent l'optimum ; à durcir avec plusieurs tailles de tranche ou un minimum de marche.
@@ -306,8 +345,10 @@ problème maître change : un Benders écrit par le groupe les traite.
 - **Avec le cas 1 (économie), le revenu manquant.** Sur les prix du modèle, la turbine gagne exactement son coût
   annuel, mais surtout pendant les heures au coût d'une coupure (72 % au futur A). Combien d'heures de coupure
   faudrait-il dans un prix publié pour la payer, et en trouve-t-on dans les jeux de prix du dépôt ?
-- **Avec le cas 3 (modélisation), une simplification compte-t-elle plus que la méthode ?** Les lacs gérés à la semaine
-  déplacent déjà le coût de 3,3 % et la turbine de 0,31 GW (mesuré ci-dessus), bien plus que l'écart entre les méthodes
-  exactes. Une rampe ou une production minimale du nucléaire (`crochet_nucleaire` du cas 3) la sortent-elles de la
-  bande ? Attention : un crochet rend le modèle inaccessible à `solve_benders` ; on le mesure au monolithe, ou dans
-  son propre Benders.
+- **Avec le cas 3 (modélisation), une simplification compte-t-elle plus que la méthode ?** Pour le dire, il faut la
+  juger avec le critère du cas, pas sur le niveau du coût. Les lacs gérés à la semaine relèvent le coût de 3,3 % (mesuré
+  plus haut), mais c'est le niveau du coût qui bouge : la décision du cœur, rejouée avec ce budget, ne coûte que
+  0,091 % de plus que la meilleure décision à la semaine. Elle reste dans la bande, de peu, comme les blocs de 2 h.
+  Une rampe ou une production minimale du nucléaire (`crochet_nucleaire` du cas 3) font-elles sortir la décision du
+  cœur de la bande, rejouée dans le modèle qui les contient ? Attention : un crochet rend le modèle inaccessible à
+  `solve_benders` ; on le mesure au monolithe, ou dans son propre Benders.
