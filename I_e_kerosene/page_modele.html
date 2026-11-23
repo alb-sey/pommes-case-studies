@@ -73,6 +73,11 @@ footer p { margin: 0 0 6px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <h2 data-t="c_titre"></h2>
   <p class="note" data-t="c_aide"></p>
@@ -133,7 +138,7 @@ footer p { margin: 0 0 6px; }
   <ul id="pistes"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hyp_titre"></summary>
     <p class="note" data-t="hyp_aide"></p>
@@ -152,6 +157,8 @@ const T = {
     titre: "e-kérosène en France : l'électricité, les heures ou la règle ?",
     chapo: "Une usine en France produit 100 kt/an d'e-kérosène (Fischer-Tropsch) : de l'hydrogène d'électrolyse et du CO₂. pommes dimensionne l'électrolyseur, le réservoir d'hydrogène, la source de CO₂ et la synthèse au moindre coût, l'électricité au prix horaire de chaque jeu de prix publié. Que coûte un litre, et qu'est-ce qui pèse le plus : le prix de l'électricité, le nombre d'heures où l'usine tourne, ou la règle européenne sur l'origine de l'électricité ?",
     ecole: "Cas d'école, pas une prévision", vague: "Point de départ d'un mini-projet",
+    verdict_titre: "Le verdict",
+    verdict: "Sous TYNDP 2026 NT+ en 2030, un litre d'e-kérosène coûte 3,04 € (usine à pleine puissance toute l'année, sans règle, CO₂ acheté à une cimenterie), dont 55 % pour l'électricité ; sur les quatre jeux de prix, de 3,00 à 3,12 €/L en 2030 et de 2,33 à 2,75 €/L en 2040, contre 0,51 €/L pour le kérosène fossile. En 2030, la règle européenne RFNBO en corrélation horaire (l'électricité doit venir, heure par heure, d'un contrat éolien ou solaire, hors heures de prix bas) porte le litre à 3,15–3,24 €/L selon le jeu, la corrélation mensuelle ne change presque rien, et laisser l'usine choisir ses heures ne fait gagner que quelques centimes (3,00 €/L sous TYNDP 2026 NT+) ; ce qui coûte cher, c'est de ne tourner à pleine puissance qu'un quart des heures (3,87 à 4,04 €/L). L'année météo pèse autant que le jeu de prix : de 2,98 à 3,18 €/L sous TYNDP 2026 NT+ en 2030.",
     annee: "Année", jeu: "Jeu de prix", co2o: "Origine du CO₂", config: "Configuration",
     c_titre: "1. Le coût du litre, selon le prix de l'électricité",
     c_aide: "Usine de base (ruban, sans règle), série centrale de chaque jeu de prix. Le trait pointillé est le prix de référence EASA 2025 du kérosène fossile (640 €/t). Postes en €/L : électricité achetée (nette des reventes de PPA), électrolyseur, réservoir d'hydrogène, synthèse, CO₂, contrat renouvelable (PPA).",
@@ -189,6 +196,8 @@ const T = {
     titre: "e-kerosene in France: the electricity, the hours or the rule?",
     chapo: "A plant in France makes 100 kt/yr of e-kerosene (Fischer-Tropsch): electrolytic hydrogen and CO₂. pommes sizes the electrolyser, the hydrogen tank, the CO₂ source and the synthesis at least cost, with electricity at the hourly price of each published price set. What does a litre cost, and what weighs most: the electricity price, the number of hours the plant runs, or the EU rule on where the electricity comes from?",
     ecole: "A textbook case, not a forecast", vague: "Starting point for a mini-project",
+    verdict_titre: "The verdict",
+    verdict: "Under TYNDP 2026 NT+ in 2030, a litre of e-kerosene costs €3.04 (plant at full power all year, no rule, CO₂ bought from a cement plant), 55 % of it for electricity; across the four price sets, 3.00 to 3.12 €/L in 2030 and 2.33 to 2.75 €/L in 2040, against 0.51 €/L for fossil kerosene. In 2030, the EU RFNBO rule with hourly matching (electricity must come, hour by hour, from a wind or solar contract, outside low-price hours) raises the litre to 3.15–3.24 €/L depending on the set, monthly matching changes almost nothing, and letting the plant choose its hours saves only a few cents (3.00 €/L under TYNDP 2026 NT+); what costs a lot is running at full power only a quarter of the hours (3.87 to 4.04 €/L). The weather year weighs as much as the price set: 2.98 to 3.18 €/L under TYNDP 2026 NT+ in 2030.",
     annee: "Year", jeu: "Price set", co2o: "CO₂ origin", config: "Configuration",
     c_titre: "1. The cost per litre, by electricity price",
     c_aide: "Base plant (flat, no rule), central series of each price set. The dashed line is the EASA 2025 reference price of fossil kerosene (640 €/t). Items in €/L: purchased electricity (net of PPA resales), electrolyser, hydrogen tank, synthesis, CO₂, renewable contract (PPA).",
