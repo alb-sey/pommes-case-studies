@@ -302,7 +302,7 @@ function pente() {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const step = yhi - ylo > 40 ? 10 : yhi - ylo > 16 ? 5 : 2;
   for (let u = Math.ceil(ylo / step) * step; u <= yhi; u += step) { svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(u), y2: y(u), class: "grid"}));
-    svg.appendChild(el("text", {x: L - 6, y: y(u) + 4, "text-anchor": "end", class: "lbl"}, fmt(u))); }
+    svg.appendChild(el("text", {x: L - 6, y: y(u) + 4, "text-anchor": "end", class: "lbl"}, fmt(u === 0 ? 0 : u))); }
   svg.appendChild(el("line", {x1: L, x2: W - R2, y1: y(0), y2: y(0), stroke: css("--zero"), "stroke-width": 1}));
   for (let u = 1.5; u <= 5; u += 0.5) svg.appendChild(el("text", {x: x(u), y: H - B + 15, "text-anchor": "middle", class: "lbl"}, fmt(u, 1)));
   svg.appendChild(el("text", {x: W - R2, y: H - 4, "text-anchor": "end", class: "lbl"}, t.ts_axe_x));
