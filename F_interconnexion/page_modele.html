@@ -78,6 +78,11 @@ ul.limites li { margin-bottom: 4px; }
   <p class="note" id="perimetre"></p>
 </header>
 
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+
 <section class="card">
   <div class="controls">
     <label><span data-t="frontiere"></span><span class="seg" data-ctl="x"></span></label>
@@ -138,12 +143,12 @@ ul.limites li { margin-bottom: 4px; }
   </details>
 </section>
 
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
-  <ul class="limites" id="limites"></ul>
+  <ul class="limites" id="lim"></ul>
 </section>
 
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hy_titre"></summary>
     <p class="note" data-t="hy_aide"></p>
@@ -162,6 +167,8 @@ const T = {
     titre: "Que vaut une interconnexion France-Espagne ou France-Allemagne ?",
     chapo: "Ajouter un gigawatt de ligne entre la France et un voisin : combien le système européen y gagne-t-il ? On peut le calculer avec un modèle qui contient les deux pays, ou avec la France seule face au prix de son voisin. Les deux réponses sont proches pour le premier gigawatt, puis s'écartent : le prix exogène ne voit pas que la ligne fait bouger le prix du voisin.",
     ecole: "Cas d'école, pas une prévision",
+    verdict_titre: "Le verdict",
+    verdict: "Face aux prix publiés de 2035, un MW de ligne France-Espagne rapporte de 43 à 266 k€/MW/an selon la série (jeux TYNDP 2024, TYNDP 2026 NT+ et POMMES ; 56 à 177 sur France-Allemagne), pour un coût de 85 k€/MW/an : 24 séries sur 30 paient la ligne sur chaque frontière, une borne haute qui suppose des prix inchangés par la ligne et aucune perte. Dans un modèle qui contient la France et ses six voisins (le multi-nœuds), le premier gigawatt France-Espagne rapporte 164 M€/an au système ; mais de +3 à +6 GW, chaque gigawatt ne rapporte plus que 75 M€/an, sous son coût, quand la France seule face au prix espagnol lui en prête 166.",
     frontiere: "Frontière", ctl_aide: "Ces choix valent pour toute la page. Le coût d'un MW de ligne est celui du golfe de Gascogne (3,1 Md€ courants de 2023 pour 2,2 GW), annualisé au taux et sur la durée choisis, plus l'exploitation (1 % de l'investissement par an). Défauts : 4 % (taux réel de l'analyse coûts-bénéfices de l'ENTSO-E), 40 ans (l'ENTSO-E compte 25 ans, la durée de vie réelle est plutôt de 40 ans et plus).",
     taux: "Taux d'actualisation", duree: "Durée de vie",
     x_ES: "France-Espagne", x_DE: "France-Allemagne",
@@ -202,6 +209,8 @@ const T = {
     titre: "What is a France-Spain or France-Germany interconnector worth?",
     chapo: "Adding one gigawatt of line between France and a neighbour: how much does the European system gain? It can be computed with a model holding both countries, or with France alone facing its neighbour's price. The two answers agree for the first gigawatt, then part: the exogenous price does not see that the line moves the neighbour's price.",
     ecole: "A textbook case, not a forecast",
+    verdict_titre: "The verdict",
+    verdict: "Facing the published prices of 2035, one MW of France-Spain line earns 43 to 266 k€/MW/yr depending on the series (TYNDP 2024, TYNDP 2026 NT+ and POMMES sets; 56 to 177 on France-Germany), for a cost of 85 k€/MW/yr: 24 series out of 30 pay for the line on each border, an upper bound that assumes prices unchanged by the line and no losses. In a model that contains France and its six neighbours (the multi-node model), the first France-Spain gigawatt brings the system 164 M€/yr; but from +3 to +6 GW, each gigawatt brings only 75 M€/yr, below its cost, whereas France alone facing the Spanish price credits it with 166.",
     frontiere: "Border", ctl_aide: "These choices apply to the whole page. The cost of one MW of line is that of the Bay of Biscay project (€3.1bn in 2023 money for 2.2 GW), annualised at the chosen rate and lifetime, plus operation (1 % of the investment per year). Defaults: 4 % (real rate of ENTSO-E's cost-benefit analysis), 40 years (ENTSO-E counts 25 years; the actual lifetime is rather 40 years and more).",
     taux: "Discount rate", duree: "Lifetime",
     x_ES: "France-Spain", x_DE: "France-Germany",
@@ -441,7 +450,7 @@ function calage() {
 function limites() {
   const t = T[S.lang], r0 = ref("europe"), rm = ref("france_miroir");
   const pmax = Math.max(...L_().filter(r => r.config === "europe").map(r => r.prix_max_FR || 0));
-  document.getElementById("limites").innerHTML = t.limites.map(l => `<li>${l.replace("{pmax}", fmt(pmax)).replace("{ram}", D.meta.ram_go ? fmt(D.meta.ram_go) : "≈ 15")
+  document.getElementById("lim").innerHTML = t.limites.map(l => `<li>${l.replace("{pmax}", fmt(pmax)).replace("{ram}", D.meta.ram_go ? fmt(D.meta.ram_go) : "≈ 15")
     .replace("{fm}", rm ? fmt(rm.flux_FRES_twh, 1) : "–").replace("{fe}", r0 ? fmt(r0.flux_FRES_twh, 1) : "–")}</li>`).join("");
 }
 

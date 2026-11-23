@@ -72,6 +72,10 @@ footer p { margin: 0 0 6px; }
   <p><span class="badge" data-t="ecole"></span></p>
   <p class="note" id="perimetre"></p>
 </header>
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
 <section class="card">
   <h2 data-t="r_titre"></h2>
   <p class="note" data-t="r_aide"></p>
@@ -102,11 +106,11 @@ footer p { margin: 0 0 6px; }
   <div class="tablewrap"><table id="tab_c"></table></div>
   <div class="readout" id="read_n"></div>
 </section>
-<section class="card">
+<section class="card" id="limites">
   <h2 data-t="l_titre"></h2>
   <ul class="note" id="lim"></ul>
 </section>
-<section class="card">
+<section class="card" id="hypotheses">
   <details>
     <summary data-t="hy_titre"></summary>
     <p class="note" data-t="hy_aide"></p>
@@ -124,6 +128,8 @@ const T = {
     titre: "VE pilotés : que deviennent les heures à prix bas ?",
     chapo: "Une voiture électrique peut recharger quand l'électricité est bon marché. Que rapporte ce pilotage, par voiture et par an ? Et quand des millions de voitures visent les mêmes heures, restent-elles bon marché ?",
     ecole: "Cas d'école, pas une prévision",
+    verdict_titre: "Le verdict",
+    verdict: "Face aux prix publiés, piloter la recharge fait gagner des dizaines d'euros par voiture et par an par rapport au profil de recharge non pilotée du TYNDP (« Fixed ») : en 2030, de 45 € (POMMES sur le TYNDP 2026) à 82 € (fos-sur-mer) sur la série centrale de chaque jeu de prix, et de 11 à 171 € sur toutes les séries de 2030 et 2040. Mais des millions de voitures pilotées remplissent elles-mêmes les heures bon marché : dans la France de 2035, il reste 275 heures sous 10 €/MWh avec les 16,6 millions de voitures du TYNDP, toutes pilotées, et 64 avec 33 millions, contre 591 sans voiture électrique (France seule, voisins au prix du TYNDP ; moyenne des trois années météo). La valeur du pilotage pour le système (contre ce même profil) baisse de 49 à 42 € par voiture et par an de 8 à 33 millions de voitures.",
     r_titre: "Piloter, par rapport à quoi ?",
     r_aide: "Le gain du pilotage se mesure contre une recharge non pilotée de même énergie. Le cas en donne deux, qui ne représentent pas la même chose :",
     refs: [
@@ -167,6 +173,8 @@ const T = {
     titre: "Smart-charged EVs: what becomes of the low-price hours?",
     chapo: "An electric car can charge when electricity is cheap. What does smart charging earn, per car and per year? And when millions of cars aim at the same hours, do they stay cheap?",
     ecole: "A textbook case, not a forecast",
+    verdict_titre: "The verdict",
+    verdict: "Facing the published prices, smart charging saves tens of euros per car and per year compared with the TYNDP's unmanaged charging profile (“Fixed”): in 2030, from €45 (POMMES on TYNDP 2026) to €82 (fos-sur-mer) on the central series of each price set, and from €11 to €171 over all the series of 2030 and 2040. But millions of smart-charged cars fill the cheap hours themselves: in the France of 2035, 275 hours below 10 €/MWh remain with the TYNDP's 16.6 million cars, all smart-charged, and 64 with 33 million, against 591 without electric cars (France alone, neighbours at the TYNDP price; mean of the three weather years). The value of smart charging for the system (against that same profile) falls from €49 to €42 per car and per year from 8 to 33 million cars.",
     r_titre: "Smart charging, compared with what?",
     r_aide: "The gain of smart charging is measured against unmanaged charging of the same energy. The case gives two, which do not stand for the same thing:",
     refs: [
