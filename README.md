@@ -171,7 +171,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` épingle pommes 0.11.0, pommes_craft 0.6.0, linopy 0.10.1, highspy 1.15.1, pommes-assistant 0.5.2
+`requirements.txt` épingle pommes 0.11.0, pommes_craft 0.6.0, linopy 0.10.1, highspy 1.15.1, pommes-assistant 0.5.3
 (avec ses options `[all]` : un seul environnement pour le cours), supplyforge 0.1.5, demandforge 0.2.3 et les briques
 dont l'API bouge (pandas 3, polars 2) ; `requirements-lock.txt` est le relevé complet du venv de test (macOS arm64,
 Python 3.12, 17/11/2026). Installation à froid (sans cache pip) : 43 s. Les grilles complètes versionnées
