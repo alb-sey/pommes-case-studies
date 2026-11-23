@@ -623,6 +623,29 @@ cas.
   `note_volets/`). Chiffres : aux prix de 2035, groupes 6 h/an et 0,4 M€/an pour tous les leviers existants, contre
   2,4 M€/an de capacité s'ils étaient certifiés ; raccordement à 80 % : 0,03 à 0,17 M€/an pour 0,73 M€/an évités ;
   10 GW dans la France de 2035 : heures ≥ 300 €/MWh de 5 à 16, profondeur demandée 65 à 78 %, jamais plus de 90 %.
+- 23/11/2026 — **Cas N relu et repris** (relecture critique, contrôle des résultats et sources primaires du 23/11 ;
+  décisions de la rubrique Tranché du plan du cours). Le modèle n'avait pas de bogue, trois conclusions ne tenaient pas.
+  - **Raccordement flexible en trois couches** : « demander juste » (100 → 85 MW, sans limitation) séparé de la
+    flexibilité (85 → C aux heures limitées) ; renforcement amont évité au prix des quotes-parts de la CRE (100 k€/MW,
+    60-132 ; l'ancien 300 k€/MW était le raccordement complet, statut `mémoire`) ; variante « délai gagné » à la part
+    capacitaire (CRE 2025-166, 20-40 k€/MW/an) ; TURPE compté seulement si les heures limitées couvrent toute sa pointe
+    (elles en couvrent 8 à 30 %) ; renforcement d'équilibre affiché par case ; écart couvert attribué par différence avec
+    le site sans limitation. Verdict : la limitation ne paie guère qu'à 85 h au prix de la CRE (équilibre de 11 à
+    182 k€/MW à 85 h, 49 à 430 à 177 h, 209 à 950 à 366 h), mais souvent comptée en délai gagné.
+  - **Groupes au fioul et au CO₂ du scénario des prix** (241 / 326 / 410 €/MWh en 2030 / 2035 / 2040) au lieu de
+    360 €/MWh partout, à 0,2 € du fioul du TYNDP qu'ils remplaçaient dans le système : les « 78 % » de profondeur étaient
+    cet artefact. **Profondeur** = délestage du ruban rigide rapporté à sa taille = 1 − marge / GW (marge de 3,49 GW à
+    l'heure critique de WS037 : 65 % à 10 GW) ; sensibilité à l'import (−25 %) : la France déleste déjà 2 GW sans data
+    centers et manque, dès 6 GW, de plus que toute leur consommation. « Jamais plus de 90 % » retiré.
+  - **Verdict capacité** sous plusieurs jeux : la capacité vaut 7 fois l'énergie sous le TYNDP 2026 de 2030-2035, 1,4 à
+    2,6 fois sous la PPE et le TYNDP 2024, moins sous la série 2040 et fos-sur-mer ; lignes « sans heures au plafond »
+    (comme le cas A) : l'essentiel du gain des groupes disparaît sous le TYNDP 2024, la PPE et fos-sur-mer.
+  - Onduleurs avec une usure de 30 €/MWh rendu et énergie comptée après rendement ; calcul perdu à 1 200 €/MWh en
+    variante ; raccordement aussi sous trois contextes etage1_tyndp2026 de 2035 (WS037). Sources relues (CRE, Duke,
+    directive MCP, loi 2026-403, Ofgem, Enedis) dans `hypotheses.yaml` et la note ; cas M : ancrage HTB en remarque.
+  - Grille de 29 résolutions (≈ 5 min, ≈ 8 Go au plus dans un seul processus) relancée sur le commit `13918dc`, arbre
+    propre ; retirés de la grille : les groupes plafonnés à 50 h dans le système (10 GW) et le raccordement à C = 90 % ;
+    les variantes du raccordement ne tournent plus que sur la série centrale.
 
 ## Licence
 

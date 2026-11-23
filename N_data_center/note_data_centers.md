@@ -1,4 +1,4 @@
-# Les data centers et le système électrique — note de fond du cas N (22/11/2026)
+# Les data centers et le système électrique — note de fond du cas N (22/11/2026, sources relues le 23/11/2026)
 
 Note de fond du cas N (`README.md`, `card.yaml`), et plus largement de ce que le cours dit des data centers.
 Elle rassemble six volets de recherche documentaire menés le 22/11/2026, relus et recoupés ici. Les volets complets,
@@ -153,11 +153,32 @@ dans la plupart des zones » (consultation RTE, janvier 2026). La réforme : un 
 fin 2026 (annoncé le 3/07/2026, présenté par la ministre le 9/11/2026). Une procédure accélérée raccorde en 3 à 4
 ans, sans limitation, des sites 400 kV désignés par l'État, contre une garantie de 10 % du coût d'extension et une
 « part capacitaire » (CRE 2025-120) ; quatre sites sur cinq sont attribués. La loi n° 2026-403 du 26 mai 2026 (et non
-2025) permet de qualifier un data center de projet d'intérêt national majeur par décret, crée une réservation de
-capacité à la demande du ministre et une contribution aux coûts d'un soutirage anticipé (article 35 ; texte du JO du 27/05/2026
-téléchargé le 22/11, à relire en détail). Enedis propose une offre « à modulation de puissance » (non lue : le document relevé par l'agent est en fait la
-procédure de raccordement des installations de production, mauvaise URL). Les offres de raccordement optimisées
-« à gabarit » de RTE (CRE 2026-32) visent le stockage, pas encore la consommation.
+2025), article 35 (JO du 27/05/2026, lu le 23/11/2026) : un centre de données peut être qualifié par décret de projet
+d'intérêt national majeur (PINM) au vu de son envergure (investissement, puissance installée, écosystèmes domestiques),
+avec une dérogation aux règles de hauteur du PLU, et ses ouvrages de raccordement relèvent du régime accéléré de la loi
+APER (art. 27-28, non relus) ; l'autorité peut refuser le permis de construire d'un centre de données situé sur un
+territoire en tension structurelle sur la ressource en eau. Le V permet au ministre de demander à RTE de **réserver une
+capacité de raccordement** pour des projets industriels et numériques fortement consommateurs (pas seulement des data
+centers, sans condition de PINM) ; le demandeur peut payer une contribution couvrant « par anticipation » le coût des
+mesures d'exploitation (redispatching) qui lui garantissent de soutirer **sans limitation de puissance** : le prix de la
+fermeté, comme la part capacitaire de la procédure accélérée. Les principes de calcul sont approuvés par la CRE ; le IV
+a été censuré par le Conseil constitutionnel. Enedis n'offre aux consommateurs qu'une limitation temporaire du
+soutirage, sans contrepartie financière, en attendant la fin des travaux (procédure Enedis-NMO-RAC_005E v2, § 9, p. 41,
+lue) ; son offre « à modulation de puissance » est réservée aux producteurs HTA. Les offres de raccordement optimisées
+« à gabarit » de RTE (CRE 2026-32) visent le stockage, pas encore la consommation ; leur gabarit est calendaire (7-13 h
+et 17-21 h de novembre à mars, ≈ 1 510 h, calculé ; DTR art. 5.1.4 non relue), bien loin des 85 à 366 heures de forte
+demande résiduelle d'un raccordement « à la Duke ».
+
+**Ce que coûte le renforcement évité.** Le client paie l'essentiel de ses ouvrages propres (l'extension) ; le
+renforcement du réseau amont est payé par le TURPE, sauf dans une zone de mutualisation, où la CRE fixe une quote-part
+par MW de puissance raccordée : 60,00 k€/MW à Dunkerque (délibération 2026-21, p. 6), 110 k€/MW au Havre – Port-Jérôme
+(2025-255, p. 7), 132,2 k€/MW à Plan de Campagne (2025-274, p. 6-7), avant réfaction (lus). C'est le seul prix public
+français d'un renforcement amont par MW de consommation nouvelle : un raccordement flexible évite surtout cela, pas
+l'extension. Le coût complet, extension comprise, est de l'ordre de 300 à 340 k€/MW (SDDR 2025, fiche 5, p. 3 :
+7,2 Md€ pour 21 GW de droits signés ; calculé, grossier). La procédure accélérée facture une « part capacitaire » de 20,
+30 ou 40 k€/MW/an selon la complexité des renforcements, prix du redispatching qui garantit un soutirage ferme pendant
+l'attente des travaux (CRE 2025-166, p. 3-4, lu) : rapportée à l'année, elle vaut 2,5 à 5 fois l'annuité de 100 k€/MW.
+Un raccordement flexible vaut donc d'abord pendant l'attente, beaucoup moins une fois le réseau renforcé.
 
 **Pays-Bas.** Moratoire d'Amsterdam et Haarlemmermeer en 2019, levé en 2020 avec des zones dédiées (cité). Fin 2025,
 TenneT comptait 210 demandes de soutirage pour 35 GW et proposait à près de 50 clients un droit de transport limité
@@ -171,8 +192,9 @@ en 2027. Un contrat flexible type autorise jusqu'à 1 000 h/an de réduction (ci
 
 **Royaume-Uni.** En 2022, les data centers avaient absorbé la capacité de l'ouest de Londres « pour le reste de la
 décennie », retardant aussi les logements (GLA, 2022). La file de soutirage est passée de 41 à 125 GW entre novembre
-2024 et juin 2025, dont environ 80 GW de data centers ; Ofgem compte 315 projets pour 73 GW (NESO, FOI, septembre
-2026) et propose une caution de 237 500 à 712 500 £/MW.
+2024 et juin 2025, dont environ 80 GW de data centers ; Ofgem compte 315 projets pour 73 GW et propose, au-dessus de 40 MW, des frais
+d'engagement de 237 500 à 712 500 £/MW remboursés à la mise sous tension : une caution contre la spéculation, pas un
+coût de réseau (consultation *Curate*, 29/07/2026, p. 13 et 24, lue).
 
 **Danemark, Norvège, Espagne.** Pause danoise en mars 2026 : 60 GW demandés, dont 14 de data centers, pour une pointe
 de 7 GW. Gel norvégien jusqu'au 1/08/2027 : 18 GW demandés pour une pointe de 25 GW. Aragon : 2,2 GW de projets.
@@ -280,10 +302,13 @@ recommandés par ses services. Cleanview recense 59 data centers qui prévoient 
 quelques heures de pointe ; une charge nouvelle qui accepte d'être limitée pendant ces heures tient dans les capacités
 existantes. Sur 22 zones d'équilibrage (95 % de la pointe américaine) : 76 GW si la charge nouvelle accepte d'être
 limitée sur 0,25 % de son énergie annuelle, 98 GW à 0,5 %, 126 GW à 1 %, 215 GW à 5 % ; un épisode dure environ 2 h
-(1,7, 2,1 et 2,5 h selon le seuil) ; pendant près de 90 % des heures limitées, au moins la moitié de la charge
-reste alimentée ; soit 85, 177 et 366 h/an touchées en moyenne sur les zones d'équilibrage (p. 1157-1167 du texte extrait ; chiffres relus dans le PDF le 22/11). Méthode : une charge constante ajoutée à la charge
-horaire EIA-930 de 2016 à 2024, la plus grande qui reste sous la pointe saisonnière historique ; ni transport, ni
-rampes, ni réserves. Le PDF (43 p., CC BY-NC 4.0), que la recherche automatique n'avait pu lire (filtre anti-robots), a été téléchargé à la
+(1,7, 2,1 et 2,5 h selon le seuil) ; soit 85, 177 et 366 h/an avec une limitation, même faible, en moyenne sur les
+zones d'équilibrage ; dans 88 % de ces heures, au moins la moitié de la charge reste alimentée, dans 60 % au moins les
+trois quarts, dans 29 % au moins 90 % (Norris et al. 2025, p. 2 et p. 20, fig. 10 et 11). Méthode (p. 15-16) : la plus
+grande charge constante, ajoutée à la charge horaire EIA-930 de 2016 à 2024, dont l'écrêtement, moyenné sur les neuf
+années, ne dépasse pas 0,25, 0,5, 1 ou 5 % de son énergie maximale ; le plafond est, dans chaque zone, la pointe
+maximale d'été (juin-août, appliquée aussi d'avril à octobre hors été) ou d'hiver (décembre-février, appliquée aussi en
+novembre et mars) observée de 2016 à 2024 ; ni transport, ni rampes, ni réserves. Le PDF (43 p., CC BY-NC 4.0), que la recherche automatique n'avait pu lire (filtre anti-robots), a été téléchargé à la
 main le 22/11 : les heures par an et les durées d'épisode y ont été relues.
 
 **La critique à présenter avec : la profondeur.** Johnson, Blanford et Bistline (EPRI, arXiv:2611.00462, novembre
@@ -309,7 +334,7 @@ Google plafonne chaque jour, pour le lendemain, la capacité horaire offerte aux
 apprentissage, vidéo), qui doivent finir sous 24 h ; recherche, Maps et machines virtuelles des clients sont exclues
 (Radovanović et al., 2021). Ember suppose flexibles 35 % de l'entraînement et 5 % de l'inférence, d'où 3 % de la
 capacité décalable en 2030. À Phoenix, 256 GPU A100 ont baissé leur puissance de 25 % pendant 3 h, rampes de 15 min,
-lors des pointes de mai 2025 (Colangelo et al., préprint lu, DOI vérifié). Une grappe de 130 kW à Londres a baissé
+lors des pointes de mai 2025 (Colangelo et al., préprint lu, résumé de la version publiée lu le 23/11/2026, conforme). Une grappe de 130 kW à Londres a baissé
 jusqu'à 40 % (cité).
 
 **Programmes et contrats.** Google, 4/08/2025 : premiers effacements de charges d'apprentissage avec Indiana Michigan
@@ -339,8 +364,8 @@ que les permis bloquent.
 
 **Heures, coût, émissions.** Les heures de marche se limitent aux essais : essai mensuel de 30 min et annuel de 90 min
 aux États-Unis, permis vers 100 h/an, parfois 20 à 50. En Europe, la directive MCP (installations de 1 à 50 MWth)
-exempte des valeurs limites d'émission les installations qui tournent au plus 500 h/an (art. 6, cité pour le texte,
-lu sur une copie) ; en France, l'arrêté du 3/08/2018 (rubrique ICPE 2910) demande un engagement à moins de 500 h/an et
+exempte des valeurs limites d'émission les installations qui tournent au plus 500 h/an (art. 6 § 3 pour les installations
+existantes, moyenne sur 5 ans, et § 8 pour les nouvelles, sur 3 ans ; une faculté des États ; lu) ; en France, l'arrêté du 3/08/2018 (rubrique ICPE 2910) demande un engagement à moins de 500 h/an et
 un relevé des heures sur 6 ans, un dépassement étant une non-conformité majeure. Coût : l'étude E-CUBE pour la CRE
 (2013) retenait 240 €/MWh en euros 2013, sans coût fixe puisque le groupe existe ; recalcul 2026 avec 0,26 l/kWh et un
 gazole à 1,0-1,3 €/l hors taxes : 260 à 340 €/MWh de carburant, 50 à 70 €/MWh de CO₂ si le site relève du SEQE, soit
@@ -374,14 +399,14 @@ réserve FCR-D, revenu avancé d'environ 50 k€/MW/an (cité).
 
 | Mécanisme | Condition | Rémunération (lue) | Source |
 |---|---|---|---|
-| Mécanisme de capacité, nouveau (hiver 2026-27) | centralisé, RTE seul acheteur ; effacement certifiable | 28 183 €/MW à la première enchère ; plafond 15 000 €/MW par défaut pour l'existant | CRE 2026-147 |
+| Mécanisme de capacité, nouveau (hiver 2026-27) | centralisé, RTE seul acheteur ; effacement certifiable (éligibilité de groupes de secours diesel non vérifiée) | 28 183 €/MW à la première enchère ; plafond 15 000 €/MW par défaut pour l'existant | CRE 2026-147, p. 9-10 |
 | Mécanisme de capacité, ancien | | 4 401 €/MW (2026), 27 094 €/MW (2024) ; 3,5 GW d'effacement certifiés | CRE, surveillance 2025 |
 | Appels d'offres effacement | | 65 000 €/MW (AOE 2024) ; 28 864 €/MW (AOFD 2025, décarboné) | Cour des comptes 2026 |
 | NEBEF et ajustement | effacements certifiés | 5 à 167 h/an en équivalent pleine puissance ; 0,2 % des volumes d'ajustement | Cour des comptes 2026 ; CRE |
-| Réserve primaire (FCR) | via agrégateur pour un site derrière le compteur (mémoire) | 42 €/MW par bloc de 4 h, ≈ 92 k€/MW/an (calcul) | CRE, surveillance 2025 |
+| Réserve primaire (FCR) | via agrégateur pour un site derrière le compteur (mémoire) | 42 €/MW par bloc de 4 h en 2025, ≈ 92 k€/MW/an (calcul) ; 21 €/MW/4h en 2024 ; un marché de quelques centaines de MW | CRE, surveillance 2025, p. 100 |
 | aFRR (capacité) | | 25 à 96 €/MW/h selon le mois | idem |
-| Interruptibilité | ≥ 10 MW, < 5 s, ≤ 10 activations/an | offre plafonnée à 85 000 €/MW, volume 1 200 MW ; 530 MW contractés en 2023 | CRE 2025-216 ; Cour des comptes |
-| TURPE 7 HTB2, longue utilisation | | 11,28 €/kW/an de puissance en pointe ; pas d'abattement pour une consommation flexible | délibérations de la CRE sur le TURPE 7 HTB (source primaire à relire) |
+| Interruptibilité | ≥ 10 MW, < 5 s, ≤ 10 activations/an | plafond de l'offre : 85 000 €/MW (pas un prix d'équilibre), volume 1 200 MW ; 530 MW contractés en 2023 | CRE 2025-216, p. 3 et 5 ; Cour des comptes |
+| TURPE 7 HTB2, longue utilisation | | 11,28 €/kW/an en pointe (11,64 au 1/08/2026) ; réduire la seule puissance souscrite en pointe n'économise que 0,60 €/kW/an (b₁ − b₂), et seulement si toutes les heures de pointe sont couvertes ; abattement de 81 % pour un profil stable de plus de 7 000 h (L. 341-4-2, repris) : le tarif récompense la base, pas la flexibilité | CRE 2025-77, § 5.2.1.4.2 et tableau 62, p. 148-151 ; CRE 2026-104 |
 | Obligation Ecowatt rouge (L. 321-17-2) | > 1 MW de secours | jamais activée | CRE 2022-289 |
 
 Pour comparaison : capacité britannique à 27,10 £/kW/an au T-4 2029/30, effacement 2,6 GW déclassés (Ofgem 2026) ;
@@ -398,22 +423,29 @@ au consommateur environ 18 647 € par MW aux pointes d'hiver (cité), soit 1,9 
 facteur de charge en paramètre (50 % parc, 85 à 90 % pour un site IA) ; onduleurs de quelques minutes, batterie
 dédiée en variante (2 h) ; groupes de 120 à 200 % de la pointe, 300-400 €/MWh, 0,7-0,9 kg CO₂/kWh, plafond 500 h/an
 (ICPE 2910) ou 50 h/an (règle américaine) ; part de calcul déplaçable sous 24 h de 1 à 3 % (Google, Ember), bridage de
-25 à 40 % de la grappe pendant 3 h avec un coût du calcul perdu à paramétrer (700 $/MWh est la borne haute de l'AIE) ;
-raccordement C de 60 à 100 % de P, au coût du renforcement du cas M ; revenus : capacité 28 183 €/MW, interruptibilité
-jusqu'à 85 000 €/MW, FCR ≈ 92 k€/MW/an, TURPE 11,28 €/kW/an en pointe. Variante irlandaise : pilotable ≥ C, vendu
+25 à 40 % de la grappe pendant 3 h avec un coût du calcul perdu à paramétrer (les 700 $/MWh de l'AIE sont le coût de
+surdimensionner pour décaler, pas une borne haute) ; raccordement C de 60 à 100 % de P, en séparant « demander juste »
+(P → la consommation) de la flexibilité, au prix des quotes-parts de renforcement amont de la CRE (60 à 132 k€/MW) ou
+de la part capacitaire (20 à 40 k€/MW/an) ; revenus : capacité 28 183 €/MW, interruptibilité jusqu'à 85 000 €/MW
+(plafond), FCR ≈ 92 k€/MW/an ; TURPE : 0,60 €/kW/an au plus pour une pointe réduite. Variante irlandaise : pilotable ≥ C, vendu
 sur le marché.
 
 **Hypothèses de l'étage système (France 2035).** 2 à 10 GW de data centers, à rapprocher des 18 GW réservés et des 32
 TWh de RTE (≈ 3,7 GW moyens) ; trois versions : ruban rigide, ruban avec groupes qui s'effacent au-dessus d'un prix de
 déclenchement (300-400 €/MWh) sous plafond d'heures, ruban avec part flexible ; lire les heures de rareté, le
 délestage, le prix moyen et la valeur du n-ième GW comme dans le cas L. Le résultat de l'EPRI (profondeur
-d'effacement exigée) se vérifie directement : combien d'heures le système demande-t-il plus de 90 % de baisse ?
+d'effacement exigée) se vérifie directement : combien d'heures le système demande-t-il plus de 90 % de baisse ? Ce que
+le cas en a tiré (23/11/2026) est dans `README.md` : la profondeur vaut 1 − marge / GW, et la marge de la France de 2035
+dépend surtout de l'import.
 
-**Ce qui reste à vérifier avant de citer ces chiffres ailleurs** : la version publiée de Colangelo et al. ; l'article 35 de la loi n° 2026-403 (texte récupéré, à relire) ; la consultation Ofgem
-de juillet 2026 ; l'offre Enedis à modulation de puissance (document encore à trouver) ; l'ordonnance PUCT 58481 et le rapport d'adéquation ERCOT
-de décembre 2025 ; le texte EUR-Lex de la directive MCP ; le TURPE 7 HTB en source primaire ; les hypothèses data
-centers de *Futurs énergétiques 2050* ; les règles RTE d'effacement par un groupe derrière le compteur ; le tarif GS-5
-de Dominion. Non trouvés : le profil jour/nuit d'un centre classique, la part de l'électricité dans les coûts
+**Relu le 23/11/2026 dans les sources primaires** : l'article 35 de la loi n° 2026-403, la directive MCP (art. 6), le
+TURPE 7 HTB (CRE 2025-77), la consultation Ofgem *Curate* de juillet 2026, la procédure Enedis de raccordement des
+consommateurs, les quotes-parts de renforcement et la part capacitaire de la CRE, le rapport de Duke (pages et méthode).
+**Ce qui reste à vérifier avant de citer ces chiffres ailleurs** : le corps de la version publiée de Colangelo et al.
+(seul le résumé publié a été lu, conforme au préprint) ; l'ordonnance PUCT 58481 et le rapport d'adéquation ERCOT de
+décembre 2025 ; les hypothèses data centers de *Futurs énergétiques 2050* ; les règles RTE d'effacement par un groupe
+derrière le compteur ; le tarif GS-5 de Dominion ; les articles 27-28 de la loi APER ; le décret et l'arrêté de
+l'abattement « profil stable » (L. 341-4-2) ; l'article 5.1.4 de la DTR de RTE (gabarit des ORO). Non trouvés : le profil jour/nuit d'un centre classique, la part de l'électricité dans les coûts
 d'exploitation d'un centre classique, ce que touchent les data centers irlandais comme unités d'effacement.
 
 ## Sources principales
@@ -437,16 +469,19 @@ notés dans l'archive locale.
 - RTE, *Bilan prévisionnel 2025-2035, La consommation d'électricité*, décembre 2025, § 2.5 ; page « Les data centers en
   chiffres clés », mise à jour 1/06/2026 ; consultation publique « Raccordement des clients au réseau de transport »,
   26/01/2026 ; Arcep, enquête « Pour un numérique soutenable », 2025 ; CRE, délibérations 2025-120 (procédure accélérée
-  HTB3), 2026-32 (offres à gabarit), 2026-147 (TRVE, mécanisme de capacité), 2025-216 (interruptibilité 2026),
+  HTB3), 2025-166 (convention « fast-track », part capacitaire), 2025-77 (TURPE 7 HTB), 2025-255 et 2025-274
+  (zones de mutualisation du Havre – Port-Jérôme et de Plan de Campagne), 2026-21 (zone de Dunkerque), 2026-22 (SDDR),
+  2026-32 (offres à gabarit), 2026-147 (TRVE, mécanisme de capacité), 2025-216 (interruptibilité 2026),
   2022-289 (mesures d'urgence) ; rapport de surveillance des marchés de gros 2025 (n° 2026-07), p. 100-111 ; Cour des
   comptes, *Les effacements de consommation d'électricité*, S2026-0557, août 2026 ; E-CUBE pour la CRE, annexe 4, 2013 ;
   RTE, FAQ loi MUPPA, 15/12/2022 ; CSPRT, compte rendu du 27/10/2022 ; arrêté du 3/08/2018 (rubrique 2910) ; GIMELEC,
-  *Sobriété et data centers*, 2022.
+  *Sobriété et data centers*, 2022 ; RTE, SDDR 2025, fiche 5 ; loi n° 2026-403 du 26/05/2026, art. 35 ; Enedis,
+  procédure NMO-RAC_005E v2, 3/09/2026 ; directive (UE) 2015/2193 (MCP), art. 6.
 - CRU, CRU/21/124, 23/11/2021, et CRU/2025/236, 12/12/2025 ; EirGrid & SONI, *Generation Capacity Statement 2022-2031* ;
   Oireachtas L&RS, *Data centres and energy*, juillet 2024 ; H. Daly, *Data centres in the context of Ireland's carbon
   budgets*, décembre 2024 ; Netbeheer Nederland, *Stand van de uitvoering 2025*, avril 2026 ; ACM, codebesluit
   alternatieve transportrechten, 16/07/2024 ; 50Hertz, Amprion, TenneT, TransnetBW, communiqué « Reifegradverfahren »,
-  5/02/2026 ; GLA, *West London Electrical Capacity Constraints*, juillet 2022 ; NESO, FOI/26/183, 22/09/2026 ; Energy UK,
+  5/02/2026 ; GLA, *West London Electrical Capacity Constraints*, juillet 2022 ; NESO, FOI/26/183, 22/09/2026 ; Ofgem, consultation *Curate*, 29/07/2026 ; Energy UK,
   réponse à l'enquête sur les data centers, avril 2026 ; Ofgem, rapport annuel du Capacity Market 2025-26.
 - Texas, SB 6 (89R, texte promulgué) ; Potomac Economics, *2025 State of the Market Report for the ERCOT Electricity
   Markets*, juin 2026 ; PJM, rapports des enchères 2027/28 et 2028/29 ; DOE, « Accelerating Speed to Power », Federal
@@ -455,7 +490,7 @@ notés dans l'archive locale.
 - Norris et al., *Rethinking Load Growth*, Duke Nicholas Institute, NI R 25-01, février 2025 (PDF archivé localement, complété par le témoignage du 5/03/2025, les diapositives d'août 2025 et la
   fiche LBNL de décembre 2025) ; Johnson, Blanford, Bistline, arXiv:
   2611.00462, 2026 ; Radovanović et al., arXiv:2106.11750, 2021 ; Colangelo et al., *Nature Energy* 11, 2026, DOI
-  10.1038/s41560-025-01927-1 (préprint arXiv:2507.00909) ; Google, billets du 18/05/2021 et du 4/08/2025 ; EPRI, DCFlex,
+  10.1038/s41560-025-01927-1 (résumé publié lu ; préprint arXiv:2507.00909) ; Google, billets du 18/05/2021 et du 4/08/2025 ; EPRI, DCFlex,
   2/02/2026 ; Microsoft, billets du 1/06/2021 et du 13/10/2025 ; Eurelectric sur Microsoft et EirGrid, 2026 ; Enel X,
   étude de cas Digital Realty ; Data Center Knowledge sur Google Saint-Ghislain, 16/12/2020 ; DataCentreNews sur Saft
   et Microsoft en Suède, 2023 ; Techerati sur la centrale gaz de Microsoft à Dublin, 2023.
