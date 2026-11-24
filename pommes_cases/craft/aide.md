@@ -75,8 +75,8 @@ est une `pl.Series` de 8 760 valeurs : `prix.to_numpy()[4000:4336]`.
   toujours `{"electricity": 0.0}` (aucune consommation pour garder l'énergie stockée).
 - `NetImport(name, resource="electricity", import_price=<hour, year_op, import_price>,
   export_price=<hour, year_op, export_price>, max_yearly_energy_export=MWh)` : le réseau. Pour vendre au réseau, il
-  faut un `export_price` ; sans plafond donné par l'élève, écris `max_yearly_energy_export=A_RENSEIGNER` (sans plafond,
-  une centrale qui se paie par ses ventes peut rendre le modèle sans borne) : n'invente pas un plafond.
+  faut un `export_price` ; sans plafond donné par l'élève, écris `max_yearly_energy_export=A_RENSEIGNER`, ni `0.0`
+  (qui interdit la vente) ni un plafond inventé (sans plafond, le modèle est sans borne).
 - **Un nom de composant est unique dans sa zone** : on ne remplace pas le réseau de `modele_de_base` par un second
   `NetImport`, on réécrit une fonction qui construit le modèle avec le réseau voulu (voir l'exemple « revendre »).
 - `LoadShedding(name, resource, max_capacity=0.0)` (interdit) ou `cost=€/MWh` ; `Spillage(name, resource,

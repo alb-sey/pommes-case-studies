@@ -143,6 +143,9 @@ def controler(m: Any) -> list[str]:
             if _est(prix, 0.0):
                 avis.append(f"Le réseau « {ni.name} » vend « {r} » à 0 €/MWh : import_price n'a pas été renseigné, "
                             f"la zone s'alimente gratuitement.")
+            if any(x != 0.0 for x in valeur(ni, "export_price")) and _est(valeur(ni, "max_yearly_energy_export"), 0.0):
+                avis.append(f"Le réseau « {ni.name} » a un prix d'export mais max_yearly_energy_export=0 : il ne rachète "
+                            f"rien, la zone ne vend pas. Pour vendre, donnez un plafond annuel d'export en MWh.")
         if imports:
             for r in sorted(servies - set(imports)):
                 avis.append(f"La ressource « {r} » n'a pas de NetImport dans la zone {zone} alors qu'une autre en a "

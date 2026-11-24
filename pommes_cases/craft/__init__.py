@@ -262,7 +262,7 @@ def nombres_du_texte(texte: str) -> set[float]:
 
 
 _PARAM_MODELE = re.compile(r"cost|capacity|life_span|rate|ratio|factor|price|dissipation|emission|yearly|budget|"
-                           r"demand|planning_step|year_ref|duration|level")
+                           r"demand|planning_step|year_ref|duration|level|plafond|_mwh?$")
 _SAUF_FONCTIONS = {"subplots", "figure", "set_size_inches", "linspace", "arange", "range", "round", "legend",
                    "set_xlim", "set_ylim", "xlim", "ylim", "tight_layout", "bar", "hist", "text", "annotate"}
 _SAUF_MOTS = {"figsize", "lw", "linewidth", "alpha", "fontsize", "dpi", "s", "markersize", "bins", "rotation",

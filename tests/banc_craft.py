@@ -6,8 +6,11 @@
 Pour chaque séquence de ``tests/banc_craft_demandes.yaml`` : un vrai noyau du venv part du notebook premier_modele
 (ses cellules de base), puis chaque demande passe par ``pommes_cases.craft.proposer`` (exactement ce que fait la
 commande) ; la cellule proposée est exécutée ; en cas d'erreur, deux relances au plus avec l'erreur, comme un élève
-qui relance ``%%craft``. Après la cellule, le banc lit l'inventaire du noyau et compare à l'attendu : composants,
-coefficients, figure, sortie, valeur à renseigner, nombres non sourcés, et ce que le contrôle a signalé.
+qui relance ``%%craft``. Pour une demande qui attend une valeur que personne n'a donnée (``a_renseigner``), une
+cellule qui laisse ``A_RENSEIGNER`` et s'arrête faute de cette valeur est la bonne réponse : l'élève la renseigne, il
+ne relance pas (case ⏸, comptée comme exécutée). Après la cellule, le banc lit l'inventaire du noyau et compare à
+l'attendu : composants, coefficients, figure, sortie, valeur à renseigner, nombres non sourcés, et ce que le contrôle a
+signalé.
 
 Rapports : ``docs/craft/banc/<tag>_<modele>/passage_<k>.md`` et ``synthese.md``.
 """
@@ -15,6 +18,7 @@ Rapports : ``docs/craft/banc/<tag>_<modele>/passage_<k>.md`` et ``synthese.md``.
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import json
 import os
@@ -100,6 +104,15 @@ def _egal(a, b) -> bool:
         return a == b
 
 
+def _emploie_a_renseigner(code: str) -> bool:
+    """A_RENSEIGNER est lu par le code (pas seulement cité dans un commentaire)."""
+    try:
+        return any(isinstance(n, ast.Name) and n.id == C.MOT_A_RENSEIGNER and isinstance(n.ctx, ast.Load)
+                   for n in ast.walk(ast.parse(code)))
+    except SyntaxError:
+        return False
+
+
 def verifier_sens(attendu: dict, nouveaux: dict, sortie: str, images: int, prop) -> list[tuple[str, bool, str]]:
     """Les vérifications de sens : (nom, ok, détail)."""
     checks = []
@@ -132,7 +145,7 @@ def verifier_sens(attendu: dict, nouveaux: dict, sortie: str, images: int, prop)
                 ok, detail = False, f"« {m.group(1)} » illisible"
         checks.append((f"sortie /{attendu['sortie']}/", ok, detail))
     if attendu.get("a_renseigner"):
-        ok = prop is not None and prop.code is not None and C.MOT_A_RENSEIGNER in prop.code
+        ok = prop is not None and prop.code is not None and _emploie_a_renseigner(prop.code)
         checks.append(("laisse A_RENSEIGNER", ok, "oui" if ok else "non"))
     if attendu.get("nombres", True) and prop is not None:
         inventes = [a for a in prop.avertissements if a.startswith("Nombres que je ne retrouve")]
@@ -194,11 +207,17 @@ def passage(k: int, sequences: dict, dossier: Path, modele: str) -> list[dict]:
                     if erreur is None:
                         cellules.append(prop.code)
                         break
+                    if attendu.get("a_renseigner") and _emploie_a_renseigner(prop.code):
+                        break                                   # s'arrête faute de la valeur : l'élève la renseigne
                 duree = time.time() - t0
                 apres = noyau.json("__import__('pommes_cases.craft.controle', fromlist=['x']).inventaire(globals())")
                 nouveaux = {n: m for n, m in apres.items() if m["resolu"] and (n not in avant or m["id"] != avant[n]["id"])}
                 avant = apres
-                checks = verifier_sens(attendu, nouveaux, sortie, images, prop) if erreur is None else []
+                attend = erreur is not None and bool(attendu.get("a_renseigner")) and prop is not None \
+                    and prop.code is not None and _emploie_a_renseigner(prop.code)
+                if attend:                                      # rien n'est résolu : on ne juge que la valeur laissée
+                    attendu = {k: v for k, v in attendu.items() if k in ("a_renseigner", "nombres")}
+                checks = verifier_sens(attendu, nouveaux, sortie, images, prop) if erreur is None or attend else []
                 attrape, detail_att = defauts_attrapes(nouveaux)
                 controle = [a for m in nouveaux.values() for a in m["controle"]]
                 if controle:
@@ -207,7 +226,7 @@ def passage(k: int, sequences: dict, dossier: Path, modele: str) -> list[dict]:
                     rapport.append("### Sens\n\n" + "\n".join(f"- {'✓' if ok else '✗'} {n} ({d})" for n, ok, d in checks)
                                    + f"\n- défauts : {detail_att}\n")
                 lignes.append({"passage": k, "sequence": nom_seq, "n": j, "demande": demande,
-                               "execute": erreur is None, "essais": essais, "duree_s": round(duree, 1),
+                               "execute": erreur is None or attend, "attend": attend, "essais": essais, "duree_s": round(duree, 1),
                                "sens": all(ok for _, ok, _ in checks) if checks else (erreur is None),
                                "sens_detail": [n for n, ok, _ in checks if not ok],
                                "defauts": attrape, "nombres": not any(n == "aucun nombre inventé" and not ok
@@ -241,12 +260,12 @@ def synthese(lignes: list[dict], dossier: Path, modele: str, tag: str) -> str:
             l = next((x for x in lignes if x["passage"] == k and x["sequence"] == seq and x["n"] == n), None)
             if l is None:
                 cases.append("—"); continue
-            s = ("✓" if l["execute"] else "✗") + ("✓" if l["sens"] else "✗") + \
+            s = ("⏸" if l.get("attend") else "✓" if l["execute"] else "✗") + ("✓" if l["sens"] else "✗") + \
                 ("·" if l["defauts"] is None else "✓" if l["defauts"] else "✗") + ("✓" if l["nombres"] else "✗")
             cases.append(f"{s} {l['duree_s']:.0f} s" + (f" ({l['essais']} essais)" if l["essais"] > 1 else "")
                          + (f" {l['sens_detail']}" if l["sens_detail"] else ""))
         out.append(f"| {seq}{n} {demande} | " + " | ".join(cases) + " |")
-    out.append("\nLecture d'une case : s'exécute / sens juste / défauts attrapés (· : rien à attraper) / aucun nombre "
+    out.append("\nLecture d'une case : s'exécute (⏸ : s'arrête faute de la valeur à renseigner, ce qui est attendu) / sens juste / défauts attrapés (· : rien à attraper) / aucun nombre "
                "inventé, puis le temps de la demande, essais compris.")
     texte = "\n".join(out) + "\n"
     (dossier / "synthese.md").write_text(texte)

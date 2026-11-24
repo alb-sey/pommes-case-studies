@@ -101,6 +101,10 @@ def test_delestage_absent_import_gratuit_et_cout_nul():
     avis2 = "\n".join(controler(m2))
     assert "« coupure » coûte 0 €/MWh sans plafond" in avis2
     assert "« gaz » n'a pas de NetImport" in avis2
+    m3, zone3 = _base("f")                                     # un prix d'export, mais un plafond d'export à 0
+    zone3.components["reseau"].export_price = pl.DataFrame({"hour": range(H), "year_op": 2030, "export_price": 40.0})
+    assert any("ne rachète rien" in a for a in controler(m3))
+    assert not any("ne rachète rien" in a for a in controler(_base("g")[0]))
 
 
 def test_inventaire():
@@ -133,6 +137,11 @@ def test_nombres_non_sources():
     assert inconnus == ["1000 (power_capacity_investment_max, ligne 2)"], inconnus
     assert C.nombres_non_sources("x = 1e9\ny = 12345\nz = [i for i in range(0, 5000)]", sources, strictes) \
         == ["1e+09 (ligne 1)", "12345 (ligne 2)"]
+    # le plafond de l'exemple « revendre » (2 000 MWh) n'est pas une valeur sourcée : recopié, il est signalé
+    demande = "permets à la zone de vendre son surplus au réseau"
+    assert C.nombres_non_sources("m, z = modele_avec_revente('r', plafond_mwh=2000.0)",
+                                 "\n".join([systeme, demande]), "\n".join([C.sources_strictes(systeme), demande])) \
+        == ["2000 (plafond_mwh, ligne 1)"]
 
 
 def test_verifier_a_renseigner_et_proposer_sans_serveur():

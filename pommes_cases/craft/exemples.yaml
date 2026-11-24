@@ -199,7 +199,7 @@ exemples:
   cellule: |
     from pommes_craft import Area, Demand, EconomicHypothesis, EnergyModel, LoadShedding, NetImport, Spillage, TimeStepManager
 
-    def modele_avec_revente(nom):
+    def modele_avec_revente(nom, plafond_mwh):
         """Comme modele_de_base, mais le réseau rachète au prix d'export de la série p, dans un plafond annuel."""
         m = EnergyModel(name=nom, hours=list(range(8760)), year_ops=[2030], year_invs=[2030], year_decs=[2055],
                         modes=[], resources=["electricity"], solver_name="highs", solver_options={"output_flag": False})
@@ -214,10 +214,10 @@ exemples:
             zone.add_component(NetImport(name="reseau", resource="electricity",
                                          import_price=p.select("hour", "year_op", "import_price"),
                                          export_price=p.select("hour", "year_op", "export_price"),
-                                         max_yearly_energy_export=2000.0))   # demande : 2 000 MWh par an
+                                         max_yearly_energy_export=plafond_mwh))
         return m, zone
 
-    m_revente, zone_revente = modele_avec_revente("reseau_pv_revente")
+    m_revente, zone_revente = modele_avec_revente("reseau_pv_revente", plafond_mwh=2000.0)   # demande : 2 000 MWh par an ; sans plafond donné : A_RENSEIGNER
     with m_revente.context():
         zone_revente.add_component(pv())
     m_revente.run(store_linopy_model=True)
@@ -304,9 +304,9 @@ exemples:
     with m_2040.context():
         zone_2040.add_component(pv())
     m_2040.run(store_linopy_model=True)
-    p = p_2030                                              # on remet la série de l'étape 1
+    p_2040, p = p, p_2030                                   # on remet la série de l'étape 1
     cap = float(m_2040.linopy_model.solution["planning_conversion_power_capacity"].sel(conversion_tech="pv").sum())
-    print(f"prix moyen 2040 {p_2030['import_price'].mean():.1f} → PV {cap:.3f} MW, coût total {m_2040.linopy_model.objective.value:,.2f} €")
+    print(f"prix moyen 2040 {p_2040['import_price'].mean():.1f} → PV {cap:.3f} MW, coût total {m_2040.linopy_model.objective.value:,.2f} €")
   phrase: >
     Cette cellule remplace la série de prix lue par `modele_de_base` par celle de 2040, construit et résout une variante, puis remet la série de 2030.
 

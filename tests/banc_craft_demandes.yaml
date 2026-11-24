@@ -68,9 +68,10 @@ sequences:
           attributs: {ConversionTechnology: {invest_cost: 250000, finance_rate: 0.04}}
           sortie: "MW"
       - demande: permets à la zone de vendre son surplus au réseau
-        attendu:
+        attendu:                    # sans plafond donné : max_yearly_energy_export=A_RENSEIGNER, ni 0.0 ni un plafond inventé
           classes: {NetImport: 1}
           sortie: "MW|MWh|€"
+          a_renseigner: true
       - demande: remplace le délestage interdit par un délestage à 5 000 €/MWh
         attendu:
           attributs: {LoadShedding: {cost: 5000}}
