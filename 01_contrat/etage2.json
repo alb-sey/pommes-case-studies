@@ -1,21 +1,21 @@
 {
 "meta": {
-"date": "2026-11-23",
-"commit": "406887a",
+"date": "2026-11-24",
+"commit": "d93c12f",
 "machine": "macOS-26.6.2-arm64-arm-64bit",
 "n_resolutions": 10,
-"temps_total_s": 287.3,
+"temps_total_s": 283.8,
 "solveur": "HiGHS",
 "annee": 2035,
 "ws": "WS037",
-"empreinte": "1aa35efcc49b",
+"empreinte": "ffebca155552",
 "empreintes": {
 "01_contrat/etage2.py": "dad8be1915cd",
 "01_contrat/analyse.py": "d8f3e01302d5",
 "01_contrat/hypotheses.yaml": "f6cf6513dedc",
 "F_interconnexion/model.py": "ec46aca19df6",
-"F_interconnexion/hypotheses.yaml": "3437c70cf1ce",
-"pommes_cases/europe.py": "b9c121057f1f"
+"F_interconnexion/hypotheses.yaml": "54f0469de556",
+"pommes_cases/europe.py": "43ce57e1278a"
 },
 "modele": "F_interconnexion, configuration « europe » (sept zones modélisées), parc du TYNDP 2026 NT+",
 "versions": {
@@ -28,103 +28,103 @@
 "resolutions": [
 {
 "id": "base_+0",
-"construction_s": 3.8,
-"resolution_s": 25.45,
+"construction_s": 4.03,
+"resolution_s": 26.67,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 32.3,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 33.6,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "pv_+10",
-"construction_s": 3.69,
-"resolution_s": 25.66,
+"construction_s": 3.74,
+"resolution_s": 27.89,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 32.4,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 34.8,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "pv_+20",
-"construction_s": 3.64,
-"resolution_s": 25.75,
+"construction_s": 3.65,
+"resolution_s": 25.38,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 32.5,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 31.8,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "pv_+40",
-"construction_s": 3.69,
-"resolution_s": 26.27,
+"construction_s": 3.65,
+"resolution_s": 24.81,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 33.1,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 31.6,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_terrestre_+10",
-"construction_s": 3.58,
-"resolution_s": 24.19,
+"construction_s": 3.48,
+"resolution_s": 25.6,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 30.6,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 31.9,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_terrestre_+20",
-"construction_s": 3.35,
-"resolution_s": 23.96,
+"construction_s": 3.55,
+"resolution_s": 23.56,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 30.2,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 29.9,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_terrestre_+40",
-"construction_s": 3.43,
-"resolution_s": 23.82,
+"construction_s": 3.68,
+"resolution_s": 22.68,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 30.3,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 29.2,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_mer_+10",
-"construction_s": 3.63,
-"resolution_s": 25.88,
+"construction_s": 3.49,
+"resolution_s": 23.79,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 32.7,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 30.2,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_mer_+20",
-"construction_s": 3.61,
-"resolution_s": 25.63,
+"construction_s": 3.6,
+"resolution_s": 22.25,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 32.2,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 28.6,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "id": "eolien_mer_+40",
-"construction_s": 3.44,
-"resolution_s": 24.82,
+"construction_s": 3.48,
+"resolution_s": 24.85,
 "variables": 3198474,
 "contraintes": 3137440,
-"total_s": 31.1,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"total_s": 31.0,
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 }
 ],
 "tables": {
@@ -141,8 +141,8 @@
 "paiement_kw": 201.2798,
 "prix_exercice": 79.9981,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.0
 },
 {
@@ -157,8 +157,8 @@
 "paiement_kw": 234.0434,
 "prix_exercice": 79.9981,
 "heures_sous_5": 328,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.1628
 },
 {
@@ -173,8 +173,8 @@
 "paiement_kw": 253.7077,
 "prix_exercice": 79.9981,
 "heures_sous_5": 492,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.2605
 },
 {
@@ -189,8 +189,8 @@
 "paiement_kw": 278.295,
 "prix_exercice": 79.9981,
 "heures_sous_5": 942,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.3826
 },
 {
@@ -205,8 +205,8 @@
 "paiement_kw": 54.5869,
 "prix_exercice": 50.3157,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.0
 },
 {
@@ -221,8 +221,8 @@
 "paiement_kw": 66.4001,
 "prix_exercice": 50.3157,
 "heures_sous_5": 276,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.2164
 },
 {
@@ -237,8 +237,8 @@
 "paiement_kw": 75.5623,
 "prix_exercice": 50.3157,
 "heures_sous_5": 398,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.3843
 },
 {
@@ -253,8 +253,8 @@
 "paiement_kw": 87.3596,
 "prix_exercice": 50.3157,
 "heures_sous_5": 655,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.6004
 },
 {
@@ -269,8 +269,8 @@
 "paiement_kw": 40.7889,
 "prix_exercice": 57.2534,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.0
 },
 {
@@ -285,8 +285,8 @@
 "paiement_kw": 44.2655,
 "prix_exercice": 57.2534,
 "heures_sous_5": 340,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.0852
 },
 {
@@ -301,8 +301,8 @@
 "paiement_kw": 46.6742,
 "prix_exercice": 57.2534,
 "heures_sous_5": 469,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.1443
 },
 {
@@ -317,8 +317,8 @@
 "paiement_kw": 51.0337,
 "prix_exercice": 57.2534,
 "heures_sous_5": 709,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b",
+"commit": "d93c12f",
+"empreinte": "ffebca155552",
 "hausse_paiement": 0.2512
 }
 ],
@@ -335,8 +335,8 @@
 "paiement_kw": 40.7889,
 "prix_exercice": 57.2534,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "filiere": "pv",
@@ -348,8 +348,8 @@
 "paiement_kw": 41.8327,
 "prix_exercice": 57.2534,
 "heures_sous_5": 673,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "filiere": "eolien_terrestre",
@@ -363,8 +363,8 @@
 "paiement_kw": 54.5869,
 "prix_exercice": 50.3157,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "filiere": "eolien_terrestre",
@@ -376,8 +376,8 @@
 "paiement_kw": 43.4165,
 "prix_exercice": 50.3157,
 "heures_sous_5": 673,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "filiere": "eolien_mer",
@@ -391,8 +391,8 @@
 "paiement_kw": 201.2798,
 "prix_exercice": 79.9981,
 "heures_sous_5": 215,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 },
 {
 "filiere": "eolien_mer",
@@ -404,8 +404,8 @@
 "paiement_kw": 185.7157,
 "prix_exercice": 79.9981,
 "heures_sous_5": 673,
-"commit": "406887a",
-"empreinte": "1aa35efcc49b"
+"commit": "d93c12f",
+"empreinte": "ffebca155552"
 }
 ]
 }
