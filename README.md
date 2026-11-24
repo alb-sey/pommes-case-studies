@@ -697,6 +697,19 @@ cas.
   en médiane (`docs/craft/banc/v4_gemma4_26b/synthese.md`) ; le modèle n'a plus oublié `finance_rate` une seule fois.
   Deux demandes faibles (vendre au réseau, prix de 2040) : deux lignes ajoutées à l'aide après la mesure, à
   remesurer. Mode d'emploi : `docs/craft.md`.
+- 24/11/2026 (nuit) — `%%craft` remesuré et corrigé (tâche 58b99902). Après les deux lignes ajoutées à l'aide, le banc
+  complet (3 passages, 16 demandes) donne 100 % de cellules qui s'exécutent et 100 % de cellules justes au sens du banc,
+  en 22 s par demande (`docs/craft/banc/v4.1_gemma4_26b/synthese.md`). Les prix de 2040 passent désormais à chaque
+  fois. Mais la vente au réseau était fausse sans que le banc le voie : le modèle écrivait un plafond d'export de 0,
+  ce qui interdit justement la vente. Quatre corrections : l'aide le dit en une ligne de même longueur, l'exemple
+  « revendre » passe le plafond en argument, un plafond recopié de l'exemple est signalé comme nombre non sourcé, et le
+  contrôle après la cellule signale un réseau qui a un prix d'export mais un plafond à 0. Le banc attend maintenant
+  qu'une demande sans plafond laisse la valeur à renseigner. Il accepte une cellule qui s'arrête faute de cette
+  valeur : c'est ce que l'élève doit compléter. Mesure finale des séquences touchées (3 passages,
+  `docs/craft/banc/v4.5_gemma4_26b/synthese.md`) : 96 % justes ; la vente au réseau est juste 2 fois sur 3, et la
+  troisième fois le contrôle signale l'erreur. Les étapes intermédiaires (v4.2 à v4.4) sont gardées dans le même
+  dossier. La clé de l'API de secours peut aussi s'écrire seule dans le fichier `~/.config/pommes_craft/cle`.
+  Tests sans serveur : 10.
 
 ## Licence
 

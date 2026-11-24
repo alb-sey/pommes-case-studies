@@ -73,8 +73,11 @@ Sans Ollama joignable et sans clé, la commande le dit et ne pose rien.
 Le banc `tests/banc_craft.py` fait passer seize demandes typiques, en quatre séquences qui partent du notebook
 `premier_modele`, chaque cellule proposée étant exécutée dans un vrai noyau, puis vérifiée : composants présents,
 coefficients attendus, figure produite, sortie lue, défauts attrapés par le contrôle, aucun nombre inventé. Les
-rapports sont dans `docs/craft/banc/`. Résultats sur gemma4:26b (Mac M3 Max, 24/11/2026, trois passages) : voir
-`docs/craft/banc/v4_gemma4_26b/synthese.md`.
+rapports sont dans `docs/craft/banc/`. Résultats sur gemma4:26b (Mac M3 Max, 24/11/2026, trois passages) : toutes
+les cellules s'exécutent et sont justes au sens du banc, en 22 s par demande
+(`docs/craft/banc/v4.1_gemma4_26b/synthese.md`). Après la correction de la vente au réseau, la mesure des séquences
+b et d (`docs/craft/banc/v4.5_gemma4_26b/synthese.md`) donne 96 % de cellules justes. Vendre au réseau
+sans plafond donné reste la demande la plus fragile : relisez le plafond d'export.
 
 Pour refaire la mesure, Ollama lancé et le modèle téléchargé (`ollama pull gemma4:26b`) :
 
