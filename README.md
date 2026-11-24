@@ -10,6 +10,7 @@ Ils accompagnent la formation « Évolution du système électrique dans un cont
 
 | cas | question |
 |---|---|
+| [`premier_modele/`](premier_modele/) | Premiers pas : un modèle pommes_craft en huit étapes (point de départ du parcours, à faire avant les cas) |
 | [`00_prix/`](00_prix/) | Les scénarios de prix horaires : pourquoi divergent-ils ? |
 | [`01_contrat/`](01_contrat/) | Le contrat qui fait construire le solaire et l'éolien vaut-il ce qu'il coûte ? (cas méthodologique) |
 | [`02_resoudre/`](02_resoudre/) | Résoudre plus vite sans changer la décision : un parc à dimensionner sur plusieurs années météo (cas méthodologique) |
@@ -33,7 +34,7 @@ Le premier cas du dépôt (Fos-sur-Mer : stockage d'hydrogène et hybridation, o
 sur les jeux de prix publiés ; son dossier `cas_fos_h2_stockage/` a été retiré le 11/11/2026 (il reste dans
 l'historique git).
 
-Chaque dossier a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
+Chaque dossier de cas a son `README.md` (reproduire), son `hypotheses.yaml` (valeur, unité, source, statut de chaque
 hypothèse), son `notebook.ipynb` exécuté et sa `page.html` autonome.
 
 ## Faire un cas : le gabarit
