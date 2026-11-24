@@ -22,7 +22,7 @@ variables d'environnement, ou ``pommes_cases.craft.regler(...)`` :
 
 - ``POMMES_CRAFT_HOTE`` (sinon ``OLLAMA_HOST``, sinon ``http://localhost:11434``) et ``POMMES_CRAFT_MODELE``
   (``gemma4:26b``) ;
-- ``POMMES_CRAFT_CLE`` (sinon ``ANTHROPIC_API_KEY``) et ``POMMES_CRAFT_SECOURS_MODELE`` (``claude-haiku-4-5``) ;
+- ``POMMES_CRAFT_CLE`` (sinon ``ANTHROPIC_API_KEY``) et ``POMMES_CRAFT_SECOURS_MODELE`` (``claude-haiku-5-5``) ;
 - ``POMMES_CRAFT_DELAI`` : secondes d'attente d'Ollama avant le secours (60).
 
 ``proposer()`` est la fonction que la commande et le banc d'essai (``tests/banc_craft.py``) appellent tous deux.
@@ -51,7 +51,7 @@ ICI = Path(__file__).parent
 AIDE = ICI / "aide.md"
 EXEMPLES = ICI / "exemples.yaml"
 MODELE_OLLAMA = "gemma4:26b"
-MODELE_SECOURS = "claude-haiku-4-5"
+MODELE_SECOURS = "claude-haiku-5-5"
 #: budget de caractères pour les cellules envoyées (≈ 6 000 jetons)
 BUDGET_CELLULES = 21_000
 MOT_A_RENSEIGNER = "A_RENSEIGNER"

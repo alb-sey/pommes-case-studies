@@ -1,0 +1,44 @@
+[
+ {
+  "passage": 1,
+  "sequence": "a",
+  "n": 1,
+  "demande": "rajoute-moi une centrale PV",
+  "execute": true,
+  "essais": 1,
+  "duree_s": 5.2,
+  "sens": true,
+  "sens_detail": [],
+  "defauts": null,
+  "nombres": true,
+  "modele": "claude-haiku-5-5"
+ },
+ {
+  "passage": 1,
+  "sequence": "a",
+  "n": 2,
+  "demande": "donne-moi une visualisation de la production PV simulée et des prix",
+  "execute": true,
+  "essais": 1,
+  "duree_s": 2.8,
+  "sens": true,
+  "sens_detail": [],
+  "defauts": null,
+  "nombres": true,
+  "modele": "claude-haiku-5-5"
+ },
+ {
+  "passage": 1,
+  "sequence": "a",
+  "n": 3,
+  "demande": "ajoute une batterie de 2 h dont pommes choisit la taille, et dis-moi la taille choisie",
+  "execute": true,
+  "essais": 1,
+  "duree_s": 11.0,
+  "sens": true,
+  "sens_detail": [],
+  "defauts": null,
+  "nombres": true,
+  "modele": "claude-haiku-5-5"
+ }
+]

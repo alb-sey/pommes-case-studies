@@ -54,7 +54,7 @@ première ligne et vous le dit. C'est à vous de la chercher et de la sourcer.
 
 Par défaut, un modèle local servi par Ollama : `gemma4:26b`, sur la machine du JupyterHub (ou sur votre ordinateur si
 vous avez installé Ollama). Une réponse prend 4 à 10 secondes ; quand plusieurs personnes demandent en même temps,
-elles attendent un peu. En secours, si une clé d'API vous a été remise, l'API Anthropic (`claude-haiku-4-5`).
+elles attendent un peu. En secours, si une clé d'API vous a été remise, l'API Anthropic (`claude-haiku-5-5`).
 
 Réglages, par variables d'environnement ou par `pommes_cases.craft.regler(...)` :
 
@@ -63,7 +63,7 @@ Réglages, par variables d'environnement ou par `pommes_cases.craft.regler(...)`
 | `POMMES_CRAFT_HOTE` | l'adresse d'Ollama | `OLLAMA_HOST`, sinon `http://localhost:11434` |
 | `POMMES_CRAFT_MODELE` | le modèle Ollama | `gemma4:26b` |
 | `POMMES_CRAFT_CLE` | la clé de l'API de secours | `ANTHROPIC_API_KEY`, sinon aucune |
-| `POMMES_CRAFT_SECOURS_MODELE` | le modèle de secours | `claude-haiku-4-5` |
+| `POMMES_CRAFT_SECOURS_MODELE` | le modèle de secours | `claude-haiku-5-5` |
 | `POMMES_CRAFT_DELAI` | secondes d'attente d'Ollama avant le secours | 60 |
 
 Sans Ollama joignable et sans clé, la commande le dit et ne pose rien.
