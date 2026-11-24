@@ -123,8 +123,10 @@ M("""## 6. Limitations
 * **Storage is the TYNDP's own** (small batteries, pumped hydro), multiplied in the levers, plus a 100-hour
   iron-air storage in its own lever; long-duration hydrogen storage is not modelled (only a backup turbine with fuel
   bought at a fixed price).
-* **Demand response has no energy limit**: the TYNDP's 13 GW (5 to 700 €/MWh) run like a small peaking plant, about
-  54 TWh/yr in the base fleet.
+* **Demand response at constant capacity**: the TYNDP's 13 GW (5 to 700 €/MWh) are taken without the hourly profile
+  and activation duration the TYNDP gives, and run like a small peaking plant, about 54 TWh/yr in the base fleet.
+* **Pumped hydro and batteries** return 0.75 and 0.9 times their TYNDP power and energy (the brick's convention);
+  with electric-side capacities, the base fleet would shed 92.9 instead of 107.7 TWh/yr.
 
 ## 7. Going further (mini-projects)
 

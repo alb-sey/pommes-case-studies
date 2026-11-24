@@ -164,8 +164,15 @@ convention du modèle, 100 h d'énergie rendue), elle se trompe dans les deux se
 - Stockages = ceux du TYNDP (petites batteries, STEP), multipliés dans les leviers, plus un stockage de 100 h de type
   fer-air dans son levier ; pas de stockage long terme d'H₂ (seule une turbine de secours dont le combustible est
   acheté à prix fixe).
-- Les effacements du TYNDP (13 GW sur les quatre pays, de 5 à 700 €/MWh) n'ont pas de limite d'énergie : ils
-  produisent 53,6 TWh/an dans le parc de base (sans eux, 160,0 TWh délestés au lieu de 107,7).
+- Les effacements du TYNDP (13 GW sur les quatre pays, de 5 à 700 €/MWh) sont pris à capacité constante, sans le
+  profil horaire ni la durée d'activation que donne le TYNDP (`dsr_profile`, colonnes `hours` et `units`) : ils
+  produisent 53,6 TWh/an dans le parc de base (sans eux, 160,0 TWh délestés au lieu de 107,7). C'est dans
+  l'enveloppe annuelle du profil du TYNDP (environ 90 TWh/an pour FR, DE et ES), mais la France y plafonne à 5,5 GW au
+  lieu de 7,3.
+- STEP et batteries de la brique : la puissance du TYNDP borne la décharge en unités internes, si bien qu'elles ne
+  rendent que 0,75 et 0,9 fois leur puissance et leur énergie du TYNDP, et le pompage est borné par la puissance de
+  turbinage. En convention électrique, le parc de base délesterait 92,9 TWh/an au lieu de 107,7 (essai du
+  24/11/2026). Changement décidé pour après le cours du 30/11 (rubrique « Tranché »).
 - Coûts du stockage de 100 h hors du modèle, sur une grille grossière (0 / 50 / 100 / 200 GW, turbine ≤ 20 GW) ; les
   débits de charge et de décharge ne sont pas uniques (l'écrêtement est gratuit), le délestage l'est.
 - Pas de réseau intérieur, ni réserves, ni aléas ; prévision parfaite ; délestage à 3 000 €/MWh.
@@ -177,3 +184,9 @@ convention du modèle, 100 h d'énergie rendue), elle se trompe dans les deux se
   la brique europe ; les GW se répartissent entre les quatre pays au prorata de la demande nette annuelle moyenne ;
   « P GW, 100 h » = P GW électriques en charge comme en décharge et P × 100 h d'énergie rendue ; la grille fer-air
   est une quatrième famille de `results.json`, plafond du cas relevé à 45 résolutions dans les tests.
+- 24/11/2026 — Brique europe, après le cours du 30/11 (tâche c25b51ed) : STEP et batteries passent en convention
+  électrique, comme le fer-air (puissances de turbinage et de pompage, réservoir et volume du TYNDP pris comme
+  grandeurs électriques, après vérification dans la méthodologie du TYNDP) ; les effacements prennent les formes du
+  TYNDP (profil horaire `dsr_profile`, puis `hours` et `units` une fois leur sens vérifié), sans plafond d'énergie
+  inventé. Une seule session, puisque les deux relancent les mêmes cas (A avec sa calibration, B, F avec le calage
+  2040, G, cas 1).
