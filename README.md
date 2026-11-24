@@ -685,6 +685,19 @@ cas.
   rien ne change ; tout le fossile en PAC : 3,0 à 10,6 Md€/an (médiane 5,8), 0 à 49 GW ; surcoût convexe en S (≈ 2 puis
   ≈ 5 Md€/an par GW/°C, ≈ 22 GW de capacité ferme par GW/°C).
 
+- 24/11/2026 — L'aide `%%craft` (session de conception, tâche 2bd220ef ; mémo et Tranché dans
+  `Enseignement/ES-Elec-System/2026_12_ES/_brouillons/essai_craft_hub/DESIGN_CRAFT.md`). `pommes_cases/craft/` :
+  une commande de cellule qui demande à un modèle de langage local (Ollama, gemma4:26b ; API Anthropic en secours si
+  une clé est réglée) une cellule pommes_craft et la pose sous la demande sans l'exécuter ; vérifications avant la pose
+  (syntaxe, `A_RENSEIGNER`, nombres non sourcés) ; contrôle après chaque cellule des valeurs laissées au défaut qui
+  pèsent (`finance_rate` à 0 avec un investissement, durée de vie à 5 ans, composant sans coût, délestage ou import
+  gratuit, coût nul). Aide v4 et 20 exemples (13 envoyés au modèle). Tests sans serveur : `tests/test_craft.py`
+  (9). Banc : `tests/banc_craft.py` (16 demandes en 4 séquences, vérificateur de sens) ; sur gemma4:26b, Mac M3 Max,
+  3 passages : 94 % des cellules s'exécutent, 90 % sont justes au sens, 96 % sans nombre inventé, 24 s par demande
+  en médiane (`docs/craft/banc/v4_gemma4_26b/synthese.md`) ; le modèle n'a plus oublié `finance_rate` une seule fois.
+  Deux demandes faibles (vendre au réseau, prix de 2040) : deux lignes ajoutées à l'aide après la mesure, à
+  remesurer. Mode d'emploi : `docs/craft.md`.
+
 ## Licence
 
 Code : MIT (voir `LICENSE`). Données : le système français et les sept zones du multi-nœuds sont sous CC BY 4.0

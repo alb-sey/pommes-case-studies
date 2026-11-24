@@ -43,3 +43,11 @@ Les valeurs attendues dépendent des versions épinglées dans [`../requirements
 pommes 0.11.0, pommes-craft 0.6.0, linopy 0.10.1, highspy 1.15.1 (solveur HiGHS), polars 2.1.0, numpy 2.5.4.
 Vérifiées le 24/11/2026 en Python 3.12.8 (macOS arm64). Un écart au centime près est normal, au pour cent ne l'est
 pas.
+
+## L'aide `%%craft`
+
+Une fois le dépôt trouvé par la première cellule, `%load_ext pommes_cases.craft` donne une commande de cellule qui écrit
+les gestes simples pour vous : « rajoute-moi une centrale PV », « trace la production PV et les prix », « ajoute une
+batterie de 2 h ». Elle pose la cellule sous votre demande sans l'exécuter ; vous la relisez et la lancez. Après chaque
+cellule, un contrôle signale les valeurs laissées au défaut qui pèsent (un taux de financement à 0, un délestage gratuit).
+Mode d'emploi, réglages et mesures : [`docs/craft.md`](../docs/craft.md).
