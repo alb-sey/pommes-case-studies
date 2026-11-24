@@ -1,15 +1,18 @@
 """Cas G — la grille : toutes les résolutions dont la page et le notebook ont besoin → ``results.json``.
 
-Trois familles, 21 résolutions au plus :
+Quatre familles, 44 résolutions :
 
 1. **Le scan des 30 années météo** de 2040 (3 lots de 10, poids égaux) au parc ~100 % EnR de base : bilan par année,
    pire semaine détectée sur les profils PECD et pire semaine de délestage du modèle ;
 2. **Les leviers** (:data:`model.VARIANTES`), chacun sur les 3 WS publiés de 2040 pondérés comme le TYNDP ;
 3. **La pire année météo** du scan, résolue seule avec extraits horaires pour chaque levier (la page montre la pire
-   semaine, heure par heure).
+   semaine, heure par heure) ;
+4. **Le stockage de 100 h (fer-air)** : multiplicateur des EnR × GW de fer-air × GW de turbine de secours
+   (``grille_*`` de ``hypotheses.yaml``), sur les 3 WS publiés ; les points déjà résolus en famille 2 (base,
+   ``h2_secours``, ``fer_air``) sont repris tels quels. Le coût de chaque point se calcule hors du modèle (``couts.py``).
 
-    python G_mix_100_enr/grid.py            # ≈ 20 min sur un portable récent (HiGHS)
-    python G_mix_100_enr/grid.py --rapide   # 2 WS du scan + base, ≈ 2 min : contrôle d'installation
+    python G_mix_100_enr/grid.py            # ≈ 40 min sur un portable récent (HiGHS)
+    python G_mix_100_enr/grid.py --rapide   # 2 WS du scan + base + un point fer-air, ≈ 3 min : contrôle d'installation
 """
 
 from __future__ import annotations
@@ -31,6 +34,24 @@ from pommes_cases.results import write_results
 PAR_RESOLUTION = 10  # WS par résolution dans le scan
 
 
+def points_fer_air() -> list[tuple[float, float, float]]:
+    """Les points (multiplicateur des EnR, GW de fer-air, GW de turbine sur les quatre pays) de la famille 4."""
+    return [(float(k), float(fa), float(tu)) for k in M.H.value("grille_vre") for fa in M.H.value("grille_fer_air_gw")
+            for tu in M.H.value("grille_turbine_gw")]
+
+
+def variante_fer_air(k: float, fa: float, tu: float) -> dict:
+    """La variante de :func:`model.capacites` d'un point : la turbine se répartit à parts égales (comme ``h2_secours``)."""
+    var = {}
+    if k != 1.0:
+        var["vre"] = k
+    if fa > 0:
+        var["fer_air_gw"] = fa
+    if tu > 0:
+        var["h2_gw"] = tu / len(M.ZONES_G)
+    return var
+
+
 def main(rapide: bool = False) -> None:
     logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
     t0 = time.perf_counter()
@@ -38,6 +59,7 @@ def main(rapide: bool = False) -> None:
     ws3 = E.ws_publies(M.ANNEE)          # les 3 WS publiés, pondérés comme le TYNDP
     ws30 = M.tous_les_ws() if not rapide else M.tous_les_ws()[:2]
     variantes_noms = M.VARIANTES if not rapide else {"base": {}}
+    points_fa = points_fer_air() if not rapide else [(1.0, 50.0, 0.0)]
 
     # 1. scan des 30 WS, parc de base
     scan, solves = [], []
@@ -75,10 +97,31 @@ def main(rapide: bool = False) -> None:
               flush=True)
     var_pire = pd.concat(var_pire, ignore_index=True)
 
+    # 4. le stockage de 100 h : EnR × fer-air × turbine, sur les 3 WS publiés (points de la famille 2 repris)
+    deja = {(1.0, 0.0, 0.0): "base", (1.0, 0.0, 4 * M.V("h2_secours_gw_par_pays")): "h2_secours",
+            (1.0, M.V("fer_air_gw"), 0.0): "fer_air"}
+    fa_rows = []
+    for k, fa, tu in points_fa:
+        if (k, fa, tu) in deja and deja[(k, fa, tu)] in set(variantes.variante):
+            b = variantes[variantes.variante == deja[(k, fa, tu)]].drop(columns="variante").reset_index(drop=True)
+            source = f"var3ws_{deja[(k, fa, tu)]}"
+        else:
+            b, info, _ = M.resoudre(ws3, variante_fer_air(k, fa, tu))
+            source = f"fer_air_{k:g}_{fa:g}_{tu:g}"
+            solves.append({"id": source, **info})
+            print(f"fer-air EnR ×{k:g}, {fa:g} GW, turbine {tu:g} GW : {info['resolution_s']:.0f} s, délestage pondéré "
+                  f"{float((b.defaillance_gwh * b.poids).sum()):.0f} GWh", flush=True)
+        b.insert(0, "turbine_gw", tu)
+        b.insert(0, "fer_air_gw", fa)
+        b.insert(0, "vre", k)
+        b.insert(0, "resolution", source)
+        fa_rows.append(b)
+    fer_air = pd.concat(fa_rows, ignore_index=True)
+
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     write_results(out, {"scan": scan.to_dict("records"), "variantes": variantes.to_dict("records"),
                         "variante_pire": var_pire.to_dict("records"), "extraits": [{"variante": k, **v} for k, v in ext.items()],
-                        "mix": M.bilan_mix()},
+                        "fer_air": fer_air.to_dict("records"), "mix": M.bilan_mix()},
                   solves, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE, zones=list(M.ZONES_G),
                   ws_pire=ws_pire, semaine_pire=sem_pire,
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),

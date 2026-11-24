@@ -17,7 +17,9 @@ semaine du modèle dit si la semaine passe.
 
 **Les leviers** (:data:`VARIANTES`), chacun rejoué sur les 3 WS publiés de 2040 et sur la pire année météo : batteries
 × k, énergie STEP × k, turbine à hydrogène de secours (combustible H₂ à ``valeur_h2``), nucléaire français rajouté,
-interconnexions FR + x GW, et « sans stockage » (batteries et STEP à zéro).
+interconnexions FR + x GW, « sans stockage » (batteries et STEP à zéro) et un stockage de 100 h de type fer-air
+(``fer_air_gw`` GW sur les quatre pays, répartis au prorata de la demande, :func:`parts_fer_air`), que ``grid.py``
+balaie aussi avec le surdimensionnement et la turbine (son coût se calcule hors du modèle, dans ``couts.py``).
 
 Un WS hors des trois publiés par le TYNDP (le scan des 30) : facteurs de charge du PECD de ce WS, demande, flux et
 lacs remplacés par la moyenne horaire des WS publiés (repli de :mod:`pommes_cases.europe`, noté dans
@@ -83,6 +85,16 @@ def facteur_echelle(zone: str) -> float:
     return (dem * (1 + V("marge")) - lac) / den
 
 
+def parts_fer_air() -> dict[str, float]:
+    """La part de chaque pays dans le stockage fer-air : sa demande nette annuelle moyenne (3 WS publiés) sur celle des
+    quatre pays (répartition tranchée le 24/11/2026)."""
+    st = statuts()
+    dem = {z: float(np.mean([E.entrees(ANNEE, w, z, st).demande_nette.sum() for w in E.ws_publies(ANNEE)]))
+           for z in ZONES_G}
+    tot = sum(dem.values())
+    return {z: d / tot for z, d in dem.items()}
+
+
 def capacites(zone: str, var: dict | None = None) -> dict:
     """Les capacités de ``zone`` pour le parc ~100 % EnR, plus la variante ``var`` (voir :data:`VARIANTES`)."""
     p = dict(E.parc(ANNEE, zone))
@@ -112,6 +124,9 @@ def capacites(zone: str, var: dict | None = None) -> dict:
         p["th:h2_secours:combustible:hydrogene"] = 1.0
     if zone == "FR" and "nuc_fr_gw" in var:
         p["capacite_nucleaire"] = var["nuc_fr_gw"] * 1000
+    if var.get("fer_air_gw"):  # stockage de 100 h : la part du pays (valeurs de hypotheses.yaml, vérifiées par un test)
+        p["capacite_fer_air"] = var["fer_air_gw"] * 1000 * V(f"part_fer_air_{zone.lower()}")
+        p["energie_fer_air"] = p["capacite_fer_air"] * V("duree_fer_air")
     return p
 
 
@@ -136,7 +151,13 @@ VARIANTES = {
     "nuc_fr": {"nuc_fr_gw": V("nuc_fr_gw")},
     "ntc_plus": {"ntc_gw": V("ntc_plus_gw")},
     "sans_stockage": {"sans_stockage": True},
+    "fer_air": {"fer_air_gw": V("fer_air_gw")},
 }
+
+
+def dissipation_horaire() -> float:
+    """L'autodécharge du fer-air (%/jour dans hypotheses.yaml) en part de l'énergie stockée perdue par heure."""
+    return 1 - (1 - V("autodecharge_fer_air") / 100) ** (1 / 24)
 
 
 # --------------------------------------------------------------------------- détection de la pire semaine
@@ -177,7 +198,8 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
     m = E.modele("cas_G", ANNEE, list(ws), statuts=statuts(), capacites=caps, ntc=ntc,
                  valeur_h2=V("valeur_h2"), defaillance=V("defaillance"),
                  rendement_step=V("rendement_step"), rendement_batterie=V("rendement_batterie"), hurdle=V("hurdle"),
-                 achat_h2=V("valeur_h2") if "h2_gw" in var else None)
+                 achat_h2=V("valeur_h2") if "h2_gw" in var else None,
+                 rendement_fer_air=V("rendement_fer_air"), dissipation_fer_air=dissipation_horaire())
     lp = solve_with_extra_constraints(m, E.hooks(m))
     sol = lp.solution
     shed = sol["operation_load_shedding_power"].sel(resource=E.ELEC)
@@ -188,6 +210,22 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
     def sto_texte(tech: str, y: int) -> float:
         return 0.0 if sto is None else sum(
             float(sto.sel(area=z, year_op=y, storage_tech=tech).sum()) for z in ZONES_G)
+
+    def fer_air(variable: str, z: str, y: int) -> float:
+        """Électricité absorbée (``power_in``) ou rendue (``power_out`` × rendement : pommes compte la sortie en
+        unités internes) par le fer-air de ``z`` sur l'année ``y``, MWh."""
+        v = sol.get(f"operation_storage_{variable}")
+        if v is None or "fer_air" not in v.storage_tech.values or z not in v.area.values:
+            return 0.0
+        v = v.sel(area=z, year_op=y, storage_tech="fer_air")
+        e = float((v.sel(resource=E.ELEC) if "resource" in v.dims else v).sum())
+        return e * V("rendement_fer_air") if variable == "power_out" else e
+
+    def turbine(y: int) -> float:
+        """Production de la turbine de secours à H₂ sur les quatre pays (MWh)."""
+        if "h2_secours" not in conv.conversion_tech.values:
+            return 0.0
+        return sum(float(conv.sel(area=z, year_op=y, conversion_tech="h2_secours").sum()) for z in ZONES_G)
     pr = E.prix_zones(m, lp)
     fl = E.flux(m, lp)
     poids = m.meta["poids"]
@@ -215,7 +253,11 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
                      "semaine_detectee": k, "residu_detecte_gwh": res_pire / 1e3,
                      "enr_twh": enr_twh, "lac_twh": lac_twh, "batterie_gwh": bat_gwh, "step_gwh": step_gwh,
                      "import_fr_twh": -imp / 1e6, "prix_moyen_fr": float(pr["FR"][y].mean()),
-                     "prix_max_fr": float(pr["FR"][y].max()), "cout_meur": E.couts_par_annee(m, lp)[y] / 1e6})
+                     "prix_max_fr": float(pr["FR"][y].max()), "cout_meur": E.couts_par_annee(m, lp)[y] / 1e6,
+                     "turbine_twh": turbine(y) / 1e6,
+                     "fer_air_charge_twh": sum(fer_air("power_in", z, y) for z in ZONES_G) / 1e6,
+                     "fer_air_decharge_twh": sum(fer_air("power_out", z, y) for z in ZONES_G) / 1e6,
+                     **{f"fer_air_decharge_{z.lower()}_twh": fer_air("power_out", z, y) / 1e6 for z in ZONES_G}})
     b = pd.DataFrame(rows)
     info = {**m.solve_times, "variables": int(lp.nvars), "contraintes": int(lp.ncons), "annees": len(ws),
             "ws_moyenne_horaire": m.meta["ws_moyenne_horaire"], "total_s": time.perf_counter() - t0}
@@ -232,12 +274,17 @@ def resoudre(ws: list[str], var: dict | None = None, extraits: tuple[str, ...] =
             if sto is not None else np.zeros(n_ext)
         step_h = sum(sto.sel(area=z, year_op=y, storage_tech="step").values for z in ZONES_G)[sl] / 1e3 \
             if sto is not None else np.zeros(n_ext)
+        fa = [z for z in ZONES_G if sto is not None and "fer_air" in sto.storage_tech.values
+              and float(caps[z].get("capacite_fer_air", 0)) > 0]
+        fa_h = sum(sto.sel(area=z, year_op=y, storage_tech="fer_air").values for z in fa)[sl] / 1e3 \
+            if fa else np.zeros(n_ext)
         ext[w] = {"semaine": k, "debut": sl.start,
                   "demande_gw": (dem[sl] / 1e3).round(1).tolist(),
                   "enr_gw": (enr[sl] / 1e3).round(1).tolist(),
                   "lac_gw": (sum(conv.sel(area=z, year_op=y, conversion_tech="lac").values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
                   "batterie_gw": bat_h.round(2).tolist(),
                   "step_gw": step_h.round(2).tolist(),
+                  "fer_air_gw": np.asarray(fa_h).round(2).tolist(),
                   "defaillance_gw": (sum(shed.sel(area=z, year_op=y).values for z in ZONES_G)[sl] / 1e3).round(2).tolist(),
                   "prix_fr": np.minimum(pr["FR"][y][sl], 3000).round(0).tolist()}
     return b, info, ext

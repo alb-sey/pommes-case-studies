@@ -16,7 +16,8 @@ Dans une zone modélisée : nucléaire (disponibilité hebdomadaire tirée de la
 thermiques une par une (combustible, CO₂, coût variable du CommonData ; turbines à hydrogène au prix ``valeur_h2``),
 PV, éolien (facteurs de charge du PECD 2026 au même WS), lacs (énergie de chaque semaine), STEP, batteries,
 effacements par bande de prix, électrolyseurs en tranches qui achètent sous leur seuil de prix (courbe de demande lue
-dans les sorties du TYNDP), défaillance à 3 000 €/MWh ;
+dans les sorties du TYNDP), défaillance à 3 000 €/MWh, et, si on lui donne une capacité (clés ``capacite_fer_air``
+et ``energie_fer_air``, absentes du TYNDP), un stockage de longue durée de type fer-air (cas G) ;
 le reste (demande, recharge des VE, pompes à chaleur, fil de l'eau, autres productions) est pris tel quel dans le TYNDP.
 Un WS hors des trois publiés par le TYNDP (scan des 30 WS, cas G) : facteurs de charge du PECD de ce WS, demande,
 flux et lacs remplacés par la moyenne horaire des WS publiés (noté dans ``model.meta["ws_moyenne_horaire"]``).
@@ -68,6 +69,8 @@ DEFAILLANCE = 3000.0  # €/MWh
 HURDLE = 0.01         # €/MWh par MWh transporté : départage les flux de sens opposés sans changer les prix
 RENDEMENT_STEP = 0.75     # rendement d'un cycle (pompage puis turbinage)
 RENDEMENT_BATTERIE = 0.9  # rendement d'un cycle
+RENDEMENT_FER_AIR = 0.45  # rendement d'un cycle d'un stockage de 100 h fer-air (DOE 2023, cas G)
+DISSIPATION_FER_AIR = 0.0  # part de l'énergie stockée perdue par heure (aucune donnée de système : 0)
 
 
 class EuropeIntegrityError(IntegrityError):
@@ -264,7 +267,8 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
            prix_co2: float | None = None, ve=None, folder: Path | None = None,
            rendement_step: float = RENDEMENT_STEP, rendement_batterie: float = RENDEMENT_BATTERIE,
            hurdle: float = HURDLE, achat_h2: float | None = None,
-           raretes_h2: tuple = RARETES_H2) -> EnergyModel:
+           raretes_h2: tuple = RARETES_H2, rendement_fer_air: float = RENDEMENT_FER_AIR,
+           dissipation_fer_air: float = DISSIPATION_FER_AIR) -> EnergyModel:
     """Le modèle multi-nœuds de ``annee``, une année d'exploitation par WS de ``ws`` (1, 2…).
 
     ``statuts`` : ``{zone: "modele" | "prix" | "fixe"}`` (défaut : les sept modélisées). ``prix`` : prix des zones au
@@ -282,6 +286,10 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
     ``raretes_h2`` : tranches de rareté des turbines à hydrogène, ``[(part de la capacité, marge €/MWh H₂), …]``
     (:func:`tranches_h2`), pour reproduire les heures de rareté où le prix du H₂ s'envole (TYNDP 2040) ; vide par
     défaut, les turbines H₂ brûlant à ``valeur_h2`` sans marge.
+    ``rendement_fer_air``, ``dissipation_fer_air`` : rendement d'un cycle et perte horaire (part de l'énergie stockée)
+    du stockage fer-air, présent seulement dans les zones dont ``capacites`` donne ``capacite_fer_air`` (MW électriques,
+    en charge comme en décharge) et ``energie_fer_air`` (MWh électriques rendus) ; la borne de charge est un crochet
+    (:func:`fer_air_hook`, compris dans :func:`hooks`).
     """
     st = {z: "modele" for z in ZONES} | (statuts or {})
     modelees = [z for z in ZONES if st[z] == "modele"]
@@ -297,7 +305,7 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
     pilotee = ve is not None and ve[0].pilotee
     model = EnergyModel(name=name, folder=folder, hours=list(range(N_HOURS)), year_ops=year_ops, year_invs=[1],
                         year_decs=[1001], modes=[], resources=[ELEC, H2] + (["ve"] if pilotee else []))
-    entrees_z, areas, lacs = {}, {}, []
+    entrees_z, areas, lacs, fer_air = {}, {}, [], {}
     with model.context():
         EconomicHypothesis("eco", discount_rate=0.0, year_ref=1, planning_step=1)
         TimeStepManager("pas", time_step_duration=1.0, operation_year_duration=float(N_HOURS))
@@ -332,13 +340,21 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
             if p.get("capacite_lac", 0) > 0:
                 a.add_component(_fixe("lac", p["capacite_lac"], factor={ELEC: 1.0}))
                 lacs.append(z)
-            for t, rend, e in (("step", rendement_step, p.get("energie_step", 0)),
-                               ("batterie", rendement_batterie, p.get("capacite_batterie_gwh", 0))):
-                mw = p.get(f"capacite_{t}", 0)
+            # STEP et batteries : puissance et énergie en unités internes (l'électricité absorbée), rendement à la
+            # sortie. Fer-air : puissance et énergie électriques rendues, d'où capacités internes ÷ rendement, et la
+            # charge bornée à la même puissance électrique par fer_air_hook.
+            fa_mw, fa_mwh = p.get("capacite_fer_air", 0), p.get("energie_fer_air", 0)
+            if fa_mw > 0 and fa_mwh > 0:
+                fer_air[z] = fa_mw
+            for t, rend, mw, e, diss in (
+                    ("step", rendement_step, p.get("capacite_step", 0), p.get("energie_step", 0), 0.0),
+                    ("batterie", rendement_batterie, p.get("capacite_batterie", 0), p.get("capacite_batterie_gwh", 0), 0.0),
+                    ("fer_air", rendement_fer_air, fa_mw / rendement_fer_air, fa_mwh / rendement_fer_air,
+                     dissipation_fer_air)):
                 if mw > 0 and e > 0:
                     a.add_component(StorageTechnology(
                         name=t, factor_in={ELEC: -1.0}, factor_out={ELEC: rend}, factor_keep={ELEC: 0.0},
-                        dissipation=0.0, life_span=1000, power_capacity_investment_min=mw,
+                        dissipation=diss, life_span=1000, power_capacity_investment_min=mw,
                         power_capacity_investment_max=mw, energy_capacity_investment_min=e,
                         energy_capacity_investment_max=e))
             k = 1
@@ -384,7 +400,7 @@ def modele(name: str, annee: int, ws: list[str], *, statuts: dict[str, str] | No
             lk.add_transport_technology(tt)
             liens[(de, vers)] = float(mw)
     model.meta = {"annee": annee, "ws": dict(zip(year_ops, ws)), "statuts": st, "entrees": entrees_z, "liens": liens, "lacs": lacs,
-                  "prix_exogenes": prix or {}, "poids": _poids(annee, ws),
+                  "fer_air": fer_air, "prix_exogenes": prix or {}, "poids": _poids(annee, ws),
                   "ws_moyenne_horaire": [w for w in ws if w not in ws_publies(annee)]}
     return model
 
@@ -416,9 +432,24 @@ def lake_hook(model: EnergyModel):
     return hook
 
 
+def fer_air_hook(model: EnergyModel):
+    """La charge du fer-air de chaque zone bornée à sa puissance électrique (``capacite_fer_air``), comme la décharge :
+    la capacité de pommes, commune aux deux et en unités internes, vaut ``capacite_fer_air / rendement``."""
+    fa = model.meta.get("fer_air", {})
+    if not fa:
+        return None
+
+    def hook(lp, params):
+        p_in = lp.variables["operation_storage_power_in"]
+        for z, mw in fa.items():
+            lp.add_constraints(p_in.sel(area=z, storage_tech="fer_air") <= mw, name=f"fer_air_charge_{z}")
+
+    return hook
+
+
 def hooks(model: EnergyModel, *autres):
-    """Le crochet à passer à ``solve_with_extra_constraints`` : les lacs, puis ``autres``."""
-    fns = (lake_hook(model),) + autres
+    """Le crochet à passer à ``solve_with_extra_constraints`` : les lacs, la charge du fer-air, puis ``autres``."""
+    fns = (lake_hook(model), fer_air_hook(model)) + autres
 
     def hook(lp, params):
         for f in fns:

@@ -91,3 +91,11 @@ l'interconnexion (les voisins n'ont pas de vent non plus) ; il faut du surdimens
 - Stockages = ceux du TYNDP (petites batteries, STEP), multipliés dans les leviers ; pas de stockage long terme d'H₂
   (seule une turbine de secours dont le combustible est acheté à prix fixe).
 - Pas de réseau intérieur, ni réserves, ni aléas ; prévision parfaite ; délestage à 3 000 €/MWh.
+
+## Tranché
+
+- 24/11/2026 — Levier « stockage de 100 h » (fer-air), mini-projet décidé dans
+  `Thematic_analysis/Production/Batteries_technologies/BRIEF.md` (tâche 43a2580c) : une technologie `fer_air` dans
+  la brique europe ; les GW se répartissent entre les quatre pays au prorata de la demande nette annuelle moyenne ;
+  « P GW, 100 h » = P GW électriques en charge comme en décharge et P × 100 h d'énergie rendue ; la grille fer-air
+  est une quatrième famille de `results.json`, plafond du cas relevé à 45 résolutions dans les tests.

@@ -69,6 +69,63 @@ leviers:
      source: "variante, d'après le golfe de Gascogne (2,2 GW, cas F)", statut: choix du cas}
   - {id: sans_stockage, nom: variante « sans stockage court », valeur: "batteries et STEP à 0", unite: "-",
      source: "pour montrer ce que couvre le stockage court", statut: choix du cas}
+  - {id: fer_air_gw, nom: stockage de 100 h (fer-air) ajouté sur les quatre pays (variante « fer_air »), valeur: 100, unite: GW,
+     source: "variante ; réparti au prorata de la demande (part_fer_air_*) ; Note_Batteries_fer_air (Thematic_analysis/Production/Batteries_technologies), § 6.4",
+     statut: choix du cas}
+  - {id: grille_vre, nom: grille fer-air — multiplicateur de l'éolien et du solaire, valeur: [1.0, 1.2, 1.4], unite: "-",
+     source: "Note_Batteries_fer_air, § 6.4 : là où le calcul de bord voit le stockage de 100 h faire tomber le délestage", statut: choix du cas}
+  - {id: grille_fer_air_gw, nom: grille fer-air — stockage de 100 h sur les quatre pays, valeur: [0, 50, 100, 200], unite: GW,
+     source: "Note_Batteries_fer_air, § 6.4", statut: choix du cas}
+  - {id: grille_turbine_gw, nom: grille fer-air — turbine de secours à H₂ sur les quatre pays, valeur: [0, 20], unite: GW,
+     source: "Note_Batteries_fer_air, § 6.4 ; 20 GW = h2_secours_gw_par_pays × 4", statut: choix du cas}
+
+fer_air:
+  - {id: duree_fer_air, nom: durée du stockage fer-air (énergie rendue / puissance électrique), valeur: 100, unite: h,
+     source: "Form Energy (AIE, Batteries and Secure Energy Transitions 2024, p. 38) ; brevet US12381244B2 : 24 à 500 h",
+     statut: vérifié, remarque: "variantes du mini-projet : 50 et 150 h"}
+  - {id: rendement_fer_air, nom: rendement d'un cycle fer-air, valeur: 0.45, unite: "-",
+     source: "US DOE, Pathways to Commercial Liftoff: Long Duration Energy Storage (2023), p. 21 (stockage multi-jours aujourd'hui) ; brevet US12381244B2 : « greater than 40% » ; brique europe (RENDEMENT_FER_AIR), test d'égalité",
+     statut: vérifié, remarque: "variantes du mini-projet : 0,40 et 0,575 (cible DOE 2030, 55-60 %, p. 3) ; puissance et énergie du fer-air sont électriques (charge = décharge = P, énergie rendue = P × durée), à la différence des STEP et batteries de la brique (Tranché du 24/11/2026)"}
+  - {id: autodecharge_fer_air, nom: autodécharge du stockage fer-air, valeur: 0, unite: "%/jour",
+     source: "aucune donnée de système publiée ; brique europe (DISSIPATION_FER_AIR, par heure), test d'égalité",
+     statut: choix du cas, remarque: "sensibilité : 1 %/jour ; en laboratoire, ≈ 11 %/jour à 55 °C (Mitra et al. 2021, calculé)"}
+  - {id: part_fer_air_fr, nom: part de la France dans le stockage fer-air, valeur: 0.3038, unite: "-",
+     formule: "demande nette annuelle moyenne du pays (3 WS publiés) / somme des quatre pays",
+     source: "model.parts_fer_air (un test vérifie l'égalité) ; répartition tranchée par Robin le 24/11/2026", statut: calculé}
+  - {id: part_fer_air_de, nom: part de l'Allemagne, valeur: 0.4318, unite: "-", formule: "idem", source: "model.parts_fer_air", statut: calculé}
+  - {id: part_fer_air_es, nom: part de l'Espagne, valeur: 0.2015, unite: "-", formule: "idem", source: "model.parts_fer_air", statut: calculé}
+  - {id: part_fer_air_it, nom: part de l'Italie (zone Nord), valeur: 0.0629, unite: "-", formule: "idem", source: "model.parts_fer_air", statut: calculé}
+
+couts:
+  - {id: cout_fer_air_doe, nom: coût fer-air — DOE 2023, central (puissance, énergie), valeur: [2200, 12.5], unite: "$/kW, $/kWh",
+     source: "US DOE, Pathways to Commercial Liftoff: LDES (2023), p. 21 : 1 900-2 500 $/kW et 10-15 $/kWh (milieu des fourchettes)",
+     statut: vérifié, remarque: "les deux composantes s'additionnent : coût d'un kWh de capacité = $/kW / durée + $/kWh"}
+  - {id: cout_fer_air_doe_bas, nom: coût fer-air — DOE 2023, bas, valeur: [1900, 10], unite: "$/kW, $/kWh",
+     source: "US DOE, Pathways to Commercial Liftoff: LDES (2023), p. 21", statut: vérifié}
+  - {id: cout_fer_air_doe_haut, nom: coût fer-air — DOE 2023, haut, valeur: [2500, 15], unite: "$/kW, $/kWh",
+     source: "US DOE, Pathways to Commercial Liftoff: LDES (2023), p. 21", statut: vérifié}
+  - {id: cout_fer_air_doe_2030, nom: coût fer-air — cible DOE 2030, valeur: [1100, 10], unite: "$/kW, $/kWh",
+     source: "US DOE, Pathways to Commercial Liftoff: LDES (2023), p. 3 (1 100 $/kW) ; pas de coût d'énergie 2030 publié : celui de 2023, bas",
+     statut: vérifié, remarque: "la cible va avec un rendement de 55-60 % ; le dispatch, lui, garde 0,45 (défavorable au stockage)"}
+  - {id: cout_fer_air_form, nom: coût fer-air — Form Energy (tout compris), valeur: [0, 20], unite: "$/kW, $/kWh",
+     source: "Form Energy, présentation à l'ISO-NE (29/10/2024), diapo 3 : ~20 $/kWh = ~2 000 $/kW à 100 h (un seul coût, mis en $/kWh)",
+     statut: vérifié, remarque: "annonce de l'entreprise, pas un prix de marché"}
+  - {id: cout_fer_air_xcel, nom: coût fer-air — Xcel-Google (tout compris), valeur: [0, 33], unite: "$/kW, $/kWh",
+     source: "Facilities Dive (26/08/2026), estimation de TechCrunch : 33,33 $/kWh pour 300 MW / 30 GWh", statut: repris}
+  - {id: duree_vie_fer_air, nom: durée de vie du stockage fer-air, valeur: 20, unite: ans,
+     source: "choix prudent de Note_Batteries_fer_air (§ 6.4) ; DOE 2023, p. 21 : 27 ans", statut: choix du cas}
+  - {id: exploitation_fer_air, nom: exploitation et maintenance du stockage fer-air, valeur: 0.01, unite: "part du capital par an",
+     source: "choix de Note_Batteries_fer_air (§ 6.4), non sourcé", statut: choix du cas}
+  - {id: change, nom: taux de change, valeur: 1.13, unite: $/€,
+     source: "A_batteries/hypotheses.yaml (BCE, ordre de grandeur de la moyenne 2025)", statut: repris}
+  - {id: taux, nom: taux d'actualisation des coûts annualisés, valeur: [0.04, 0.07], unite: "-",
+     source: "comme Note_Batteries_fer_air (§ 6.3) : 4 % au centre, 7 % en sensibilité", statut: choix du cas}
+  - {id: couts_enr_et_turbine, nom: coûts des EnR ajoutées et de la turbine de secours, valeur: "lus dans 01_contrat",
+     unite: "-",
+     source: "01_contrat/analyse.couts (RTE 2026, mise en service 2040, solaire en toiture au coût du solaire au sol) sans facteur de chantier ; turbine : pointe_invest et pointe_duree de 01_contrat/hypotheses.yaml, combustible à valeur_h2 / rendement_h2_secours",
+     statut: repris, remarque: "comme le calcul de bord de la note (cas_g_fer_air.py), pour que les deux se comparent"}
+  - {id: perimetre_couts, nom: périmètre du coût annuel, valeur: "au-dessus du parc du cas : EnR ajoutées + stockage de 100 h + turbine (investissement et combustible) + énergie non servie à defaillance",
+     unite: "-", source: "G_mix_100_enr/couts.py, hors du modèle (le cas est un dispatch à parc fixé)", statut: choix du cas}
 
 detection:
   - {id: fenetre_h, nom: fenêtre de détection de la pire semaine, valeur: 168, unite: h,

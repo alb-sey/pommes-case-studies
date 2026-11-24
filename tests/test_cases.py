@@ -22,7 +22,8 @@ from pommes_cases.page import _REMOTE, MARKER  # noqa: E402
 from pommes_cases.results import MAX_SOLVES  # noqa: E402
 
 # Plafonds levés par décision écrite dans la rubrique « Tranché » du README du cas
-PLAFONDS = {"C_thermosensibilite": 63}  # 23/11/2026 : le levier S ajoute 36 résolutions
+PLAFONDS = {"C_thermosensibilite": 63,  # 23/11/2026 : le levier S ajoute 36 résolutions
+            "G_mix_100_enr": 45}        # 24/11/2026 : la grille fer-air ajoute 23 résolutions
 
 CASES = [p.parent for p in REPO.glob("*/card.yaml")]
 
@@ -516,6 +517,71 @@ def test_mix_100_enr_echelle_detection_et_hypotheses():
     assert k == 10 and abs(v - 100 * 168) < 1e-6
     assert (M.V("rendement_step"), M.V("rendement_batterie"), M.V("hurdle"), M.V("valeur_h2"), M.V("defaillance")) == (
         E.RENDEMENT_STEP, E.RENDEMENT_BATTERIE, E.HURDLE, E.VALEUR_H2, E.DEFAILLANCE)
+    assert (M.V("rendement_fer_air"), M.dissipation_horaire()) == (E.RENDEMENT_FER_AIR, E.DISSIPATION_FER_AIR)
+
+
+def test_mix_100_enr_fer_air():
+    """Cas G, stockage de 100 h : les parts par pays de hypotheses.yaml sont celles de la demande et somment à 1, la
+    variante donne puissance × durée en énergie, l'autodécharge de 1 %/jour se convertit en perte horaire, et le coût
+    annuel d'un point est refait à la main (EnR, fer-air, turbine, combustible, défaillance)."""
+    import importlib.util
+
+    import pandas as pd
+
+    M = _modele("G_mix_100_enr")
+    avant = sys.modules.get("model")
+    sys.modules["model"] = M  # couts.py fait « import model as M » : le temps de le charger
+    try:
+        spec = importlib.util.spec_from_file_location("couts_G", REPO / "G_mix_100_enr" / "couts.py")
+        C = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(C)
+    finally:
+        if avant is None:
+            sys.modules.pop("model")
+        else:
+            sys.modules["model"] = avant
+
+    parts = M.parts_fer_air()
+    assert abs(sum(parts.values()) - 1) < 1e-12
+    tot = 0.0
+    for z in M.ZONES_G:
+        assert abs(parts[z] - M.V(f"part_fer_air_{z.lower()}")) < 1e-4, z
+        caps = M.capacites(z, M.VARIANTES["fer_air"])
+        assert abs(caps["energie_fer_air"] - caps["capacite_fer_air"] * M.V("duree_fer_air")) < 1e-6
+        tot += caps["capacite_fer_air"]
+        assert "capacite_fer_air" not in M.capacites(z)
+    assert abs(tot - M.V("fer_air_gw") * 1000) < 1.0  # parts arrondies à 1e-4
+    M.H.get("autodecharge_fer_air")["valeur"] = 1  # 1 %/jour : la perte horaire, composée sur 24 h, rend 1 %
+    try:
+        assert abs((1 - M.dissipation_horaire()) ** 24 - 0.99) < 1e-12
+    finally:
+        M.H.get("autodecharge_fer_air")["valeur"] = 0
+    # un point : EnR ×1,2, 50 GW de fer-air, 20 GW de turbine, 2 TWh délestés, 3 TWh de turbine, à 4 %
+    p = pd.DataFrame([{"vre": 1.2, "fer_air_gw": 50.0, "turbine_gw": 20.0, "delestage_twh": 2.0, "turbine_twh": 3.0}])
+    c = (100 / 100 + 10) / 1.13  # 100 $/kW à 100 h + 10 $/kWh → €/kWh
+    r, crf = 0.04, lambda r, n: r / (1 - (1 + r) ** -n)
+    enr = 0.0
+    for z in M.ZONES_G:
+        caps = M.capacites(z)
+        for t in M.E.VRE:
+            if caps.get(f"capacite_{t}", 0) > 0:
+                k = C.A.couts("pv" if t == "pv_toiture" else t, 2040)
+                enr += caps[f"capacite_{t}"] * 1e3 * (k.capex * crf(r, k.duree) + k.opex)
+    attendu = (0.2 * enr + 50e6 * 100 * c * (crf(r, 20) + 0.01) + 20e6 * 500 * crf(r, 25)
+               + 3e6 * 60 / 0.5 + 2e6 * 3000) / 1e9
+    assert abs(C.cout_annuel(p, c, r).iloc[0] - attendu) < 1e-9 * attendu, (C.cout_annuel(p, c, r).iloc[0], attendu)
+    # brique europe : P MW et E MWh électriques rendus → capacités de pommes P/η et E/η, charge bornée à P par un crochet
+    from pommes_cases.solve import build_lp
+    caps = M.capacites("FR", {"fer_air_gw": 10.0})
+    m = M.E.modele("test_fa", M.ANNEE, ["WS071"], statuts=M.E.statuts("FR", autres="fixe"), capacites={"FR": caps})
+    lp, q = build_lp(m)
+    M.E.hooks(m)(lp, q)
+    eta, pmw = M.E.RENDEMENT_FER_AIR, caps["capacite_fer_air"]
+    assert m.meta["fer_air"] == {"FR": pmw}
+    pc = float(q.storage_power_capacity_investment_max.sel(area="FR", storage_tech="fer_air").max())
+    ec = float(q.storage_energy_capacity_investment_max.sel(area="FR", storage_tech="fer_air").max())
+    assert abs(pc - pmw / eta) < 1e-6 and abs(ec - caps["energie_fer_air"] / eta) < 1e-3, (pc, ec)
+    assert "fer_air_charge_FR" in lp.constraints
 
 
 def test_mix_100_enr_delestage_analytique():
