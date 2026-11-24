@@ -32,6 +32,7 @@ from pommes_cases.page import git_commit
 from pommes_cases.results import write_results
 
 PAR_RESOLUTION = 10  # WS par résolution dans le scan
+MAX_RESOLUTIONS = 45  # plafond levé le 24/11/2026 pour la grille fer-air (rubrique « Tranché » du README)
 
 
 def points_fer_air() -> list[tuple[float, float, float]]:
@@ -122,7 +123,7 @@ def main(rapide: bool = False) -> None:
     write_results(out, {"scan": scan.to_dict("records"), "variantes": variantes.to_dict("records"),
                         "variante_pire": var_pire.to_dict("records"), "extraits": [{"variante": k, **v} for k, v in ext.items()],
                         "fer_air": fer_air.to_dict("records"), "mix": M.bilan_mix()},
-                  solves, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE, zones=list(M.ZONES_G),
+                  solves, max_solves=MAX_RESOLUTIONS, commit=commit, solveur="HiGHS", rapide=rapide, annee=M.ANNEE, zones=list(M.ZONES_G),
                   ws_pire=ws_pire, semaine_pire=sem_pire,
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
                             "linopy": version("linopy"), "highspy": version("highspy")},
