@@ -1,0 +1,387 @@
+# Les exemples de %%craft : une demande d'élève, la cellule attendue, une phrase. Les exemples marqués `fixe: true`
+# vont à la fin de l'aide envoyée au modèle (dans le cache d'Ollama) ; les autres attendent la sélection par
+# plongement (Tranché du 24/11/2026). Contexte supposé : le notebook premier_modele, où `modele_de_base`, `p`, `prix`,
+# `pv_dispo`, `pv()` et `turbine()` existent. Chaque cellule est exécutée par `tests/banc_craft.py --exemples`.
+# Aucun nombre sans source : les nombres viennent de la demande, du notebook ou du tableau sourcé de l'aide.
+exemples:
+
+- demande: rajoute-moi une centrale PV
+  fixe: true
+  tags: [ajouter, pv]
+  cellule: |
+    from pommes_craft import ConversionTechnology
+    from pommes_cases.meteo import availability, load_meteo
+
+    pv_dispo = availability(load_meteo("FR", 2030), "pv")   # facteur de charge horaire du PV, même météo que les prix
+    m, zone = modele_de_base("reseau_pv")
+    with m.context():
+        zone.add_component(ConversionTechnology(
+            name="pv", factor={"electricity": 1.0}, availability=pv_dispo,
+            invest_cost=376_200.0,   # TYNDP 2024 via pommes-tyndp, conversion_inv1.csv, solar_pv, 2030
+            fixed_cost=9_405.0,      # conversion_op1.csv
+            life_span=25,            # source 40 ans, limité à 25 ans par l'horizon du modèle (2055 − 2030)
+            finance_rate=0.04))      # TYNDP 2024, finance_rate
+    m.run(store_linopy_model=True)
+    print(m.get_results("planning", "power_capacity").select("name", "value"))
+    print(f"coût total {m.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule repart du modèle de base, y ajoute un parc PV dont pommes choisit la taille (coûts du TYNDP 2024, durée de vie limitée à 25 ans par l'horizon), le résout et affiche la capacité construite et le coût total.
+
+- demande: donne-moi une visualisation de la production PV simulée et des prix
+  fixe: true
+  tags: [figure, pv, prix]
+  cellule: |
+    import matplotlib.pyplot as plt
+
+    sol = m.linopy_model.solution
+    prod_pv = sol["operation_conversion_power"].sel(conversion_tech="pv").squeeze().values   # MW, 8 760 valeurs
+    prix_np = prix.to_numpy()                                                              # €/MWh
+    debut, fin = 4000, 4336                                                                 # deux semaines de juin
+    heures = range(debut, fin)
+    fig, ax = plt.subplots(figsize=(11, 4))
+    ax.plot(heures, prod_pv[debut:fin], color="orange", label="production PV (MW)")
+    ax.set(xlabel="heure de l'année", ylabel="production PV (MW)")
+    ax2 = ax.twinx()
+    ax2.plot(heures, prix_np[debut:fin], color="steelblue", lw=1, label="prix (€/MWh)")
+    ax2.set_ylabel("prix (€/MWh)")
+    fig.legend(loc="upper right")
+    ax.set_title("Production PV simulée et prix horaire, deux semaines de juin")
+    plt.show()
+  phrase: >
+    Cette cellule trace, sur deux semaines de juin, la production PV de la solution et le prix horaire, chacun sur son axe.
+
+- demande: ajoute une batterie de 2 h dont pommes choisit la taille, et dis-moi la taille choisie
+  fixe: true
+  tags: [ajouter, batterie, stockage]
+  cellule: |
+    from pommes_craft import StorageTechnology
+
+    m, zone = modele_de_base("reseau_pv_batterie")
+    with m.context():
+        zone.add_component(pv())                               # on remet le PV des cellules précédentes
+        zone.add_component(StorageTechnology(
+            name="batterie",
+            factor_in={"electricity": -1.0}, factor_out={"electricity": 0.91},   # rendement 0,91 : TYNDP 2024, storage_factor.csv
+            factor_keep={"electricity": 0.0}, dissipation=0.0,
+            energy_to_power_ratio=2.0,                                         # 2 h (demande)
+            invest_cost_power=192_000.0,   # 192 €/kW, storage_inv1.csv
+            invest_cost_energy=171_000.0,  # 171 €/kWh, storage_inv1.csv
+            fixed_cost_power=650.0,        # storage_op.csv
+            life_span=25,                  # storage_inv1.csv
+            finance_rate=0.04))            # TYNDP 2024, finance_rate
+    m.run(store_linopy_model=True)
+    sol = m.linopy_model.solution
+    print(f"batterie : {float(sol['planning_storage_power_capacity'].sum()):.3f} MW, "
+          f"{float(sol['planning_storage_energy_capacity'].sum()):.3f} MWh")
+    print(f"coût total {m.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule reconstruit le modèle avec le PV et une batterie de 2 heures aux coûts du TYNDP 2024, dont pommes choisit la puissance, puis affiche la puissance et l'énergie construites.
+
+- demande: trace la charge et la décharge de la batterie sur une semaine
+  fixe: false
+  tags: [figure, batterie]
+  cellule: |
+    import matplotlib.pyplot as plt
+
+    net = m.linopy_model.solution["operation_storage_net_generation"].squeeze().values   # > 0 : décharge, < 0 : charge
+    debut = 4000                                                                          # une semaine de juin
+    fin = debut + 168
+    fig, ax = plt.subplots(figsize=(11, 3.5))
+    ax.bar(range(debut, fin), net[debut:fin], width=1.0)
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set(xlabel="heure de l'année", ylabel="batterie (MW) : décharge > 0, charge < 0")
+    plt.show()
+  phrase: >
+    Cette cellule trace, sur une semaine, la production nette de la batterie : positive quand elle décharge, négative quand elle charge.
+
+- demande: ajoute une éolienne terrestre en plus
+  fixe: true
+  tags: [ajouter, eolien, a_renseigner]
+  cellule: |
+    A_RENSEIGNER = None  # coût d'investissement de l'éolien terrestre en €/MW, coût fixe en €/MW/an, durée de vie en ans
+    from pommes_craft import ConversionTechnology
+    from pommes_cases.meteo import availability, load_meteo
+
+    eolien_dispo = availability(load_meteo("FR", 2030), "eolien_terrestre")
+    m, zone = modele_de_base("reseau_pv_eolien")
+    with m.context():
+        zone.add_component(pv())                               # on remet le PV des cellules précédentes
+        zone.add_component(ConversionTechnology(
+            name="eolien_terrestre", factor={"electricity": 1.0}, availability=eolien_dispo,
+            invest_cost=A_RENSEIGNER,     # €/MW
+            fixed_cost=A_RENSEIGNER,      # €/MW/an
+            life_span=A_RENSEIGNER,       # ans (au plus 25)
+            finance_rate=0.04))           # TYNDP 2024, finance_rate
+    m.run(store_linopy_model=True)
+    print(m.get_results("planning", "power_capacity").select("name", "value"))
+  phrase: >
+    Cette cellule ajoute un parc éolien terrestre à côté du PV, avec le facteur de charge du dépôt ; ses coûts et sa durée de vie ne sont pas dans mes valeurs sourcées : renseignez A_RENSEIGNER en première ligne avant de lancer.
+
+- demande: quelle part de la demande de l'année est couverte par le PV ?
+  fixe: true
+  tags: [lire, pv, demande]
+  cellule: |
+    sol = m.linopy_model.solution
+    energie_pv = float(sol["operation_conversion_power"].sel(conversion_tech="pv").sum())        # MWh
+    demande_mwh = float(zone.components["demande"].demand["demand"].sum())                      # MWh
+    print(f"PV {energie_pv:,.0f} MWh sur une demande de {demande_mwh:,.0f} MWh : {100 * energie_pv / demande_mwh:.1f} %")
+  phrase: >
+    Cette cellule divise l'énergie PV de l'année par la demande de l'année, lues dans la solution et dans le composant de demande.
+
+- demande: combien de MW de PV pommes construit-il, et quel est le coût total ?
+  fixe: true
+  tags: [lire, pv, cout]
+  cellule: |
+    cap = m.get_results("planning", "power_capacity").select("name", "value")
+    print(cap)
+    pv_mw = float(cap.filter(pl.col("name") == "pv")["value"][0])
+    print(f"PV construit : {pv_mw:.3f} MW ; coût total {m.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule lit la capacité construite de chaque composant et le coût total du dernier modèle résolu.
+
+- demande: montre la monotone de prix
+  fixe: true
+  tags: [figure, prix]
+  cellule: |
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    monotone = np.sort(prix.to_numpy())[::-1]
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.plot(np.arange(1, len(monotone) + 1), monotone)
+    ax.axhline(prix.mean(), color="grey", ls="--", label=f"moyenne {prix.mean():.1f} €/MWh")
+    ax.set(xlabel="heures de l'année, de la plus chère à la moins chère", ylabel="prix (€/MWh)", ylim=(0, None))
+    ax.legend()
+    plt.show()
+  phrase: >
+    Cette cellule range les prix de l'année du plus cher au moins cher et trace la courbe, avec la moyenne.
+
+- demande: combien coûte le PV par an ?
+  fixe: true
+  tags: [lire, pv, cout, annuite]
+  cellule: |
+    sol = m.linopy_model.solution
+    pv_mw = float(sol["planning_conversion_power_capacity"].sel(conversion_tech="pv").sum())
+    investissement, taux, duree, cout_fixe = 376_200.0, 0.04, 25, 9_405.0   # TYNDP 2024 (aide) ; 25 ans : horizon
+    annuite = investissement * taux / (1 - (1 + taux) ** -duree)           # €/MW/an
+    print(f"annuité {annuite:,.0f} €/MW/an + coût fixe {cout_fixe:,.0f} €/MW/an, "
+          f"soit {pv_mw * (annuite + cout_fixe):,.0f} €/an pour {pv_mw:.3f} MW")
+    print(f"ce que pommes compte : {float(sol['planning_conversion_costs'].sum()):,.0f} €/an")
+  phrase: >
+    Cette cellule recalcule l'annuité du PV (investissement, taux, durée) et son coût fixe, les multiplie par la capacité construite, et compare au coût d'investissement que pommes a compté.
+
+- demande: refais le PV avec un investissement à 300 000 €/MW et compare la capacité construite
+  fixe: true
+  tags: [variante, pv]
+  cellule: |
+    from pommes_craft import ConversionTechnology
+
+    def pv_moins_cher():
+        return ConversionTechnology(name="pv", factor={"electricity": 1.0}, availability=pv_dispo,
+                                    invest_cost=300_000.0,   # demande
+                                    fixed_cost=9_405.0,      # conversion_op1.csv
+                                    life_span=25, finance_rate=0.04)   # horizon ; TYNDP 2024
+
+    m_300k, zone_300k = modele_de_base("reseau_pv_300k")
+    with m_300k.context():
+        zone_300k.add_component(pv_moins_cher())
+    m_300k.run(store_linopy_model=True)
+    avant = float(m.linopy_model.solution["planning_conversion_power_capacity"].sel(conversion_tech="pv").sum())
+    apres = float(m_300k.linopy_model.solution["planning_conversion_power_capacity"].sel(conversion_tech="pv").sum())
+    print(f"PV : {avant:.3f} MW avant, {apres:.3f} MW à 300 000 €/MW ; "
+          f"coût total {m_300k.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule construit une variante du modèle avec un PV à 300 000 €/MW, sans toucher au modèle `m`, et compare les capacités construites.
+
+- demande: autorise la zone à revendre au réseau, au plus 2 000 MWh dans l'année
+  fixe: true
+  tags: [reseau, export, variante]
+  cellule: |
+    from pommes_craft import Area, Demand, EconomicHypothesis, EnergyModel, LoadShedding, NetImport, Spillage, TimeStepManager
+
+    def modele_avec_revente(nom):
+        """Comme modele_de_base, mais le réseau rachète au prix d'export de la série p, dans un plafond annuel."""
+        m = EnergyModel(name=nom, hours=list(range(8760)), year_ops=[2030], year_invs=[2030], year_decs=[2055],
+                        modes=[], resources=["electricity"], solver_name="highs", solver_options={"output_flag": False})
+        with m.context():
+            EconomicHypothesis("eco", discount_rate=0.0, year_ref=2030, planning_step=1)
+            TimeStepManager("pas", time_step_duration=1.0, operation_year_duration=8760.0)
+            zone = Area("FR")
+            zone.add_component(Demand(name="demande", resource="electricity",
+                                      demand=pl.DataFrame({"hour": range(8760), "year_op": 2030, "demand": 1.0})))
+            zone.add_component(LoadShedding(name="delestage", resource="electricity", max_capacity=0.0))
+            zone.add_component(Spillage(name="ecretement", resource="electricity", max_capacity=0.0))
+            zone.add_component(NetImport(name="reseau", resource="electricity",
+                                         import_price=p.select("hour", "year_op", "import_price"),
+                                         export_price=p.select("hour", "year_op", "export_price"),
+                                         max_yearly_energy_export=2000.0))   # demande : 2 000 MWh par an
+        return m, zone
+
+    m_revente, zone_revente = modele_avec_revente("reseau_pv_revente")
+    with m_revente.context():
+        zone_revente.add_component(pv())
+    m_revente.run(store_linopy_model=True)
+    sol = m_revente.linopy_model.solution
+    print(f"PV : {float(sol['planning_conversion_power_capacity'].sel(conversion_tech='pv').sum()):.3f} MW, "
+          f"export {float(sol['operation_net_import_export'].sum()):,.0f} MWh, "
+          f"coût total {m_revente.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule écrit une variante du modèle de base où le réseau rachète le surplus au prix d'export de la série, dans la limite annuelle demandée (sans plafond, un PV qui se paie par ses ventes rendrait le modèle sans borne), y remet le PV, et affiche la capacité, l'énergie exportée et le coût total.
+
+- demande: ajoute une turbine à gaz existante de 1 MW qui produit à 110 €/MWh
+  fixe: true
+  tags: [ajouter, turbine, existant]
+  cellule: |
+    from pommes_craft import ConversionTechnology
+
+    m, zone = modele_de_base("reseau_pv_turbine")
+    with m.context():
+        zone.add_component(pv())                               # on remet le PV des cellules précédentes
+        zone.add_component(ConversionTechnology(
+            name="turbine_gaz", factor={"electricity": 1.0},
+            variable_cost=110.0,                               # demande : €/MWh
+            invest_cost=0.0, life_span=25,                     # existante : rien à financer
+            power_capacity_investment_min=1.0, power_capacity_investment_max=1.0))   # demande : 1 MW imposé
+    m.run(store_linopy_model=True)
+    sol = m.linopy_model.solution
+    heures = int((sol["operation_conversion_power"].sel(conversion_tech="turbine_gaz").squeeze().values > 1e-6).sum())
+    print(f"la turbine tourne {heures} heures ; coût total {m.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule reconstruit le modèle avec le PV et une turbine déjà construite de 1 MW, sans investissement, à 110 €/MWh, puis compte les heures où elle tourne.
+
+- demande: trace la production moyenne du PV par heure de la journée
+  fixe: true
+  tags: [figure, pv, profil]
+  cellule: |
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    prod_pv = m.linopy_model.solution["operation_conversion_power"].sel(conversion_tech="pv").squeeze().values
+    par_heure = prod_pv.reshape(365, 24).mean(axis=0)                 # moyenne des 365 jours, pour chaque heure
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.plot(np.arange(24), par_heure, marker="o")
+    ax.set(xlabel="heure de la journée", ylabel="production PV moyenne (MW)", xticks=range(0, 24, 3))
+    plt.show()
+  phrase: >
+    Cette cellule replie les 8 760 heures en 365 jours de 24 heures et trace la production PV moyenne de chaque heure de la journée.
+
+- demande: fais le bilan énergétique de l'année
+  fixe: true
+  tags: [lire, bilan]
+  cellule: |
+    from pommes_craft import ConversionTechnology
+
+    sol = m.linopy_model.solution
+    prod = m.get_results("operation", "power", component_classes=[ConversionTechnology])
+    print(prod.group_by("name").agg(pl.col("value").sum().alias("MWh")).sort("name"))
+    importe = float(sol["operation_net_import_import"].sum())
+    demande_mwh = float(zone.components["demande"].demand["demand"].sum())
+    print(f"import {importe:,.0f} MWh ; demande {demande_mwh:,.0f} MWh")
+    print(f"production + import − demande = {float(prod['value'].sum()) + importe - demande_mwh:,.1f} MWh (surplus écrêté ou nul)")
+  phrase: >
+    Cette cellule somme la production de chaque centrale et l'import de l'année, et les compare à la demande.
+
+- demande: donne le prix dual horaire et compare-le au prix de marché
+  fixe: false
+  tags: [lire, dual, prix]
+  cellule: |
+    import numpy as np
+
+    duale = m.linopy_model.dual["operation_adequacy_constraint"].squeeze().values   # €/MWh (échelle 1 : taux nul, une année)
+    prix_np = prix.to_numpy()
+    print(f"duale moyenne {duale.mean():.2f} €/MWh, prix de marché moyen {prix_np.mean():.2f} €/MWh")
+    print(f"heures où la duale diffère du prix de plus de 0,01 €/MWh : {int((np.abs(duale - prix_np) > 0.01).sum())}")
+  phrase: >
+    Cette cellule lit la duale de la contrainte d'équilibre heure par heure (un prix en €/MWh) et la compare au prix de marché.
+
+- demande: relance le même modèle avec les prix de 2040 du TYNDP 2026
+  fixe: false
+  tags: [variante, prix]
+  cellule: |
+    p_2030 = p                                              # on garde la série de l'étape 1
+    p = load_prices("tyndp2026", "NT+", "FR", 2040, year_op=2030)   # prix 2040 sous l'année d'exploitation du modèle
+    m_2040, zone_2040 = modele_de_base("reseau_pv_2040")
+    with m_2040.context():
+        zone_2040.add_component(pv())
+    m_2040.run(store_linopy_model=True)
+    p = p_2030                                              # on remet la série de l'étape 1
+    cap = float(m_2040.linopy_model.solution["planning_conversion_power_capacity"].sel(conversion_tech="pv").sum())
+    print(f"prix moyen 2040 {p_2030['import_price'].mean():.1f} → PV {cap:.3f} MW, coût total {m_2040.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule remplace la série de prix lue par `modele_de_base` par celle de 2040, construit et résout une variante, puis remet la série de 2030.
+
+- demande: mets un coût de délestage de 3 000 €/MWh au lieu de l'interdire
+  fixe: false
+  tags: [delestage, variante]
+  cellule: |
+    m_vdl, zone_vdl = modele_de_base("delestage_3000", delestage=3000.0)   # demande : 3 000 €/MWh
+    with m_vdl.context():
+        zone_vdl.add_component(pv())
+    m_vdl.run(store_linopy_model=True)
+    sol = m_vdl.linopy_model.solution
+    print(f"coût total {m_vdl.linopy_model.objective.value:,.2f} €, délestage {float(sol['operation_load_shedding_power'].sum()):,.0f} MWh")
+  phrase: >
+    Cette cellule reconstruit le modèle avec un délestage payé 3 000 €/MWh (au lieu d'une capacité nulle) et vérifie combien de MWh sont coupés.
+
+- demande: impose 2 MW de PV
+  fixe: false
+  tags: [pv, imposer]
+  cellule: |
+    from pommes_craft import ConversionTechnology
+
+    m_2mw, zone_2mw = modele_de_base("reseau_pv_2mw")
+    with m_2mw.context():
+        zone_2mw.add_component(ConversionTechnology(
+            name="pv", factor={"electricity": 1.0}, availability=pv_dispo,
+            invest_cost=376_200.0, fixed_cost=9_405.0, life_span=25, finance_rate=0.04,   # TYNDP 2024 (aide) ; horizon
+            power_capacity_investment_min=2.0, power_capacity_investment_max=2.0))         # demande : 2 MW imposés
+    m_2mw.run(store_linopy_model=True)
+    print(m_2mw.get_results("planning", "power_capacity").select("name", "value"))
+    print(f"coût total {m_2mw.linopy_model.objective.value:,.2f} € (contre {m.linopy_model.objective.value:,.2f} € quand pommes choisit)")
+  phrase: >
+    Cette cellule impose la taille du PV à 2 MW (borne basse égale à la borne haute) et compare le coût total à celui du modèle où pommes choisit.
+
+- demande: plafonne l'énergie importée de l'année à 5 000 MWh
+  fixe: false
+  tags: [reseau, contrainte]
+  cellule: |
+    from pommes_craft import Area, Demand, EconomicHypothesis, EnergyModel, LoadShedding, NetImport, Spillage, TimeStepManager
+
+    def modele_import_plafonne(nom, plafond_mwh):
+        """Comme modele_de_base, avec un plafond annuel sur l'énergie importée."""
+        m = EnergyModel(name=nom, hours=list(range(8760)), year_ops=[2030], year_invs=[2030], year_decs=[2055],
+                        modes=[], resources=["electricity"], solver_name="highs", solver_options={"output_flag": False})
+        with m.context():
+            EconomicHypothesis("eco", discount_rate=0.0, year_ref=2030, planning_step=1)
+            TimeStepManager("pas", time_step_duration=1.0, operation_year_duration=8760.0)
+            zone = Area("FR")
+            zone.add_component(Demand(name="demande", resource="electricity",
+                                      demand=pl.DataFrame({"hour": range(8760), "year_op": 2030, "demand": 1.0})))
+            zone.add_component(LoadShedding(name="delestage", resource="electricity", max_capacity=0.0))
+            zone.add_component(Spillage(name="ecretement", resource="electricity", max_capacity=0.0))
+            zone.add_component(NetImport(name="reseau", resource="electricity",
+                                         import_price=p.select("hour", "year_op", "import_price"),
+                                         max_yearly_energy_export=0.0, max_yearly_energy_import=plafond_mwh))
+        return m, zone
+
+    m_plaf, zone_plaf = modele_import_plafonne("import_5000", 5000.0)   # demande : 5 000 MWh
+    with m_plaf.context():
+        zone_plaf.add_component(pv())
+        zone_plaf.add_component(turbine())
+    m_plaf.run(store_linopy_model=True)
+    sol = m_plaf.linopy_model.solution
+    print(f"import {float(sol['operation_net_import_import'].sum()):,.0f} MWh, "
+          f"PV {float(sol['planning_conversion_power_capacity'].sel(conversion_tech='pv').sum()):.3f} MW, "
+          f"coût total {m_plaf.linopy_model.objective.value:,.2f} €")
+  phrase: >
+    Cette cellule écrit une variante du modèle de base dont le réseau ne peut livrer que 5 000 MWh dans l'année, y remet le PV et la turbine, et lit ce que le modèle fait pour servir le reste de la demande.
+
+- demande: combien d'heures le prix dépasse-t-il 100 €/MWh ?
+  fixe: false
+  tags: [lire, prix]
+  cellule: |
+    seuil = 100.0   # demande : €/MWh
+    print(f"{int((prix > seuil).sum())} heures au-dessus de {seuil:.0f} €/MWh, "
+          f"prix moyen de ces heures {float(prix.filter(prix > seuil).mean()):.1f} €/MWh")
+  phrase: >
+    Cette cellule compte les heures de la série de prix au-dessus du seuil demandé et leur prix moyen.
