@@ -17,14 +17,14 @@
 
 perimetre:
   fr: >-
-    Vecteur électricité seul. Deux ports : Ålesund (Norvège), port de croisière déjà équipé de deux quais en shore
-    power ; Mindelo (Cap-Vert), escales de porte-conteneurs sur un réseau au fioul déjà tendu. Shore power
+    Vecteur électricité seul. Deux ports : Ålesund (Norvège), port de croisière déjà équipé de trois prises de
+    shore power, sous une limite de 32 MW pour tout le port ; Mindelo (Cap-Vert), escales de porte-conteneurs sur un réseau au fioul déjà tendu. Shore power
     obligatoire dès 2030 dans les ports TEN-T de l'UE, volontaire à Mindelo. Investissements simulés de 2030 à
     2050, trafic variable d'une année à l'autre, arbitrage entre coût total annualisé (ATC) et émissions totales
     annualisées (ATE). Un cas d'école, pas une prévision — détails et sources dans le tableau d'hypothèses.
   en: >-
-    Electricity only. Two ports: Ålesund (Norway), a cruise port already equipped with two shore-power quays;
-    Mindelo (Cape Verde), container-ship calls on an oil-fired grid already under strain. Shore power mandatory
+    Electricity only. Two ports: Ålesund (Norway), a cruise port already equipped with three shore-power outlets,
+    under a 32 MW limit for the whole port; Mindelo (Cape Verde), container-ship calls on an oil-fired grid already under strain. Shore power mandatory
     from 2030 in EU TEN-T network ports, voluntary at Mindelo. Investment simulated from 2030 to 2050, traffic
     variable from one year to the next, trade-off between annualised total cost (ATC) and annualised total
     emissions (ATE). A textbook case, not a forecast — details and sources in the assumptions table.
