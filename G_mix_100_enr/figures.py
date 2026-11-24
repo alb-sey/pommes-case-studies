@@ -65,6 +65,33 @@ def figure_pire_semaine(lang: str) -> Path:
     return out
 
 
+def figure_fer_air(lang: str) -> Path:
+    """Délestage (3 WS publiés pondérés) selon la puissance de stockage de 100 h, une courbe par multiplicateur des EnR,
+    sans turbine (trait plein) et avec 20 GW de turbine à H₂ (tirets)."""
+    import couts as C
+
+    p = C.points(RES["tables"]["fer_air"])
+    fr = lang == "fr"
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    for k, c in zip(sorted(p.vre.unique()), ("#c0392b", "#2a78d6", "#2a9d8f")):
+        for tu, ls in ((0.0, "-"), (20.0, "--")):
+            q = p[(p.vre == k) & (p.turbine_gw == tu)].sort_values("fer_air_gw")
+            lab = (f"EnR ×{k:g}".replace(".", ",") if fr else f"RES ×{k:g}") + (
+                "" if tu == 0 else (" + turbine H₂ 20 GW" if fr else " + 20 GW H₂ turbine"))
+            ax.plot(q.fer_air_gw, q.delestage_twh, ls, marker="o", ms=3.5, lw=1.5, color=c, label=lab)
+    ax.set(xlabel="stockage de 100 h, fer-air (GW sur les 4 pays)" if fr else "100-hour iron-air storage (GW, 4 countries)",
+           ylabel="délesté (TWh/an, 3 WS pondérés)" if fr else "load shed (TWh/yr, 3 weighted WS)",
+           title="Ce que fait un stockage de 100 h, selon le surdimensionnement" if fr
+           else "What a 100-hour storage does, depending on overbuild")
+    ax.set_ylim(bottom=0)
+    ax.legend(frameon=False, fontsize=8, ncol=2)
+    fig.tight_layout()
+    out = ICI / "figures" / f"fer_air_delestage_{lang}.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
     for lang in ("fr", "en"):
-        print(figure_scan(lang).name, figure_pire_semaine(lang).name)
+        print(figure_scan(lang).name, figure_pire_semaine(lang).name, figure_fer_air(lang).name)

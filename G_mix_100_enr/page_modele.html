@@ -37,6 +37,7 @@ svg { width: 100%; height: auto; display: block; }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
 footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
 details summary { cursor: pointer; color: var(--muted); }
+td.best { font-weight: 700; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -63,6 +64,15 @@ details summary { cursor: pointer; color: var(--muted); }
   <h2 data-t="leviers_h"></h2>
   <p class="note" data-t="leviers_note"></p>
   <div class="tablewrap"><table id="leviers"></table></div>
+</section>
+
+<section class="card" id="fer_air">
+  <h2 data-t="fa_h"></h2>
+  <p class="note" data-t="fa_note"></p>
+  <div class="tablewrap"><table id="fa_deles"></table></div>
+  <p class="note"><span data-t="fa_cout_note"></span> <select id="fa_jeu"></select></p>
+  <div class="tablewrap"><table id="fa_cout"></table></div>
+  <p class="verdict" id="fa_verdict"></p>
 </section>
 
 <section class="card">
@@ -113,15 +123,28 @@ const T = {
       "Quatre pays sont modélisés (France, Allemagne, Espagne, Italie). Le reste de l'Europe (Belgique, Suisse, Grande-Bretagne) garde ses flux du TYNDP : il ne subit pas la semaine sans vent en même temps.",
       "Pour les 27 années météo (WS) que le TYNDP ne publie pas, la demande, les flux et les lacs sont la moyenne horaire des 3 années publiées : seuls les profils de vent et de soleil suivent l'année (les voisins ne « prennent pas froid » avec la France).",
       "Le parc est fixé, pas dimensionné : le facteur d'échelle des renouvelables est calé sur l'énergie annuelle d'une année moyenne. Le dimensionnement (combien de GW de quoi) est une piste de mini-projet.",
-      "Les stockages sont ceux du TYNDP (petites batteries, STEP, les stations de pompage), multipliés dans les leviers. Il n'y a pas de stockage d'hydrogène de long terme : seulement une turbine de secours, dont le combustible est acheté à prix fixe.",
+      "Les stockages sont ceux du TYNDP (petites batteries, STEP, les stations de pompage), multipliés dans les leviers, plus un stockage de 100 h de type fer-air dans le levier qui lui est consacré. Il n'y a pas de stockage d'hydrogène de long terme : seulement une turbine de secours, dont le combustible est acheté à prix fixe.",
+      "Les effacements du TYNDP (13 GW sur les quatre pays, de 5 à 700 €/MWh) n'ont pas de limite d'énergie : ils produisent environ 54 TWh par an dans le parc de base, comme une petite centrale de pointe.",
       "L'hydrogène de la turbine de secours vaut 60 €/MWh, calé comme dans les cas B et C sur le prix du TYNDP 2026 en 2035 (58 €/MWh). RTE retient 132 €/MWh pour 2050, électrolyse et stockage compris (outil « coût du système électrique » du parcours) : à ce prix, le secours coûterait deux fois plus cher à faire tourner.",
       "Le modèle n'a ni réseau à l'intérieur de chaque pays, ni réserves, ni aléas ; il connaît d'avance toute l'année (prévision parfaite) ; le délestage (la consommation coupée) coûte 3 000 €/MWh.",
     ],
     pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, commit {commit}, {date}. Profils météo PECD du TYNDP 2026 et parc TYNDP 2026 NT+ (ENTSO-E & ENTSOG, CC BY 4.0). Code (MIT) et notebook : dossier G_mix_100_enr du dépôt pommes-case-studies.",
     levier: {base: "parc de base", vre_x2: "EnR ×2 (surdimensionné)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
              step_x4: "énergie STEP ×4", h2_secours: "turbine H₂ 5 GW/pays", nuc_fr: "+10 GW nucléaire FR",
-             ntc_plus: "+2 GW d'interconnexion FR", sans_stockage: "sans batteries ni STEP"},
-    legende: {demande: "demande (4 pays, GW)", enr: "production EnR (GW)", lac: "lacs + STEP + batteries (GW)", def: "délestage (GW)"}
+             ntc_plus: "+2 GW d'interconnexion FR", sans_stockage: "sans batteries ni STEP", fer_air: "stockage de 100 h, 100 GW (fer-air)"},
+    fa_h: "Un stockage de plusieurs jours (100 h, fer-air)",
+    fa_note: "Délesté sur les 3 années publiées pondérées (TWh/an), selon la puissance d'un stockage de 100 h réparti entre les quatre pays au prorata de leur demande (rendement 0,45, charge et décharge à la même puissance électrique), le surdimensionnement des EnR et une turbine à H₂ de 20 GW (5 GW par pays).",
+    fa_th0: "EnR ×, turbine",
+    fa_col: "{gw} GW",
+    fa_ligne: "EnR ×{k}{tu}",
+    fa_tu: " + turbine 20 GW",
+    fa_fa: " + {gw} GW de fer-air",
+    fa_cout_note: "Coût annuel au-dessus du parc du cas (Md€/an, taux de 4 %) : EnR ajoutées, stockage, turbine et son hydrogène, énergie non servie à 3 000 €/MWh. Coût du stockage :",
+    fa_jeux: {sans: "sans stockage de 100 h", cout_fer_air_form: "Form Energy (annonce)", cout_fer_air_doe_2030: "cible DOE 2030",
+              cout_fer_air_doe_bas: "DOE 2023, bas", cout_fer_air_doe: "DOE 2023, milieu", cout_fer_air_doe_haut: "DOE 2023, haut",
+              cout_fer_air_xcel: "Xcel-Google (presse)"},
+    fa_verdict: "Au coût « {jeu} » ({c} €/kWh, puissance comprise), le point le moins coûteux sans turbine est {sans} ({cs} Md€/an), contre {ref} Md€/an pour {refnom} sans stockage de 100 h ; avec la turbine de 20 GW, {avec} ({ca} Md€/an). La turbine de la grille ne dépasse pas 20 GW : le cas ne dit pas si une grosse turbine à hydrogène bon marché ferait mieux que le stockage. C'est une piste de mini-projet.",
+    legende: {demande: "demande (4 pays, GW)", enr: "production EnR (GW)", lac: "lacs + STEP + batteries + fer-air (GW)", def: "délestage (GW)"}
   },
   en: {
     kicker: "POMMES case study · case G (wave 2)",
@@ -148,18 +171,31 @@ const T = {
       "Four countries are modelled (France, Germany, Spain, Italy). The rest of Europe (Belgium, Switzerland, Great Britain) keeps its TYNDP flows: it does not go through the windless week at the same time.",
       "For the 27 weather years (WS) that the TYNDP does not publish, demand, flows and lakes are the hourly average of the 3 published years: only the wind and solar profiles follow the year (the neighbours do not “catch cold” with France).",
       "The fleet is fixed, not sized: the renewables scaling factor is set on the annual energy of an average year. Sizing (how many GW of what) is a mini-project lead.",
-      "Storage is the TYNDP's (small batteries, PSH, i.e. pumped hydro), multiplied in the levers. There is no long-term hydrogen storage: only a backup turbine, whose fuel is bought at a fixed price.",
+      "Storage is the TYNDP's (small batteries, PSH, i.e. pumped hydro), multiplied in the levers, plus a 100-hour iron-air storage in its own lever. There is no long-term hydrogen storage: only a backup turbine, whose fuel is bought at a fixed price.",
+      "The TYNDP's demand response (13 GW over the four countries, 5 to 700 €/MWh) has no energy limit: it produces about 54 TWh a year in the base fleet, like a small peaking plant.",
       "The backup turbine's hydrogen is valued at 60 €/MWh, set as in cases B and C on the TYNDP 2026 price for 2035 (58 €/MWh). RTE uses 132 €/MWh for 2050, electrolysis and storage included (the course's “power system cost” tool): at that price, running the backup would cost twice as much.",
       "The model has no grid inside each country, no reserves and no random events; it knows the whole year in advance (perfect foresight); load shedding (cut consumption) costs 3,000 €/MWh.",
     ],
     pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, commit {commit}, {date}. Weather profiles PECD and TYNDP 2026 NT+ fleet (ENTSO-E & ENTSOG, CC BY 4.0). Code (MIT) and notebook: folder G_mix_100_enr of the pommes-case-studies repository.",
     levier: {base: "base fleet", vre_x2: "RES ×2 (oversized)", batterie_x2: "batteries ×2", batterie_x4: "batteries ×4",
              step_x4: "PSH energy ×4", h2_secours: "H₂ turbine 5 GW/country", nuc_fr: "+10 GW nuclear FR",
-             ntc_plus: "+2 GW FR interconnection", sans_stockage: "no batteries, no PSH"},
-    legende: {demande: "demand (4 countries, GW)", enr: "RES generation (GW)", lac: "lakes + PSH + batteries (GW)", def: "load shedding (GW)"}
+             ntc_plus: "+2 GW FR interconnection", sans_stockage: "no batteries, no PSH", fer_air: "100-hour storage, 100 GW (iron-air)"},
+    fa_h: "A multi-day storage (100 h, iron-air)",
+    fa_note: "Load shed over the 3 published years, weighted (TWh/yr), by the power of a 100-hour storage split between the four countries in proportion to their demand (round-trip efficiency 0.45, charging and discharging at the same electric power), the renewables overbuild and a 20 GW H₂ turbine (5 GW per country).",
+    fa_th0: "RES ×, turbine",
+    fa_col: "{gw} GW",
+    fa_ligne: "RES ×{k}{tu}",
+    fa_tu: " + 20 GW turbine",
+    fa_fa: " + {gw} GW of iron-air",
+    fa_cout_note: "Annual cost above the case's fleet (bn€/yr, 4 % rate): added renewables, storage, turbine and its hydrogen, unserved energy at 3,000 €/MWh. Storage cost:",
+    fa_jeux: {sans: "no 100-hour storage", cout_fer_air_form: "Form Energy (announced)", cout_fer_air_doe_2030: "DOE 2030 target",
+              cout_fer_air_doe_bas: "DOE 2023, low", cout_fer_air_doe: "DOE 2023, mid", cout_fer_air_doe_haut: "DOE 2023, high",
+              cout_fer_air_xcel: "Xcel-Google (press)"},
+    fa_verdict: "At the “{jeu}” cost ({c} €/kWh, power included), the cheapest point without a turbine is {sans} ({cs} bn€/yr), against {ref} bn€/yr for {refnom} with no 100-hour storage; with the 20 GW turbine, {avec} ({ca} bn€/yr). The grid's turbine stops at 20 GW: the case does not say whether a large, cheap hydrogen turbine would beat the storage. That is a mini-project lead.",
+    legende: {demande: "demand (4 countries, GW)", enr: "RES generation (GW)", lac: "lakes + PSH + batteries + iron-air (GW)", def: "load shedding (GW)"}
   },
 };
-const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", variante: "base"};
+const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", variante: "base", fa_jeu: "cout_fer_air_form"};
 const fmt = (x, d=0) => x === null || x === undefined ? "—" : Number(x).toLocaleString(S.lang === "fr" ? "fr-FR" : "en-US",
   {maximumFractionDigits: d, minimumFractionDigits: d});
 function table(id, head, rows) {
@@ -189,6 +225,44 @@ function render_leviers() {
     t.levier[r.variante] || r.variante, fmt(r.defaillance_gwh_3ws), fmt(r.defaillance_max_gw_3ws),
     fmt(r.cout_meur_3ws), fmt(r.defaillance_gwh_pire), fmt(r.semaine_pire_gwh)]})));
 }
+function fa_grille(valeurs, meilleur) {
+  // lignes : EnR ×, turbine ; colonnes : GW de stockage de 100 h ; valeurs[i] suit l'ordre de D.tables.fer_air.points
+  const t = T[S.lang], P = D.tables.fer_air.points;
+  const gw = [...new Set(P.map(r => r.fer_air_gw))].sort((a, b) => a - b);
+  const lignes = [...new Set(P.map(r => `${r.vre}|${r.turbine_gw}`))];
+  return {head: [t.fa_th0, ...gw.map(g => t.fa_col.replace("{gw}", fmt(g)))], rows: lignes.map(l => {
+    const [k, tu] = l.split("|").map(Number);
+    return {_cells: [t.fa_ligne.replace("{k}", fmt(k, 1)).replace("{tu}", tu > 0 ? t.fa_tu : ""), ...gw.map(g => {
+      const i = P.findIndex(r => r.vre === k && r.turbine_gw === tu && r.fer_air_gw === g);
+      const v = valeurs[i];
+      return v === null || v === undefined ? "—" : (i === meilleur ? `<span class="best">${fmt(v, 1)}</span>` : fmt(v, 1));
+    })]};
+  })};
+}
+function fa_meilleur(cout, tu) {
+  const P = D.tables.fer_air.points;
+  let b = -1;
+  cout.forEach((c, i) => { if (c !== null && (tu || P[i].turbine_gw === 0) && (b < 0 || c < cout[b])) b = i; });
+  return b;
+}
+function render_fer_air() {
+  const t = T[S.lang], F = D.tables.fer_air, P = F.points;
+  let g = fa_grille(P.map(r => r.delestage_twh), -1);
+  table("fa_deles", g.head, g.rows);
+  const sel = document.getElementById("fa_jeu");
+  sel.innerHTML = F.jeux.map(j => `<option value="${j.jeu}"${j.jeu === S.fa_jeu ? " selected" : ""}>${t.fa_jeux[j.jeu] || j.jeu}${j.eur_kwh === null ? "" : ` (${fmt(j.eur_kwh, 1)} €/kWh)`}</option>`).join("");
+  const j = F.jeux.find(x => x.jeu === S.fa_jeu) || F.jeux[0];
+  const bs = fa_meilleur(j.cout, false), ba = fa_meilleur(j.cout, true);
+  g = fa_grille(j.cout, ba);
+  table("fa_cout", g.head, g.rows);
+  document.querySelectorAll("#fa_cout span.best").forEach(e => e.parentElement.classList.add("best"));
+  const nom = i => t.fa_ligne.replace("{k}", fmt(P[i].vre, 1)).replace("{tu}", P[i].turbine_gw > 0 ? t.fa_tu : "") +
+    (P[i].fer_air_gw > 0 ? t.fa_fa.replace("{gw}", fmt(P[i].fer_air_gw)) : "");
+  const sans = F.jeux[0], r = fa_meilleur(sans.cout, false);
+  document.getElementById("fa_verdict").textContent = j.eur_kwh === null ? "" : t.fa_verdict
+    .replace("{jeu}", t.fa_jeux[j.jeu]).replace("{c}", fmt(j.eur_kwh, 1)).replace("{sans}", nom(bs)).replace("{cs}", fmt(j.cout[bs], 1))
+    .replace("{ref}", fmt(sans.cout[r], 1)).replace("{refnom}", nom(r)).replace("{avec}", nom(ba)).replace("{ca}", fmt(j.cout[ba], 1));
+}
 function render_mix() {
   const t = T[S.lang];
   table("mix", t.th_mix, D.tables.mix.map(r => ({_cells: [
@@ -212,7 +286,7 @@ function render_chart() {
     bars +
     `<path d="${line(ext.demande_gw)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` +
     `<path d="${line(ext.enr_gw)}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>` +
-    `<path d="${line(ext.lac_gw.map((v, i) => v + ext.step_gw[i] + ext.batterie_gw[i]))}" fill="none" stroke="#2a9d8f" stroke-width="1.4"/>` +
+    `<path d="${line(ext.lac_gw.map((v, i) => v + ext.step_gw[i] + ext.batterie_gw[i] + (ext.fer_air_gw ? ext.fer_air_gw[i] : 0)))}" fill="none" stroke="#2a9d8f" stroke-width="1.4"/>` +
     `<text x="${ml}" y="${H - 6}" font-size="10" fill="var(--muted)">${t.semaine_note} — ${ext.variante}</text>`;
   document.getElementById("legend").innerHTML =
     `<span style="--c:var(--ink)">${t.legende.demande}</span><span style="--c:var(--accent)">${t.legende.enr}</span>
@@ -225,7 +299,7 @@ function render() {
   document.getElementById("perimetre").textContent = D.perimetre[S.lang];
   const sel = document.getElementById("variante");
   sel.innerHTML = D.tables.extraits.map(e => `<option value="${e.variante}"${e.variante === S.variante ? " selected" : ""}>${t.levier[e.variante] || e.variante}</option>`).join("");
-  render_verdict(); render_scan(); render_leviers(); render_mix(); render_chart();
+  render_verdict(); render_scan(); render_leviers(); render_fer_air(); render_mix(); render_chart();
   document.getElementById("lim").innerHTML = t.lim.map(x => `<li>${x}</li>`).join("");
   table("hyp", t.th_hyp, D.hyp.map(h => ({_cells: [h.nom, h.valeur, h.unite, h.source, h.statut]})));
   const m = D.meta;
@@ -235,6 +309,7 @@ function render() {
 }
 document.getElementById("lang").onclick = () => { S.lang = S.lang === "fr" ? "en" : "fr"; render(); };
 document.getElementById("variante").onchange = e => { S.variante = e.target.value; render_chart(); };
+document.getElementById("fa_jeu").onchange = e => { S.fa_jeu = e.target.value; render_fer_air(); };
 render();
 </script>
 </body>

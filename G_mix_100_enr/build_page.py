@@ -39,6 +39,21 @@ def agregat_variantes(res: dict) -> list[dict]:
     return out
 
 
+def fer_air(res: dict) -> dict:
+    """La grille fer-air pour la page : délestage et énergie de la turbine par point (3 WS pondérés), coût annuel de
+    chaque point pour chaque jeu de coût du stockage de 100 h, au taux central (``couts.py``)."""
+    import couts as C
+
+    p = C.points(res["tables"]["fer_air"])
+    taux = float(M.H.value("taux")[0])
+    jeux = [{"jeu": "sans", "eur_kwh": None,
+             "cout": [None if r.fer_air_gw > 0 else float(c) for r, c in zip(p.itertuples(), C.cout_annuel(p, 0.0, taux))]}]
+    for j in C.JEUX:
+        jeux.append({"jeu": j, "eur_kwh": C.cout_kwh(j), "cout": C.cout_annuel(p, C.cout_kwh(j), taux).tolist()})
+    return {"taux": taux, "jeux": jeux,
+            "points": p[["vre", "fer_air_gw", "turbine_gw", "delestage_twh", "turbine_twh"]].to_dict("records")}
+
+
 def main(rapide: bool = False) -> None:
     res = read_results(M.ICI / ("results_rapide.json" if rapide else "results.json"))
     t = res["tables"]
@@ -52,6 +67,7 @@ def main(rapide: bool = False) -> None:
             "variantes": agregat_variantes(res),
             "extraits": t["extraits"],
             "mix": t["mix"],
+            "fer_air": fer_air(res),
         },
     }
     out = M.ICI / ("page_rapide.html" if rapide else "page.html")
