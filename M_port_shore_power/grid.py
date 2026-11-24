@@ -1,6 +1,6 @@
 """Cas M — la grille (25 résolutions) → ``results.json``.
 
-    python M_port_shore_power/grid.py            # ≈ 15 min sur un portable récent (Mindelo, avec PV et batterie, est le plus long)
+    python M_port_shore_power/grid.py            # ≈ 30 min sur un portable récent
     python M_port_shore_power/grid.py --rapide   # 2 résolutions (un point par port) → results_rapide.json
 
 Pour chaque port : le prix du CO₂ de 0 à 800 €/t (le front ATC-ATE), la part minimale de 90 % servie par le shore
@@ -53,6 +53,7 @@ def main(rapide: bool = False) -> None:
     out = M.ICI / ("results_rapide.json" if rapide else "results.json")
     fichiers = ("M_port_shore_power/model.py", "M_port_shore_power/escales.py", "M_port_shore_power/grid.py",
                 "M_port_shore_power/hypotheses.yaml", "M_port_shore_power/donnees/pv_pvgis.csv",
+                "M_port_shore_power/donnees/alesund_zenodo/alesund_calls_stagnation_2030_2050.csv",
                 "data/prix/tyndp2026_no3.parquet")
     write_results(out, {"points": rows, "semaines": semaines}, solves, solveur="HiGHS", rapide=rapide,
                   annees=M.ANNEES, ports=list(M.PORTS),

@@ -17,8 +17,10 @@ in at berth (AFIR art. 9, FuelEU Maritime art. 6). A cruise ship draws **4 to 18
 **0.5 to 2 MW** (EMSA 2022, Part 2, table 7.7). The case takes the two ports of Eliot Southon's PhD (IMT Mines Albi,
 EU project ORION), with his scope: **electricity only**.
 
-* **Ålesund** (Norway): about 280 cruise calls a year, two quays already equipped (16 MVA per outlet), but only
-  **20 MVA at once**; almost carbon-free grid, prices from the TYNDP 2026 (central Norway, NO3).
+* **Ålesund** (Norway): 240 to 300 cruise calls a year, three shore-power outlets already in service (16 MVA each),
+  but a **32 MW grid limit for the whole port**, its own consumption included; almost carbon-free grid, prices from
+  the TYNDP 2026 (central Norway, NO3) plus the grid operator's tariffs (Linja), among them a **power tariff on each
+  month's peak**.
 * **Mindelo** (Cape Verde): container-ship calls, an oil-fired grid (462 g CO₂e/kWh) sold at a medium-voltage
   tariff of €281/MWh, and a strong solar resource (PVGIS capacity factor 20 %).
 
@@ -29,8 +31,10 @@ annual costs (annuities at 8 %, fixed costs, electricity, fuel) plus a **CO₂ p
 price traces the **annualised total cost (ATC) – annualised total emissions (ATE)** front, against the counterfactual
 where every ship stays on its engines.
 
-**The calls are simulated roughly** (`escales.py`: seasonal Poisson draws, a trend, a year-to-year random level,
-first-free-berth allocation as in Saeedi et al. 2026, §6) until Eliot's generator replaces them — that is lead 1.
+**Ålesund's calls are those published by the ORION project** (Southon 2026, Zenodo, doi:10.5281/zenodo.24473920,
+CC BY 4.0: a stable-traffic scenario, one row per call, 2030 to 2050), converted by the case to winter time and
+allocated to the berths (first free berth, as in Saeedi et al. 2026, §6). **Mindelo's calls are simulated roughly**
+(`escales.py`: seasonal Poisson draws, a trend, a year-to-year random level).
 
 **Plan.** (1) the call generator; (2) one live solve; (3) the ATC-ATE front; (4) what moves the verdict; (5) what the
 two papers cited by Eliot say; (6) limits and leads. The 25 solves of `grid.py` are stored in `results.json`."""),
@@ -51,24 +55,31 @@ print(f"results.json: {DOC['meta']['n_resolutions']} solves, grid commit {DOC['m
 M("""## 1. The call generator
 
 One year of calls per port: arrival hour, time at berth, power drawn, berth (−1: no free berth, the ship waits at
-anchor on its engines). The parameters are in `hypotheses.yaml` (blocks `escales_alesund`, `escales_mindelo`)."""),
+anchor on its engines). Ålesund: the 2030 calls of the published data set (`donnees/alesund_zenodo/`); Mindelo: a
+draw of the rough generator, whose parameters are in `hypotheses.yaml` (block `escales_mindelo`)."""),
 C("""rows = []
 for port in M.PORTS:
-    t = E.Trafic.depuis(M.H, port)
-    e = E.tirer(t, port, 2030, 1)
+    if port == "alesund":
+        postes = int(M.H.value("alesund_postes"))
+        e = E.depuis_zenodo(2030, postes)
+    else:
+        t = E.Trafic.depuis(M.H, port)
+        postes, e = t.postes, E.tirer(t, port, 2030, 1)
     rows.append({"port": port, **E.resume(e)})
-    q, rade = E.profils(e, t.postes)
+    q, rade = E.profils(e, postes)
     h0 = int(np.argmax(np.convolve(q.sum(0), np.ones(168), "valid")))
-    plt.figure(figsize=(9, 2.2)); plt.stackplot(np.arange(168), q[:, h0:h0 + 168], labels=[f"berth {k + 1}" for k in range(t.postes)])
+    plt.figure(figsize=(9, 2.2)); plt.stackplot(np.arange(168), q[:, h0:h0 + 168], labels=[f"berth {k + 1}" for k in range(postes)])
     plt.title(f"{M.NOMS[port]}, busiest week of 2030 (MW at berth)"); plt.legend(fontsize=8, ncol=3); plt.show()
 pd.DataFrame(rows).set_index("port")"""),
 M("""## 2. One live solve: Ålesund at the central CO₂ price
 
-About ten seconds. The table gives, year by year, the shore power in service per berth (existing + new), the grid
-connection (20 MW existing + reinforcement), the share of the berth demand served by shore power, the cost and the
-emissions."""),
+About a minute. The table gives, year by year, the shore power in service per berth (existing + new), the grid
+connection (32 MW for the whole port + reinforcement), the peak drawn from the grid and the power tariff it costs,
+the share of the berth demand served by shore power, the cost and the emissions. At the hours that would set the
+month's peak, keeping a ship on its engines can cost less than the power tariff: that is why the share is below 100 %."""),
 C("""r = M.run("alesund")
-cols = ["annee", "escales", "en_rade", "pointe_mw", "ops_mw", "reseau_mw", "renforcement_mw", "part_ops", "cout_meur", "co2_t"]
+cols = ["annee", "escales", "en_rade", "pointe_mw", "ops_mw", "reseau_mw", "renforcement_mw", "pointe_reseau_mw",
+        "tarif_puissance_meur", "part_ops", "cout_meur", "co2_t"]
 display(pd.DataFrame(r["annees"])[cols])
 print(f"ATC {r['atc_meur']:.2f} M€/yr vs {r['atc_0_meur']:.2f} without shore power; "
       f"ATE {r['ate_t']:.0f} t/yr vs {r['ate_0_t']:.0f}; {r['resolution_s']:.1f} s, {r['taille']}")"""),
@@ -110,15 +121,17 @@ M("""## 5. What the two papers cited by Eliot say (reading notes in `lectures.md
   coupling qualitative storylines with quantitative modelling — what this case starts to do."""),
 M("""## 6. Limits and leads
 
-* **The calls are simulated**: number of berths, time at berth, power distribution and traffic trend are case
-  choices (except the Ålesund call count, the EMSA powers and the existing Ålesund outlets). Eliot's generator, or
-  calls rebuilt from AIS data (Ålesund 2020, Zenodo 8064564), should replace them.
+* **Calls**: Ålesund's are the published ORION scenario (stable traffic; the port's own consumption held at its
+  2024 mean); Mindelo's are simulated, with the number of berths, time at berth, power distribution and traffic trend
+  as case choices.
 * **Costs**: shore-power CAPEX from CE Delft 2022 (Rotterdam quotes, 1.37 M$/MVA, grid connection partly included);
-  reinforcement cost without a read source (€300k/MW, `mémoire`); TYNDP 2024 PV and battery costs.
-* **Emissions**: grids in life-cycle intensity (Ember), MGO from tank to propeller — a slight bias towards MGO.
+  reinforcement cost without a read source (€300k/MW, `mémoire`); PV and battery: ORION costs at Ålesund, TYNDP 2024
+  at Mindelo.
+* **Emissions**: Norwegian grid at its 2024 mean (Statnett, 6.7 g/kWh), Cape Verdean grid in life-cycle intensity
+  (Ember), MGO from tank to propeller.
 * **One draw per year, perfect foresight** over 2030-2050; no resale tariff (who pays is lead 4).
 
-Leads: see the case card (`card.yaml`) — Eliot's generator, emissions cap by ε-constraint, number of traffic draws
+Leads: see the case card (`card.yaml`) — Ålesund's power tariff against a battery, emissions cap by ε-constraint, number of traffic draws
 and myopia, resale tariff, cruise calls at Mindelo."""),
 ]
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"}})

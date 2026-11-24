@@ -1,6 +1,8 @@
-"""Cas M — gèle le profil horaire du PV aux deux ports (PVGIS, JRC) dans ``donnees/pv_pvgis.csv``.
+"""Cas M — gèle les données du cas dans ``donnees/`` : le profil horaire du PV aux deux ports (PVGIS, JRC) et les
+escales d'Ålesund publiées par le projet ORION (Zenodo).
 
-    python M_port_shore_power/construire_donnees.py      # une seule fois ; le modèle lit ensuite le fichier
+    python M_port_shore_power/construire_donnees.py            # PV : une seule fois ; le modèle lit ensuite le fichier
+    python M_port_shore_power/construire_donnees.py escales    # escales d'Ålesund : télécharge et contrôle le jeu Zenodo
 
 PVGIS 5.3 (Commission européenne, JRC), base de rayonnement PVGIS-SARAH3 et météo ERA5, année 2023 (sans 29 février) :
 1 kWc de silicium cristallin posé au sol, inclinaison et azimut optimaux, 14 % de pertes du système (valeur par
@@ -43,6 +45,48 @@ def pvgis(lat: float, lon: float) -> tuple[np.ndarray, dict]:
     return p, d["inputs"]
 
 
+# Escales de croisière d'Ålesund, 2030-2050 (scénario « stagnation ») : jeu publié sous CC BY 4.0 par le projet ORION.
+# Les fichiers sont gardés tels que publiés (contrôle MD5 de Zenodo) ; ce que le cas en fait (heure d'hiver, 365 jours,
+# postes, années retenues) est dit dans escales.py et hypotheses.yaml, comme la licence le demande.
+ZENODO = "https://zenodo.org/api/records/24473920"
+ESCALES = DOSSIER / "alesund_zenodo"
+CSV_ESCALES = "alesund_calls_stagnation_2030_2050.csv"
+
+
+def _ouvrir(url: str):
+    try:
+        import certifi
+        ctx = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ctx = None
+    return urllib.request.urlopen(url, timeout=120, context=ctx)
+
+
+def escales_alesund() -> None:
+    ESCALES.mkdir(parents=True, exist_ok=True)
+    with _ouvrir(ZENODO) as r:
+        rec = json.load(r)
+    for f in rec["files"]:
+        with _ouvrir(f["links"]["self"]) as r:
+            contenu = r.read()
+        algo, attendu = f["checksum"].split(":")
+        if hashlib.new(algo, contenu).hexdigest() != attendu:
+            raise ValueError(f"{f['key']} : somme {algo} différente de celle de Zenodo")
+        (ESCALES / f["key"]).write_bytes(contenu)
+    src = json.loads((DOSSIER / "sources.json").read_text(encoding="utf-8"))
+    out = ESCALES / CSV_ESCALES
+    src[f"alesund_zenodo/{CSV_ESCALES}"] = {
+        "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "construit": date.today().isoformat(),
+        "source": f"Southon, E. (2026). Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050 "
+                  f"(Version {rec['metadata'].get('version') or '1.0'}) [Data set]. Zenodo. https://doi.org/{rec['doi']}",
+        "url": f"https://doi.org/{rec['doi']}", "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+        "financement": "projet ORION, Horizon Europe, convention de subvention n° 101158432",
+        "modifications": "aucune dans ce dossier ; le cas ramène les heures à l'heure d'hiver (UTC+1), retire le 29 février, "
+                         "range les escales aux postes et ne garde que cinq années (escales.py, depuis_zenodo)"}
+    (DOSSIER / "sources.json").write_text(json.dumps(src, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(out, len(out.read_text(encoding="utf-8").splitlines()) - 1, "escales")
+
+
 def main() -> None:
     DOSSIER.mkdir(exist_ok=True)
     cols, entrees = {}, {}
@@ -66,4 +110,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    escales_alesund() if sys.argv[1:] == ["escales"] else main()

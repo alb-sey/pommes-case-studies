@@ -23,5 +23,14 @@
     "facteur_de_charge": 0.0832
    }
   }
+ },
+ "alesund_zenodo/alesund_calls_stagnation_2030_2050.csv": {
+  "sha256": "434b27655495cece602395d8a97dfbae636ecb4146ab8eecbd35427835cb7089",
+  "construit": "2026-11-24",
+  "source": "Southon, E. (2026). Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050 (Version origin) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24473920",
+  "url": "https://doi.org/10.5281/zenodo.24473920",
+  "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "financement": "projet ORION, Horizon Europe, convention de subvention n° 101158432",
+  "modifications": "aucune dans ce dossier ; le cas ramène les heures à l'heure d'hiver (UTC+1), retire le 29 février, range les escales aux postes et ne garde que cinq années (escales.py, depuis_zenodo)"
  }
 }

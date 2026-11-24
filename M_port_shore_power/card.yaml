@@ -12,38 +12,41 @@ titre:
 question:
   fr: >-
     Dès 2030, les paquebots et les porte-conteneurs devront se brancher à quai dans les ports européens du réseau
-    TEN-T. Un paquebot appelle 4 à 18 MW, un porte-conteneurs 0,5 à 2 MW. À Ålesund (Norvège), port de croisière
-    déjà équipé de deux prises mais limité à 20 MW simultanés, et à Mindelo (Cap-Vert), escales de porte-conteneurs
+    TEN-T. Un paquebot appelle jusqu'à 15 MW, un porte-conteneurs 0,5 à 2 MW. À Ålesund (Norvège), port de croisière
+    déjà équipé de trois prises mais limité à 32 MW pour tout le port, et à Mindelo (Cap-Vert), escales de porte-conteneurs
     sur un réseau au fioul déjà tendu, combien de shore power, de renforcement du réseau, de PV et de batteries
     faut-il construire entre 2030 et 2050, face à un trafic qui varie d'une année à l'autre — et quel arbitrage entre
     coût total annualisé et émissions totales annualisées ?
   en: >-
     From 2030, cruise and container ships will have to plug in at berth in the European TEN-T network ports. A
-    cruise ship draws 4 to 18 MW, a container ship 0.5 to 2 MW. At Ålesund (Norway), a cruise port that already has
-    two shore-power outlets but only 20 MW at once, and at Mindelo (Cape Verde), container-ship calls on an oil-fired
+    cruise ship draws up to 15 MW, a container ship 0.5 to 2 MW. At Ålesund (Norway), a cruise port that already has
+    three shore-power outlets but only 32 MW for the whole port, and at Mindelo (Cape Verde), container-ship calls on an oil-fired
     grid already under strain, how much shore power, grid reinforcement, PV and batteries should be built between
     2030 and 2050, under traffic that varies from one year to the next — and what trade-off between annualised total
     cost and annualised total emissions?
 resume:
   fr: >-
     Un modèle pommes de port sur 2030-2050 (une année simulée heure par heure tous les cinq ans, investissements
-    year_inv / year_op) : des escales tirées par un générateur grossier (saison, tendance, aléa d'une année sur
-    l'autre), rangées aux postes à quai comme chez Saeedi et al. 2026 ; à chaque poste,
+    year_inv / year_op) : à Ålesund, les escales publiées par le projet ORION (Zenodo, CC BY 4.0), à Mindelo des
+    escales tirées par un générateur grossier (saison, tendance, aléa d'une année sur l'autre), rangées aux postes à
+    quai comme chez Saeedi et al. 2026 ; à chaque poste,
     un shore power à dimensionner en MW ou les groupes du navire au MGO ; le raccordement au réseau et son
-    renforcement, du PV et une batterie sur le site. Prix : coût marginal du TYNDP 2026 en Norvège centre (NO3) pour
-    Ålesund, tarif moyenne tension pour Mindelo. Le prix du CO₂ (0 à 800 €/t) trace le front coût total annualisé
+    renforcement, du PV et une batterie sur le site. Prix : coût marginal du TYNDP 2026 en Norvège centre (NO3) et
+    tarifs du réseau Linja (dont un tarif de puissance sur la pointe du mois) pour Ålesund, tarif moyenne tension pour
+    Mindelo. Le prix du CO₂ (0 à 800 €/t) trace le front coût total annualisé
     (ATC) – émissions (ATE), contre le contrefactuel où tout reste aux groupes ; variantes : part de 90 % imposée
-    (AFIR), coût du shore power, tirages et niveau du trafic. Chiffres sourcés (EMSA 2022, CE Delft 2022, plan du port
-    d'Ålesund, Ember) ; fiches de lecture de Saeedi 2026 et Gabrielii 2025.
+    (AFIR), coût du shore power, tirages et niveau du trafic. Chiffres sourcés (projet ORION, EMSA 2022, CE Delft 2022,
+    plan du port d'Ålesund, Ember) ; fiches de lecture de Saeedi 2026 et Gabrielii 2025.
   en: >-
     A pommes port model over 2030-2050 (one year simulated hour by hour every five years, year_inv / year_op
-    investment): calls drawn by a rough generator (season, trend, year-to-year
-    randomness), allocated to berths as in Saeedi et al. 2026; at each berth, shore power to size in MW or the ship's
+    investment): at Ålesund, the calls published by the ORION project (Zenodo, CC BY 4.0), at Mindelo calls drawn by
+    a rough generator (season, trend, year-to-year randomness), allocated to berths as in Saeedi et al. 2026; at each berth, shore power to size in MW or the ship's
     generators on MGO; the grid connection and its reinforcement, on-site PV and a battery. Prices: TYNDP 2026
-    marginal cost in central Norway (NO3) for Ålesund, a medium-voltage tariff for Mindelo. The CO₂ price (€0 to
+    marginal cost in central Norway (NO3) and the Linja grid tariffs (among them a power tariff on the month's peak)
+    for Ålesund, a medium-voltage tariff for Mindelo. The CO₂ price (€0 to
     800/t) traces the annualised total cost (ATC) – emissions (ATE) front against the counterfactual where everything
     stays on the generators; variants: a 90 % share imposed (AFIR), shore-power cost, traffic draws and level.
-    Sourced figures (EMSA 2022, CE Delft 2022, Ålesund port plan, Ember); reading notes on Saeedi 2026 and Gabrielii
+    Sourced figures (ORION project, EMSA 2022, CE Delft 2022, Ålesund port plan, Ember); reading notes on Saeedi 2026 and Gabrielii
     2025.
 on_apprend:
   fr:
@@ -64,22 +67,25 @@ prerequis:
 perimetre:
   fr: >-
     Vecteur électricité seul, pas de carburants alternatifs pour les navires (confidentialité du secteur maritime).
-    Ålesund : croisière, deux quais déjà équipés (16 MVA par prise, 20 MVA simultanés). Mindelo : porte-conteneurs,
+    Ålesund : croisière, trois prises déjà en service (16 MVA chacune), 32 MW pour tout le port, consommation propre
+    comprise. Mindelo : porte-conteneurs,
     PV et batterie possibles. Shore power obligatoire dès 2030 dans les ports TEN-T de l'UE — infrastructure : art. 9
     du règlement (UE) 2023/1804 (AFIR), au moins 90 % des escales concernées équipées d'ici fin 2029 ; usage à quai
     de plus de 2 h : art. 6 du règlement (UE) 2023/1805 (FuelEU Maritime). Mindelo, hors UE, est un cas volontaire.
-    Les escales sont simulées grossièrement ; le nombre de postes, le raccordement de Mindelo et le coût du
-    renforcement sont des choix du cas, à affiner avec des données réelles de trafic. Coûts du port et des navires
+    Ålesund suit les données et les hypothèses du projet ORION (escales publiées, tarifs Linja, PV et batterie) ; à
+    Mindelo, les escales sont simulées grossièrement, et le nombre de postes et le raccordement sont des choix du cas ;
+    le coût du renforcement reste sans source relue. Coûts du port et des navires
     ensemble (le tarif de revente est un transfert). Hors périmètre : carburants de soute alternatifs, coûts bord,
     escales de moins de 2 h. Un cas d'école, pas une prévision.
   en: >-
-    Electricity only, no alternative marine fuels (maritime-sector confidentiality). Ålesund: cruise, two quays
-    already equipped (16 MVA per outlet, 20 MVA at once). Mindelo: container ships, PV and battery possible. Shore
-    power mandatory from 2030 in EU TEN-T network ports — infrastructure: art. 9 of Regulation (EU) 2023/1804
+    Electricity only, no alternative marine fuels (maritime-sector confidentiality). Ålesund: cruise, three outlets
+    already in service (16 MVA each), 32 MW for the whole port, its own consumption included. Mindelo: container
+    ships, PV and battery possible. Shore power mandatory from 2030 in EU TEN-T network ports — infrastructure: art. 9 of Regulation (EU) 2023/1804
     (AFIR), at least 90 % of the calls concerned equipped by end 2029; use at berth for more than 2 h: art. 6 of
-    Regulation (EU) 2023/1805 (FuelEU Maritime). Mindelo, outside the EU, is a voluntary case. Calls are roughly
-    simulated; the number of berths, Mindelo's grid connection and the reinforcement cost are case choices, to be
-    refined with real traffic data. Port and ship costs together (the resale tariff is a transfer). Out of scope:
+    Regulation (EU) 2023/1805 (FuelEU Maritime). Mindelo, outside the EU, is a voluntary case. Ålesund follows the
+    data and assumptions of the ORION project (published calls, Linja tariffs, PV and battery); at Mindelo, calls are
+    roughly simulated, and the number of berths and the grid connection are case choices; the reinforcement cost
+    still has no reviewed source. Port and ship costs together (the resale tariff is a transfer). Out of scope:
     alternative bunker fuels, onboard costs, calls under 2 h. A textbook case, not a forecast.
 prix:
   fr: >-
@@ -92,19 +98,21 @@ prix:
     wholesale market, a flat medium-voltage tariff (31.04 CVE/kWh, i.e. €281/MWh).
 point_de_depart:
   fr: >-
-    Le modèle tourne tel quel : python M_port_shore_power/model.py (≈ 10 s pour Ålesund, 1 à 2 min pour Mindelo
-    avec PV et batterie), grid.py pour les 25 résolutions de la page. escales.py est un générateur grossier à
-    remplacer par des escales réelles : il suffit de lui faire rendre, pour chaque année, les
-    escales (arrivée, durée, puissance, poste). Les deux publications citées en lectures sont lues dans
+    Le modèle tourne tel quel : python M_port_shore_power/model.py (≈ 1 min pour Ålesund, 1 à 2 min pour Mindelo),
+    grid.py pour les 25 résolutions de la page. À Ålesund, escales.py lit les escales publiées par le projet ORION
+    (M_port_shore_power/donnees/alesund_zenodo/, Southon 2026, DOI 10.5281/zenodo.24473920, CC BY 4.0) ; à Mindelo,
+    c'est un générateur grossier : pour le remplacer, il suffit de lui faire rendre, pour chaque année, les escales
+    (arrivée, durée, puissance, poste). Les deux publications citées en lectures sont lues dans
     M_port_shore_power/lectures.md : Saeedi et al. 2026 (Energy Conversion and Management 352, 121053, DOI
     10.1016/j.enconman.2026.121053), dont le cas reprend l'allocation des escales aux postes et le contrefactuel au
     MGO ; Gabrielii et al. 2025 (Applied Energy 380, 125003, DOI 10.1016/j.apenergy.2024.125003), qui appelle à
     prolonger ses scénarios qualitatifs par une modélisation quantitative. Les briques du dépôt : PV et batterie
     comme au cas J, multi-années comme au cas H.
   en: >-
-    The model runs as is: python M_port_shore_power/model.py (≈ 10 s for Ålesund, 1 to 2 min for Mindelo with PV and
-    battery), grid.py for the 25 solves of the page. escales.py is a rough generator to be replaced by real calls:
-    it only has to return, for each year, the calls (arrival, duration, power,
+    The model runs as is: python M_port_shore_power/model.py (≈ 1 min for Ålesund, 1 to 2 min for Mindelo), grid.py
+    for the 25 solves of the page. At Ålesund, escales.py reads the calls published by the ORION project
+    (M_port_shore_power/donnees/alesund_zenodo/, Southon 2026, DOI 10.5281/zenodo.24473920, CC BY 4.0); at Mindelo it
+    is a rough generator: to replace it, it only has to return, for each year, the calls (arrival, duration, power,
     berth). The two papers cited in the reading notes are summarised in M_port_shore_power/lectures.md: Saeedi et al. 2026
     (Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053), from which the case takes
     the allocation of calls to berths and the MGO counterfactual; Gabrielii et al. 2025 (Applied Energy 380, 125003,
@@ -112,13 +120,13 @@ point_de_depart:
     modelling. The repository bricks: PV and battery as in case J, multi-year as in case H.
 pistes_mini_projet:
   fr:
-    - "Remplacer escales.py par un générateur d'escales réel (ou par des escales reconstruites depuis l'AIS d'Ålesund) : que deviennent les capacités construites et le coût d'une tonne évitée ?"
+    - "Ålesund : le tarif de puissance du réseau fait garder des navires sur leurs groupes aux heures de pointe du mois. À quel tarif, à quel coût de batterie, ou avec quelle obligation de branchement (FuelEU Maritime, art. 6) la batterie ou le shore power complet l'emporte-t-il ?"
     - "Imposer un plafond d'émissions (ATE ≤ x) au lieu d'un prix du CO₂ et tracer le front par ε-contrainte : les deux fronts coïncident-ils ?"
     - "Combien de tirages de trafic faut-il pour que le dimensionnement ne bouge plus ? Investir en prévision parfaite ou en myope, année par année"
     - "Ajouter le tarif de revente au navire (Saeedi 2026 : de 30 à 70 €/MWh, le coût passe du port à l'armateur) : qui paie le raccordement, et à quel tarif l'armateur préfère-t-il ses groupes ?"
     - "Mindelo : ajouter les escales de croisière du terminal ouvert en 2025 (69 paquebots en 2023/24, shore power prévu pour deux navires) et le verdissement du réseau cap-verdien"
   en:
-    - "Replace escales.py by a real call generator (or by calls rebuilt from Ålesund AIS data): what happens to the capacities built and to the cost of an avoided tonne?"
+    - "Ålesund: the grid's power tariff keeps ships on their generators at the month's peak hours. At what tariff, at what battery cost, or with what plug-in obligation (FuelEU Maritime, art. 6) do the battery or full shore power win?"
     - "Impose an emissions cap (ATE ≤ x) instead of a CO₂ price and trace the front by ε-constraint: do the two fronts coincide?"
     - "How many traffic draws before the sizing stops moving? Invest with perfect foresight or myopically, year by year"
     - "Add the resale tariff to the ship (Saeedi 2026: from €30 to 70/MWh the cost shifts from the port to the shipowner): who pays for the connection, and at what tariff does the shipowner prefer its generators?"

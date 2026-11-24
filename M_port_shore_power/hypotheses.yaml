@@ -11,6 +11,9 @@
 # - 23/11/2026 — Le nom du porteur du cas quitte la page publique : les sources du tableau d'hypothèses disent « le
 #   porteur du cas » ou « le projet ORION », sans référence à des mails ; les deux articles sont cités directement
 #   (Saeedi 2026, Gabrielii 2025). Décision de Robin (conseils de fin de session du parcours ES, tâche 433f4678).
+# - 24/11/2026 — Ålesund passe entièrement sur les données du projet ORION : escales publiées sur Zenodo (CC BY 4.0,
+#   citées), raccordement de 32 MW pour tout le port, tarifs Linja, PV et batterie à ses coûts ; on le fait avant de
+#   répondre au porteur du cas. Mindelo reste au jugé (ses données sont sous accord de confidentialité).
 
 perimetre:
   fr: >-
@@ -71,30 +74,16 @@ escales:
      statut: vérifié}
 
 escales_alesund:
-  - {id: alesund_escales_2025, nom: "Ålesund — escales de croisière par an (2025)", valeur: 280, unite: escales/an,
-     source: "Ålesundregionens Havnevesen, Strategisk havneplan 2025-2034, p. 7 : « I 2023 mottok havnen 284 cruiseanløp, og 290 i 2024. For 2025 er prognosen 280 » (relu le 21/11/2026) ; 281 escales réalisées en 2025 selon NRK (20/01/2026), qui cite Kystverket",
-     statut: vérifié}
-  - {id: alesund_croissance, nom: "Ålesund — croissance annuelle du nombre d'escales", valeur: 0.01, unite: "-/an",
-     source: "choix du cas : tendance faible, à remplacer par les scénarios du projet ORION", statut: choix du cas}
-  - {id: alesund_variabilite, nom: "Ålesund — aléa du trafic d'une année sur l'autre (écart-type du logarithme)", valeur: 0.15, unite: "-",
-     source: "choix du cas : le générateur d'escales du projet ORION fait varier le trafic d'une année à l'autre, sans chiffre publié", statut: choix du cas}
-  - {id: alesund_mois, nom: "Ålesund — poids des mois dans la saison des croisières (janvier à décembre)", valeur: [0.3, 0.3, 0.6, 1.5, 4, 5, 5, 5, 4, 1.5, 0.6, 0.3], unite: "-",
-     source: "choix du cas : pointe de juin à août ; en Norvège, 728 escales en juin et 62 en janvier en 2024 (Kystverket, cité par la recherche documentaire du 21/11/2026) ; le plan du port voit la croissance venir de l'arrière-saison et de l'hiver",
-     statut: choix du cas}
-  - {id: alesund_arrivee_h, nom: "Ålesund — heure d'arrivée (bornes)", valeur: [6, 9], unite: h,
-     source: "choix du cas : escales de jour", statut: choix du cas}
-  - {id: alesund_duree_h, nom: "Ålesund — durée à quai d'une escale de croisière (bornes)", valeur: [8, 14], unite: h,
-     source: "choix du cas autour des durées moyennes relevées dans les ports américains : 11,2 h (Los Angeles/Long Beach), 12,6 h (San Diego), 11,6 h (San Francisco) — US EPA (2017), Shore Power Technology Assessment at U.S. Ports, EPA-420-R-17-004, tableau des « Avg. Hotelling Time »",
-     statut: choix du cas, remarque: "EMSA 2022 Part 2, tabl. 7.6 : « ≈ 1 day » pour les paquebots"}
-  - {id: alesund_puissance_mw, nom: "Ålesund — puissance moyenne appelée par un paquebot à quai (bornes)", valeur: [4, 18], unite: MW,
-     source: "EMSA (2022), Shore-Side Electricity – Guidance to Port Authorities and Administrations, Part 2, version 2 (août 2022), tabl. 7.7 p. 75 : paquebots de moins de 50 000 GT, 4 MW en moyenne (4,5 en pointe) ; moins de 100 000 GT, 9 (12) ; plus de 150 000 GT, 18 (20) ; relu le 21/11/2026",
-     statut: vérifié, remarque: "tirage uniforme entre les deux moyennes extrêmes ; les 15 MW du projet CENAQ y sont (puissance_escale_croisiere_mw)"}
-  - {id: alesund_postes, nom: "Ålesund — postes à quai pour paquebots", valeur: 3, unite: postes,
-     source: "choix du cas : les deux quais équipés depuis 2023 (alesund_ops_existant_mw) et un troisième ; le plan du port parle d'une installation « kapasitet for to store cruiseskip samtidig »",
-     statut: choix du cas}
-  - {id: alesund_ops_existant_mw, nom: "Ålesund — shore power déjà en service, par poste", valeur: [16, 16, 0], unite: MW,
+  - {id: alesund_escales_zenodo, nom: "Ålesund — escales de croisière, 2030-2050 (scénario « stagnation »)", valeur: "5 660 escales : 275 en 2030, 292 en 2035, 244 en 2040, 261 en 2045, 262 en 2050 ; 17,7 à 20,2 GWh à quai par an ; jusqu'à 4 navires et 33 MW à quai en même temps", unite: escales,
+     source: "Southon, E. (2026). Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050 (Version 1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24473920 — licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ; projet ORION, Horizon Europe, convention n° 101158432 ; fichiers gardés tels que publiés dans donnees/alesund_zenodo/",
+     statut: vérifié,
+     remarque: "séries générées, pas une prévision : chaque année est un tirage qui garde la variabilité du trafic observé de 2022 à 2026 (navires de 5 000 GT et plus). Modifications apportées par le cas : heures locales ramenées à l'heure d'hiver (UTC+1), 29 février retiré, escales rangées aux postes (premier poste libre), cinq années retenues ; variantes : années voisines (« autre tirage ») et escales d'une année voisine ajoutées (trafic ×1,5)"}
+  - {id: alesund_postes, nom: "Ålesund — postes à quai équipés de shore power", valeur: 3, unite: postes,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : trois bornes de shore power ; EnergiPartner (2022) : trois points de prise",
+     statut: repris, remarque: "un quatrième paquebot à quai reste sur ses groupes (en rade, au sens du modèle)"}
+  - {id: alesund_ops_existant_mw, nom: "Ålesund — shore power déjà en service, par poste", valeur: [16, 16, 16], unite: MW,
      source: "Ålesund havn, page « Shore power for cruise ship » : « 9,8 MVA on 6,6 kV and 16 MVA on 11 kV on each supply pit (50 or 60 Hz) », deux quais (lue par la recherche documentaire du 21/11/2026) ; installation terminée en 2023, 60 % des paquebots branchés en 2024 (Ålesundregionens Havnevesen, Strategisk havneplan 2025-2034, p. 7)",
-     statut: repris, remarque: "posé comme capacité gratuite en 2030 : l'investissement est passé ; MVA pris égaux à des MW. Coût total annoncé de 126 MNOK, dont 100 payés par le port et le reste par Enova (Bypatrioten, 06/07/2022, presse locale)"}
+     statut: repris, remarque: "trois bornes (alesund_postes), 16 MVA chacune ; posé comme capacité gratuite en 2030 : l'investissement est passé ; MVA pris égaux à des MW. Coût total annoncé de 126 MNOK, dont 100 payés par le port et le reste par Enova (Bypatrioten, 06/07/2022, presse locale)"}
 
 escales_mindelo:
   - {id: mindelo_escales_2025, nom: "Mindelo — escales de porte-conteneurs par an (2025)", valeur: 300, unite: escales/an,
@@ -121,22 +110,67 @@ escales_mindelo:
      source: "choix du cas, à confirmer avec le porteur du cas (Saeedi : deux postes OPS) ; avec deux postes, le trafic tiré pour 2050 laisse plus d'un tiers des navires en rade", statut: choix du cas}
 
 reseau:
-  - {id: alesund_raccordement_mw, nom: "Ålesund — puissance simultanée disponible pour le shore power en 2030", valeur: 20, unite: MW,
-     source: "EnergiPartner (2022) : « Total samtidig kapasitet er begrenset til 20 MVA ved 11 kV », trois points de prise (lu par la recherche documentaire du 21/11/2026, source secondaire)",
-     statut: repris, remarque: "MVA pris égaux à des MW ; à confirmer avec le porteur du cas"}
+  - {id: alesund_raccordement_mw, nom: "Ålesund — limite de soutirage du port en 2030 (navires branchés et consommation propre)", valeur: 32, unite: MW,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : limite de raccordement de 32 MVA (Plug Ålesund), prise à 32 MW pour l'ensemble du port",
+     statut: repris, remarque: "remplace les 20 MVA simultanés d'EnergiPartner (2022), source secondaire ; MVA pris égaux à des MW"}
+  - {id: alesund_conso_port_mw, nom: "Ålesund — consommation propre du port (hors navires)", valeur: 1.14, unite: MW,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : profil horaire 2024, moyenne 1,14 MW, pointe 2,20 MW",
+     statut: repris, remarque: "posée constante à sa moyenne, faute de la série horaire : l'énergie est juste, la pointe sous-estimée d'un MW au plus"}
   - {id: mindelo_raccordement_mw, nom: "Mindelo — capacité de raccordement disponible pour le shore power en 2030", valeur: 2, unite: MW,
      source: "choix du cas, à confirmer avec le porteur du cas (réseau décrit comme « déjà sous tension »)", statut: choix du cas}
   - {id: renforcement_eur_mw, nom: "coût du renforcement du raccordement (poste source, câbles), à la charge du port", valeur: 300000, unite: "€/MW",
      source: "ordre de grandeur sans source relue : CE Delft 2022 (tabl. 3) inclut la part socialisée du raccordement dans le coût du shore power mais exclut « the actual cost that may be incurred by the grid operator » ; à confirmer avec le porteur du cas",
      statut: mémoire, remarque: "ancrage sur le réseau de transport français : 60 à 132 k€/MW de renforcement amont (quotes-parts HTB2/HTB3 de la CRE, délibérations 2026-21, 2025-255 et 2025-274, relues le 23/11/2026 pour le cas N) ; ne vaut pas pour la distribution (port raccordé en 11 kV à Ålesund, petit réseau à Mindelo), où aucune valeur n'a été trouvée"}
   - {id: duree_vie_reseau_ans, nom: "durée de vie du raccordement", valeur: 40, unite: ans, source: "choix du cas", statut: choix du cas}
-  - {id: alesund_acheminement_eur_mwh, nom: "Ålesund — tarif d'acheminement ajouté au coût marginal du TYNDP", valeur: 7, unite: "€/MWh",
-     source: "choix du cas : la valeur finlandaise de Saeedi 2026 (saeedi_acheminement_eur_mwh), faute de tarif norvégien relu", statut: choix du cas}
+  - {id: alesund_acheminement_eur_mwh, nom: "Ålesund — tarif d'acheminement ajouté au coût marginal du TYNDP", valeur: 5.68, unite: "€/MWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 6,60 øre/kWh", statut: repris, formule: "66,0 NOK/MWh ÷ 11,629 NOK/€ (BCE, moyenne 2024) = 5,68 €/MWh",
+     remarque: "remplace les 7 €/MWh finlandais de Saeedi 2026"}
+  - {id: alesund_taxe_hiver_eur_mwh, nom: "Ålesund — taxe sur l'électricité, janvier à mars", valeur: 8.18, unite: "€/MWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 9,51 øre/kWh", statut: repris, formule: "95,1 NOK/MWh ÷ 11,629 NOK/€ = 8,18 €/MWh"}
+  - {id: alesund_taxe_eur_mwh, nom: "Ålesund — taxe sur l'électricité, avril à décembre", valeur: 14.14, unite: "€/MWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 16,44 øre/kWh", statut: repris, formule: "164,4 NOK/MWh ÷ 11,629 NOK/€ = 14,14 €/MWh"}
+  - {id: alesund_tarif_puissance_ete, nom: "Ålesund — tarif de puissance, avril à septembre (par MW de pointe du mois)", valeur: 2666, unite: "€/MW/mois",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 31 kr/kW/mois", statut: repris, formule: "31 000 NOK/MW ÷ 11,629 NOK/€ = 2 666 €/MW"}
+  - {id: alesund_tarif_puissance_hiver, nom: "Ålesund — tarif de puissance, octobre à mars (par MW de pointe du mois)", valeur: 5848, unite: "€/MW/mois",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 68 kr/kW/mois", statut: repris, formule: "68 000 NOK/MW ÷ 11,629 NOK/€ = 5 847 €/MW (arrondi à 5 848 dans la source)"}
+  - {id: alesund_fenetre_pointe_h, nom: "Ålesund — heures où se mesure la pointe mensuelle (du lundi au vendredi)", valeur: [6, 23], unite: h,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : de 6 h à 23 h, du lundi au vendredi", statut: repris,
+     remarque: "lue en heure d'hiver toute l'année (l'heure d'été décale la fenêtre d'une heure) ; jours fériés non retirés"}
+  - {id: alesund_abonnement_eur_an, nom: "Ålesund — abonnement au réseau", valeur: 1789, unite: "€/an",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Linja 2024 : 20 800 kr/an", statut: repris, formule: "20 800 NOK ÷ 11,629 NOK/€ = 1 789 €",
+     remarque: "le même avec ou sans shore power : il ne change aucune décision"}
+  - {id: alesund_prix_spot_2024, nom: "Ålesund — prix spot moyen observé en 2024 (pour comparaison, non utilisé)", valeur: 28, unite: "€/MWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : profil horaire 2024 d'ENTSO-E, moyenne 28 €/MWh",
+     statut: repris, remarque: "le cas garde le coût marginal du TYNDP 2026 en Norvège centre (37 €/MWh en 2030, 69 en 2040), un futur publié et redistribuable"}
 
 pv_batterie:
   - {id: pv_invest, nom: "PV au sol — investissement", valeur: 376200, unite: "€/MW", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_invest", statut: repris}
   - {id: pv_fixe, nom: "PV au sol — coût fixe", valeur: 9405, unite: "€/MW/an", source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_fixe", statut: repris}
   - {id: pv_duree, nom: "PV au sol — durée de vie", valeur: 40, unite: ans, source: "TYNDP 2024 via pommes-tyndp, millésime 2030, valeur reprise du cas J (J_h2_ailleurs/hypotheses.yaml), pv_duree", statut: repris}
+  - {id: alesund_pv_invest, nom: "Ålesund — PV : investissement", valeur: 720000, unite: "€/MW",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite IRENA 2025, tabl. 3.1 (Europe 2024) : 720 k€/MWc", statut: repris,
+     remarque: "presque le double du PV au sol du TYNDP (pv_invest), que Mindelo garde"}
+  - {id: alesund_pv_fixe, nom: "Ålesund — PV : O&M fixe", valeur: 19100, unite: "€/MW/an",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite IRENA 2025, tabl. A4 (OCDE 2024)", statut: repris}
+  - {id: alesund_pv_duree, nom: "Ålesund — PV : durée de vie", valeur: 25, unite: ans,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite IRENA 2025, Binot 2024, Abu Bakar 2024", statut: repris}
+  - {id: alesund_pv_onduleur, nom: "Ålesund — PV : rendement de l'onduleur (pour mémoire)", valeur: 0.93, unite: "-",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Colarossi & Principi 2023", statut: repris,
+     remarque: "non appliqué : le profil PVGIS compte déjà 14 % de pertes du système, onduleur compris ; facteur de charge 8,3 % (PVGIS 2023) contre 9,6 % dans le profil 2024 du projet ORION"}
+  - {id: alesund_bat_energie, nom: "Ålesund — batterie : investissement", valeur: 200000, unite: "€/MWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Colarossi & Principi 2023", statut: repris, remarque: "tout le coût sur l'énergie, la puissance suit (4 h)"}
+  - {id: alesund_bat_fixe_energie, nom: "Ålesund — batterie : O&M fixe", valeur: 5000, unite: "€/MWh/an",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : 2,5 % par an de l'investissement (Gong et al. 2026)", statut: repris}
+  - {id: alesund_bat_variable, nom: "Ålesund — batterie : coût variable", valeur: 10, unite: "€/MWh déchargé",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Saeedi et al. 2026", statut: repris, remarque: "ajouté à l'objectif par hook_tarifs (pommes_craft n'a pas de coût variable de stockage)"}
+  - {id: alesund_bat_duree, nom: "Ålesund — batterie : durée de vie", valeur: 15, unite: ans,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite PVGIS", statut: repris}
+  - {id: alesund_bat_rendement_charge, nom: "Ålesund — batterie : rendement de charge", valeur: 0.95, unite: "-",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Binot 2024 et Gong et al. 2026", statut: repris}
+  - {id: alesund_bat_rendement_decharge, nom: "Ålesund — batterie : rendement de décharge", valeur: 0.95, unite: "-",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Binot 2024 et Gong et al. 2026", statut: repris, remarque: "rendement aller-retour 0,9025"}
+  - {id: alesund_bat_ratio_h, nom: "Ålesund — batterie : rapport énergie / puissance", valeur: 4, unite: h,
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : choix de modélisation", statut: choix du cas}
   - {id: profil_pv, nom: "facteur de charge horaire du PV", valeur: "Mindelo 20,2 % ; Ålesund 8,3 %", unite: "-",
      source: "PVGIS 5.3 (JRC, Commission européenne), PVGIS-SARAH3 + ERA5, 2023, 1 kWc c-Si au sol, angles optimaux, 14 % de pertes ; figé dans donnees/pv_pvgis.csv par construire_donnees.py le 21/11/2026",
      statut: calculé}
@@ -183,9 +217,9 @@ couts:
      source: "choix du cas, même valeur que le cas I (annuités à 8 %)", statut: choix du cas}
 
 emissions:
-  - {id: alesund_co2_reseau_g_kwh, nom: "intensité carbone de l'électricité norvégienne (cycle de vie)", valeur: 28, unite: "g CO₂e/kWh",
-     source: "Our World in Data, « Carbon intensity of electricity » (données Ember 2026, CC BY 4.0), Norvège 2025 : 28,11 g/kWh (29,66 en 2024) ; CSV relu le 21/11/2026",
-     statut: vérifié, remarque: "valeur en cycle de vie, quand le MGO est compté du réservoir à l'hélice : l'écart avantage un peu le MGO"}
+  - {id: alesund_co2_reseau_g_kwh, nom: "intensité carbone de l'électricité à Ålesund", valeur: 6.7, unite: "g CO₂/kWh",
+     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026, qui cite Statnett : profil horaire 2024, moyenne ≈ 6,7 g CO₂/kWh",
+     statut: repris, remarque: "posée constante à sa moyenne ; remplace 28 g/kWh en cycle de vie (Our World in Data, données Ember 2026, Norvège 2025), qui comptait l'amont quand le MGO ne le compte pas"}
   - {id: mindelo_co2_reseau_g_kwh, nom: "intensité carbone de l'électricité cap-verdienne (cycle de vie)", valeur: 462, unite: "g CO₂e/kWh",
      source: "Our World in Data, « Carbon intensity of electricity » (données Ember 2026, CC BY 4.0), Cap-Vert 2024 (dernière année) : 461,54 g/kWh (480 en 2023) ; CSV relu le 21/11/2026",
      statut: vérifié, remarque: "gardée constante jusqu'en 2050 : le verdissement du réseau cap-verdien est une piste"}

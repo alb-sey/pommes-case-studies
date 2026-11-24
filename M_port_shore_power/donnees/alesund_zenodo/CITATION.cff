@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050"
+version: "1.0"
+date-released: "2026-11-23"
+doi: "10.5281/zenodo.24473920"
+license: CC-BY-4.0
+authors:
+  - family-names: Southon
+    given-names: Eliot
+    email: eliot.southon@mines-albi.fr
+    affiliation: "Centre de Recherche d'Albi en génie des Procédés, des Solides Divisés, de l'Énergie et de l'Environnement (RAPSODEE), Albi, France"
+    orcid: "https://orcid.org/0009-0004-7948-944X"
+keywords:
+  - shore power
+  - onshore power supply
+  - cold ironing
+  - cruise ships
+  - port calls
+  - port microgrid
+  - scenario generation
+  - Ålesund

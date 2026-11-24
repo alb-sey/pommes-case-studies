@@ -109,15 +109,16 @@ const T = {
     lang: "English",
     titre: "Port : jusqu'où électrifier les quais (shore power) ?",
     ecole: "Cas d'école, pas une prévision",
-    prix: "Ålesund : TYNDP 2026 NT+ (NO3, CC BY 4.0) · Mindelo : tarif plat",
-    escales_b: "Escales simulées grossièrement (en attendant le générateur d'ORION)",
+    prix: "Ålesund : TYNDP 2026 NT+ (NO3, CC BY 4.0) et tarifs du réseau Linja · Mindelo : tarif plat",
+    escales_b: "Ålesund : escales publiées par le projet ORION · Mindelo : escales simulées",
     port: {alesund: "Ålesund — croisière", mindelo: "Mindelo — porte-conteneurs"},
     verdict_h: "Le verdict au point central",
     verdict: "À {port}, au prix du CO₂ de {co2} €/t, le modèle a en service {ops} MW de shore power en 2050 ({postes}{neuf}){reseau}{pv}. Le shore power sert {part} % de la demande à quai sur 2030-2050. Coût total annualisé : {atc} M€/an, contre {atc0} M€/an si tout reste aux groupes des navires ; émissions : {ate} t CO₂/an contre {ate0}. {tonne}",
     tonne_neg: "Le shore power est moins cher que le MGO : chaque tonne évitée rapporte {t} €.",
     neuf: ", dont {n} MW neufs",
     aucun_neuf: ", tous déjà en service aujourd'hui",
-    existant: " Les deux postes existants d'Ålesund sont comptés sans leur investissement, déjà payé : c'est ce qui rend la tonne évitée « rentable ».",
+    existant: " Les trois postes existants d'Ålesund sont comptés sans leur investissement, déjà payé, mais avec leur coût fixe d'exploitation.",
+    tarif: " Le tarif de puissance du réseau (Linja, sur la pointe de chaque mois) coûte {tp} M€/an en moyenne : aux heures qui feraient la pointe du mois, le modèle laisse des navires sur leurs groupes ; c'est pourquoi le shore power ne sert pas tout.",
     tonne_pos: "Une tonne évitée coûte {t} €.",
     reseau: ", renforce le raccordement de {r} MW",
     pv: ", installe {pv} MW de PV et une batterie de {b} MWh",
@@ -137,10 +138,10 @@ const T = {
     ],
     lim_titre: "Ce que le cas ne compte pas",
     lim: [
-      "Les escales sont simulées : le nombre de postes, les durées, la distribution des puissances, la tendance du trafic à Mindelo et le raccordement de Mindelo sont des choix du cas (le tableau des hypothèses le dit, ligne par ligne).",
+      "À Ålesund, les escales sont celles que publie le projet ORION (un scénario de trafic stable, généré à partir du trafic observé de 2022 à 2026), ramenées par le cas à l'heure d'hiver et rangées aux trois postes ; la consommation propre du port est constante, à sa moyenne de 2024. À Mindelo, les escales sont simulées : le nombre de postes, les durées, la distribution des puissances, la tendance du trafic et le raccordement sont des choix du cas (le tableau des hypothèses le dit, ligne par ligne).",
       "Le coût du renforcement du raccordement n'a pas de source relue (300 k€/MW, statut « mémoire »). L'investissement du shore power est tiré de devis du port de Rotterdam (CE Delft 2022), avec 1 USD pris égal à 1 € et 1 MVA à 1 MW.",
-      "Les émissions des réseaux électriques sont comptées en cycle de vie (Ember), celles du MGO (le gazole marin des navires) du réservoir à l'hélice ; l'intensité carbone du réseau cap-verdien reste constante jusqu'en 2050.",
-      "Un seul tirage du trafic par année, et une prévision parfaite (le modèle connaît d'avance toute l'année) ; 2045 et 2050 reprennent les prix de 2040 de NO3 (la zone de prix norvégienne d'Ålesund) ; pas de tarif de revente.",
+      "Les émissions du réseau norvégien sont l'intensité moyenne de 2024 (Statnett, 6,7 g/kWh), celles du réseau cap-verdien sont comptées en cycle de vie (Ember) et restent constantes jusqu'en 2050 ; le MGO (le gazole marin des navires) est compté du réservoir à l'hélice.",
+      "Une année de trafic par année modélisée, et une prévision parfaite (le modèle connaît d'avance toute l'année) ; 2045 et 2050 reprennent les prix de 2040 de NO3 (la zone de prix norvégienne d'Ålesund) ; la pointe mensuelle du tarif de puissance est lue en heure d'hiver ; pas de tarif de revente.",
     ],
     pistes_h: "Pistes de mini-projet",
     hyp: "Hypothèses : valeur, unité, source, statut",
@@ -153,22 +154,23 @@ const T = {
     leg_sem: {demande: "demande à quai (MW)", ops: "shore power (MW)", aux: "groupes des navires (MW)", pv: "PV (MW)"},
     axe_x: "émissions (kt CO₂/an)", axe_y: "coût (M€/an)",
     postes: n => n + (n > 1 ? " postes équipés" : " poste équipé"),
-    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union. Code (MIT) et notebook : dossier M_port_shore_power du dépôt pommes-case-studies."
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union. Escales d'Ålesund : Southon, E. (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modifiées par le cas : heure d'hiver, 365 jours, postes). Code (MIT) et notebook : dossier M_port_shore_power du dépôt pommes-case-studies."
   },
   en: {
     kicker: "POMMES case study · case M (wave 2)",
     lang: "Français",
     titre: "Port: how far should the quays be electrified (shore power)?",
     ecole: "A textbook case, not a forecast",
-    prix: "Ålesund: TYNDP 2026 NT+ (NO3, CC BY 4.0) · Mindelo: flat tariff",
-    escales_b: "Calls roughly simulated (until the ORION generator arrives)",
+    prix: "Ålesund: TYNDP 2026 NT+ (NO3, CC BY 4.0) and Linja grid tariffs · Mindelo: flat tariff",
+    escales_b: "Ålesund: calls published by the ORION project · Mindelo: simulated calls",
     port: {alesund: "Ålesund — cruise", mindelo: "Mindelo — container ships"},
     verdict_h: "The verdict at the central point",
     verdict: "At {port}, with a CO₂ price of €{co2}/t, the model has {ops} MW of shore power in service in 2050 ({postes}{neuf}){reseau}{pv}. Shore power serves {part} % of the berth demand over 2030-2050. Annualised total cost: €{atc}M/yr, against €{atc0}M/yr if everything stays on the ships' generators; emissions: {ate} t CO₂/yr against {ate0}. {tonne}",
     tonne_neg: "Shore power is cheaper than MGO: each avoided tonne earns €{t}.",
     neuf: ", of which {n} MW new",
     aucun_neuf: ", all already in service today",
-    existant: " Ålesund's two existing berths are counted without their investment, already paid: this is what makes the avoided tonne “profitable”.",
+    existant: " Ålesund's three existing berths are counted without their investment, already paid, but with their fixed operating cost.",
+    tarif: " The grid's power tariff (Linja, on each month's peak) costs €{tp}M/yr on average: at the hours that would set the month's peak, the model leaves ships on their generators; this is why shore power does not serve everything.",
     tonne_pos: "An avoided tonne costs €{t}.",
     reseau: ", reinforces the grid connection by {r} MW",
     pv: ", installs {pv} MW of PV and a {b} MWh battery",
@@ -188,10 +190,10 @@ const T = {
     ],
     lim_titre: "What the case leaves out",
     lim: [
-      "Port calls are simulated: the number of berths, the durations, the distribution of power demands, the traffic trend at Mindelo and Mindelo's grid connection are choices of the case (the assumptions table says so, line by line).",
+      "At Ålesund, the calls are those published by the ORION project (a stable-traffic scenario, generated from the traffic observed from 2022 to 2026), converted by the case to winter time and allocated to the three berths; the port's own consumption is constant, at its 2024 mean. At Mindelo, calls are simulated: the number of berths, the durations, the distribution of power demands, the traffic trend and the grid connection are choices of the case (the assumptions table says so, line by line).",
       "The cost of reinforcing the grid connection has no reviewed source (300 k€/MW, status “mémoire”, i.e. from memory). The shore power investment is taken from Port of Rotterdam quotes (CE Delft 2022), with 1 USD taken as €1 and 1 MVA as 1 MW.",
-      "Grid emissions are counted over the life cycle (Ember), those of MGO (the ships' marine gas oil) from tank to propeller; the carbon intensity of the Cape Verdean grid stays constant until 2050.",
-      "A single draw of traffic per year, and perfect foresight (the model knows the whole year in advance); 2045 and 2050 reuse the 2040 prices of NO3 (Ålesund's Norwegian price zone); no resale tariff.",
+      "Norwegian grid emissions are the 2024 mean intensity (Statnett, 6.7 g/kWh), Cape Verdean ones are counted over the life cycle (Ember) and stay constant until 2050; MGO (the ships' marine gas oil) is counted from tank to propeller.",
+      "One year of traffic per modelled year, and perfect foresight (the model knows the whole year in advance); 2045 and 2050 reuse the 2040 prices of NO3 (Ålesund's Norwegian price zone); the monthly peak of the power tariff is read in winter time; no resale tariff.",
     ],
     pistes_h: "Mini-project ideas",
     hyp: "Assumptions: value, unit, source, status",
@@ -204,7 +206,7 @@ const T = {
     leg_sem: {demande: "berth demand (MW)", ops: "shore power (MW)", aux: "ships' generators (MW)", pv: "PV (MW)"},
     axe_x: "emissions (kt CO₂/yr)", axe_y: "cost (€M/yr)",
     postes: n => n + (n > 1 ? " berths equipped" : " berth equipped"),
-    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union. Code (MIT) and notebook: folder M_port_shore_power of the pommes-case-studies repository."
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union. Ålesund calls: Southon, E. (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modified by the case: winter time, 365 days, berths). Code (MIT) and notebook: folder M_port_shore_power of the pommes-case-studies repository."
   },
 };
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", port: "alesund", scen: null};
@@ -236,7 +238,8 @@ function render_verdict() {
     .replace("{part}", fmt(100 * partMoy(r))).replace("{atc}", fmt(r.atc_meur, 2)).replace("{atc0}", fmt(r.atc_0_meur, 2))
     .replace("{ate}", fmt(r.ate_t)).replace("{ate0}", fmt(r.ate_0_t)).replace("{tonne}", tonne)
     .replace("{neuf}", a.ops_total_mw - a.ops_neuf_mw > 0.05 ? (a.ops_neuf_mw > 0.05 ? t.neuf.replace("{n}", fmt(a.ops_neuf_mw, 1)) : t.aucun_neuf) : "")
-    + (a.ops_total_mw - a.ops_neuf_mw > 0.05 ? t.existant : "");
+    + (a.ops_total_mw - a.ops_neuf_mw > 0.05 ? t.existant : "")
+    + (r.annees[0].tarif_puissance_meur > 0 ? t.tarif.replace("{tp}", fmt(r.annees.reduce((s, x) => s + x.tarif_puissance_meur, 0) / r.annees.length, 2)) : "");
 }
 function render_front() {
   const t = T[S.lang], pts = P().filter(r => r.id.includes("_co2_")).sort((a, b) => a.prix_co2 - b.prix_co2);
