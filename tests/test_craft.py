@@ -7,6 +7,7 @@ avant la pose (nombres, A_RENSEIGNER, syntaxe), la collecte des cellules, et la 
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -166,6 +167,30 @@ def test_verifier_a_renseigner_et_proposer_sans_serveur():
     assert "ne compile pas" in appels[1][-1]["content"]
     sans_code = C.proposer("t", [], appel=lambda s, m: ("rien", {}), systeme="# aide")
     assert sans_code.code is None and sans_code.avertissements
+
+
+def test_cle_lue_dans_un_fichier(tmp_path=None):
+    import tempfile
+
+    dossier = Path(tmp_path or tempfile.mkdtemp())
+    variables = {v: os.environ.pop(v, None) for v in ("POMMES_CRAFT_CLE", "ANTHROPIC_API_KEY")}
+    ancien = C.FICHIER_CLE
+    try:
+        C.FICHIER_CLE = dossier / "absent"
+        assert C.reglages()["cle"] == ""                         # ni variable ni fichier : pas de clé
+        C.FICHIER_CLE = dossier / "cle"
+        C.FICHIER_CLE.write_text("sk-essai-fichier\n")
+        assert C.reglages()["cle"] == "sk-essai-fichier"         # le fichier, sans son retour à la ligne
+        os.environ["ANTHROPIC_API_KEY"] = "sk-essai-anthropic"
+        assert C.reglages()["cle"] == "sk-essai-anthropic"       # une variable passe avant le fichier
+        os.environ["POMMES_CRAFT_CLE"] = "sk-essai-craft"
+        assert C.reglages()["cle"] == "sk-essai-craft"
+    finally:
+        C.FICHIER_CLE = ancien
+        for v, val in variables.items():
+            os.environ.pop(v, None)
+            if val is not None:
+                os.environ[v] = val
 
 
 def test_collecter_et_reduire_cellules():

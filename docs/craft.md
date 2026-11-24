@@ -62,7 +62,7 @@ Réglages, par variables d'environnement ou par `pommes_cases.craft.regler(...)`
 |---|---|---|
 | `POMMES_CRAFT_HOTE` | l'adresse d'Ollama | `OLLAMA_HOST`, sinon `http://localhost:11434` |
 | `POMMES_CRAFT_MODELE` | le modèle Ollama | `gemma4:26b` |
-| `POMMES_CRAFT_CLE` | la clé de l'API de secours | `ANTHROPIC_API_KEY`, sinon aucune |
+| `POMMES_CRAFT_CLE` | la clé de l'API de secours | `ANTHROPIC_API_KEY`, sinon la clé écrite seule sur la première ligne du fichier `~/.config/pommes_craft/cle`, sinon aucune |
 | `POMMES_CRAFT_SECOURS_MODELE` | le modèle de secours | `claude-haiku-5-5` |
 | `POMMES_CRAFT_DELAI` | secondes d'attente d'Ollama avant le secours | 60 |
 

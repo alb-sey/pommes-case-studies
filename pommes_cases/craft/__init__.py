@@ -22,7 +22,8 @@ variables d'environnement, ou ``pommes_cases.craft.regler(...)`` :
 
 - ``POMMES_CRAFT_HOTE`` (sinon ``OLLAMA_HOST``, sinon ``http://localhost:11434``) et ``POMMES_CRAFT_MODELE``
   (``gemma4:26b``) ;
-- ``POMMES_CRAFT_CLE`` (sinon ``ANTHROPIC_API_KEY``) et ``POMMES_CRAFT_SECOURS_MODELE`` (``claude-haiku-5-5``) ;
+- ``POMMES_CRAFT_CLE`` (sinon ``ANTHROPIC_API_KEY``, sinon la première ligne du fichier ``~/.config/pommes_craft/cle``)
+  et ``POMMES_CRAFT_SECOURS_MODELE`` (``claude-haiku-5-5``) ;
 - ``POMMES_CRAFT_DELAI`` : secondes d'attente d'Ollama avant le secours (60).
 
 ``proposer()`` est la fonction que la commande et le banc d'essai (``tests/banc_craft.py``) appellent tous deux.
@@ -55,6 +56,8 @@ MODELE_SECOURS = "claude-haiku-5-5"
 #: budget de caractères pour les cellules envoyées (≈ 6 000 jetons)
 BUDGET_CELLULES = 21_000
 MOT_A_RENSEIGNER = "A_RENSEIGNER"
+#: la clé de secours, sur une ligne, quand ni POMMES_CRAFT_CLE ni ANTHROPIC_API_KEY ne sont réglées
+FICHIER_CLE = Path.home() / ".config" / "pommes_craft" / "cle"
 
 
 class ServeurInjoignable(RuntimeError):
@@ -64,14 +67,23 @@ class ServeurInjoignable(RuntimeError):
 # ----------------------------------------------------------------------------------------------- réglages
 
 
+def _cle_du_fichier() -> str:
+    """La clé écrite dans ``FICHIER_CLE`` (première ligne), ou rien si le fichier manque."""
+    try:
+        lignes = FICHIER_CLE.read_text(encoding="utf-8").split()
+    except OSError:
+        return ""
+    return lignes[0] if lignes else ""
+
+
 def reglages() -> dict[str, Any]:
-    """Les réglages courants, lus dans l'environnement."""
+    """Les réglages courants, lus dans l'environnement (et la clé, à défaut, dans ``FICHIER_CLE``)."""
     hote = os.environ.get("POMMES_CRAFT_HOTE") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
     if not hote.startswith("http"):
         hote = "http://" + hote
     return {"hote": hote.rstrip("/"),
             "modele": os.environ.get("POMMES_CRAFT_MODELE", MODELE_OLLAMA),
-            "cle": os.environ.get("POMMES_CRAFT_CLE") or os.environ.get("ANTHROPIC_API_KEY") or "",
+            "cle": os.environ.get("POMMES_CRAFT_CLE") or os.environ.get("ANTHROPIC_API_KEY") or _cle_du_fichier(),
             "secours_modele": os.environ.get("POMMES_CRAFT_SECOURS_MODELE", MODELE_SECOURS),
             "delai": float(os.environ.get("POMMES_CRAFT_DELAI", "60")),
             "num_ctx": int(os.environ.get("POMMES_CRAFT_NUM_CTX", "16384")),
