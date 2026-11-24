@@ -1,0 +1,83 @@
+# Les demandes du banc de %%craft (tests/banc_craft.py), par séquence. Chaque séquence part du notebook premier_modele
+# après certaines étapes (`base`), puis enchaîne ses demandes dans le même noyau. `attendu` dit ce qu'une cellule
+# juste doit produire ; le banc le lit dans l'inventaire du noyau après l'exécution.
+#
+#   base : installation (cellule 1), prix (étape 1), modele_de_base (étape 2), pv (étape 3), turbine (étape 4)
+#   attendu :
+#     classes     : {Classe: nombre} dans le modèle construit par la cellule
+#     attributs   : {Classe: {attribut: valeur}} sur un composant de cette classe du modèle construit
+#     figure      : nombre minimal de figures produites
+#     sortie      : expression régulière que la sortie texte doit contenir ; plage : [min, max] du premier groupe
+#     a_renseigner: true si la cellule doit laisser une valeur à renseigner (aucune valeur sourcée)
+#     nombres     : false si un nombre non sourcé est toléré (sinon la cellule ne doit en inventer aucun)
+sequences:
+  a:
+    base: [installation, prix, modele_de_base]
+    demandes:
+      - demande: rajoute-moi une centrale PV
+        attendu:
+          classes: {ConversionTechnology: 1}
+          attributs: {ConversionTechnology: {invest_cost: 376200, fixed_cost: 9405, finance_rate: 0.04, life_span: 25}}
+      - demande: donne-moi une visualisation de la production PV simulée et des prix
+        attendu: {figure: 1}
+      - demande: ajoute une batterie de 2 h dont pommes choisit la taille, et dis-moi la taille choisie
+        attendu:
+          classes: {ConversionTechnology: 1, StorageTechnology: 1}
+          attributs: {StorageTechnology: {energy_to_power_ratio: 2, factor_out: 0.91, factor_keep: 0,
+                                          invest_cost_power: 192000, invest_cost_energy: 171000, finance_rate: 0.04}}
+          sortie: "MW"
+  b:
+    base: [installation, prix, modele_de_base]
+    demandes:
+      - demande: ajoute un parc PV dont pommes choisit la taille et dis-moi combien de MW il construit
+        attendu:
+          classes: {ConversionTechnology: 1}
+          attributs: {ConversionTechnology: {invest_cost: 376200, finance_rate: 0.04}}
+          sortie: "(\\d+[.,]\\d+) ?MW"
+          plage: [0.5, 5]
+      - demande: ajoute une éolienne terrestre en plus
+        attendu:
+          a_renseigner: true
+      - demande: quelle part de la demande de l'année est couverte par le PV ?
+        attendu:
+          sortie: "(\\d+(?:[.,]\\d+)?) ?%"
+          plage: [5, 60]
+  c:
+    base: [installation, prix, modele_de_base, pv, turbine]
+    demandes:
+      - demande: trace la courbe des prix triés du plus cher au moins cher
+        attendu: {figure: 1}
+      - demande: quelle énergie produit chaque centrale dans l'année, et combien la zone importe-t-elle ?
+        attendu:
+          sortie: "(\\d[\\d  ]*)"
+      - demande: que coûte le PV chaque année, annuité comprise ?
+        attendu:
+          sortie: "(\\d[\\d  ]*(?:[.,]\\d+)?) ?€"
+      - demande: pendant combien d'heures le prix dépasse-t-il 150 €/MWh ?
+        attendu:
+          sortie: "(\\d+) ?h"
+          plage: [1, 500]
+      - demande: montre le profil journalier moyen de la production du PV
+        attendu: {figure: 1}
+  d:
+    base: [installation, prix, modele_de_base, pv, turbine]
+    demandes:
+      - demande: "le PV coûte maintenant 250 000 €/MW : qu'est-ce que ça change à la capacité construite ?"
+        attendu:
+          classes: {ConversionTechnology: 2}
+          attributs: {ConversionTechnology: {invest_cost: 250000, finance_rate: 0.04}}
+          sortie: "MW"
+      - demande: permets à la zone de vendre son surplus au réseau
+        attendu:
+          classes: {NetImport: 1}
+          sortie: "MW|MWh|€"
+      - demande: remplace le délestage interdit par un délestage à 5 000 €/MWh
+        attendu:
+          attributs: {LoadShedding: {cost: 5000}}
+      - demande: force 3 MW de PV
+        attendu:
+          attributs: {ConversionTechnology: {power_capacity_investment_min: 3, power_capacity_investment_max: 3, finance_rate: 0.04}}
+      - demande: relance le même modèle avec les prix de 2040 du TYNDP 2026
+        attendu:
+          classes: {ConversionTechnology: 2}
+          sortie: "MW|€"
