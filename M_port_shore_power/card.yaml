@@ -100,7 +100,7 @@ point_de_depart:
   fr: >-
     Le modèle tourne tel quel : python M_port_shore_power/model.py (≈ 1 min pour Ålesund, 1 à 2 min pour Mindelo),
     grid.py pour les 25 résolutions de la page. À Ålesund, escales.py lit les escales publiées par le projet ORION
-    (M_port_shore_power/donnees/alesund_zenodo/, Southon 2026, DOI 10.5281/zenodo.24473920, CC BY 4.0) ; à Mindelo,
+    (M_port_shore_power/donnees/alesund_zenodo/, projet ORION, DOI 10.5281/zenodo.24473920, CC BY 4.0) ; à Mindelo,
     c'est un générateur grossier : pour le remplacer, il suffit de lui faire rendre, pour chaque année, les escales
     (arrivée, durée, puissance, poste). Les deux publications citées en lectures sont lues dans
     M_port_shore_power/lectures.md : Saeedi et al. 2026 (Energy Conversion and Management 352, 121053, DOI
@@ -111,7 +111,7 @@ point_de_depart:
   en: >-
     The model runs as is: python M_port_shore_power/model.py (≈ 1 min for Ålesund, 1 to 2 min for Mindelo), grid.py
     for the 25 solves of the page. At Ålesund, escales.py reads the calls published by the ORION project
-    (M_port_shore_power/donnees/alesund_zenodo/, Southon 2026, DOI 10.5281/zenodo.24473920, CC BY 4.0); at Mindelo it
+    (M_port_shore_power/donnees/alesund_zenodo/, ORION project, DOI 10.5281/zenodo.24473920, CC BY 4.0); at Mindelo it
     is a rough generator: to replace it, it only has to return, for each year, the calls (arrival, duration, power,
     berth). The two papers cited in the reading notes are summarised in M_port_shore_power/lectures.md: Saeedi et al. 2026
     (Energy Conversion and Management 352, 121053, DOI 10.1016/j.enconman.2026.121053), from which the case takes

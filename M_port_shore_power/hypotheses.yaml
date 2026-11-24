@@ -14,6 +14,9 @@
 # - 24/11/2026 — Ålesund passe entièrement sur les données du projet ORION : escales publiées sur Zenodo (CC BY 4.0,
 #   citées), raccordement de 32 MW pour tout le port, tarifs Linja, PV et batterie à ses coûts ; on le fait avant de
 #   répondre au porteur du cas. Mindelo reste au jugé (ses données sont sous accord de confidentialité).
+# - 24/11/2026 — Pour l'instant, le nom du porteur du cas ne figure pas non plus sur la page publique ni sur la carte
+#   quand elles citent son jeu de données : elles le citent comme « projet ORION (2026) », avec son titre, son DOI et
+#   sa licence (CC BY 4.0). Le README, le notebook et donnees/alesund_zenodo/ (sur GitLab) gardent la citation complète.
 
 perimetre:
   fr: >-
@@ -75,7 +78,7 @@ escales:
 
 escales_alesund:
   - {id: alesund_escales_zenodo, nom: "Ålesund — escales de croisière, 2030-2050 (scénario « stagnation »)", valeur: "5 660 escales : 275 en 2030, 292 en 2035, 244 en 2040, 261 en 2045, 262 en 2050 ; 17,7 à 20,2 GWh à quai par an ; jusqu'à 4 navires et 33 MW à quai en même temps", unite: escales,
-     source: "Southon, E. (2026). Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050 (Version 1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24473920 — licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ; projet ORION, Horizon Europe, convention n° 101158432 ; fichiers gardés tels que publiés dans donnees/alesund_zenodo/",
+     source: "projet ORION (2026). Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050 (Version 1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24473920 — licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ; projet ORION, Horizon Europe, convention n° 101158432 ; fichiers gardés tels que publiés dans donnees/alesund_zenodo/",
      statut: vérifié,
      remarque: "séries générées, pas une prévision : chaque année est un tirage qui garde la variabilité du trafic observé de 2022 à 2026 (navires de 5 000 GT et plus). Modifications apportées par le cas : heures locales ramenées à l'heure d'hiver (UTC+1), 29 février retiré, escales rangées aux postes (premier poste libre), cinq années retenues ; variantes : années voisines (« autre tirage ») et escales d'une année voisine ajoutées (trafic ×1,5)"}
   - {id: alesund_postes, nom: "Ålesund — postes à quai équipés de shore power", valeur: 3, unite: postes,

@@ -154,7 +154,7 @@ const T = {
     leg_sem: {demande: "demande à quai (MW)", ops: "shore power (MW)", aux: "groupes des navires (MW)", pv: "PV (MW)"},
     axe_x: "émissions (kt CO₂/an)", axe_y: "coût (M€/an)",
     postes: n => n + (n > 1 ? " postes équipés" : " poste équipé"),
-    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union. Escales d'Ålesund : Southon, E. (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modifiées par le cas : heure d'hiver, 365 jours, postes). Code (MIT) et notebook : dossier M_port_shore_power du dépôt pommes-case-studies."
+    pied: "Calcul : pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs} ; {n} résolutions, grille au commit {commit}, page du {date}. Prix : TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, juin 2026), CC BY 4.0. PV : PVGIS © European Union. Escales d'Ålesund : projet ORION (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modifiées par le cas : heure d'hiver, 365 jours, postes). Code (MIT) et notebook : dossier M_port_shore_power du dépôt pommes-case-studies."
   },
   en: {
     kicker: "POMMES case study · case M (wave 2)",
@@ -206,7 +206,7 @@ const T = {
     leg_sem: {demande: "berth demand (MW)", ops: "shore power (MW)", aux: "ships' generators (MW)", pv: "PV (MW)"},
     axe_x: "emissions (kt CO₂/yr)", axe_y: "cost (€M/yr)",
     postes: n => n + (n > 1 ? " berths equipped" : " berth equipped"),
-    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union. Ålesund calls: Southon, E. (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modified by the case: winter time, 365 days, berths). Code (MIT) and notebook: folder M_port_shore_power of the pommes-case-studies repository."
+    pied: "Computation: pommes {pommes}, pommes_craft {craft}, linopy {linopy}, HiGHS {highs}; {n} solves, grid at commit {commit}, page of {date}. Prices: TYNDP 2026 Scenarios, ENTSO-E & ENTSOG (draft, June 2026), CC BY 4.0. PV: PVGIS © European Union. Ålesund calls: ORION project (2026), Synthetic cruise-ship call scenario for the port of Ålesund (Norway), 2030–2050, Zenodo, doi:10.5281/zenodo.24473920, CC BY 4.0 (modified by the case: winter time, 365 days, berths). Code (MIT) and notebook: folder M_port_shore_power of the pommes-case-studies repository."
   },
 };
 const S = {lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr", port: "alesund", scen: null};
