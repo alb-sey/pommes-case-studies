@@ -111,9 +111,27 @@ def tarif_puissance_mois() -> np.ndarray:
     return np.where((m >= 4) & (m <= 9), V("alesund_tarif_puissance_ete"), V("alesund_tarif_puissance_hiver"))
 
 
-def conso_port(port: str) -> float:
-    """Consommation propre du port (MW, constante), servie par le même raccordement ; 0 si le cas n'en a pas."""
-    return V(f"{port}_conso_port_mw") if f"{port}_conso_port_mw" in IDS else 0.0
+def conso_port(port: str, annee: int) -> np.ndarray:
+    """Consommation propre du port (MW, 8 760 valeurs), servie par le même raccordement ; des zéros si le cas n'en a pas.
+
+    Ålesund : le profil horaire 2024 du projet ORION (``donnees/alesund_orion/``, colonne ``residual_load_kWh``),
+    après contrôle de l'empreinte, sans le 29 février, répété chaque année comme dans le projet. Le profil est décalé de
+    quelques jours pour que les jours de la semaine tombent juste (le tarif de puissance ne compte que les jours
+    ouvrés). Ses heures sont prises en heure d'hiver (UTC+1) : la série n'a ni trou ni doublon aux changements d'heure,
+    et son facteur de charge PV suit celui de PVGIS ramené à UTC+1 sans décalage.
+    """
+    if f"{port}_conso_port_mw" not in IDS:
+        return np.zeros(N_HOURS)
+    f = ICI / "donnees" / "alesund_orion" / "fixed_2024.csv"
+    attendu = json.loads((ICI / "donnees" / "sources.json").read_text(encoding="utf-8"))["alesund_orion/fixed_2024.csv"]["sha256"]
+    if hashlib.sha256(f.read_bytes()).hexdigest() != attendu:
+        raise ValueError(f"{f.name} ne correspond pas à son empreinte (donnees/sources.json) : relancer construire_donnees.py conso")
+    d = pd.read_csv(f, parse_dates=["Date"])
+    mw = d.loc[~((d.Date.dt.month == 2) & (d.Date.dt.day == 29)), "residual_load_kWh"].to_numpy(dtype=float) / 1000
+    if abs(mw.mean() / V(f"{port}_conso_port_mw") - 1) > 0.01:
+        raise ValueError(f"profil de {f.name} : moyenne {mw.mean():.3f} MW, hypotheses.yaml dit {V(f'{port}_conso_port_mw')}")
+    jours = (calendrier(annee)[0].day_of_week - calendrier(2024)[0].day_of_week) % 7
+    return np.roll(mw, -24 * jours)
 
 
 def co2_mgo_t_mwh() -> float:
@@ -182,9 +200,9 @@ def construire(port: str, dem: dict, *, prix_co2: float, capex_mult: float = 1.0
         for res in (ELEC, *quais):
             a.add_component(NetImport(name=f"achat_{res}", resource=res, max_yearly_energy_import=0.0,
                                       max_yearly_energy_export=0.0))
-        if conso_port(port) > 0:  # la consommation propre du port passe par le même raccordement
+        if f"{port}_conso_port_mw" in IDS:  # la consommation propre du port passe par le même raccordement
             a.add_component(Demand(name="conso_port", resource=ELEC,
-                                   demand=_frame({y: np.full(N_HOURS, conso_port(port)) for y in ANNEES}, "demand")))
+                                   demand=_frame({y: conso_port(port, y) for y in ANNEES}, "demand")))
         # Raccordement au réseau : l'existant (gratuit, posé en 2030) et le renforcement (à construire).
         a.add_component(ConversionTechnology(
             name="raccordement_existant", factor={RESEAU: -1.0, ELEC: 1.0}, invest_cost=0.0,
@@ -305,7 +323,6 @@ def run(port: str = "alesund", prix_co2: float | None = None, *, capex_mult: flo
     prix_m = prix_mgo_eur_mwh()
     couts = s["annualised_totex"].sel(area=ZONE).to_pandas()  # par year_op, CO₂ compris (dans les prix)
     prix_r = prix_reseau(port)
-    conso = conso_port(port)
     abonnement = V(f"{port}_abonnement_eur_an") if f"{port}_abonnement_eur_an" in IDS else 0.0
     soutirage = s["operation_net_import_import"].sel(area=ZONE, resource=RESEAU)
     sortie_bat = (s["operation_storage_power_out"].sel(area=ZONE, storage_tech="batterie").sum("hour").to_pandas()
@@ -327,9 +344,10 @@ def run(port: str = "alesund", prix_co2: float | None = None, *, capex_mult: flo
         bat_var = (V("alesund_bat_variable") * V("alesund_bat_rendement_decharge") * float(sortie_bat.loc[y])
                    if sortie_bat is not None else 0.0)
         cout += puissance + bat_var + abonnement
-        conso_mwh = conso * N_HOURS
+        conso = conso_port(port, y)
+        conso_mwh = float(conso.sum())
         cout_0 = (dem_tot / eta * prix_m + float((prix_r[y] * conso).sum()) + abonnement
-                  + (cout_puissance(np.full(N_HOURS, conso), y) if port == "alesund" else 0.0))
+                  + (cout_puissance(conso, y) if port == "alesund" else 0.0))
         co2_0 += conso_mwh * ef_r
         annees.append({
             "annee": y, "escales": res["escales"], "en_rade": res["en_rade"], "demande_mwh": dem_tot,

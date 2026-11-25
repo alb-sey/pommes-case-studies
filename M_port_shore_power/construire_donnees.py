@@ -3,6 +3,7 @@ escales d'Ålesund publiées par le projet ORION (Zenodo).
 
     python M_port_shore_power/construire_donnees.py            # PV : une seule fois ; le modèle lit ensuite le fichier
     python M_port_shore_power/construire_donnees.py escales    # escales d'Ålesund : télécharge et contrôle le jeu Zenodo
+    python M_port_shore_power/construire_donnees.py conso <fixed_2024.csv>   # conso propre d'Ålesund, reçue du projet ORION
 
 PVGIS 5.3 (Commission européenne, JRC), base de rayonnement PVGIS-SARAH3 et météo ERA5, année 2023 (sans 29 février) :
 1 kWc de silicium cristallin posé au sol, inclinaison et azimut optimaux, 14 % de pertes du système (valeur par
@@ -87,6 +88,29 @@ def escales_alesund() -> None:
     print(out, len(out.read_text(encoding="utf-8").splitlines()) - 1, "escales")
 
 
+# Consommation propre du port d'Ålesund (hors navires), profil horaire 2024 : fichier transmis par le porteur du cas le
+# 25/11/2026 (projet ORION, données publiques, réutilisables librement), gardé tel que reçu. Le modèle n'en lit que la
+# colonne residual_load_kWh (kWh/h, soit des kW) ; ce qu'il en fait est dit dans model.conso_port.
+CONSO = DOSSIER / "alesund_orion" / "fixed_2024.csv"
+
+
+def conso_alesund(chemin: str) -> None:
+    CONSO.parent.mkdir(parents=True, exist_ok=True)
+    CONSO.write_bytes(Path(chemin).read_bytes())
+    src = json.loads((DOSSIER / "sources.json").read_text(encoding="utf-8"))
+    src["alesund_orion/fixed_2024.csv"] = {
+        "sha256": hashlib.sha256(CONSO.read_bytes()).hexdigest(), "construit": date.today().isoformat(),
+        "source": "projet ORION (Horizon Europe, convention n° 101158432), fichier transmis par le porteur du cas le "
+                  "25/11/2026 : consommation propre du port d'Ålesund en 2024 (projet de développement du quartier "
+                  "portuaire porté par la ville), colonne residual_load_kWh ; le fichier porte aussi le prix spot, le "
+                  "facteur de charge PV et l'intensité carbone 2024 du projet, que le cas n'utilise pas",
+        "licence": "données publiques, réutilisation et partage libres (porteur du cas, 25/11/2026)",
+        "modifications": "aucune dans ce dossier ; le cas retire le 29 février, passe en MW et décale le profil de "
+                         "quelques jours chaque année pour garder les jours de la semaine (model.conso_port)"}
+    (DOSSIER / "sources.json").write_text(json.dumps(src, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(CONSO, len(CONSO.read_text(encoding="utf-8").splitlines()) - 1, "heures")
+
+
 def main() -> None:
     DOSSIER.mkdir(exist_ok=True)
     cols, entrees = {}, {}
@@ -99,16 +123,22 @@ def main() -> None:
                          "facteur_de_charge": round(float(p.mean()), 4)}
     out = DOSSIER / "pv_pvgis.csv"
     pd.DataFrame({"hour": np.arange(8760), **cols}).to_csv(out, index=False)
-    src = {"pv_pvgis.csv": {
+    src = json.loads((DOSSIER / "sources.json").read_text(encoding="utf-8")) if (DOSSIER / "sources.json").exists() else {}
+    src["pv_pvgis.csv"] = {
         "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "construit": date.today().isoformat(),
         "source": f"PVGIS 5.3, JRC (Commission européenne), PVGIS-SARAH3 + ERA5, année {ANNEE}, 1 kWc c-Si au sol, "
                   "angles optimaux, 14 % de pertes", "url": URL.split("?")[0],
         "licence": "réutilisation libre avec mention de la source (décision 2011/833/UE) : « PVGIS © European Union »",
-        "ports": entrees}}
+        "ports": entrees}
     (DOSSIER / "sources.json").write_text(json.dumps(src, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(out, {k: v["facteur_de_charge"] for k, v in entrees.items()})
 
 
 if __name__ == "__main__":
     import sys
-    escales_alesund() if sys.argv[1:] == ["escales"] else main()
+    if sys.argv[1:] == ["escales"]:
+        escales_alesund()
+    elif sys.argv[1:2] == ["conso"]:
+        conso_alesund(sys.argv[2])
+    else:
+        main()

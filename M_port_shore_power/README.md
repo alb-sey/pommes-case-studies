@@ -18,7 +18,10 @@ python M_port_shore_power/grid.py --rapide && python M_port_shore_power/build_pa
 
 Données : `data/prix/tyndp2026_no3.parquet` (coût marginal horaire du TYNDP 2026 NT+ en Norvège centre, nœud NOM1,
 CC BY 4.0 ; `data/construire_prix.py tyndp2026_no3`) et `donnees/pv_pvgis.csv` (PVGIS 5.3, 2023, figé une fois par
-`construire_donnees.py`, empreinte contrôlée par le modèle) ; `donnees/alesund_zenodo/` : les escales de croisière
+`construire_donnees.py`, empreinte contrôlée par le modèle) ; `donnees/alesund_orion/fixed_2024.csv` : la
+consommation propre du port d'Ålesund en 2024 (colonne `residual_load_kWh`), transmise par le projet ORION le
+25/11/2026, données publiques gardées telles que reçues (`construire_donnees.py conso <fichier>`) ;
+`donnees/alesund_zenodo/` : les escales de croisière
 d'Ålesund publiées par le projet ORION, gardées telles que publiées (`construire_donnees.py escales`, contrôle MD5 de
 Zenodo, empreinte dans `donnees/sources.json`) :
 
@@ -40,7 +43,7 @@ poids 1 dans l'objectif ; pommes investit chaque année (`year_inv`) et la capac
 | `ops_quai_k`, `ops_existant_quai_k` | shore power du poste : neuf (CAPEX CE Delft 2022, 25 ans) ou existant (Ålesund : 16 MW aux deux premiers postes, gratuit) |
 | `aux_quai_k` | groupes du navire au MGO (rendement 40 %, 3 200 kg CO₂/t, 670 €/t : Saeedi 2026) |
 | `raccordement_existant`, `renforcement` | réseau → port : l'existant (Ålesund 32 MW pour tout le port, Mindelo 2 MW) et le renforcement à construire |
-| `conso_port` | Ålesund : consommation propre du port, 1,14 MW constants (moyenne 2024, projet ORION), sur le même raccordement |
+| `conso_port` | Ålesund : consommation propre du port, profil horaire 2024 du projet ORION (moyenne 1,14 MW, pointe 2,20 MW en janvier), répété chaque année, sur le même raccordement |
 | `pv`, `batterie` | sur le site ; Ålesund aux coûts du projet ORION (batterie de 4 h, coût variable de 10 €/MWh déchargé), Mindelo aux coûts du TYNDP 2024 comme le cas J |
 | `achat_reseau`, `achat_mgo` | achats au prix horaire (Ålesund : NO3 + acheminement + taxe de Linja) ou au tarif plat (Mindelo), et au prix du MGO, CO₂ compris |
 | `hook_tarifs` | Ålesund : tarif de puissance de Linja sur la pointe de chaque mois (heures ouvrées, 6 h-23 h ; 2 666 €/MW l'été, 5 848 l'hiver) et coût variable de la batterie, ajoutés à l'objectif |
@@ -69,7 +72,7 @@ HiGHS 1.15.1.
 ## Limites
 
 - **Escales** : à Ålesund, un scénario de trafic stable publié (pas une prévision), et la consommation propre du port
-  constante à sa moyenne 2024 ; à Mindelo, des escales simulées, dont le nombre de postes, les durées, la distribution
+  de 2024 répétée chaque année ; à Mindelo, des escales simulées, dont le nombre de postes, les durées, la distribution
   des puissances, la tendance du trafic et le raccordement sont des choix du cas (`hypotheses.yaml` le dit, ligne par
   ligne).
 - **Coût du renforcement** sans source relue (300 k€/MW, statut « mémoire ») ; CAPEX du shore power tiré de devis du

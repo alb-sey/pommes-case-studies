@@ -117,8 +117,8 @@ reseau:
      source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : limite de raccordement de 32 MVA (Plug Ålesund), prise à 32 MW pour l'ensemble du port",
      statut: repris, remarque: "remplace les 20 MVA simultanés d'EnergiPartner (2022), source secondaire ; MVA pris égaux à des MW"}
   - {id: alesund_conso_port_mw, nom: "Ålesund — consommation propre du port (hors navires)", valeur: 1.14, unite: MW,
-     source: "tableau d'hypothèses du projet ORION transmis par le porteur du cas le 24/11/2026 : profil horaire 2024, moyenne 1,14 MW, pointe 2,20 MW",
-     statut: repris, remarque: "posée constante à sa moyenne, faute de la série horaire : l'énergie est juste, la pointe sous-estimée d'un MW au plus"}
+     source: "projet ORION, profil horaire 2024 transmis par le porteur du cas le 25/11/2026 (donnees/alesund_orion/fixed_2024.csv, colonne residual_load_kWh : projet de développement du quartier portuaire porté par la ville) : moyenne 1,14 MW, pointe 2,20 MW",
+     statut: repris, remarque: "le modèle lit le profil horaire (la valeur ici est sa moyenne, contrôlée à 1 % près) ; répété chaque année comme dans le projet, décalé pour garder les jours de la semaine ; pointe en hiver (janvier), creux en juillet"}
   - {id: mindelo_raccordement_mw, nom: "Mindelo — capacité de raccordement disponible pour le shore power en 2030", valeur: 2, unite: MW,
      source: "choix du cas, à confirmer avec le porteur du cas (réseau décrit comme « déjà sous tension »)", statut: choix du cas}
   - {id: renforcement_eur_mw, nom: "coût du renforcement du raccordement (poste source, câbles), à la charge du port", valeur: 300000, unite: "€/MW",

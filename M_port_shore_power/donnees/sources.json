@@ -32,5 +32,12 @@
   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
   "financement": "projet ORION, Horizon Europe, convention de subvention n° 101158432",
   "modifications": "aucune dans ce dossier ; le cas ramène les heures à l'heure d'hiver (UTC+1), retire le 29 février, range les escales aux postes et ne garde que cinq années (escales.py, depuis_zenodo)"
+ },
+ "alesund_orion/fixed_2024.csv": {
+  "sha256": "269e78daa0e92e03f377bc4742bb5e262bb4f166e677c34dce91e1b86097e383",
+  "construit": "2026-11-25",
+  "source": "projet ORION (Horizon Europe, convention n° 101158432), fichier transmis par le porteur du cas le 25/11/2026 : consommation propre du port d'Ålesund en 2024 (projet de développement du quartier portuaire porté par la ville), colonne residual_load_kWh ; le fichier porte aussi le prix spot, le facteur de charge PV et l'intensité carbone 2024 du projet, que le cas n'utilise pas",
+  "licence": "données publiques, réutilisation et partage libres (porteur du cas, 25/11/2026)",
+  "modifications": "aucune dans ce dossier ; le cas retire le 29 février, passe en MW et décale le profil de quelques jours chaque année pour garder les jours de la semaine (model.conso_port)"
  }
 }
