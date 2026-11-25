@@ -68,6 +68,39 @@ Réglages, par variables d'environnement ou par `pommes_cases.craft.regler(...)`
 
 Sans Ollama joignable et sans clé, la commande le dit et ne pose rien.
 
+### Hors du JupyterHub
+
+Sur votre ordinateur ou sur Colab, il n'y a pas de modèle local : `%%craft` passe par l'API Anthropic, avec la clé que
+l'équipe enseignante vous a remise. Rien d'autre ne change : même aide, mêmes vérifications, même contrôle.
+
+1. **Installez le dépôt** et son environnement Python comme le dit la section « Installer » du
+   [README](../README.md). La bibliothèque `anthropic` vient avec `requirements.txt`.
+2. **Rangez la clé une fois pour toutes** dans un fichier, seule, sur une ligne :
+
+   ```bash
+   mkdir -p ~/.config/pommes_craft
+   nano ~/.config/pommes_craft/cle        # collez la clé, enregistrez (Ctrl+O, Entrée), quittez (Ctrl+X)
+   chmod 600 ~/.config/pommes_craft/cle   # lisible par vous seul
+   ```
+
+   Sous Windows, le fichier est `C:\Users\<vous>\.config\pommes_craft\cle` (sans extension). La commande le lit
+   d'elle-même à chaque session.
+3. **Sur Colab**, le disque est effacé à chaque session : rangez plutôt la clé dans les secrets du notebook (icône
+   de clé dans la barre de gauche, nom `POMMES_CRAFT_CLE`, accès au notebook coché), puis, en tête du notebook :
+
+   ```python
+   import os
+   from google.colab import userdata
+   os.environ["POMMES_CRAFT_CLE"] = userdata.get("POMMES_CRAFT_CLE")
+   ```
+
+4. **Vérifiez** : à la première demande, la commande écrit « Je demande une cellule à claude-haiku-5-5 (API
+   Anthropic)… ». Une réponse prend 3 à 7 secondes.
+
+**La clé appartient au cours** : ne l'écrivez jamais dans un notebook, un fichier du dépôt, un
+message ou une capture d'écran, et ne la donnez à personne. Elle sert à toute la promotion, son budget est plafonné, et
+elle cesse de fonctionner le 4 décembre. Si elle ne répond plus avant, prévenez l'équipe enseignante.
+
 ## Ce qu'on a mesuré
 
 Le banc `tests/banc_craft.py` fait passer seize demandes typiques, en quatre séquences qui partent du notebook
