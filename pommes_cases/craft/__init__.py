@@ -62,6 +62,9 @@ FICHIER_CLE = Path.home() / ".config" / "pommes_craft" / "cle"
 #: attentes avant chaque nouvel essai quand l'API de secours refuse (429 trop de demandes, 529 surchargée, 5xx,
 #: réseau) : une salle qui bascule d'un coup sur l'API se répartit sur une minute au lieu d'échouer d'un bloc
 ATTENTES_API_S = (5.0, 15.0, 40.0)
+#: plafond de sortie de l'API de secours. Il compte aussi la réflexion du modèle, invisible dans la réponse : à
+#: 4 096, Haiku 5.5 a coupé deux fois la cellule « batterie + figure » de Théo (26/11) avant la fin du bloc
+MAX_JETONS_API = 16_000
 
 
 class ServeurInjoignable(RuntimeError):
@@ -240,7 +243,7 @@ def _anthropic(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) 
     for essai in range(len(ATTENTES_API_S) + 1):
         try:
             rep = client.messages.create(
-                model=r["secours_modele"], max_tokens=max(4096, r["num_predict"]),
+                model=r["secours_modele"], max_tokens=max(MAX_JETONS_API, r["num_predict"]),
                 system=[{"type": "text", "text": systeme, "cache_control": {"type": "ephemeral"}}],
                 messages=messages)
             break
@@ -268,6 +271,7 @@ def _anthropic(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) 
                + (getattr(u, "cache_creation_input_tokens", 0) or 0),
                "jetons_ecrits": u.output_tokens, "cache_lu": getattr(u, "cache_read_input_tokens", 0) or 0,
                "cache_ecrit": getattr(u, "cache_creation_input_tokens", 0) or 0,
+               "reflexion": sum(1 for b in rep.content if b.type == "thinking"), "texte_car": len(texte),
                "attente_api_s": attendu, "arret": rep.stop_reason}
     return texte, mesures
 
@@ -471,6 +475,10 @@ def proposer(demande: str, cellules: list[str], variables: list[str] = (), erreu
             break
         messages += [{"role": "assistant", "content": texte}, {"role": "user", "content": probleme}]
     mesures = {**mesures, "essais": len(reponses), "duree_totale_s": round(time.time() - t0, 1)}
+    if code is None and mesures.get("arret") in ("max_tokens", "length"):
+        return Proposition(None, f"La réponse a été coupée avant la fin de la cellule ({mesures.get('jetons_ecrits')} "
+                           "jetons écrits, deux essais). Découpez la demande : une chose par %%craft (par exemple "
+                           "la batterie d'abord, la figure ensuite).", [], mesures, reponses)
     if code is None:
         return Proposition(None, phrase or "Le modèle n'a pas renvoyé de code.", ["Pas de bloc de code dans la "
                            "réponse : reformulez la demande."], mesures, reponses)

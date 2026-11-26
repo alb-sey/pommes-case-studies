@@ -178,6 +178,10 @@ def test_verifier_a_renseigner_et_proposer_sans_serveur():
 
     assert C.proposer("t", [], appel=coupe, systeme="# aide").code == "x = 1"
     assert "coupée" in coupes[1][-1]["content"]
+    # coupée deux fois : pas le texte brut, mais le conseil de découper la demande
+    toujours = C.proposer("t", [], systeme="# aide", appel=lambda s, m: (
+        "```python\nx = 1\n", {"arret": "max_tokens", "jetons_ecrits": 16000}))
+    assert toujours.code is None and "Découpez la demande" in toujours.phrase and "```" not in toujours.phrase
 
 
 def test_ollama_en_panne_n_est_pas_rappele():
