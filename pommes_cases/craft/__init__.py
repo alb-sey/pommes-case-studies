@@ -34,6 +34,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import random
 import re
 import socket
 import time
@@ -58,10 +59,17 @@ BUDGET_CELLULES = 21_000
 MOT_A_RENSEIGNER = "A_RENSEIGNER"
 #: la clé de secours, sur une ligne, quand ni POMMES_CRAFT_CLE ni ANTHROPIC_API_KEY ne sont réglées
 FICHIER_CLE = Path.home() / ".config" / "pommes_craft" / "cle"
+#: attentes avant chaque nouvel essai quand l'API de secours refuse (429 trop de demandes, 529 surchargée, 5xx,
+#: réseau) : une salle qui bascule d'un coup sur l'API se répartit sur une minute au lieu d'échouer d'un bloc
+ATTENTES_API_S = (5.0, 15.0, 40.0)
 
 
 class ServeurInjoignable(RuntimeError):
     """Aucun modèle de langage ne répond : ni Ollama, ni l'API de secours."""
+
+
+class ApiSaturee(ServeurInjoignable):
+    """L'API de secours refuse encore après les attentes de ``ATTENTES_API_S`` (limite de débit, surcharge)."""
 
 
 # ----------------------------------------------------------------------------------------------- réglages
@@ -201,22 +209,66 @@ def _ollama(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) -> 
     return rep["message"]["content"], mesures
 
 
-def _anthropic(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+def _client_anthropic(cle: str) -> Any:
     import anthropic  # présent dans le venv du cours (pommes-assistant[all])
 
-    client = anthropic.Anthropic(api_key=r["cle"], max_retries=1, timeout=120.0)
+    # pas de relance dans le SDK : _anthropic les fait elle-même, plus espacées, et le dit à l'élève
+    return anthropic.Anthropic(api_key=cle, max_retries=0, timeout=120.0)
+
+
+_dormir = time.sleep   # remplacé dans les tests
+
+
+def _attente_api(e: Exception, prevue: float) -> float:
+    """L'attente avant le prochain essai : au moins ``retry-after`` s'il est donné, plus un aléa qui désynchronise
+    les élèves refusés à la même seconde."""
+    reponse = getattr(e, "response", None)
+    try:
+        demandee = float(reponse.headers.get("retry-after", 0)) if reponse is not None else 0.0
+    except (TypeError, ValueError):
+        demandee = 0.0
+    base = min(max(prevue, demandee), 60.0)
+    return round(base * random.uniform(1.0, 1.5), 1)
+
+
+def _anthropic(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    import anthropic
+
+    client = _client_anthropic(r["cle"])
     t = time.time()
-    rep = client.messages.create(
-        model=r["secours_modele"], max_tokens=max(4096, r["num_predict"]),
-        system=[{"type": "text", "text": systeme, "cache_control": {"type": "ephemeral"}}],
-        messages=messages)
+    attendu = 0.0
+    for essai in range(len(ATTENTES_API_S) + 1):
+        try:
+            rep = client.messages.create(
+                model=r["secours_modele"], max_tokens=max(4096, r["num_predict"]),
+                system=[{"type": "text", "text": systeme, "cache_control": {"type": "ephemeral"}}],
+                messages=messages)
+            break
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:
+            raise ServeurInjoignable(
+                "La clé de l'API de secours est refusée (elle a peut-être expiré). Prévenez l'équipe "
+                "enseignante.") from e
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
+            code = getattr(e, "status_code", None)
+            if code is not None and code != 429 and code < 500:   # requête mal formée : relancer n'y changerait rien
+                raise
+            if essai == len(ATTENTES_API_S):
+                raise ApiSaturee(
+                    f"L'API de secours est saturée (trop de demandes en même temps) et n'a pas répondu après "
+                    f"{round(attendu)} s d'attente. Patientez une minute puis relancez la cellule %%craft.") from e
+            attente = _attente_api(e, ATTENTES_API_S[essai])
+            raison = "trop de demandes en même temps" if code == 429 else f"API indisponible ({code or 'réseau'})"
+            print(f"L'API de secours refuse : {raison}. Nouvel essai dans {attente:.0f} s…", flush=True)
+            _dormir(attente)
+            attendu += attente
     texte = "".join(b.text for b in rep.content if b.type == "text")
     u = rep.usage
     mesures = {"serveur": "anthropic", "modele": rep.model, "duree_s": round(time.time() - t, 1),
                "jetons_lus": (u.input_tokens or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0)
                + (getattr(u, "cache_creation_input_tokens", 0) or 0),
                "jetons_ecrits": u.output_tokens, "cache_lu": getattr(u, "cache_read_input_tokens", 0) or 0,
-               "arret": rep.stop_reason}
+               "cache_ecrit": getattr(u, "cache_creation_input_tokens", 0) or 0,
+               "attente_api_s": attendu, "arret": rep.stop_reason}
     return texte, mesures
 
 

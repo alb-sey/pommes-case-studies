@@ -101,6 +101,11 @@ l'équipe enseignante vous a remise. Rien d'autre ne change : même aide, mêmes
 message ou une capture d'écran, et ne la donnez à personne. Elle sert à toute la promotion, son budget est plafonné, et
 elle cesse de fonctionner le 4 décembre. Si elle ne répond plus avant, prévenez l'équipe enseignante.
 
+Quand trop d'élèves demandent en même temps, l'API refuse un moment : la commande l'écrit (« trop de demandes en même
+temps. Nouvel essai dans 20 s… ») et réessaie seule, trois fois, sur une minute environ. Laissez-la attendre. Si elle
+finit par « l'API de secours est saturée », patientez une minute avant de relancer la cellule : relancer tout de suite
+allonge la file de tout le monde.
+
 ## Ce qu'on a mesuré
 
 Le banc `tests/banc_craft.py` fait passer seize demandes typiques, en quatre séquences qui partent du notebook

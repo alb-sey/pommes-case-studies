@@ -193,6 +193,62 @@ def test_ollama_en_panne_n_est_pas_rappele():
         C._SANTE.pop(r["hote"], None)
 
 
+def _refus(code, retry_after=None):
+    import anthropic
+    import httpx
+
+    entetes = {"retry-after": retry_after} if retry_after else {}
+    reponse = httpx.Response(code, headers=entetes, request=httpx.Request("POST", "https://api.anthropic.com"))
+    classe = {401: anthropic.AuthenticationError, 429: anthropic.RateLimitError}.get(code, anthropic.InternalServerError)
+    return classe("refus", response=reponse, body=None)
+
+
+class _FauxClient:
+    """Un client Anthropic qui lève les erreurs données, puis répond."""
+
+    def __init__(self, erreurs):
+        self.erreurs, self.appels, self.messages = list(erreurs), 0, self
+
+    def create(self, **kw):
+        from types import SimpleNamespace as N
+
+        self.appels += 1
+        if self.erreurs:
+            raise self.erreurs.pop(0)
+        usage = N(input_tokens=500, output_tokens=40, cache_read_input_tokens=7000, cache_creation_input_tokens=0)
+        return N(content=[N(type="text", text="```python\nx = 1\n```")], usage=usage, model="faux",
+                 stop_reason="end_turn")
+
+
+def test_api_saturee_attend_puis_le_dit():
+    r = {**C.reglages(), "cle": "cle-factice"}
+    anciens, attentes = (C._client_anthropic, C._dormir), []
+    C._dormir = attentes.append
+    try:
+        client = _FauxClient([_refus(429, "20"), _refus(529)])
+        C._client_anthropic = lambda cle: client
+        texte, mesures = C._anthropic("# aide", [{"role": "user", "content": "t"}], r)
+        assert client.appels == 3 and "x = 1" in texte
+        assert 20 <= attentes[0] <= 30 and 15 <= attentes[1] <= 22.5     # retry-after respecté, puis l'attente prévue
+        assert mesures["cache_lu"] == 7000 and mesures["attente_api_s"] == sum(attentes)
+
+        client = _FauxClient([_refus(429)] * 10)
+        try:
+            C._anthropic("# aide", [{"role": "user", "content": "t"}], r)
+            raise AssertionError("ApiSaturee attendue")
+        except C.ApiSaturee as e:
+            assert client.appels == len(C.ATTENTES_API_S) + 1 and "relancez" in str(e)
+
+        client = _FauxClient([_refus(401)])                             # clé expirée : pas de nouvel essai
+        try:
+            C._anthropic("# aide", [{"role": "user", "content": "t"}], r)
+            raise AssertionError("ServeurInjoignable attendue")
+        except C.ServeurInjoignable as e:
+            assert client.appels == 1 and "refusée" in str(e)
+    finally:
+        C._client_anthropic, C._dormir = anciens
+
+
 def test_cle_lue_dans_un_fichier(tmp_path=None):
     import tempfile
 

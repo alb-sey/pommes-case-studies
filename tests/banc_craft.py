@@ -193,7 +193,9 @@ def passage(k: int, sequences: dict, dossier: Path, modele: str) -> list[dict]:
                         break
                     essais = essai
                     rapport.append(f"## {nom_seq}{j}, essai {essai} : « {demande} »\n\n"
-                                   f"{prop.mesures.get('duree_totale_s')} s, {prop.mesures.get('jetons_lus')} jetons lus, "
+                                   f"{prop.mesures.get('duree_totale_s')} s, {prop.mesures.get('jetons_lus')} jetons lus"
+                                   + (f" (dont {prop.mesures['cache_lu']} en cache)" if "cache_lu" in prop.mesures else "")
+                                   + ", "
                                    f"{prop.mesures.get('jetons_ecrits')} écrits, {prop.mesures.get('essais')} appel(s)\n\n"
                                    f"### Cellule proposée\n\n```python\n{prop.code}\n```\n\n{prop.phrase}\n")
                     for a in prop.avertissements:
