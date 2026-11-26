@@ -197,7 +197,7 @@ def _ollama(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) -> 
     mesures = {"serveur": "ollama", "modele": r["modele"], "duree_s": round(time.time() - t, 1),
                "jetons_lus": rep.get("prompt_eval_count"), "jetons_ecrits": rep.get("eval_count"),
                "lecture_s": round(rep.get("prompt_eval_duration", 0) / 1e9, 1),
-               "ecriture_s": round(rep.get("eval_duration", 0) / 1e9, 1)}
+               "ecriture_s": round(rep.get("eval_duration", 0) / 1e9, 1), "arret": rep.get("done_reason")}
     return rep["message"]["content"], mesures
 
 
@@ -207,7 +207,7 @@ def _anthropic(systeme: str, messages: list[dict[str, str]], r: dict[str, Any]) 
     client = anthropic.Anthropic(api_key=r["cle"], max_retries=1, timeout=120.0)
     t = time.time()
     rep = client.messages.create(
-        model=r["secours_modele"], max_tokens=max(1024, r["num_predict"]),
+        model=r["secours_modele"], max_tokens=max(4096, r["num_predict"]),
         system=[{"type": "text", "text": systeme, "cache_control": {"type": "ephemeral"}}],
         messages=messages)
     texte = "".join(b.text for b in rep.content if b.type == "text")
@@ -228,7 +228,7 @@ def appeler(systeme: str, messages: list[dict[str, str]], r: dict[str, Any] | No
         try:
             return _ollama(systeme, messages, r)
         except (urllib.error.URLError, socket.timeout, OSError, KeyError, ValueError) as e:
-            _SANTE.pop(r["hote"], None)
+            _SANTE[r["hote"]] = (time.time(), False)   # cinq minutes sans Ollama : pas de nouvelle attente de `delai`
             if not r["cle"]:
                 raise ServeurInjoignable(
                     f"Ollama ({r['hote']}, {r['modele']}) n'a pas répondu : {e}. Aucune clé d'API de secours "
@@ -405,7 +405,10 @@ def proposer(demande: str, cellules: list[str], variables: list[str] = (), erreu
         reponses.append(texte)
         code, phrase = extraire(texte)
         probleme = None
-        if code is None:
+        if code is None and mesures.get("arret") in ("max_tokens", "length"):
+            probleme = ("Ta réponse a été coupée avant la fin du bloc ```python. Recommence plus court : UNE cellule, "
+                        "sans commentaire superflu, et une seule phrase d'explication après le bloc.")
+        elif code is None:
             probleme = "Ta réponse n'a pas de bloc ```python. Réponds par UNE cellule de code dans un bloc ```python."
         else:
             try:

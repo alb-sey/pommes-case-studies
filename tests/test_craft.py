@@ -168,6 +168,30 @@ def test_verifier_a_renseigner_et_proposer_sans_serveur():
     sans_code = C.proposer("t", [], appel=lambda s, m: ("rien", {}), systeme="# aide")
     assert sans_code.code is None and sans_code.avertissements
 
+    coupes = []
+
+    def coupe(systeme, messages):                   # réponse coupée par max_tokens : la relance demande plus court
+        coupes.append(messages)
+        if len(messages) == 1:
+            return "Voici.\n```python\nx = 1\n", {"modele": "faux", "arret": "max_tokens"}
+        return "```python\nx = 1\n```", {"modele": "faux", "arret": "end_turn"}
+
+    assert C.proposer("t", [], appel=coupe, systeme="# aide").code == "x = 1"
+    assert "coupée" in coupes[1][-1]["content"]
+
+
+def test_ollama_en_panne_n_est_pas_rappele():
+    r = {**C.reglages(), "hote": "http://127.0.0.1:9", "cle": "cle-factice", "sans_ollama": False, "delai": 0.1}
+    C._SANTE[r["hote"]] = (C.time.time(), True)      # Ollama annoncé joignable, mais il ne répond pas
+    ancien = C._anthropic
+    C._anthropic = lambda s, m, r: ("```python\nx = 1\n```", {"modele": "secours"})
+    try:
+        assert C.appeler("# aide", [{"role": "user", "content": "t"}], r)[1]["modele"] == "secours"
+        assert C._SANTE[r["hote"]][1] is False       # la demande suivante va droit au secours
+    finally:
+        C._anthropic = ancien
+        C._SANTE.pop(r["hote"], None)
+
 
 def test_cle_lue_dans_un_fichier(tmp_path=None):
     import tempfile
