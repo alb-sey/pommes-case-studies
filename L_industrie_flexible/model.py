@@ -38,8 +38,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import xarray as xr
 
-ICI = Path(__file__).resolve().parent
+ICI =Path(__file__).resolve().parent
 REPO = ICI.parent
 sys.path.insert(0, str(REPO))
 from pommes_cases import systeme_fr as S  # noqa: E402
@@ -143,6 +144,29 @@ def crochet_annuel(gw: float, zone: str | None = None):
     return hook
 
 
+def crochet_nucleaire(an: dict[int, S.Annee], cap: float, plancher: float = 0.0, rampe: float | None = None):
+    """Production minimale (``plancher`` × capacité × disponibilité) et rampe (``rampe`` × capacité par heure) du
+    nucléaire. ``plancher = 0`` et ``rampe = None`` : rien n'est ajouté (le programme linéaire d'origine).
+    Repris de ``03_simplifications/model.py``."""
+    if plancher <= 0 and rampe is None:
+        return None
+
+    def hook(lp, params):
+        prod = lp.variables["operation_conversion_power"].sel(area=S.ZONE, conversion_tech="nucleaire")
+        y, h = params.year_op.values, params.hour.values
+        if plancher > 0:
+            dispo = np.array([an[int(k)].nucleaire_dispo for k in y]).T
+            minimum = xr.DataArray(plancher * cap * dispo, dims=("hour", "year_op"), coords={"hour": h, "year_op": y})
+            lp.add_constraints(prod >= minimum, name="nucleaire_minimum")
+        if rampe is not None:
+            hausse = prod - prod.shift(hour=1)          # relier deux heures : shift et un masque (gabarit_crochet.py)
+            masque = xr.DataArray(h != h[0], dims="hour", coords={"hour": h})
+            lp.add_constraints(hausse <= rampe * cap, name="nucleaire_rampe_hausse", mask=masque)
+            lp.add_constraints(hausse >= -rampe * cap, name="nucleaire_rampe_baisse", mask=masque)
+
+    return hook
+
+
 # --------------------------------------------------------------------------- lecture de la solution
 
 
@@ -225,8 +249,12 @@ def annees(pente: float = PENTE) -> tuple[dict[int, S.Annee], dict[int, np.ndarr
     return an, pv
 
 
-def france(config: str, gw: float, pente: float = PENTE, horaires: bool = False):
+def france(config: str, gw: float, pente: float = PENTE, horaires: bool = False,
+           plancher: float = 0.0, rampe: float | None = None):
     """``gw`` GW moyens d'industrie en configuration ``config`` dans la France de 2035 (trois années météo empilées).
+
+    ``plancher`` (part de la puissance disponible) et ``rampe`` (part de la capacité par heure) : contraintes du
+    nucléaire (:func:`crochet_nucleaire`) ; par défaut, aucune (le modèle d'origine).
 
     Renvoie (bilan par année météo, temps et taille de la résolution) ; ``horaires=True`` : aussi les séries horaires
     (prix, consommation du bloc) de chaque année météo.
@@ -243,7 +271,8 @@ def france(config: str, gw: float, pente: float = PENTE, horaires: bool = False)
                        recharge_fixe=fixe, rendement_step=V("rendement_step"), rendement_batterie=V("rendement_batterie"),
                        ajouts=ajouts, ressources=ressources(config) if flex else ())
     crochet = S.hooks(S.exchange_hook(ech), S.lake_hook(an),
-                      crochet_annuel(gw) if flex and config == "electrolyse_annuelle" else None)
+                      crochet_annuel(gw) if flex and config == "electrolyse_annuelle" else None,
+                      crochet_nucleaire(an, S.parc(ANNEE)["capacite_nucleaire"], plancher, rampe))
     lp = solve_with_extra_constraints(m, crochet)
     b = S.bilan(m, lp)
     ecart = b.cout_objectif_meur.sum() * 1e6 - float(lp.objective.value)

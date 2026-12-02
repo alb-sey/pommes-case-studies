@@ -16,6 +16,8 @@ taille, même pente (``gain_meur``) ; rapportée au MWh du ruban (``gain_eur_mwh
 
     python L_industrie_flexible/grid.py            # ≈ 5 min sur un portable récent (HiGHS)
     python L_industrie_flexible/grid.py --rapide   # 0 GW, ruban et électrolyse + réservoir à 8 GW : ≈ 40 s
+    python L_industrie_flexible/grid.py --plancher 0.5               # nucléaire ≥ 50 % du disponible → results_plancher50.json
+    python L_industrie_flexible/grid.py --plancher 0.7 --rampe 0.1   # → results_plancher70_rampe10.json
 """
 
 from __future__ import annotations
@@ -100,15 +102,17 @@ def couts_flexibilite(df: pd.DataFrame, tailles) -> dict[str, dict[str, dict[str
 PRIX_0GW: dict[str, np.ndarray] = {}  # prix horaire du modèle à 0 GW, pente calée, par année météo
 
 
-def famille_france(tailles, configs, pente: float, zero: bool = True) -> tuple[pd.DataFrame, list[dict]]:
+def famille_france(tailles, configs, pente: float, zero: bool = True, nuc: dict | None = None) -> tuple[pd.DataFrame, list[dict]]:
+    """``nuc`` : ``{"plancher": …, "rampe": …}``, les contraintes du nucléaire passées à ``M.france`` (aucune par défaut)."""
+    nuc = nuc or {}
     rows, solves = [], []
     points = ([("rigide", 0.0)] if zero else []) + [(c, g) for g in tailles for c in configs]
     for cfg, gw in points:
         if gw == 0 and pente == M.PENTE:
-            b, t, s = M.france(cfg, gw, pente=pente, horaires=True)
+            b, t, s = M.france(cfg, gw, pente=pente, horaires=True, **nuc)
             PRIX_0GW.update({b.ws[i]: s[y]["prix"] for i, y in enumerate(sorted(s))})
         else:
-            b, t = M.france(cfg, gw, pente=pente)
+            b, t = M.france(cfg, gw, pente=pente, **nuc)
         rows.append(b.drop(columns=["annee", "meteo", "year_op"]))
         nom = "zero" if gw == 0 else cfg
         solves.append({"id": f"france_{gw:g}_{nom}_pente{pente:g}", **t})
@@ -140,22 +144,31 @@ def famille_prix(rapide: bool) -> tuple[pd.DataFrame, list[dict]]:
     return pd.DataFrame(rows), solves
 
 
-def main(rapide: bool = False) -> None:
+def nom_sortie(rapide: bool, plancher: float, rampe: float | None) -> str:
+    """``results.json`` sans contrainte du nucléaire (la référence) ; sinon un nom qui les porte, pour ne pas l'écraser,
+    par exemple ``results_plancher50.json``, ``results_plancher70_rampe10.json``."""
+    suffixe = (f"_plancher{plancher * 100:g}" if plancher > 0 else "") + (f"_rampe{rampe * 100:g}" if rampe is not None else "")
+    return f"results{'_rapide' if rapide else ''}{suffixe}.json"
+
+
+def main(rapide: bool = False, plancher: float = 0.0, rampe: float | None = None) -> None:
     logging.disable(logging.WARNING)  # pommes signale chaque paramètre laissé à sa valeur par défaut
     t0 = time.perf_counter()
+    nuc = {"plancher": plancher, "rampe": rampe}
     if rapide:
-        fr, s1 = famille_france((TAILLE_PENTE,), ("rigide", "electrolyse_reservoir"), M.PENTE)
+        fr, s1 = famille_france((TAILLE_PENTE,), ("rigide", "electrolyse_reservoir"), M.PENTE, nuc=nuc)
     else:
-        fr, s1 = famille_france(TAILLES, M.CONFIGS, M.PENTE)
-        fr2, s1b = famille_france((TAILLE_PENTE,), M.CONFIGS, M.PENTE_FORTE)
+        fr, s1 = famille_france(TAILLES, M.CONFIGS, M.PENTE, nuc=nuc)
+        fr2, s1b = famille_france((TAILLE_PENTE,), M.CONFIGS, M.PENTE_FORTE, nuc=nuc)
         fr, s1 = pd.concat([fr, fr2], ignore_index=True), s1 + s1b
     fr = valeurs(fr)
     prix, s2 = famille_prix(rapide)
-    out = M.ICI / ("results_rapide.json" if rapide else "results.json")
+    out = M.ICI / nom_sortie(rapide, plancher, rampe)
     jeux = prices.price_sets()
     write_results(out, {"france": fr.to_dict("records"), "prix": prix.to_dict("records")}, s1 + s2,
                   solveur="HiGHS", rapide=rapide, annee=M.ANNEE, prix_bas=M.PRIX_BAS, pente=M.PENTE,
-                  pente_forte=M.PENTE_FORTE, surdimensionnement=M.K, cout_vapeur_gaz=M.cout_vapeur_gaz(),
+                  pente_forte=M.PENTE_FORTE, plancher_nucleaire=plancher, rampe_nucleaire=rampe,
+                  surdimensionnement=M.K, cout_vapeur_gaz=M.cout_vapeur_gaz(),
                   cout_flexibilite=couts_flexibilite(fr, TAILLES if not rapide else (TAILLE_PENTE,)),
                   versions={"pommes": version("pommes"), "pommes_craft": version("pommes_craft"),
                             "linopy": version("linopy"), "highspy": version("highspy")},
@@ -169,4 +182,9 @@ def main(rapide: bool = False) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rapide", action="store_true", help="0 GW, ruban et électrolyse + réservoir à 8 GW (contrôle d'installation)")
-    sys.exit(main(ap.parse_args().rapide))
+    ap.add_argument("--plancher", type=float, default=0.0,
+                    help="production minimale du nucléaire, en part de la puissance disponible (ex. 0.5) ; 0 : aucune")
+    ap.add_argument("--rampe", type=float, default=None,
+                    help="variation maximale du nucléaire en une heure, en part de la capacité (ex. 0.1) ; absente : aucune")
+    a = ap.parse_args()
+    sys.exit(main(a.rapide, a.plancher, a.rampe))

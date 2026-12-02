@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrie flexible</title>
+<meta name="description" content="Cas d'étude POMMES : de l'industrie électrifiée flexible dans la France de 2035 : ce que deviennent les prix, et ce que vaut le n-ième GW flexible.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1f1e1b; --muted: #5f5e5a; --line: #e5e4de; --accent: #2a78d6;
+  --c0: #1f1e1b; --c1: #2a78d6; --c2: #1baf7a; --c3: #eb6834; --c4: #e87ba4; --c5: #8a8984;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+    --c0: #ecebe6; --c1: #3987e5; --c2: #199e70; --c3: #d95926; --c4: #d55181; --c5: #8f8e88;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a8a7a0; --line: #3a3935; --accent: #6aa8f0;
+  --c0: #ecebe6; --c1: #3987e5; --c2: #199e70; --c3: #d95926; --c4: #d55181; --c5: #8f8e88;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+header .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+button.lang { font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 12px; }
+.controls label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.readout { font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+svg { display: block; width: 100%; max-width: 100%; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+details summary { cursor: pointer; font-weight: 600; }
+ul { padding-left: 20px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 520px) { h1 { font-size: 1.35rem; } .controls { gap: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <span class="kicker" data-t="kicker"></span>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 data-t="titre"></h1>
+  <p class="lead" data-t="chapo"></p>
+  <p><span class="badge" data-t="ecole"></span> <span class="badge" data-t="vague"></span></p>
+  <p class="note" id="perimetre"></p>
+</header>
+<section class="card" id="verdict">
+  <h2 data-t="verdict_titre"></h2>
+  <p data-t="verdict"></p>
+</section>
+<section class="card">
+  <h2 data-t="c_titre"></h2>
+  <p class="note" data-t="c_aide"></p>
+  <ul class="note" id="configs"></ul>
+</section>
+<section class="card">
+  <h2 data-t="p_titre"></h2>
+  <p class="note" data-t="p_aide"></p>
+  <div class="controls">
+    <label><span data-t="taille"></span><span class="seg" data-ctl="gw"></span></label>
+    <label><span data-t="config"></span><span class="seg" data-ctl="cfg"></span></label>
+    <label><span data-t="meteo"></span><span class="seg" data-ctl="ws"></span></label>
+    <label><span data-t="rampe"></span><span class="seg" data-ctl="rampe"></span></label>
+  </div>
+  <p class="note" data-t="rampe_aide"></p>
+  <svg id="monotone" role="img"></svg>
+  <div class="legend" id="legend_m"></div>
+  <div class="tablewrap"><table id="tab_p"></table></div>
+  <div class="readout" id="read_p"></div>
+</section>
+<section class="card">
+  <h2 data-t="v_titre"></h2>
+  <p class="note" data-t="v_aide"></p>
+  <div class="controls"><label><span data-t="unite"></span><span class="seg" data-ctl="unite"></span></label></div>
+  <svg id="valeur" role="img"></svg>
+  <div class="legend" id="legend_v"></div>
+  <div class="readout" id="read_v"></div>
+  <details><summary data-t="v_tableau"></summary><div class="tablewrap"><table id="tab_v"></table></div><p class="note" data-t="v_tableau_note"></p></details>
+</section>
+<section class="card">
+  <h2 data-t="s_titre"></h2>
+  <p class="note" data-t="s_aide"></p>
+  <div class="tablewrap"><table id="tab_s"></table></div>
+</section>
+<section class="card">
+  <h2 data-t="e_titre"></h2>
+  <p class="note" data-t="e_aide"></p>
+  <div class="tablewrap"><table id="tab_e"></table></div>
+</section>
+<section class="card">
+  <h2 data-t="t_titre"></h2>
+  <p class="note" data-t="t_aide"></p>
+  <div class="tablewrap"><table id="tab_t"></table></div>
+</section>
+<section class="card">
+  <h2 data-t="b_titre"></h2>
+  <ol class="note" id="boucle"></ol>
+  <p class="note" data-t="b_res"></p>
+  <div class="tablewrap"><table id="tab_boucle_a"></table></div>
+  <div class="tablewrap"><table id="tab_boucle_r"></table></div>
+</section>
+<section class="card" id="limites">
+  <h2 data-t="l_titre"></h2>
+  <ul class="note" id="lim"></ul>
+</section>
+<section class="card">
+  <h2 data-t="m_titre"></h2>
+  <ul class="note" id="pistes"></ul>
+</section>
+<section class="card" id="hypotheses">
+  <details>
+    <summary data-t="hy_titre"></summary>
+    <p class="note" data-t="hy_aide"></p>
+    <div class="tablewrap"><table id="hyp"></table></div>
+  </details>
+</section>
+<footer id="pied"></footer>
+</main>
+<script>
+const D = /*__DONNEES__*/null;
+const T = {
+  fr: {
+    kicker: "Cas d'étude POMMES · cas L · variante rampe du nucléaire", lang: "English",
+    titre: "Quand l'industrie électrifiée module sa consommation, que deviennent les prix, et que vaut le n-ième GW flexible ?",
+    chapo: "On ajoute à la France de 2035 de 2 à 12 GW moyens d'industrie électrifiée — de l'électrolyse ou des chaudières électriques — rigide ou flexible. Le modèle refait l'équilibre offre-demande heure par heure : l'industrie qui module fait-elle baisser ou monter les prix, remplit-elle les heures bon marché, et combien rapporte chaque GW flexible de plus ?",
+    ecole: "Cas d'école, pas une prévision", vague: "Vague 2 : un point de départ, les groupes construisent la suite",
+    verdict_titre: "Le verdict",
+    verdict: "En France en 2035 (parc du TYNDP 2026 NT+, moyenne des trois années météo), 12 GW moyens d'industrie électrifiée en plus font monter le prix moyen de l'électricité de 49,7 à 54,6 €/MWh s'ils consomment en ruban (la même puissance à toute heure), mais seulement à 52,1–53,2 €/MWh s'ils sont flexibles ; environ 1 000 heures par an restent au coût du nucléaire, 15,6 €/MWh. La valeur de la flexibilité pour le système baisse à peine avec la taille : le premier MW d'électrolyse avec réservoir de 24 h vaut 13,2 €/MWh, et encore 12,5 €/MWh en moyenne sur 12 GW (au premier MW, de 5,6 à 25,0 €/MWh selon le procédé), parce que, dans ce modèle, les voisins ne réagissent pas et le nucléaire module sans coût. Le jeu de prix compte bien plus que la taille : sous les prix publiés de 2030 à 2040, le premier MW d'électrolyse avec réservoir vaut de 10 à 30 €/MWh selon le jeu.",
+    c_titre: "Cinq façons de servir la même usine",
+    c_aide: "Même hydrogène ou même vapeur sur l'année ; seule change la manière de soutirer l'électricité. La valeur de la flexibilité est le coût du système avec le ruban moins le coût avec la configuration, même année météo, même taille.",
+    cfg: {rigide: "ruban", electrolyse_reservoir: "électrolyse + réservoir", electrolyse_annuelle: "électrolyse, demande annuelle", chaudiere_hybride: "chaudière hybride (gaz)", chaudiere_stockage: "chaudière + stockage"},
+    cfg_long: {
+      rigide: "<b>Ruban</b> : l'usine soutire la même puissance toute l'année (électrolyse ou chaudière : la même demande d'électricité).",
+      electrolyse_reservoir: "<b>Électrolyse + réservoir</b> : électrolyseur {k} × plus puissant que le ruban, réservoir sous pression de {res} h de demande, hydrogène livré en ruban.",
+      electrolyse_annuelle: "<b>Électrolyse, demande annuelle</b> : le même électrolyseur, mais l'hydrogène n'est demandé que sur l'année (un réseau ou une cavité saline font le tampon) : la borne haute de la flexibilité de l'électrolyse.",
+      chaudiere_hybride: "<b>Chaudière hybride</b> : la chaudière électrique du ruban, doublée d'une chaudière à gaz ; à chaque heure, la moins chère. Le gaz l'emporte au-dessus de ≈ {bascule} €/MWh d'électricité (gaz {gaz} €/MWh et CO₂ {co2} €/t du TYNDP 2026).",
+      chaudiere_stockage: "<b>Chaudière + stockage</b> : chaudière électrique {k} × plus puissante que le ruban, stockage de chaleur de {sto} h de demande, vapeur livrée en ruban.",
+    },
+    p_titre: "1. Que deviennent les prix ?",
+    p_aide: "La courbe des prix classés (monotone) de l'année : sans industrie ajoutée, avec le ruban, avec la configuration flexible (axe coupé à 150 €/MWh). Le plateau à ≈ 15,6 €/MWh est le coût du nucléaire : ces heures-là, il module, et l'industrie flexible les remplit en le faisant produire. Le tableau donne les indicateurs du système.",
+    taille: "Industrie ajoutée (GW moyens)", config: "Configuration flexible", meteo: "Année météo", moyenne: "moyenne",
+    rampe: "Rampe du nucléaire (% de la capacité par heure)", sans_rampe: "sans contrainte", l_ref: "sans rampe (traits fins)",
+    rampe_aide: "Variante de cette page : le nucléaire ne peut varier, d'une heure à l'autre, que d'une part donnée de sa capacité. À 100 %/h, rien ne change (sa plus forte variation est ≈ 72 %/h) : c'est la grille de référence. Le bouton ne change que cette section ; les suivantes restent sans rampe. Avec une rampe, les courbes sans rampe sont rappelées en traits fins.",
+    ax_m: "€/MWh", ax_h: "heures de l'année, classées",
+    l_zero: "0 GW", l_rub: "ruban", ind: "indicateur",
+    k_prix_moyen: "prix moyen (€/MWh)", k_heures_prix_bas: "heures sous {bas} €/MWh", k_heures_sous_20: "heures sous 20 €/MWh",
+    k_heures_au_dessus_100: "heures au-dessus de 100 €/MWh", k_prix_p10: "prix du 1er décile (€/MWh)", k_prix_p90: "prix du 9e décile (€/MWh)",
+    k_prix_ecart_type: "écart-type horaire (€/MWh)", k_ecretement_twh: "écrêtement (TWh)", k_defaillance_gwh: "défaillance (GWh)",
+    k_pointe_totale_gw: "pointe de consommation (GW)", k_ind_pointe_gw: "pointe de l'industrie (GW)", k_prix_paye_ind: "prix payé par l'industrie (€/MWh)",
+    k_co2_total_mt: "émissions françaises, électricité + chaudières (Mt CO₂)", k_export_twh: "exports (TWh)", k_import_twh: "imports (TWh)",
+    k_electrolyse_twh: "électrolyseurs du TYNDP (TWh)", k_gaz_chaudiere_twh: "vapeur des chaudières à gaz (TWh)",
+    read_p: "Avec {gw} GW en ruban, le prix moyen passe de {p0} à {pr} €/MWh et les heures sous {bas} €/MWh de {h0} à {hr} ; en « {cfg} », {pf} €/MWh et {hf} heures. L'industrie flexible paie son électricité {ppf} €/MWh, contre {ppr} pour le ruban. Les émissions françaises passent de {e0} à {er} Mt (ruban) et {ef} Mt (flexible).",
+    v_titre: "2. Que vaut le n-ième GW flexible ?",
+    v_aide: "La valeur de la flexibilité pour le système (coût avec le ruban − coût avec la configuration), moyenne des trois années météo, selon la taille de l'industrie ajoutée. À gauche (0 GW), les points creux : le premier MW, preneur du prix que le modèle calcule sans industrie ajoutée. En tirets, ce que coûtent par an les équipements de la flexibilité (surdimensionnement, réservoir, stockage, chaudière à gaz : annuités à {taux} %). En gris, le pilotage des VE dans le même système (cas B, contre le profil du TYNDP), placé à son énergie annuelle.",
+    unite: "Unité", u_mwh: "€ par MWh du ruban", u_kw: "€ par kW installé et par an",
+    ax_v_mwh: "€/MWh", ax_v_kw: "€/kW/an", ax_gw: "GW moyens d'industrie ajoutée",
+    l_b: "VE pilotés (cas B)", l_cout: "coût de la flexibilité",
+    read_v: "Le premier MW de « {cfg} » vaut {v0} €/MWh ; le {gw}e GW, {vn} €/MWh en moyenne ({vm} €/MWh pour le dernier palier). Ses équipements coûtent {cf} €/MWh : {verdict}",
+    paie: "la flexibilité se paie à cette taille.", paie_pas: "elle ne se paie pas à cette taille.",
+    v_tableau: "Tableau : valeur moyenne et valeur marginale",
+    v_tableau_note: "Valeur moyenne : gain total ÷ énergie du ruban ; marginale : gain du palier ÷ énergie du palier. Moyenne des trois années météo (min-max entre crochets).",
+    th_taille: "GW", th_moy: "moyenne (€/MWh)", th_marg: "marginale (€/MWh)", th_kw: "€/kW/an", th_cout: "coût (€/MWh)", th_net: "net (M€/an)", th_fact: "économie sur la facture (€/MWh)",
+    th_dprix: "Δ prix moyen (€/MWh)", th_dbas: "Δ heures sous {bas} €", th_dco2: "Δ CO₂ (Mt)", th_delec: "Δ électrolyse TYNDP (TWh)", th_dexp: "Δ exports (TWh)",
+    premier: "1er MW",
+    s_titre: "3. Des voisins moins profonds",
+    s_aide: "Les voisins ne réagissent aux flux français que par une pente (€/MWh par GW échangé). Avec une pente quatre fois plus forte ({pf} au lieu de {p}), la France est plus seule : l'industrie fait plus bouger le prix français. À {gw} GW, moyenne des trois années météo.",
+    th_pente: "pente",
+    e_titre: "4. Qui la flexibilité déplace-t-elle ?",
+    e_aide: "Par rapport au ruban de même taille (moyenne des trois années météo) : l'industrie flexible vide les heures bon marché, prend de l'électricité aux exports et aux {etyndp} GW d'électrolyseurs du TYNDP (qui achètent sous {seuil} €/MWh), et la chaudière hybride brûle du gaz.",
+    t_titre: "5. Le premier MW sous les jeux de prix publiés",
+    t_aide: "Les mêmes blocs flexibles, 1 GW moyen, preneurs des prix français publiés (séries centrales) : la valeur du premier MW dépend du jeu bien plus que de la taille.",
+    th_serie: "série", th_pm: "prix moyen", th_hb: "heures < {bas} €",
+    b_titre: "6. Piste : la boucle H ↔ L",
+    boucle: [
+      "Le cas H dit, pour un prix du CO₂, quels procédés l'industrie française choisit, face à des prix de l'électricité annuels et sans équilibre offre-demande ; il en sort une demande d'électricité de l'industrie (TWh, et quelle part peut être flexible).",
+      "Le cas L prend cette demande, la place dans la France de 2035 (en ruban, ou en partie flexible : électrolyse, chaudières) et en tire une courbe de prix horaires, sur laquelle on calcule l'équivalent de chacun des trois tarifs de H : moyenne de toutes les heures, des 50 % et des 25 % d'heures les moins chères.",
+      "Chaque tarif de H reçoit l'écart que la demande ajoutée provoque sur le sien (le réseau reste compté par H ; à CO₂ nul, rien n'est ajouté et l'écart est nul) ; H refait son choix : la boucle dit si l'électrification fait monter le prix au point de se freiner elle-même, et vers quelle demande elle converge.",
+      "Trois itérations sont calculées dans <code>boucle_HL/</code> (tableaux ci-dessous) : la fonction <code>france(config, gw)</code> prend une taille en GW moyens (TWh ÷ 8,76). Les groupes prolongent : retour sur la courbe du ruban, autres jeux de prix, un mélange réaliste, la convention « niveau » (tarifs de H = tarifs de L + réseau).",
+    ],
+    b_res: "Premier aller-retour calculé par boucle_HL/boucle.py (jeu TYNDP 2026, 2035, supplément = demande de H au CO₂ testé moins celle de H à CO₂ nul, donc sans compter deux fois la demande native du TYNDP ni ses 8 GW d'électrolyseurs). Table du haut, aller H → L : pour chaque itération, prix du CO₂ et configuration, les GW moyens ajoutés et les trois tarifs équivalents et le prix payé par l'industrie (moyenne des trois années météo). Table du bas, retour L → H (écarts lus sur la configuration électrolyse annuelle) : les trois écarts renvoyés à H, ses trois tarifs à 2035 qui en résultent (réseau compris), puis sa demande d'électricité et ses émissions à 2035 après qu'il a refait son choix (itération 0 = grille de H, sans retour).",
+    b_th_it: "itération", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "GW moyens", b_th_pm: "tarifs de L : moyen / 50 % / 25 % (€/MWh)", b_th_pp: "prix payé par l'industrie (€/MWh)",
+    b_th_delec: "écarts renvoyés : moyen / 50 % / 25 % (€/MWh)", b_th_tarh: "tarifs de H 2035, réseau compris (€/MWh)", b_th_elech: "élec de H, 2035 (TWh)", b_th_emis: "émissions de H, 2035 (Mt CO₂)",
+    l_titre: "Ce que le modèle ne voit pas",
+    lim: [
+      "Parc français fixé (TYNDP 2026 NT+ 2035) : l'industrie ajoutée ne fait construire ni centrale, ni stockage ; à long terme, le parc s'adapterait et la valeur de la flexibilité baisserait.",
+      "Les voisins sont un prix horaire et une pente : leur prix ne bouge pas avec la France ; les émissions sont celles de la France seule (un export de plus remplace peut-être du gaz ailleurs).",
+      "Le nucléaire module sans contrainte ni coût (ni minimum technique, ni rampe) : c'est lui qui fixe le plateau à ≈ 15,6 €/MWh que l'industrie flexible remplit, et donc une bonne part de sa valeur.",
+      "Prévision parfaite de l'année, prix entre 0 et {def} €/MWh (défaillance), ni réseau intérieur, ni réserves, ni rampes des procédés.",
+      "Le gaz et le CO₂ de la chaudière hybride sont comptés comme un coût du système (CO₂ à {co2} €/t) : une hybride gagne en partie en brûlant du gaz quand l'électricité est chère, et ses émissions montent.",
+      "Coût de l'énergie seul : ni TURPE, ni taxes, ni effacement rémunéré ; le coût des équipements est une annuité d'une seule année météo tenue toute leur vie.",
+      "L'électrolyse « demande annuelle » suppose un tampon gratuit dans l'exploitation (réseau ou cavité) ; la page en chiffre la cavité saline, là où la géologie le permet.",
+    ],
+    m_titre: "Pistes de mini-projet",
+    hy_titre: "Hypothèses (valeur, unité, source, statut)", hy_aide: "Lues par le modèle dans hypotheses.yaml : changer une valeur change le calcul.",
+    hy_nom: "hypothèse", hy_val: "valeur", hy_unite: "unité", hy_src: "source", hy_statut: "statut",
+    pied: "Grille : {n} résolutions, HiGHS, pommes {pommes} et pommes_craft {craft}, commit {commit_grille}, {date_grille}. Page : commit {commit}, {date}. Système : TYNDP 2026 NT+ (ENTSO-E et ENTSOG, CC BY 4.0). Code (MIT) et notebook : dossier L_industrie_flexible du dépôt pommes-case-studies. Un cas d'école, pas une prévision.",
+  },
+  en: {
+    kicker: "POMMES case study · case L · nuclear ramp variant", lang: "Français",
+    titre: "When electrified industry modulates its demand, what becomes of prices, and what is the n-th flexible GW worth?",
+    chapo: "We add to France in 2035 from 2 to 12 average GW of electrified industry — electrolysis or electric boilers — rigid or flexible. The model redoes the supply-demand balance hour by hour: does a modulating industry lower or raise prices, does it fill the cheap hours, and how much does each extra flexible GW earn?",
+    ecole: "A textbook case, not a forecast", vague: "Wave 2: a starting point, groups build the rest",
+    verdict_titre: "The verdict",
+    verdict: "In France in 2035 (TYNDP 2026 NT+ fleet, average of the three weather years), 12 average GW of extra electrified industry raise the mean electricity price from 49.7 to 54.6 €/MWh if they draw a flat band (the same power at every hour), but only to 52.1–53.2 €/MWh if they are flexible; about 1,000 hours a year stay at the cost of nuclear, 15.6 €/MWh. The value of flexibility for the system barely falls with size: the first MW of electrolysis with a 24 h tank is worth 13.2 €/MWh, and still 12.5 €/MWh on average over 12 GW (at the first MW, 5.6 to 25.0 €/MWh depending on the process), because, in this model, the neighbours do not react and nuclear modulates at no cost. The price set matters far more than size: under the published prices from 2030 to 2040, the first MW of electrolysis with a tank is worth 10 to 30 €/MWh depending on the set.",
+    c_titre: "Five ways to serve the same plant",
+    c_aide: "Same hydrogen or same steam over the year; only the way electricity is drawn changes. The value of flexibility is the system cost with the flat block minus the cost with the configuration, same weather year, same size.",
+    cfg: {rigide: "flat", electrolyse_reservoir: "electrolysis + tank", electrolyse_annuelle: "electrolysis, annual demand", chaudiere_hybride: "hybrid boiler (gas)", chaudiere_stockage: "boiler + storage"},
+    cfg_long: {
+      rigide: "<b>Flat</b>: the plant draws the same power all year (electrolysis or boiler: the same electricity demand).",
+      electrolyse_reservoir: "<b>Electrolysis + tank</b>: an electrolyser {k} × the flat power, a pressure tank of {res} h of demand, hydrogen delivered flat.",
+      electrolyse_annuelle: "<b>Electrolysis, annual demand</b>: the same electrolyser, but hydrogen is only demanded over the year (a network or a salt cavern buffers it): the upper bound of electrolysis flexibility.",
+      chaudiere_hybride: "<b>Hybrid boiler</b>: the flat electric boiler, backed by a gas boiler; each hour, the cheaper one. Gas wins above ≈ {bascule} €/MWh of electricity (gas {gaz} €/MWh and CO₂ {co2} €/t from TYNDP 2026).",
+      chaudiere_stockage: "<b>Boiler + storage</b>: an electric boiler {k} × the flat power, a heat storage of {sto} h of demand, steam delivered flat.",
+    },
+    p_titre: "1. What becomes of prices?",
+    p_aide: "The sorted price curve (duration curve) of the year: without added industry, with the flat block, with the flexible configuration (axis cut at 150 €/MWh). The plateau at ≈ 15.6 €/MWh is the cost of nuclear: in those hours it modulates, and flexible industry fills them by making it produce. The table gives the system indicators.",
+    taille: "Added industry (average GW)", config: "Flexible configuration", meteo: "Weather year", moyenne: "average",
+    rampe: "Nuclear ramp (% of capacity per hour)", sans_rampe: "unconstrained", l_ref: "no ramp (thin lines)",
+    rampe_aide: "Variant of this page: from one hour to the next, nuclear can only change by a given share of its capacity. At 100 %/h nothing changes (its largest change is ≈ 72 %/h): it is the reference grid. The button only changes this section; the following ones stay without a ramp. With a ramp, the curves without a ramp are recalled as thin lines.",
+    ax_m: "€/MWh", ax_h: "hours of the year, sorted",
+    l_zero: "0 GW", l_rub: "flat", ind: "indicator",
+    k_prix_moyen: "average price (€/MWh)", k_heures_prix_bas: "hours below {bas} €/MWh", k_heures_sous_20: "hours below 20 €/MWh",
+    k_heures_au_dessus_100: "hours above 100 €/MWh", k_prix_p10: "1st decile price (€/MWh)", k_prix_p90: "9th decile price (€/MWh)",
+    k_prix_ecart_type: "hourly standard deviation (€/MWh)", k_ecretement_twh: "curtailment (TWh)", k_defaillance_gwh: "unserved energy (GWh)",
+    k_pointe_totale_gw: "consumption peak (GW)", k_ind_pointe_gw: "industry peak (GW)", k_prix_paye_ind: "price paid by industry (€/MWh)",
+    k_co2_total_mt: "French emissions, power + boilers (Mt CO₂)", k_export_twh: "exports (TWh)", k_import_twh: "imports (TWh)",
+    k_electrolyse_twh: "TYNDP electrolysers (TWh)", k_gaz_chaudiere_twh: "steam from gas boilers (TWh)",
+    read_p: "With {gw} GW flat, the average price goes from {p0} to {pr} €/MWh and the hours below {bas} €/MWh from {h0} to {hr}; with “{cfg}”, {pf} €/MWh and {hf} hours. The flexible industry pays {ppf} €/MWh for its electricity, against {ppr} for the flat block. French emissions go from {e0} to {er} Mt (flat) and {ef} Mt (flexible).",
+    v_titre: "2. What is the n-th flexible GW worth?",
+    v_aide: "The value of flexibility for the system (cost with the flat block − cost with the configuration), average of the three weather years, by size of the added industry. On the left (0 GW), hollow dots: the first MW, taking the price the model computes without added industry. Dashed: the yearly cost of the flexibility equipment (oversizing, tank, storage, gas boiler: annuities at {taux} %). In grey, smart EV charging in the same system (case B, against the TYNDP profile), placed at its annual energy.",
+    unite: "Unit", u_mwh: "€ per MWh of the flat block", u_kw: "€ per installed kW per year",
+    ax_v_mwh: "€/MWh", ax_v_kw: "€/kW/yr", ax_gw: "average GW of added industry",
+    l_b: "smart EVs (case B)", l_cout: "cost of flexibility",
+    read_v: "The first MW of “{cfg}” is worth {v0} €/MWh; the {gw}th GW, {vn} €/MWh on average ({vm} €/MWh for the last step). Its equipment costs {cf} €/MWh: {verdict}",
+    paie: "flexibility pays at this size.", paie_pas: "it does not pay at this size.",
+    v_tableau: "Table: average and marginal value",
+    v_tableau_note: "Average value: total gain ÷ energy of the flat block; marginal: gain of the step ÷ energy of the step. Average of the three weather years (min-max in brackets).",
+    th_taille: "GW", th_moy: "average (€/MWh)", th_marg: "marginal (€/MWh)", th_kw: "€/kW/yr", th_cout: "cost (€/MWh)", th_net: "net (M€/yr)", th_fact: "bill saving (€/MWh)",
+    th_dprix: "Δ average price (€/MWh)", th_dbas: "Δ hours below {bas} €", th_dco2: "Δ CO₂ (Mt)", th_delec: "Δ TYNDP electrolysis (TWh)", th_dexp: "Δ exports (TWh)",
+    premier: "1st MW",
+    s_titre: "3. Shallower neighbours",
+    s_aide: "Neighbours react to French flows only through a slope (€/MWh per exchanged GW). With a slope four times steeper ({pf} instead of {p}), France is more alone: industry moves the French price more. At {gw} GW, average of the three weather years.",
+    th_pente: "slope",
+    e_titre: "4. Whom does flexibility displace?",
+    e_aide: "Compared with the flat block of the same size (average of the three weather years): the flexible industry empties the cheap hours, takes electricity from exports and from the {etyndp} GW of TYNDP electrolysers (which buy below {seuil} €/MWh), and the hybrid boiler burns gas.",
+    t_titre: "5. The first MW under the published price sets",
+    t_aide: "The same flexible blocks, 1 average GW, taking the published French prices (central series): the value of the first MW depends on the price set far more than on size.",
+    th_serie: "series", th_pm: "average price", th_hb: "hours < {bas} €",
+    b_titre: "6. Lead: the H ↔ L loop",
+    boucle: [
+      "Case H says, for a CO₂ price, which processes French industry picks, facing annual electricity prices and without supply-demand balance; out of it comes an electricity demand of industry (TWh, and which share can be flexible).",
+      "Case L takes this demand, places it in France in 2035 (flat, or partly flexible: electrolysis, boilers) and derives an hourly price curve, on which the equivalent of each of H's three tariffs is computed: mean of all hours, of the cheapest 50 % and 25 % of hours.",
+      "Each of H's tariffs receives the shift the added demand causes on its own (H keeps counting the grid fee; at zero CO₂ nothing is added and the shift is zero); H redoes its choice: the loop tells whether electrification raises the price enough to slow itself down, and towards which demand it converges.",
+      "Three iterations are computed in <code>boucle_HL/</code> (tables below): the function <code>france(config, gw)</code> takes a size in average GW (TWh ÷ 8.76). Groups extend it: a return on the flat block's curve, other price sets, a realistic mix, the \"level\" convention (H's tariffs = L's tariffs + grid fee).",
+    ],
+    b_res: "First round trip computed by boucle_HL/boucle.py (TYNDP 2026 set, 2035; supplement = H's demand at the tested CO₂ price minus H's demand at zero CO₂, so the TYNDP native demand and its 8 GW of electrolysers are not counted twice). Top table, outward H → L: for each iteration, CO₂ price and configuration, the average GW added and the three tariff equivalents and the price paid by industry (average of the three weather years). Bottom table, return L → H (shifts read on the annual-demand electrolysis configuration): the three shifts sent back to H, its resulting three tariffs in 2035 (grid fee included), then H's electricity demand and emissions in 2035 after it redid its choice (iteration 0 = H's grid, no return).",
+    b_th_it: "iteration", b_th_co2: "CO₂ (€/t)", b_th_cfg: "configuration", b_th_gw: "average GW", b_th_pm: "L tariffs: mean / 50 % / 25 % (€/MWh)", b_th_pp: "price paid by industry (€/MWh)",
+    b_th_delec: "shifts sent back: mean / 50 % / 25 % (€/MWh)", b_th_tarh: "H tariffs 2035, grid fee incl. (€/MWh)", b_th_elech: "H electricity, 2035 (TWh)", b_th_emis: "H emissions, 2035 (Mt CO₂)",
+    l_titre: "What the model does not see",
+    lim: [
+      "Fixed French fleet (TYNDP 2026 NT+ 2035): the added industry builds neither plants nor storage; in the long run the fleet would adapt and the value of flexibility would fall.",
+      "Neighbours are an hourly price and a slope: their price does not move with France; emissions are France's alone (one more export may replace gas elsewhere).",
+      "Nuclear modulates with no constraint or cost (no minimum load, no ramp): it sets the ≈ 15.6 €/MWh plateau that flexible industry fills, hence a good part of its value.",
+      "Perfect foresight over the year, prices between 0 and {def} €/MWh (unserved energy), no internal grid, no reserves, no process ramps.",
+      "Gas and CO₂ of the hybrid boiler are counted as a system cost (CO₂ at {co2} €/t): a hybrid partly gains by burning gas when electricity is expensive, and its emissions rise.",
+      "Energy cost only: no network tariff, no taxes, no paid demand response; equipment cost is an annuity from a single weather year held over its whole life.",
+      "“Annual demand” electrolysis assumes a free buffer in operation (network or cavern); the page prices a salt cavern, where geology allows one.",
+    ],
+    m_titre: "Mini-project leads",
+    hy_titre: "Assumptions (value, unit, source, status)", hy_aide: "Read by the model from hypotheses.yaml: changing a value changes the computation.",
+    hy_nom: "assumption", hy_val: "value", hy_unite: "unit", hy_src: "source", hy_statut: "status",
+    pied: "Grid: {n} solves, HiGHS, pommes {pommes} and pommes_craft {craft}, commit {commit_grille}, {date_grille}. Page: commit {commit}, {date}. System: TYNDP 2026 NT+ (ENTSO-E and ENTSOG, CC BY 4.0). Code (MIT) and notebook: folder L_industrie_flexible of the pommes-case-studies repository. A textbook case, not a forecast.",
+  },
+};
+const PISTES = {
+  fr: [
+    "La boucle H ↔ L (section 6) : un aller-retour entre le choix des procédés et le prix qu'il fait.",
+    "Laisser pommes dimensionner le surdimensionnement et le stockage (investissement dans le modèle) : quelle flexibilité le système choisit-il, et à quelle taille cesse-t-elle de se payer ?",
+    "Un mélange réaliste : une part d'électrolyse, une part de chaudières, une part de procédés rigides, à la demande que donne un scénario (SNBC 3, RTE).",
+    "Faire réagir les voisins : passer au multi-nœuds (cas F) et compter les émissions évitées hors de France.",
+    "Ajouter le TURPE et les taxes (cas E) : la flexibilité paie-t-elle encore une fois le réseau payé à la puissance ?",
+    "Une rampe sur les procédés (cas K) ou un minimum technique : que garde la flexibilité ?",
+    "Contraindre la modulation du nucléaire (minimum technique, coût de modulation) : la valeur du n-ième GW tient-elle encore ?",
+  ],
+  en: [
+    "The H ↔ L loop (section 6): a round trip between the choice of processes and the price it makes.",
+    "Let pommes size the oversizing and the storage (investment in the model): what flexibility does the system choose, and at which size does it stop paying?",
+    "A realistic mix: some electrolysis, some boilers, some rigid processes, at the demand of a scenario (SNBC 3, RTE).",
+    "Make neighbours react: move to the multi-node model (case F) and count emissions avoided outside France.",
+    "Add network tariffs and taxes (case E): does flexibility still pay once the grid is paid by capacity?",
+    "A ramp on the processes (case K) or a minimum load: what does flexibility keep?",
+    "Constrain nuclear modulation (minimum load, modulation cost): does the value of the n-th GW still hold?",
+  ],
+};
+const COL = {rigide: "var(--c0)", electrolyse_reservoir: "var(--c1)", electrolyse_annuelle: "var(--c2)", chaudiere_hybride: "var(--c3)", chaudiere_stockage: "var(--c4)"};
+const FLEX = ["electrolyse_reservoir", "electrolyse_annuelle", "chaudiere_hybride", "chaudiere_stockage"];
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
+const S = {gw: 8, cfg: "electrolyse_reservoir", ws: "moy", unite: "mwh", rampe: 1};
+const F = D.tables.france, P = D.params;
+const RAMPES = D.rampes.map(r => r.rampe);                                  // de la plus lâche à la plus forte
+const FR = Object.fromEntries(D.rampes.map(r => [r.rampe, r.france]));      // section 1 : une grille par rampe
+const rowsR = (cfg, gw, rampe = S.rampe) => FR[rampe].filter(r => r.config === cfg && r.gw === gw && r.pente === P.pente);
+function aggR(cfg, gw, key, rampe = S.rampe) {
+  const rs = rowsR(cfg, gw, rampe).filter(r => S.ws === "moy" || r.ws === S.ws);
+  return mean(rs.map(r => r[key]).filter(v => v !== null && v !== undefined));
+}
+const nf = (x, d = 1) => x === null || x === undefined || Number.isNaN(x) ? "–" : x.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const t = k => T[lang][k];
+const WS = [...new Set(F.map(r => r.ws))].sort();
+const GWS = [...new Set(F.filter(r => r.gw > 0 && r.pente === P.pente).map(r => r.gw))].sort((a, b) => a - b);
+const rows = (cfg, gw, pente = P.pente) => F.filter(r => r.config === cfg && r.gw === gw && r.pente === pente);
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+function agg(cfg, gw, key, ws = S.ws, pente = P.pente) {
+  const rs = rows(cfg, gw, pente).filter(r => ws === "moy" || r.ws === ws);
+  return mean(rs.map(r => r[key]).filter(v => v !== null && v !== undefined));
+}
+function range(cfg, gw, key, pente = P.pente) {
+  const v = rows(cfg, gw, pente).map(r => r[key]).filter(x => x !== null);
+  return v.length ? [Math.min(...v), Math.max(...v)] : [null, null];
+}
+function premier(cfg) { // preneur du prix du modèle à 0 GW, moyenne des années météo
+  return mean(D.tables.prix.filter(r => r.jeu === "modele").map(r => r["gain_eur_mwh_" + cfg]));
+}
+function seg(name, opts, labels) {
+  const el = document.querySelector(`[data-ctl="${name}"]`);
+  el.innerHTML = "";
+  opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = labels[i]; b.setAttribute("aria-pressed", String(S[name] === o));
+    b.onclick = () => { S[name] = o; render(); };
+    el.appendChild(b);
+  });
+}
+function axes(svg, W, H, m, xs, ys, xt, yt, xlab, ylab, fx = v => nf(v, 0), fy = v => nf(v, 0)) {
+  let s = "";
+  yt.forEach(v => { s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${ys(v)}" y2="${ys(v)}"/><text class="lbl" x="${m.l - 6}" y="${ys(v) + 4}" text-anchor="end">${fy(v)}</text>`; });
+  xt.forEach(v => { s += `<text class="lbl" x="${xs(v)}" y="${H - m.b + 16}" text-anchor="middle">${fx(v)}</text>`; });
+  s += `<text class="lbl" x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${xlab}</text>`;
+  s += `<text class="lbl" x="${m.l}" y="${m.t - 8}">${ylab}</text>`;
+  return s;
+}
+function ticks(lo, hi, n = 5) {
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n || 1)));
+  const st = [1, 2, 5, 10].map(k => k * step).find(k => (hi - lo) / k <= n) || step * 10;
+  const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
+}
+function monotone() {
+  const svg = document.getElementById("monotone"), W = Math.max(320, svg.clientWidth || 800), H = 260, m = {l: 44, r: 12, t: 22, b: 36};
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const series = [["rigide", 0, "var(--c5)", t("l_zero")], ["rigide", S.gw, COL.rigide, t("l_rub")], [S.cfg, S.gw, COL[S.cfg], t("cfg")[S.cfg]]];
+  const courbe = rampe => series.map(([c, g]) => {
+    const rs = rowsR(c, g, rampe).filter(r => S.ws === "moy" || r.ws === S.ws);
+    return rs[0].monotone.map((_, i) => mean(rs.map(r => r.monotone[i])));
+  });
+  const curves = courbe(S.rampe), ref = S.rampe === 1 ? [] : courbe(1);      // ref : la grille sans rampe, en traits fins
+  const ymax = Math.min(150, Math.max(...curves.flat(), ...ref.flat())), n = curves[0].length; // au-delà : rogné (heures de pointe)
+  const xs = i => m.l + i / (n - 1) * (W - m.l - m.r), ys = v => m.t + (1 - Math.min(v, ymax) / ymax) * (H - m.t - m.b);
+  const xh = h => m.l + h / 8760 * (W - m.l - m.r);
+  let s = axes(svg, W, H, m, xh, ys, [0, 2190, 4380, 6570, 8760], ticks(0, ymax), t("ax_h"), t("ax_m"));
+  ref.forEach((c, k) => {
+    s += `<polyline fill="none" stroke="${series[k][2]}" stroke-width="1" opacity="0.55" points="${c.map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" ")}"/>`;
+  });
+  curves.forEach((c, k) => {
+    s += `<polyline fill="none" stroke="${series[k][2]}" stroke-width="${k === 0 ? 1.5 : 2.2}" ${k === 0 ? 'stroke-dasharray="4 3"' : ""} points="${c.map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" ")}"/>`;
+  });
+  svg.innerHTML = s;
+  document.getElementById("legend_m").innerHTML = series.map(x => `<span><i style="background:${x[2]}"></i>${x[3]}</span>`).join("") +
+    (ref.length ? `<span>— ${t("l_ref")}</span>` : "");
+}
+function tableP() {
+  const keys = ["prix_moyen", "heures_prix_bas", "heures_sous_20", "heures_au_dessus_100", "prix_p10", "prix_p90", "prix_ecart_type",
+    "ecretement_twh", "defaillance_gwh", "pointe_totale_gw", "ind_pointe_gw", "prix_paye_ind", "export_twh", "import_twh", "electrolyse_twh", "gaz_chaudiere_twh", "co2_total_mt"];
+  const dec = k => (k.startsWith("heures") ? 0 : (k.endsWith("_mt") || k.endsWith("_twh") ? 2 : 1));
+  const cols = [["rigide", 0], ["rigide", S.gw], [S.cfg, S.gw]];
+  let h = `<tr><th>${t("ind")}</th><th class="num">${t("l_zero")}</th><th class="num">${S.gw} GW, ${t("l_rub")}</th><th class="num">${S.gw} GW, ${t("cfg")[S.cfg]}</th></tr>`;
+  keys.forEach(k => { h += `<tr><td>${fill(t("k_" + k), {bas: P.prix_bas})}</td>${cols.map(([c, g]) => `<td class="num">${nf(aggR(c, g, k), dec(k))}</td>`).join("")}</tr>`; });
+  document.getElementById("tab_p").innerHTML = h;
+  const a = (c, g, k, d = 1) => nf(aggR(c, g, k), d);
+  document.getElementById("read_p").innerHTML = fill(t("read_p"), {gw: S.gw, bas: P.prix_bas, cfg: t("cfg")[S.cfg],
+    p0: a("rigide", 0, "prix_moyen"), pr: a("rigide", S.gw, "prix_moyen"), pf: a(S.cfg, S.gw, "prix_moyen"),
+    h0: a("rigide", 0, "heures_prix_bas", 0), hr: a("rigide", S.gw, "heures_prix_bas", 0), hf: a(S.cfg, S.gw, "heures_prix_bas", 0),
+    ppf: a(S.cfg, S.gw, "prix_paye_ind"), ppr: a("rigide", S.gw, "prix_paye_ind"),
+    e0: a("rigide", 0, "co2_total_mt", 2), er: a("rigide", S.gw, "co2_total_mt", 2), ef: a(S.cfg, S.gw, "co2_total_mt", 2)});
+}
+function valeur() {
+  const svg = document.getElementById("valeur"), W = Math.max(320, svg.clientWidth || 800), H = 280, m = {l: 48, r: 12, t: 22, b: 38};
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const key = S.unite === "mwh" ? "gain_eur_mwh" : "gain_eur_kw";
+  const conv = (cfg, v) => (S.unite === "mwh" ? v : v * 8760 / 1000 / (cfg === "chaudiere_hybride" ? 1 : P.k)); // €/MWh du ruban → €/kW installé/an
+  const pts = FLEX.map(c => ({c, v0: conv(c, premier(c)), xs: GWS.map(g => [g, agg(c, g, key, "moy")]),
+    cout: GWS.map(g => [g, conv(c, agg(c, g, "cout_flex_eur_mwh", "moy"))])}));
+  const bpts = S.unite === "mwh" ? D.b.map(r => [r.twh / 8.76, r.gain_eur_mwh]) : [];
+  const all = pts.flatMap(p => [p.v0, ...p.xs.map(x => x[1]), ...p.cout.map(x => x[1])]).concat(bpts.map(x => x[1])).filter(v => v !== null);
+  const ymax = Math.max(...all) * 1.08, xmax = Math.max(12, ...bpts.map(x => x[0]));
+  const xs = g => m.l + g / xmax * (W - m.l - m.r), ys = v => m.t + (1 - v / ymax) * (H - m.t - m.b);
+  let s = axes(svg, W, H, m, xs, ys, [0, 2, 4, 6, 8, 10, 12].filter(g => g <= xmax), ticks(0, ymax), t("ax_gw"), t(S.unite === "mwh" ? "ax_v_mwh" : "ax_v_kw"));
+  pts.forEach(p => {
+    const line = [[0, p.v0], ...p.xs];
+    s += `<polyline fill="none" stroke="${COL[p.c]}" stroke-width="2.2" points="${line.map(([g, v]) => `${xs(g).toFixed(1)},${ys(v).toFixed(1)}`).join(" ")}"/>`;
+    s += `<polyline fill="none" stroke="${COL[p.c]}" stroke-width="1.4" stroke-dasharray="5 4" points="${p.cout.map(([g, v]) => `${xs(g).toFixed(1)},${ys(v).toFixed(1)}`).join(" ")}"/>`;
+    s += `<circle cx="${xs(0)}" cy="${ys(p.v0)}" r="4" fill="var(--surface)" stroke="${COL[p.c]}" stroke-width="2"/>`;
+    p.xs.forEach(([g, v]) => { s += `<circle cx="${xs(g)}" cy="${ys(v)}" r="3.5" fill="${COL[p.c]}"><title>${t("cfg")[p.c]} · ${g} GW · ${nf(v)}</title></circle>`; });
+  });
+  if (bpts.length) s += `<polyline fill="none" stroke="var(--c5)" stroke-width="2" points="${bpts.map(([g, v]) => `${xs(g).toFixed(1)},${ys(v).toFixed(1)}`).join(" ")}"/>` +
+    bpts.map(([g, v]) => `<circle cx="${xs(g)}" cy="${ys(v)}" r="3" fill="var(--c5)"/>`).join("");
+  svg.innerHTML = s;
+  document.getElementById("legend_v").innerHTML = FLEX.map(c => `<span><i style="background:${COL[c]}"></i>${t("cfg")[c]}</span>`).join("") +
+    (bpts.length ? `<span><i style="background:var(--c5)"></i>${t("l_b")}</span>` : "") + `<span>- - ${t("l_cout")}</span>`;
+  const c = S.cfg, g = S.gw, i = GWS.indexOf(g), gp = i > 0 ? GWS[i - 1] : 0;
+  const vn = agg(c, g, "gain_eur_mwh", "moy"), cf = agg(c, g, "cout_flex_eur_mwh", "moy");
+  const vm = (agg(c, g, "gain_meur", "moy") - (gp ? agg(c, gp, "gain_meur", "moy") : 0)) * 1e6 / ((g - gp) * 1000 * 8760);
+  document.getElementById("read_v").innerHTML = fill(t("read_v"), {cfg: t("cfg")[c], v0: nf(premier(c)), gw: g, vn: nf(vn), vm: nf(vm), cf: nf(cf),
+    verdict: vn > cf ? t("paie") : t("paie_pas")});
+  let h = `<tr><th></th><th>${t("th_taille")}</th><th class="num">${t("th_moy")}</th><th class="num">${t("th_marg")}</th><th class="num">${t("th_kw")}</th><th class="num">${t("th_cout")}</th><th class="num">${t("th_net")}</th><th class="num">${t("th_fact")}</th></tr>`;
+  FLEX.forEach(cc => {
+    h += `<tr><td>${t("cfg")[cc]}</td><td>${t("premier")}</td><td class="num">${nf(premier(cc))}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    GWS.forEach((gg, j) => {
+      const prev = j ? GWS[j - 1] : 0, r = range(cc, gg, "gain_eur_mwh");
+      const marg = (agg(cc, gg, "gain_meur", "moy") - (prev ? agg(cc, prev, "gain_meur", "moy") : 0)) * 1e6 / ((gg - prev) * 1000 * 8760);
+      h += `<tr><td></td><td>${gg}</td><td class="num">${nf(agg(cc, gg, "gain_eur_mwh", "moy"))} [${nf(r[0])}–${nf(r[1])}]</td><td class="num">${nf(marg)}</td><td class="num">${nf(agg(cc, gg, "gain_eur_kw", "moy"), 0)}</td><td class="num">${nf(agg(cc, gg, "cout_flex_eur_mwh", "moy"))}</td><td class="num">${nf(agg(cc, gg, "net_meur", "moy"), 0)}</td><td class="num">${nf(agg(cc, gg, "economie_facture_eur_mwh", "moy"))}</td></tr>`;
+    });
+  });
+  document.getElementById("tab_v").innerHTML = h;
+}
+function tableS() {
+  const g = Math.max(...D.tables.france.filter(r => r.pente === P.pente_forte).map(r => r.gw), -1);
+  document.querySelector('[data-t="s_aide"]').innerHTML = fill(t("s_aide"), {pf: nf(P.pente_forte, 2), p: nf(P.pente, 2), gw: g});
+  if (g <= 0) { document.getElementById("tab_s").innerHTML = ""; return; }
+  let h = `<tr><th></th><th>${t("th_pente")}</th><th class="num">${t("k_prix_moyen")}</th><th class="num">${fill(t("k_heures_prix_bas"), {bas: P.prix_bas})}</th><th class="num">${t("th_moy")}</th><th class="num">${t("th_fact")}</th></tr>`;
+  ["rigide", ...FLEX].forEach(c => [P.pente, P.pente_forte].forEach(p => {
+    h += `<tr><td>${t("cfg")[c]}</td><td>${nf(p, 2)}</td><td class="num">${nf(agg(c, g, "prix_moyen", "moy", p))}</td><td class="num">${nf(agg(c, g, "heures_prix_bas", "moy", p), 0)}</td><td class="num">${nf(agg(c, g, "gain_eur_mwh", "moy", p))}</td><td class="num">${nf(agg(c, g, "economie_facture_eur_mwh", "moy", p))}</td></tr>`;
+  }));
+  h += `<tr><td>${t("l_zero")}</td><td>${nf(P.pente_forte, 2)}</td><td class="num">${nf(agg("rigide", 0, "prix_moyen", "moy", P.pente_forte))}</td><td class="num">${nf(agg("rigide", 0, "heures_prix_bas", "moy", P.pente_forte), 0)}</td><td></td><td></td></tr>`;
+  document.getElementById("tab_s").innerHTML = h;
+}
+function tableE() {
+  document.querySelector('[data-t="e_aide"]').innerHTML = fill(t("e_aide"), {etyndp: nf(P.electrolyse_tyndp_gw, 0), seuil: nf(P.seuil_h2, 0)});
+  let h = `<tr><th></th><th>${t("th_taille")}</th><th class="num">${t("th_dprix")}</th><th class="num">${fill(t("th_dbas"), {bas: P.prix_bas})}</th><th class="num">${t("th_dexp")}</th><th class="num">${t("th_delec")}</th><th class="num">${t("th_dco2")}</th></tr>`;
+  FLEX.forEach(c => GWS.forEach(g => {
+    const dx = agg(c, g, "export_twh", "moy") - agg("rigide", g, "export_twh", "moy");
+    h += `<tr><td>${t("cfg")[c]}</td><td>${g}</td><td class="num">${nf(agg(c, g, "delta_prix_moyen", "moy"), 2)}</td><td class="num">${nf(agg(c, g, "delta_heures_bas", "moy"), 0)}</td><td class="num">${nf(dx, 1)}</td><td class="num">${nf(agg(c, g, "delta_electrolyse_tyndp_twh", "moy"), 1)}</td><td class="num">${nf(agg(c, g, "delta_co2_mt", "moy"), 2)}</td></tr>`;
+  }));
+  document.getElementById("tab_e").innerHTML = h;
+}
+function tableT() {
+  let h = `<tr><th>${t("th_serie")}</th><th class="num">${t("th_pm")}</th><th class="num">${fill(t("th_hb"), {bas: P.prix_bas})}</th>${FLEX.map(c => `<th class="num">${t("cfg")[c]}</th>`).join("")}</tr>`;
+  D.tables.prix.forEach(r => {
+    h += `<tr><td>${r.jeu} ${r.scenario} ${r.annee} ${r.meteo}</td><td class="num">${nf(r.prix_moyen)}</td><td class="num">${nf(r.heures_bas, 0)}</td>${FLEX.map(c => `<td class="num">${nf(r["gain_eur_mwh_" + c])}</td>`).join("")}</tr>`;
+  });
+  document.getElementById("tab_t").innerHTML = h;
+}
+function boucleT() {
+  const B = D.boucle || {aller: [], retour: []};
+  let h = `<tr><th>${t("b_th_it")}</th><th class="num">${t("b_th_co2")}</th><th>${t("b_th_cfg")}</th><th class="num">${t("b_th_gw")}</th><th class="num">${t("b_th_pm")}</th><th class="num">${t("b_th_pp")}</th></tr>`;
+  B.aller.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td>${t("cfg")[r.config] || r.config}</td><td class="num">${nf(r.gw, 2)}</td><td class="num">${[r.tarif_moyen, r.tarif_50, r.tarif_25].map(x => nf(x, 1)).join(" / ")}</td><td class="num">${nf(r.prix_paye_ind)}</td></tr>`; });
+  document.getElementById("tab_boucle_a").innerHTML = h;
+  h = `<tr><th>${t("b_th_it")}</th><th class="num">${t("b_th_co2")}</th><th class="num">${t("b_th_delec")}</th><th class="num">${t("b_th_tarh")}</th><th class="num">${t("b_th_elech")}</th><th class="num">${t("b_th_emis")}</th></tr>`;
+  B.retour.forEach(r => { h += `<tr><td>${r.iteration}</td><td class="num">${r.co2}</td><td class="num">${[r.delta_elec, r.delta_elec_50, r.delta_elec_25].map(x => (x > 0 ? "+" : "") + nf(x, 2)).join(" / ")}</td><td class="num">${[r.tarif_h, r.tarif_h_50, r.tarif_h_25].map(x => nf(x, 1)).join(" / ")}</td><td class="num">${nf(r.elec_h_twh, 1)}</td><td class="num">${nf(r.emissions_h_mt, 2)}</td></tr>`; });
+  document.getElementById("tab_boucle_r").innerHTML = h;
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.innerHTML = v; });
+  document.getElementById("lang").textContent = t("lang");
+  document.getElementById("perimetre").textContent = D.perimetre[lang];
+  document.getElementById("configs").innerHTML = ["rigide", ...FLEX].map(c => `<li>${fill(t("cfg_long")[c], {k: nf(P.k, 0), res: nf(P.reservoir_h, 0), sto: nf(P.stockage_h, 0), bascule: nf(P.bascule_elec, 0), gaz: nf(P.prix_gaz, 1), co2: nf(P.prix_co2, 1)})}</li>`).join("");
+  document.querySelector('[data-t="v_aide"]').innerHTML = fill(t("v_aide"), {taux: nf(P.taux * 100, 0)});
+  seg("gw", GWS, GWS.map(g => String(g)));
+  seg("cfg", FLEX, FLEX.map(c => t("cfg")[c]));
+  seg("ws", ["moy", ...WS], [t("moyenne"), ...WS]);
+  seg("rampe", RAMPES, RAMPES.map(r => `${nf(r * 100, 0)} %` + (r === 1 ? ` (${t("sans_rampe")})` : "")));
+  seg("unite", ["mwh", "kw"], [t("u_mwh"), t("u_kw")]);
+  monotone(); tableP(); valeur(); tableS(); tableE(); tableT(); boucleT();
+  document.getElementById("boucle").innerHTML = t("boucle").map(x => `<li>${x}</li>`).join("");
+  document.getElementById("lim").innerHTML = t("lim").map(x => `<li>${fill(x, {def: nf(3000, 0), co2: nf(P.prix_co2, 1)})}</li>`).join("");
+  document.getElementById("pistes").innerHTML = PISTES[lang].map(x => `<li>${x}</li>`).join("");
+  document.getElementById("hyp").innerHTML = `<tr><th>${t("hy_nom")}</th><th>${t("hy_val")}</th><th>${t("hy_unite")}</th><th>${t("hy_src")}</th><th>${t("hy_statut")}</th></tr>` +
+    D.hyp.map(h => `<tr><td>${h.nom}</td><td>${Array.isArray(h.valeur) ? h.valeur.join(", ") : h.valeur}</td><td>${h.unite}</td><td>${h.source}</td><td>${h.statut}</td></tr>`).join("");
+  const M = D.meta;
+  document.getElementById("pied").innerHTML = `<p>${fill(t("pied"), {n: M.n_resolutions, pommes: M.versions.pommes, craft: M.versions.pommes_craft,
+    commit_grille: M.commit_grille, date_grille: M.date_grille || "", commit: M.commit, date: M.date})}</p>`;
+}
+document.getElementById("lang").onclick = () => { lang = lang === "fr" ? "en" : "fr"; render(); };
+window.addEventListener("resize", () => { monotone(); valeur(); });
+render();
+</script>
+</body>
+</html>
