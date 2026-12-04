@@ -101,6 +101,10 @@ chaudieres:
      source: "TYNDP 2026 NT+ 2035, ceux du parc de production (data/systeme/fr_parc : prix_gaz, prix_co2) : la chaudière paie le même gaz et le même CO₂ que les centrales",
      statut: vérifié, remarque: "la chaudière à gaz est moins chère que l'électrique au-dessus de (30,3 + 0,202 × 197,5) / 0,94 + 1,23 ≈ 76 €/MWh de vapeur, soit ≈ 75 €/MWh d'électricité"}
   - {id: taux, nom: taux d'actualisation des annuités, valeur: 0.08, unite: "-", source: "projet industriel, comme les cas D, E et K", statut: choix du cas}
+  - {id: turpe_puissance, nom: "tarif de réseau, part puissance (TURPE 7 HTA, coefficient b₁) : courte et longue utilisation", valeur: [14.41, 35.33], unite: €/kW/an,
+     source: "CRE, délibération n° 2025-78 du 13 mars 2025 (TURPE 7 HTA-BT), tarif HTA 5 plages à pointe fixe, grille au 1er août 2025 (repris du cas E : turpe_puissance_cu, turpe_puissance_lu)",
+     statut: repris,
+     remarque: "tarif des sites raccordés en HTA ; un site de plusieurs centaines de MW serait en HTB, dont la grille reste à reprendre. Compté hors de l'objectif, sur la seule puissance que la configuration soutire en plus du ruban (pointe de la solution − ruban) : le ruban paie la sienne dans les deux cas. Lu par cout_reseau (model.py) et grid.py (valeurs)"}
 
 systeme:
   - {id: annee, nom: année du système français, valeur: 2035, unite: "-", source: "TYNDP 2026 NT+ (parc, demande, VE, 3 années météo publiées)",

@@ -64,7 +64,8 @@ def valeurs(df: pd.DataFrame) -> pd.DataFrame:
         for r in df.itertuples()]
     ref = df[df.config == "rigide"].set_index(cle)
     for k in ("gain_meur", "gain_eur_mwh", "gain_eur_kw", "cout_flex_meur", "cout_flex_eur_mwh", "net_meur",
-              "economie_facture_eur_mwh", "delta_prix_moyen", "delta_heures_bas", "delta_co2_mt", "delta_electrolyse_tyndp_twh"):
+              "economie_facture_eur_mwh", "delta_prix_moyen", "delta_heures_bas", "delta_co2_mt", "delta_electrolyse_tyndp_twh",
+              "cout_reseau_cu_eur_mwh", "cout_reseau_lu_eur_mwh", "net_reseau_cu_meur", "net_reseau_lu_meur"):
         df[k] = None
     for i in df.index[(df.config != "rigide") & (df.gw > 0)]:
         k = tuple(df.loc[i, cle])
@@ -81,6 +82,11 @@ def valeurs(df: pd.DataFrame) -> pd.DataFrame:
         df.loc[i, "delta_heures_bas"] = df.loc[i, "heures_prix_bas"] - r.heures_prix_bas
         df.loc[i, "delta_co2_mt"] = df.loc[i, "co2_total_mt"] - r.co2_total_mt
         df.loc[i, "delta_electrolyse_tyndp_twh"] = df.loc[i, "electrolyse_twh"] - r.electrolyse_twh
+        # part puissance du tarif de réseau sur la pointe en plus du ruban (hors objectif : pas besoin de résoudre)
+        for nom, tarif in zip(("cu", "lu"), M.TURPE):
+            cr = M.cout_reseau(cfg, gw, df.loc[i, "ind_pointe_gw"] * 1000, tarif)
+            df.loc[i, f"cout_reseau_{nom}_eur_mwh"] = cr * 1e6 / mwh
+            df.loc[i, f"net_reseau_{nom}_meur"] = g - cf - cr
     return df
 
 

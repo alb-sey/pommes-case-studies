@@ -78,6 +78,18 @@ def puissance_electrique(config: str, gw: float) -> float:
     return K * gw * 1000
 
 
+TURPE = tuple(float(x) for x in H.value("turpe_puissance"))   # €/kW/an : courte, longue utilisation
+
+
+def cout_reseau(config: str, gw: float, pointe_mw: float | None = None, tarif: float = TURPE[0]) -> float:
+    """Part puissance du tarif de réseau que la flexibilité ajoute (M€/an) : la puissance soutirée en plus du ruban
+    × ``tarif`` (€/kW/an). ``pointe_mw`` : la pointe de soutirage de la solution (compression du réservoir comprise) ;
+    par défaut, la puissance installée (:func:`puissance_electrique`). Hors de l'objectif : les puissances sont imposées,
+    ce coût ne change pas le dispatch, il se compare à la valeur comme ``cout_flexibilite``."""
+    pointe = puissance_electrique(config, gw) if pointe_mw is None else pointe_mw
+    return max(pointe - gw * 1000, 0.0) * 1000 * tarif / 1e6
+
+
 def ressources(config: str) -> tuple[str, ...]:
     return () if config == "rigide" else ((H2I,) if config.startswith("electrolyse") else (VAP,))
 
